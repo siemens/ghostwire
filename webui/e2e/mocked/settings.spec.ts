@@ -21,9 +21,13 @@ test.describe('settings', () => {
         await page.goto('/settings')
         const body = page.locator('body')
         const lightBackground = await body.evaluate(el => getComputedStyle(el).backgroundColor)
+        const html = page.locator('html')
+        await expect(html).toHaveAttribute('data-ix-theme', 'community')
+        await expect(html).toHaveAttribute('data-ix-color-schema', 'light')
         await main(page).getByRole('listitem').filter({ hasText: 'Theme' }).getByRole('combobox').click()
         await page.getByRole('option', { name: 'dark' }).click()
         await expect(body).not.toHaveCSS('background-color', lightBackground)
+        await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
     })
 
 })

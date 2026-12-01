@@ -14,6 +14,9 @@
     "@mui/icons-material": "^9.2.0",
     "@mui/material": "^9.2.0",
     "@mui/system": "^9.2.0",
+    "@siemens/ix": "~6.0.0",
+    "@siemens/ix-icons": "^4.0.0",
+    "@siemens/ix-react": "~6.0.0",
     "ghostwire-ui": "portal:../../../webui/packages/ghostwire-ui",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

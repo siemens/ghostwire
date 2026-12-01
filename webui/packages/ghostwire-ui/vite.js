@@ -84,6 +84,9 @@ const singletons = [
     '@mui/icons-material',
     '@emotion/react',
     '@emotion/styled',
+    '@siemens/ix',
+    '@siemens/ix-icons',
+    '@siemens/ix-react',
     'jotai',
     'notistack',
 ]

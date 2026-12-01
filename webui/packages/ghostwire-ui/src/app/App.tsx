@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { useCallback, useEffect, useMemo, useRef } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { BrowserRouter as Router, Route, Routes, useMatch, Navigate, useLocation } from 'react-router-dom'
 
 import { ErrorBoundary } from 'react-error-boundary'
@@ -60,9 +60,16 @@ import { ScreenShooter, useScreenShooterModal } from '../components/screenshoote
 import OpenHouse from '../views/openhouse/OpenHouse'
 import { FilterInput, type FilterPattern } from '../components/filterinput'
 import { createGhostwireTheme } from './themes'
+import { IX_DEFAULT_THEME } from '../styles/themes'
 import { resolveBranding, type GhostwireAppConfig } from './config'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
+
+// The iX foundation and themes, without iX's global typography and link
+// styles that would otherwise interfere with the MUI components.
+import '@siemens/ix/css/foundation.css'
+import '@siemens/ix/css/theme/community-light.css'
+import '@siemens/ix/css/theme/community-dark.css'
 
 
 const SettingsViewIcon = SettingsIcon
@@ -317,7 +324,7 @@ const GhostwireApp = () => {
 // We need to wrap the application as otherwise we won't get a confirmer ...
 // ouch. And since we're already at wrapping things, let's just wrap up all the
 // other wrapping here, such as light/dark theme switching... *snicker*.
-const ThemedApp = ({ themes }: Pick<GhostwireAppConfig, 'themes'>) => {
+const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConfig, 'themes' | 'ixTheme'>) => {
 
     const brand = useBrandName()
     const snapshotbasename = brand.toLowerCase().replace(/\W/g, '')
@@ -345,9 +352,27 @@ const ThemedApp = ({ themes }: Pick<GhostwireAppConfig, 'themes'>) => {
         ? (prefersDarkMode ? 'dark' : 'light')
         : (theme === THEME_DARK ? 'dark' : 'light')
 
+    // Switch the iX theme and color schema of the document, which the iX
+    // components and the iX foundation use, in sync with the MUI theme.
+    useLayoutEffect(() => {
+        const root = document.documentElement
+        const { ixTheme: prevTheme, ixColorSchema: prevColorSchema } = root.dataset
+        root.dataset.ixTheme = ixTheme
+        root.dataset.ixColorSchema = themeMode
+        return () => {
+            for (const [key, value] of [['ixTheme', prevTheme], ['ixColorSchema', prevColorSchema]] as const) {
+                if (value === undefined) {
+                    delete root.dataset[key]
+                } else {
+                    root.dataset[key] = value
+                }
+            }
+        }
+    }, [ixTheme, themeMode])
+
     const appTheme = useMemo(
-        () => createGhostwireTheme(themeMode, themes?.[themeMode]),
-        [themeMode, themes])
+        () => createGhostwireTheme(themeMode, themes?.[themeMode], ixTheme),
+        [themeMode, themes, ixTheme])
 
     return (
         <StyledEngineProvider injectFirst>
@@ -382,7 +407,7 @@ const App = ({ config = {} }: AppProps) => {
         <BrandingProvider value={branding}>
             <StateProvider>
                 <Router basename={basename}>
-                    <ThemedApp themes={config.themes} />
+                    <ThemedApp themes={config.themes} ixTheme={config.ixTheme} />
                 </Router>
             </StateProvider>
         </BrandingProvider>

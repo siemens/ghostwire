@@ -17,7 +17,7 @@ import { createGhostwireTheme } from './themes'
 
 const ExampleIcon = createSvgIcon(<path d="M12 2 2 22h20z" />, 'ExampleIcon')
 
-const exampleConfig: Required<GhostwireAppConfig> = {
+const exampleConfig: Required<Pick<GhostwireAppConfig, 'themes' | 'branding'>> = {
     themes: {
         light: { palette: { primary: { main: '#6a1b9a' }, background: { default: '#f3e5f5' } } },
         dark: { palette: { primary: { main: '#ce93d8' } } },

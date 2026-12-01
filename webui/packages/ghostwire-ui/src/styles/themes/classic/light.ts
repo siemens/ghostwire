@@ -86,7 +86,7 @@ export const classicLightThemeOptions: ThemeOptions = {
             },
         },
         wire: {
-            default: '#000', // fallback color, maybe pink would be better :p
+            default: '#000', // fallback color, could be replaced with something more visible if needed
             down: grey[400],
             hot: pink[900],
             external: `${rgba(indigo[500], 0.5)}`,

@@ -298,6 +298,7 @@ const config: GhostwireAppConfig = {
         ],
         version: '1.2.3',          // defaults to VITE_REACT_APP_GIT_VERSION
     },
+    ixTheme: 'community',          // name of the iX theme, see below
 }
 
 export default config
@@ -307,8 +308,19 @@ The Ghostwire-specific palette elements (such as `palette.wire`, `palette.contai
 et cetera) are always present, so theme overrides only need to specify what they
 want to change, but they can also change the Ghostwire-specific elements. The
 same goes for `typography.fontFamilyMono`, the monospace font family for network
-interface names, addresses, ports, and code. The default theme options are the
-classic Ghostwire look, see `packages/ghostwire-ui/src/styles/themes/classic/`.
+interface names, addresses, ports, and code.
+
+The default theme options derive their colors, shadows, and type scale from the
+design tokens of the [Siemens iX](https://ix.siemens.io) theme named by
+`ixTheme`, which defaults to the open source "community" theme, on top of the
+classic Ghostwire theme options in
+`packages/ghostwire-ui/src/styles/themes/classic/`. The font families stay those
+of the MUI theme, and the iX components use them too. The web UI keeps the
+`data-ix-theme` and `data-ix-color-schema` attributes of the document in sync
+with the selected theme and light or dark mode. Downstream builds can switch to
+a different iX theme, such as a brand theme, by loading the iX theme's CSS and
+setting `ixTheme` to its name. Without the iX theme's CSS, the default theme
+options fall back to the classic Ghostwire look.
 
 About content can use the `<Brand/>`, `<BrandIcon/>`, `<AppVersion/>`,
 `<DiscoveryMetadata/>`, and `<CaptureMode/>` shortcodes; please see
@@ -408,13 +420,16 @@ TSX, and MDX sources, so there is no build step and no registry involved. The
 app then needs:
 
 - the peer dependencies `react`, `react-dom`, `@mui/material`,
-  `@mui/icons-material`, `@mui/system`, `@emotion/react`, `@emotion/styled`, and
-  `vite` (please see the library's `package.json` for the version ranges),
+  `@mui/icons-material`, `@mui/system`, `@emotion/react`, `@emotion/styled`,
+  `@siemens/ix`, `@siemens/ix-react`, `@siemens/ix-icons`, and `vite` (please see
+  the library's `package.json` for the version ranges),
 - the `ghostwireUI()` Vite plugin preset from `ghostwire-ui/vite` (compiling
   the help and about MDX contents, SVG React components, and deduplicating
   singletons such as React and MUI), together with `@vitejs/plugin-react`,
-- fonts and global CSS as needed; the OSS web app uses the Roboto and Roboto
-  Mono fonts from `@fontsource`.
+- fonts and global CSS as needed; the OSS web app uses the Roboto (including
+  the semibold weight 600 of the iX type scale) and Roboto Mono fonts from
+  `@fontsource`. The library loads the iX foundation and community theme CSS
+  itself.
 
 ```ts
 // vite.config.ts

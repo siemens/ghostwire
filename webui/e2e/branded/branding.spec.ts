@@ -44,8 +44,8 @@ test.describe('non-default theme and branding', () => {
         await toggle.click()
         await expect(toggle).toHaveClass(/Mui-checked/)
         await expect(toggle).toHaveCSS('color', 'rgb(206, 147, 216)')
-        // Ghostwire's dark background stays, as it isn't overridden.
-        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(48, 48, 48)')
+        // The iX dark background stays, as it isn't overridden.
+        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 6, 9)')
     })
 
     test('shows the about content, version, and legal links', async ({ page }) => {

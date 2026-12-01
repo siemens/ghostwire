@@ -22,6 +22,13 @@ export interface GhostwireAppConfig {
     }
     /** branding of the app. */
     branding?: Partial<Branding>
+    /**
+     * name of the iX theme, defaulting to "community". The MUI themes derive
+     * their colors and typography from the iX theme's design tokens, so
+     * downstream builds can switch to a different iX theme, such as a brand
+     * theme, after loading its CSS and registering it.
+     */
+    ixTheme?: string
 }
 
 /**
