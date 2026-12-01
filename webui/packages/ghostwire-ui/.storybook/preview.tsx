@@ -11,8 +11,8 @@ import '@fontsource/roboto/700.css'
 import '@fontsource/roboto-mono/400.css'
 
 import { MemoryRouter } from "react-router-dom"
-import { gwDarkTheme, gwLightTheme } from '../src/styles/themes'
-import { StyledEngineProvider, ThemeProvider, createTheme } from '@mui/material/styles'
+import { createGhostwireTheme } from '../src/app/themes'
+import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
 import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
 import { Markdown } from '@storybook/addon-docs/blocks'
@@ -24,10 +24,9 @@ import { IdContext } from '../src/components/idcontext'
 // https://github.com/storybookjs/storybook/blob/514890e4cdd4e344c43f3dd03e03e9aaa626b7d9/code/core/src/theming/create.ts#L7
 import { ensure, themes, ThemeProvider as SbThemeProvider } from 'storybook/theming'
 
-const lightTheme = createTheme(
-    { palette: { mode: 'light' } }, gwLightTheme)
-const darkTheme = createTheme(
-    { palette: { mode: 'dark' } }, gwDarkTheme)
+// Same themes as the app.
+const lightTheme = createGhostwireTheme('light')
+const darkTheme = createGhostwireTheme('dark')
 
 export const parameters: Parameters = {
     options: {

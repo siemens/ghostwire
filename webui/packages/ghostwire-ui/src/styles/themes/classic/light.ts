@@ -3,12 +3,14 @@
 // SPDX-License-Identifier: MIT
 
 import { indigo, purple, blue, red, green, amber, yellow, orange, grey, pink, lightGreen } from '@mui/material/colors'
-import { rgba } from '../../utils/rgba'
+import { lighten, type ThemeOptions } from '@mui/material/styles'
 
-// The (basic) light theme parts specific to Ghostwire. Please note that this is
-// incomplete, so you normally want to use it with createTheme with the options
-// object being at least "{ palette: { mode: 'light' } }".
-export const gwLightTheme = {
+import { rgba } from '../../../utils/rgba'
+
+/**
+ * Theme options of the classic Ghostwire look in light mode.
+ */
+export const classicLightThemeOptions: ThemeOptions = {
     components: {
         MuiSelect: {
             defaultProps: {
@@ -17,14 +19,27 @@ export const gwLightTheme = {
         },
         MuiCssBaseline: {
             styleOverrides: {
+                body: {
+                    fontSize: '0.875rem', // ...go back to typography body2 font size as in MUI v4.
+                    lineHeight: 1.43,
+                    letterSpacing: '0.01071em',
+                },
             },
         },
     },
+    typography: {
+        fontFamilyMono: "'Roboto Mono', monospace",
+    },
     palette: {
+        mode: 'light',
+        primary: { main: '#009999' },
+        secondary: { main: '#ffc400' },
         background: {
             default: '#fafafa', // restore v4 palette
             paper: '#fff',
         },
+        outline: 'rgba(0, 0, 0, 0.23)',
+        opaquehover: 'rgb(245, 245, 245)',
         address: {
             prefix: indigo[600],
             iid: purple[700],
@@ -51,6 +66,17 @@ export const gwLightTheme = {
             lowerlayerdown: red[500],
             dormant: amber[700],
         },
+        operstateoutline: {
+            unknown: rgba(green[700], 0.23),
+            up: rgba(green[700], 0.23),
+            down: rgba(red[800], 0.23),
+            lowerlayerdown: rgba(red[500], 0.23),
+            dormant: rgba(amber[700], 0.23),
+        },
+        project: {
+            avatar: lighten('#1993ef', 0.6),
+            ieappavatar: lighten('#009999', 0.6),
+        },
         routing: {
             selected: {
                 main: '',
@@ -60,6 +86,7 @@ export const gwLightTheme = {
             },
         },
         wire: {
+            default: '#000', // fallback color, maybe pink would be better :p
             down: grey[400],
             hot: pink[900],
             external: `${rgba(indigo[500], 0.5)}`,
@@ -67,6 +94,7 @@ export const gwLightTheme = {
             maclvan: '#008b8b',
             ipvlan: '#6a5acd',
             netkit: '#ffb300', // bee-like stripes together with black
+            netkitband: '#000',
             veth: '#008800', // Profinepp green ;)
             vlan: '#c71585',
             vxlan: '#b8860b',

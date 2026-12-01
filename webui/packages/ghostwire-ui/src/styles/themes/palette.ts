@@ -15,6 +15,8 @@ import type { PaletteColor, SimplePaletteColorOptions } from '@mui/material/styl
 declare module '@mui/material/styles' {
 
     interface Palette {
+        outline: string, // border color of outlined badges and buttons
+        opaquehover: string, // opaque hover background on top of paper
         address: {
             // stubbornly using IPv6 terminology here :D
             prefix: string,
@@ -38,10 +40,22 @@ declare module '@mui/material/styles' {
             lowerlayerdown: string,
             dormant: string,
         },
+        operstateoutline: {
+            unknown: string,
+            up: string,
+            down: string,
+            lowerlayerdown: string,
+            dormant: string,
+        },
+        project: {
+            avatar: string,
+            ieappavatar: string, // Industrial Edge app project avatar
+        },
         routing: {
             selected: PaletteColor,
         },
         wire: {
+            default: string, // fallback for wire types without a specific color
             down: string,
             hot: string,
             external: string,
@@ -49,6 +63,7 @@ declare module '@mui/material/styles' {
             maclvan: string,
             ipvlan: string,
             netkit: string,
+            netkitband: string,
             veth: string,
             vlan: string,
             vxlan: string,
@@ -64,6 +79,8 @@ declare module '@mui/material/styles' {
 
     // allow configuration using `createMuiTheme`
     interface PaletteOptions {
+        outline?: string,
+        opaquehover?: string,
         address?: {
             prefix?: string,
             iid?: string,
@@ -86,10 +103,22 @@ declare module '@mui/material/styles' {
             lowerlayerdown?: string,
             dormant?: string,
         },
+        operstateoutline?: {
+            unknown?: string,
+            up?: string,
+            down?: string,
+            lowerlayerdown?: string,
+            dormant?: string,
+        },
+        project?: {
+            avatar?: string,
+            ieappavatar?: string,
+        },
         routing?: {
             selected?: SimplePaletteColorOptions,
         },
         wire?: {
+            default?: string,
             down?: string,
             hot?: string,
             external?: string,
@@ -97,6 +126,7 @@ declare module '@mui/material/styles' {
             maclvan?: string,
             ipvlan?: string,
             netkit?: string,
+            netkitband?: string,
             veth?: string,
             vlan?: string,
             vxlan?: string,

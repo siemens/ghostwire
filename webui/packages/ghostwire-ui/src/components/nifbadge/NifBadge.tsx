@@ -15,7 +15,6 @@ import { OperationalState } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
 import { passiveRelationClassName, relationClassName } from '../../utils/relclassname'
-import { rgba } from '../../utils/rgba'
 import { TargetCapture } from '../targetcapture'
 import { NifCheckbox } from '../nifcheckbox'
 import { NifIcon } from '../nificon'
@@ -88,7 +87,7 @@ const Nif = styled(Button)(({ theme }) => ({
     paddingBottom: '0.1ex',
     paddingLeft: '0.3em',
     paddingRight: '0.3em',
-    borderColor: theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)',
+    borderColor: theme.palette.outline,
     borderWidth: '1px',
     borderStyle: 'solid',
 
@@ -101,7 +100,7 @@ const Nif = styled(Button)(({ theme }) => ({
 
     // Nothing more annoying than a bunch of veths with their proportional
     // font names not aligning, resulting in jittery UX.
-    fontFamily: 'Roboto Mono',
+    fontFamily: theme.typography.fontFamilyMono,
 
     // Style the nif name and alias differently for better
     // differentiation...
@@ -125,24 +124,19 @@ const Nif = styled(Button)(({ theme }) => ({
     },
 
     [`&.${OperationalState.Unknown.toLowerCase()}`]: {
-        borderColor: theme.palette.mode === 'light' ?
-            rgba(theme.palette.operstate.unknown, 0.23) : 'rgba(155, 255, 155, 0.23)',
+        borderColor: theme.palette.operstateoutline.unknown,
     },
     [`&.${OperationalState.Up.toLowerCase()}`]: {
-        borderColor: theme.palette.mode === 'light' ?
-            rgba(theme.palette.operstate.up, 0.23) : 'rgba(155, 255, 155, 0.23)',
+        borderColor: theme.palette.operstateoutline.up,
     },
     [`&.${OperationalState.Down.toLowerCase()}`]: {
-        borderColor: theme.palette.mode === 'light' ?
-            rgba(theme.palette.operstate.down, 0.23) : 'rgba(255, 116, 116, 0.23)',
+        borderColor: theme.palette.operstateoutline.down,
     },
     [`&.${OperationalState.LowerLayerDown.toLowerCase()}`]: {
-        borderColor: theme.palette.mode === 'light' ?
-            rgba(theme.palette.operstate.lowerlayerdown, 0.23) : 'rgba(255, 116, 116, 0.23)',
+        borderColor: theme.palette.operstateoutline.lowerlayerdown,
     },
     [`&.${OperationalState.Dormant.toLowerCase()}`]: {
-        borderColor: theme.palette.mode === 'light' ?
-            rgba(theme.palette.operstate.dormant, 0.23) : 'rgba(37, 90, 223, 0.23)',
+        borderColor: theme.palette.operstateoutline.dormant,
     },
 
     // Reduce opacity of the type and operstate icons so that they become

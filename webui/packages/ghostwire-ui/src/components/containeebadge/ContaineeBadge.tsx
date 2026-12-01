@@ -33,8 +33,7 @@ const CeeBadge = styled(Button)(({ theme }) => ({
     paddingRight: '0.5em',
     paddingTop: '0.1ex',
     paddingBottom: '0.1ex',
-    borderColor: theme.palette.mode === 'light' ?
-        'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)',
+    borderColor: theme.palette.outline,
     borderWidth: '1px',
     borderLeftWidth: '0',
     borderStyle: 'solid',

@@ -11,7 +11,6 @@ import AppProjectIcon from '../../icons/groups/AppProject'
 import ComposerProjectIcon from '../../icons/groups/ComposerProject'
 
 import { ContainerFlavors, GHOSTWIRE_LABEL_ROOT, type Project, projectDescription } from '../../models/gw'
-import { lighten } from '@mui/material'
 import { useImageLuminance } from '../../hooks/imageluminance'
 
 import { ProjectContext } from './context'
@@ -45,10 +44,10 @@ const ProjCard = styled(Card)(({ theme }) => ({
     borderWidth: 2,
 
     '& .MuiAvatar-root': {
-        backgroundColor: lighten('#1993ef', 0.6),
+        backgroundColor: theme.palette.project.avatar,
     },
     '&.flavor-ie-app .MuiAvatar-root': {
-        backgroundColor: lighten('#009999', 0.6),
+        backgroundColor: theme.palette.project.ieappavatar,
     },
     '&.flavor-ie-app .MuiAvatar-root.ieapp-icon': {
         borderColor: theme.palette.divider,

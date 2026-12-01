@@ -37,7 +37,7 @@ const NavigatorButton = styled(IconButton)(({ theme }) => ({
     marginLeft: `calc(100% - 24px - 10px - ${navigatorBorder}px - ${navigatorLeftPadding}px)`,
     paddingLeft: `${navigatorLeftPadding + 4}px`,
     background: theme.palette.background.paper,
-    border: `${navigatorBorder}px solid ${theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)'}`,
+    border: `${navigatorBorder}px solid ${theme.palette.outline}`,
     borderRight: 0,
     borderRadius: '42em',
     borderTopRightRadius: 0,
@@ -51,7 +51,7 @@ const NavigatorButton = styled(IconButton)(({ theme }) => ({
     // to set a non-transparent color which is appropriately darkened (or
     // lightened, depending on theme type).
     '&:hover': {
-        backgroundColor: theme.palette.mode === 'light' ? 'rgb(245, 245, 245)' : 'rgb(10, 10, 10)',
+        backgroundColor: theme.palette.opaquehover,
     },
 }))
 

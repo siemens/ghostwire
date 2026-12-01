@@ -138,13 +138,13 @@ const TransHeader = styled(TableHead)(() => ({
     whiteSpace: 'nowrap',
 }))
 
-const AddressCell = styled(TableCell)(() => ({
-    fontFamily: 'Roboto Mono',
+const AddressCell = styled(TableCell)(({ theme }) => ({
+    fontFamily: theme.typography.fontFamilyMono,
 }))
 
-const PortCell = styled(TableCell)(() => ({
+const PortCell = styled(TableCell)(({ theme }) => ({
     textAlign: 'end',
-    fontFamily: 'Roboto Mono',
+    fontFamily: theme.typography.fontFamilyMono,
 }))
 
 const UserDetails = styled('span')(({ theme }) => ({

@@ -25,7 +25,8 @@ That's it.
 different MUI theme options for light and dark mode, as well as a different
 branding (name, icon, favicon, about content, legal links, and version). All
 configuration elements default to Ghostwire's defaults; please see
-`config.ts`, `themes.ts`, and `components/branding/` for details.
+`config.ts`, `themes.ts`, and `components/branding/` for details. The default
+theme options are the classic Ghostwire look in `styles/themes/classic/`.
 
 The OSS app in `packages/app/` creates the app using the configuration from
 the `ghostwire-app-config` module, which defaults to its `src/defaultconfig.ts`

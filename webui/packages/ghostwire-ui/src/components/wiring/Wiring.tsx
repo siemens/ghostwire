@@ -416,7 +416,7 @@ const WireArea = styled('svg')(({ theme }) => ({
         // users. These always lay on top of their ghost pendants.
         pointerEvents: 'none',
         fill: 'none',
-        stroke: '#000', // fallback color, maybe pink would be better :p
+        stroke: theme.palette.wire.default,
         strokeWidth: '5px',
         strokeLinecap: 'butt',
     },
@@ -448,7 +448,7 @@ const WireArea = styled('svg')(({ theme }) => ({
         fill: theme.palette.wire.down,
     },
     '& .netkit-band': {
-        fill: '#000',
+        fill: theme.palette.wire.netkitband,
     },
     '& .wire.macvlan': {
         stroke: theme.palette.wire.maclvan,

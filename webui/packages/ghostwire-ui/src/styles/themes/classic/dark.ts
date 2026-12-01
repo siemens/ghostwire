@@ -3,22 +3,27 @@
 // SPDX-License-Identifier: MIT
 
 import { indigo, blue, red, green, orange, grey, pink, lightGreen } from '@mui/material/colors'
+import type { ThemeOptions } from '@mui/material/styles'
 import { cloneDeep, merge as mergeDeep } from 'lodash'
 
-import { rgba } from '../../utils/rgba'
-import { gwLightTheme } from './light'
+import { rgba } from '../../../utils/rgba'
+import { classicLightThemeOptions } from './light'
 
-// The dark theme, based on the light theme. Please note that this is
-// incomplete, so you normally want to use it with createTheme with the options
-// object being at least "{ palette: { mode: 'dark' } }".
-export const gwDarkTheme = mergeDeep(
-    cloneDeep(gwLightTheme),
+/**
+ * Theme options of the classic Ghostwire look in dark mode, based on the light
+ * mode theme options.
+ */
+export const classicDarkThemeOptions: ThemeOptions = mergeDeep(
+    cloneDeep(classicLightThemeOptions),
     {
         palette: {
+            mode: 'dark',
             background: {
                 default: '#303030', // restore v4 palette
                 paper: '#424242',
             },
+            outline: 'rgba(255, 255, 255, 0.23)',
+            opaquehover: 'rgb(10, 10, 10)',
             address: {
                 prefix: indigo[200],
                 iid: pink[200],
@@ -33,6 +38,13 @@ export const gwDarkTheme = mergeDeep(
                 up: green[500],
                 down: red[500],
                 lowerlayerdown: red[700],
+            },
+            operstateoutline: {
+                unknown: 'rgba(155, 255, 155, 0.23)',
+                up: 'rgba(155, 255, 155, 0.23)',
+                down: 'rgba(255, 116, 116, 0.23)',
+                lowerlayerdown: 'rgba(255, 116, 116, 0.23)',
+                dormant: 'rgba(37, 90, 223, 0.23)',
             },
             wire: {
                 down: grey[700],

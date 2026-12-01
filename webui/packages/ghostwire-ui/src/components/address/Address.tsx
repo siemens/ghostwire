@@ -36,8 +36,8 @@ const Lifetime = styled('span')(() => ({
     whiteSpace: 'nowrap',
 }))
 
-const Addr = styled('span')(() => ({
-    fontFamily: 'Roboto Mono',
+const Addr = styled('span')(({ theme }) => ({
+    fontFamily: theme.typography.fontFamilyMono,
 }))
 
 const Prefix = styled('span')(({ theme }) => ({

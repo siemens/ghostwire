@@ -115,7 +115,7 @@ const MarkdownArea = styled('div')(({ theme }) => ({
         color: theme.palette.secondary.main
     },
     '& code': {
-        fontFamily: 'Roboto Mono',
+        fontFamily: theme.typography.fontFamilyMono,
     },
 }))
 
