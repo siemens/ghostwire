@@ -93,6 +93,14 @@ jobs:
           corepack enable
           yarn install
           yarn build
+          # Bundlers don't resolve dynamic imports with variable paths in
+          # libraries installed as packages, so ensure that the lazily loaded
+          # help chapters got bundled.
+          for chapter in ../../../webui/packages/ghostwire-ui/src/views/help/chapters/*.mdx; do
+            name=$(basename "${chapter}" .mdx)
+            compgen -G "build/assets/${name}-*.js" >/dev/null \
+              || { echo "::error::help chapter ${name} missing from the build"; exit 1; }
+          done
 
   webuie2e:
     name: Web UI End-to-End Tests

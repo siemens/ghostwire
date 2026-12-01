@@ -26,14 +26,15 @@ import { useHydrateAtoms } from 'jotai/utils'
  * component for each `attempt` as passed in by `MuiMarkdown`, so that retrying
  * after an error boundary reset actually attempts to import again.
  *
- * @param name name (without .mdx extension and without any path) of a chapter
- * .mdx file; chapter files are located in the chapters/ subdirectory.
+ * @param load function importing a chapter .mdx file from the chapters/
+ * subdirectory. It must import using a literal path, as bundlers don't resolve
+ * dynamic imports with variable paths in libraries installed as packages.
  */
-const ch = (name: string) => {
+const ch = (load: () => Promise<{ default: React.ComponentType<Record<string, unknown>> }>) => {
     const attempts = new Map<number, React.ComponentType<Record<string, unknown>>>()
     const lazyChapter = (attempt: number) => {
         if (!attempts.has(attempt)) {
-            attempts.set(attempt, React.lazy(() => import(`./chapters/${name}.mdx`)))
+            attempts.set(attempt, React.lazy(load))
         }
         return attempts.get(attempt)!
     }
@@ -43,21 +44,21 @@ const ch = (name: string) => {
     }
 }
 
-const brandChapter = ch('Ghostwire')
+const brandChapter = ch(() => import('./chapters/Ghostwire.mdx'))
 
 // All chapters except for the first one, which gets titled with the brand name.
 const otherChapters: HelpViewerChapter[] = [
-    { title: 'Discovery/Refresh', chapter: ch('Refresh'), slug: 'refresh' },
-    { title: 'IP Stacks Galore!', chapter: ch('Badge'), slug: 'badge' },
-    { title: 'Technical Features', chapter: ch('Technical'), slug: 'tech' },
-    { title: 'Navigation Drawer', chapter: ch('Drawer'), slug: 'drawer' },
-    { title: 'Wiring View', chapter: ch('Wiring'), slug: 'wiring' },
-    { title: 'Open & Forwarding Host Ports', chapter: ch('Lochla'), slug: 'lochla' },
-    { title: 'Details View', chapter: ch('Details'), slug: 'details' },
-    { title: 'Network Interfaces', chapter: ch('Nifs'), slug: 'nifs' },
-    { title: 'Containees', chapter: ch('Containees'), slug: 'containees' },
-    { title: 'Live Capture', chapter: ch('Capture'), slug: 'capture' },
-    { title: 'Settings', chapter: ch('Settings'), slug: 'settings' },
+    { title: 'Discovery/Refresh', chapter: ch(() => import('./chapters/Refresh.mdx')), slug: 'refresh' },
+    { title: 'IP Stacks Galore!', chapter: ch(() => import('./chapters/Badge.mdx')), slug: 'badge' },
+    { title: 'Technical Features', chapter: ch(() => import('./chapters/Technical.mdx')), slug: 'tech' },
+    { title: 'Navigation Drawer', chapter: ch(() => import('./chapters/Drawer.mdx')), slug: 'drawer' },
+    { title: 'Wiring View', chapter: ch(() => import('./chapters/Wiring.mdx')), slug: 'wiring' },
+    { title: 'Open & Forwarding Host Ports', chapter: ch(() => import('./chapters/Lochla.mdx')), slug: 'lochla' },
+    { title: 'Details View', chapter: ch(() => import('./chapters/Details.mdx')), slug: 'details' },
+    { title: 'Network Interfaces', chapter: ch(() => import('./chapters/Nifs.mdx')), slug: 'nifs' },
+    { title: 'Containees', chapter: ch(() => import('./chapters/Containees.mdx')), slug: 'containees' },
+    { title: 'Live Capture', chapter: ch(() => import('./chapters/Capture.mdx')), slug: 'capture' },
+    { title: 'Settings', chapter: ch(() => import('./chapters/Settings.mdx')), slug: 'settings' },
 ]
 
 const markdowner = (props: MuiMarkdownProps) => (<GwMarkdown {...props} />)
