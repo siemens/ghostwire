@@ -100,13 +100,18 @@ const CeeBadge = styled(Button)(({ theme }) => ({
         paddingLeft: 0,
         paddingRight: '0.2em',
     },
+    '& .endicon > svg.MuiSvgIcon-root': {
+        paddingLeft: '0.2em',
+        paddingRight: 0,
+    },
     '&.elevated .MuiSvgIcon-root.kinginthebox': {
         color: theme.palette.containee.elevated.main,
     },
 
+    // Align the icons with the line box instead of the text's x-height, so
+    // that they are vertically centered on the badge text.
     '& .MuiSvgIcon-root': {
-        verticalAlign: 'middle',
-        
+        verticalAlign: 'top',
     },
 
     // Ensure to use the proper button appearance when the badge acts as a
@@ -247,13 +252,13 @@ export const ContaineeBadge = ({
                 className={classNames}
                 onClick={handleClick}
             >
-                <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{containeeFullName(containee)}{endIcon}
+                <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{containeeFullName(containee)}{endIcon && <span className="endicon">{endIcon}</span>}
             </CeeBadge>
             {shark}
         </Badge>
     ) || <Badge>
             <CeeBadge as="div" className={classNames}>
-                <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{containeeFullName(containee)}{endIcon}
+                <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{containeeFullName(containee)}{endIcon && <span className="endicon">{endIcon}</span>}
             </CeeBadge>
             {shark}
         </Badge>
