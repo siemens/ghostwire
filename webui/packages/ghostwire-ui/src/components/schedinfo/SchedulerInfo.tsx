@@ -6,7 +6,7 @@ import clsx from 'clsx'
 
 import { styled, Tooltip } from '@mui/material'
 import { type Process } from '../../models/gw/process'
-import { HistoryToggleOff } from '@mui/icons-material'
+import ClockIcon from '../../icons/ix/Clock'
 import { rgba } from '../../utils/rgba'
 
 
@@ -68,7 +68,7 @@ export const SchedulerInfo = ({ process, showNormal }: SchedulerInfoProps) => {
     const schedpol = schedulerPolicies[process.policy || 0] || `policy #${process.policy}`
     const prio = process.priority || 0
     return <SchedInformation className="schedinfo">
-        <HistoryToggleOff fontSize="small" />
+        <ClockIcon fontSize="small" />
         {(showNormal || !!process.policy) && <span className={clsx('policy', schedpol.toLowerCase())}>{schedpol}</span>}
         {hasPriority(process) && <span className={clsx(prio > 0 && 'prio')}>&nbsp;priority {prio}</span>}{
             hasNice(process) && !!process.nice &&

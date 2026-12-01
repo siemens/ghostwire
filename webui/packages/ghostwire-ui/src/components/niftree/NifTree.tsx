@@ -6,7 +6,7 @@ import React from 'react'
 import { TransitionGroup } from 'react-transition-group'
 
 import { Collapse, IconButton, Tooltip, styled } from '@mui/material'
-import InfoIcon from '@mui/icons-material/Info'
+import InfoIcon from '../../icons/ix/Info'
 
 import { AddressFamily, type AddressFamilySet, emptyContainerNetns, type PrimitiveContainee, type NetworkInterface, type NetworkNamespace, orderNifByName } from '../../models/gw'
 import { NifBadge } from '../nifbadge'

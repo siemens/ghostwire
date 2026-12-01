@@ -6,7 +6,7 @@ import React from 'react'
 
 import { useAtom } from 'jotai'
 
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
+import InfoIcon from '../../icons/ix/Info'
 import { Box, Typography } from '@mui/material'
 
 import { useDiscovery } from '../../components/discovery'
@@ -45,7 +45,7 @@ export const OpenHouse = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribut
                 </div>)
                 || (<Ghost m={1}>
                     <Typography variant="body1" color="textSecondary" ref={ref}>
-                        <InfoOutlinedIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                        <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                         nothing discovered yet, please refresh <RefreshButton />
                     </Typography>
                 </Ghost>)}

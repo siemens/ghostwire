@@ -9,7 +9,9 @@ import { Box, Button, Divider, IconButton, Menu, MenuItem, styled, Tooltip } fro
 
 import { MuiMarkdown, type MuiMarkdownProps } from '../muimarkdown'
 import { ChapterSkeleton } from '../chapterskeleton'
-import { ChevronLeft, ChevronRight, Toc as TocIcon } from '@mui/icons-material'
+import ChevronLeftIcon from '../../icons/ix/ChevronLeft'
+import ChevronRightIcon from '../../icons/ix/ChevronRight'
+import ListIcon from '../../icons/ix/List'
 import type { MDXComponents, MDXContent } from 'mdx/types';
 
 const navigatorBorder = 1 // px
@@ -204,8 +206,8 @@ export const HelpViewer = ({ chapters, baseroute, markdowner, shortcodes, style 
 
         return (<Button
             className={next ? 'next' : 'prev'}
-            startIcon={!next && <ChevronLeft />}
-            endIcon={next && <ChevronRight />}
+            startIcon={!next && <ChevronLeftIcon />}
+            endIcon={next && <ChevronRightIcon />}
             onClick={() => navigate(`${baseroute || '/'}/${slugify(chapters[chapterIndex])}`)}
         >
             {chapters[chapterIndex].title}
@@ -249,7 +251,7 @@ export const HelpViewer = ({ chapters, baseroute, markdowner, shortcodes, style 
                 size="small"
                 onClick={handleNavButtonClick}
             >
-                <TocIcon />
+                <ListIcon />
             </NavigatorButton>
         </Tooltip>
         <Menu

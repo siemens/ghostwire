@@ -6,7 +6,7 @@ import React, { useState } from 'react'
 import { styled } from '@mui/material'
 import { type NetworkInterface } from '../../models/gw'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton } from '@mui/material'
-import CloseIcon from '@mui/icons-material/Close'
+import CloseIcon from '../../icons/ix/Close'
 
 import { NifIcon } from '../nificon'
 import { NifInfoModalContext } from './context'

@@ -20,7 +20,7 @@ import InitialIcon from '../icons/containees/Initial'
 import PodmanIcon from '../icons/containees/Podman'
 import { SvgIcon, type SvgIconProps } from '@mui/material'
 import CRIIcon from '../icons/containees/CRI'
-import TerminalIcon from '@mui/icons-material/Terminal'
+import CommandLineIcon from '../icons/ix/CommandLine'
 import CaptureIcon from '../icons/Capture'
 import type { JSX } from 'react/jsx-runtime'
 
@@ -76,15 +76,15 @@ export const ContaineeIcon = (containee: Containee, forceStdIcon?: boolean) => {
 }
 
 const BusyboxIcons: { [key: string]: typeof SvgIcon | ((props: SvgIconProps) => JSX.Element) } = {
-    ['ash']: TerminalIcon,
-    ['bash']: TerminalIcon,
-    ['csh']: TerminalIcon,
-    ['dash']: TerminalIcon,
-    ['fish']: TerminalIcon,
-    ['ksh']: TerminalIcon,
-    ['sh']: TerminalIcon,
-    ['tsh']: TerminalIcon,
-    ['zsh']: TerminalIcon,
+    ['ash']: CommandLineIcon,
+    ['bash']: CommandLineIcon,
+    ['csh']: CommandLineIcon,
+    ['dash']: CommandLineIcon,
+    ['fish']: CommandLineIcon,
+    ['ksh']: CommandLineIcon,
+    ['sh']: CommandLineIcon,
+    ['tsh']: CommandLineIcon,
+    ['zsh']: CommandLineIcon,
 
     ['dumpcap']: CaptureIcon,
 }

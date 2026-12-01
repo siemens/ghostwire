@@ -3659,6 +3659,7 @@ __metadata:
   dependencies:
     "@eslint/js": "npm:^10.0.1"
     "@playwright/test": "npm:^1.64.0"
+    "@siemens/ix-icons": "npm:^4.0.0"
     "@svgr/core": "npm:^8.1.0"
     "@types/node": "npm:^26.1.2"
     eslint: "npm:^10.8.0"

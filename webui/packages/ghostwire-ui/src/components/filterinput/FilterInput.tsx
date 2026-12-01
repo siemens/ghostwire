@@ -7,7 +7,7 @@ import React, { useMemo, useState } from 'react'
 import { Box, IconButton, TextField, ToggleButton, ToggleButtonGroup, debounce } from '@mui/material'
 import CaseIcon from '../../icons/Case'
 import RegexpIcon from '../../icons/Regexp'
-import { Clear } from '@mui/icons-material'
+import ClearIcon from '../../icons/ix/Clear'
 import { type FilterPattern } from './filter'
 
 export interface FilterInputProps {
@@ -122,7 +122,7 @@ export const FilterInput = ({ filterPattern, onChange, debounceWait = 300, focus
                         onClick={handleClear}
                         size="small"
                     >
-                        <Clear fontSize="small" />
+                        <ClearIcon fontSize="small" />
                     </IconButton>
                 },
             }}

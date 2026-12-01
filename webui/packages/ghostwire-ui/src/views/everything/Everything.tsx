@@ -11,8 +11,8 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { useAtom } from 'jotai'
 
 import { Box, styled, Typography } from '@mui/material'
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
-import FilterAltIcon from '@mui/icons-material/FilterAlt'
+import FilterIcon from '../../icons/ix/Filter'
+import InfoIcon from '../../icons/ix/Info'
 
 import { CardTray } from '../../components/cardtray'
 import { NetnsDetailCard } from '../../components/netnsdetailcard'
@@ -110,7 +110,7 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
                     <Metadata />
                     {!!filterPattern &&
                         <StripedNotice>
-                            <FilterAltIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                            <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                             filtering applied
                         </StripedNotice>}
                     <CardTray>
@@ -150,12 +150,12 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
                 </div>)
                 || (candidateNetnses.length &&
                     <Typography sx={{ m: 1 }} variant="body1" color="textSecondary" ref={ref}>
-                        <FilterAltIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                        <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                         no matches, please check the filter settings in the sidebar.
                     </Typography>)
                 || (<Ghost m={1}>
                     <Typography variant="body1" color="textSecondary" ref={ref}>
-                        <InfoOutlinedIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                        <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                         nothing discovered yet, please refresh <RefreshButton />
                     </Typography>
                 </Ghost>)}

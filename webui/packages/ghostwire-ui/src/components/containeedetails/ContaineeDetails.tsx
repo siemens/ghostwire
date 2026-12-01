@@ -4,7 +4,7 @@
 
 import type { ReactNode } from 'react'
 
-import ClearIcon from '@mui/icons-material/Clear'
+import ClearIcon from '../../icons/ix/Clear'
 
 import { AddressFamily, type AddressFamilySet, type PrimitiveContainee, containeeDescription, type Container, ContainerState, containerStateString, containeeDisplayName, isContainer, orderAddresses, hiddenLabel } from '../../models/gw'
 import { Address } from '../address'

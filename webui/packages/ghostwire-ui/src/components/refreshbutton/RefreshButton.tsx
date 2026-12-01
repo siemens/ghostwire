@@ -8,7 +8,7 @@ import { useAtom } from 'jotai'
 import { discoveryRefreshingAtom } from '../discovery'
 
 import { IconButton, Tooltip } from '@mui/material'
-import RefreshIcon from '@mui/icons-material/Refresh'
+import RefreshIcon from '../../icons/ix/Refresh'
 
 /**
  * Renders a small refresh icon button that triggers an ad-hoc discovery

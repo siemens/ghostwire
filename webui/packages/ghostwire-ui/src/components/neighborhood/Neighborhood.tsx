@@ -12,7 +12,12 @@ import { useSnackbar } from 'notistack'
 import { useWebSocket } from 'react-use-websocket/dist/lib/use-websocket'
 
 import { Button, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
-import { Label as LabelIcon, HourglassTop, LocalHospital, QuestionMark, Verified, VerifiedOutlined } from '@mui/icons-material'
+import ErrorFilledIcon from '../../icons/ix/ErrorFilled'
+import HourglassStartIcon from '../../icons/ix/HourglassStart'
+import LabelIcon from '../../icons/ix/Label'
+import QuestionFilledIcon from '../../icons/ix/QuestionFilled'
+import SuccessFilledIcon from '../../icons/ix/SuccessFilled'
+import SuccessIcon from '../../icons/ix/Success'
 import { type Service, shareContainers, sortServices } from '../../utils/neighborhood'
 import { ContaineeBadge } from '../containeebadge'
 import { rgba } from '../../utils/rgba'
@@ -82,16 +87,16 @@ const QA = ({ className, qa }: { className?: string, qa: QualifiedServiceAddress
     let qual
     switch (qa.quality) {
         case 'unverified':
-            qual = <QuestionMark className="quality" fontSize="small" />
+            qual = <QuestionFilledIcon className="quality" fontSize="small" />
             break
         case 'verifying':
-            qual = <HourglassTop className="quality" fontSize="small" />
+            qual = <HourglassStartIcon className="quality" fontSize="small" />
             break
         case 'verified':
-            qual = <Verified className="quality" fontSize="small" />
+            qual = <SuccessFilledIcon className="quality" fontSize="small" />
             break
         case 'invalid':
-            qual = <LocalHospital className="quality" fontSize="small" />
+            qual = <ErrorFilledIcon className="quality" fontSize="small" />
             break
     }
 
@@ -225,7 +230,7 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
         <div>
             <Button
                 variant="outlined"
-                startIcon={<VerifiedOutlined />}
+                startIcon={<SuccessIcon />}
                 disabled={runCheck}
                 onClick={handleCheck}
             >Check</Button>

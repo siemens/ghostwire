@@ -11,7 +11,7 @@ import { useAtom } from 'jotai'
 import { findBestMatch } from 'string-similarity'
 
 import { Box, styled, Typography } from '@mui/material';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
+import InfoIcon from '../../icons/ix/Info'
 
 import { useDiscovery } from '../../components/discovery'
 import { type Containee, isPod, type NetworkNamespace } from '../../models/gw'
@@ -129,7 +129,7 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
         || (<Ghost m={1}>
             <div ref={ref}>
                 <Typography variant="body1" color="textSecondary" sx={{ mb: 2 }}>
-                    <InfoOutlinedIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                    <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                     unknown network namespace identifier (inode number),
                     pod, container, or stand-alone process name.
                 </Typography>

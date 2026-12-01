@@ -15,7 +15,7 @@ import DirectSubnetRoute from '../../icons/routes/DirectSubnetRoute'
 import HostRoute from '../../icons/routes/HostRoute'
 import NoRoute from '../../icons/routes/NoRoute'
 import { rgba } from '../../utils/rgba'
-import { Campaign as MultiBroadcastRoute } from '@mui/icons-material'
+import MultiBroadcastRoute from '../../icons/ix/RadioWaves'
 import { useAtom } from 'jotai'
 import { showMultiBroadcastRoutesAtom } from '../../views/settings'
 

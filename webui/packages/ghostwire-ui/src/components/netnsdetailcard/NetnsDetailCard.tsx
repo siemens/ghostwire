@@ -6,8 +6,8 @@
 import { Link, type LinkProps, useNavigate, useMatch } from 'react-router-dom'
 
 import { IconButton, Paper, styled, Tooltip } from '@mui/material'
-import FullscreenIcon from '@mui/icons-material/Fullscreen'
-import FullscreenExitIcon from '@mui/icons-material/FullscreenExit'
+import FullScreenExitIcon from '../../icons/ix/FullScreenExit'
+import FullScreenIcon from '../../icons/ix/FullScreen'
 
 import { CardSection } from '../cardsection'
 import { ContaineeBadge } from '../containeebadge'
@@ -285,7 +285,7 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
                         component={Link}
                         to={`/${(match?.params as { [key: string]: string })['base']}/${netns.netnsid}`}
                         size="large">
-                        <FullscreenIcon />
+                        <FullScreenIcon />
                     </MaxMinIconButton>
                 </Tooltip>}
             {canMinimize && (match?.params as { [key: string]: string })['base'] &&
@@ -294,7 +294,7 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
                         component={Link}
                         to={`/${(match?.params as { [key: string]: string })['base']}`}
                         size="large">
-                        <FullscreenExitIcon />
+                        <FullScreenExitIcon />
                     </MaxMinIconButton>
                 </Tooltip>}
 
@@ -313,7 +313,7 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
                             capture
                             button={canMaximize}
                             angled={canMaximize}
-                            endIcon={canMaximize && <FullscreenIcon />}
+                            endIcon={canMaximize && <FullScreenIcon />}
                             onClick={canMaximize ? ((c: Containee) => handleMaximize(c)) : undefined}
                         />
                     )}

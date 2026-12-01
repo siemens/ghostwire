@@ -6,8 +6,8 @@ import React, { type ChangeEvent, useState } from 'react'
 
 import { Box, Checkbox, Fade, IconButton, styled, Tooltip } from '@mui/material'
 import { Paper } from '@mui/material'
-import FullscreenIcon from '@mui/icons-material/Fullscreen'
-import SignpostOutlinedIcon from '@mui/icons-material/SignpostOutlined'
+import FullScreenIcon from '../../icons/ix/FullScreen'
+import RouteIcon from '../../icons/ix/Route'
 
 import { ContaineeBadge } from '../containeebadge'
 import { type PrimitiveContainee, containeeKey, netnsId, type NetworkNamespace, orderNifByName, type NetworkInterface, type AddressFamilySet, containeesOfNetns, sortContaineesByName, type Containee } from '../../models/gw'
@@ -375,7 +375,7 @@ export const NetnsPlainCard = ({ netns, onNavigation, onNetnsZoom, onContaineeZo
             <RoutingEtc key="routing" style={{ gridRow: `1/${row + 1}` }}>
                 <Tooltip title="show routing">
                     <IconButton onClick={handleRouting} size="large">
-                        <SignpostOutlinedIcon />
+                        <RouteIcon />
                     </IconButton>
                 </Tooltip>
             </RoutingEtc>)
@@ -426,7 +426,7 @@ export const NetnsPlainCard = ({ netns, onNavigation, onNetnsZoom, onContaineeZo
                     {onNetnsZoom &&
                         <Tooltip title="show only this network namespace">
                             <IconButton onClick={handleZoom} size="small">
-                                <FullscreenIcon />
+                                <FullScreenIcon />
                             </IconButton>
                         </Tooltip>}
                 </CardButtonBox>
@@ -443,7 +443,7 @@ export const NetnsPlainCard = ({ netns, onNavigation, onNetnsZoom, onContaineeZo
                                 button
                                 capture
                                 hideCapture={selectNifs}
-                                endIcon={<FullscreenIcon />}
+                                endIcon={<FullScreenIcon />}
                                 onClick={onContaineeZoom as (_: Containee) => void}
                             />)}
                 </Containees>

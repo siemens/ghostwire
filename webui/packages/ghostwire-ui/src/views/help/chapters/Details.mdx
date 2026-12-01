@@ -1,9 +1,9 @@
 import { Box } from "@mui/material"
-import ExpandLess from '@mui/icons-material/ExpandLess'
-import ExpandMore from '@mui/icons-material/ExpandMore'
-import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder'
+import BookmarkIcon from "../../../icons/ix/Bookmark"
+import ChevronDownIcon from "../../../icons/ix/ChevronDown"
+import ChevronUpIcon from "../../../icons/ix/ChevronUp"
+import FullScreenIcon from "../../../icons/ix/FullScreen"
 import NetnsViewIcon from "../../../icons/views/Details"
-import FullscreenIcon from "@mui/icons-material/Fullscreen"
 import ScreenshotIcon from '../../../icons/Screenshot'
 import { NetnsDetailCard } from "../../../components/netnsdetailcard"
 import {
@@ -33,7 +33,7 @@ export const morbidNetns = {
 
 # <NetnsViewIcon className="icon"/> Details View
 
-> &#32;<BookmarkBorderIcon className="icon"/> **Pro Tip:** you can bookmark all
+> &#32;<BookmarkIcon className="icon"/> **Pro Tip:** you can bookmark all
   views in your browser, especially when "zooming in" on a particular container
   or process.
 
@@ -59,7 +59,7 @@ exact matching rules.
 </Box>
 
 The detail information is grouped into five sections. Each section can be
-&#32;<ExpandMore className="icon" /> expanded and &#32;<ExpandLess
+&#32;<ChevronDownIcon className="icon" /> expanded and &#32;<ChevronUpIcon
 className="icon" /> collapsed by clicking on the arrow icon in from of the
 section title. Sections can be individually configured in the
 [settings](/settings) to be either always collapsed or expanded, or to be

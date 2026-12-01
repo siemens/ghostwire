@@ -1,8 +1,8 @@
 import { Box } from '@mui/material'
 import WiringViewIcon from '../../../icons/views/Wiring'
 import ScreenshotIcon from '../../../icons/Screenshot'
-import FullscreenIcon from '@mui/icons-material/Fullscreen'
-import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder'
+import BookmarkIcon from '../../../icons/ix/Bookmark'
+import FullScreenIcon from '../../../icons/ix/FullScreen'
 import { Breadboard } from '../../../components/breadboard'
 import { NetnsPlainCard } from '../../../components/netnsplaincard'
 import { ContaineeBadge } from '../../../components/containeebadge'
@@ -12,7 +12,7 @@ import { initNetns, morbidNetns } from '../mockdata'
 
 # <WiringViewIcon className="icon"/> Wiring View
 
-> &#32;<BookmarkBorderIcon className="icon"/> **Pro Tip:** you can bookmark all
+> &#32;<BookmarkIcon className="icon"/> **Pro Tip:** you can bookmark all
   views in your browser, especially when "zooming in" on a particular container
   or process.
 
@@ -44,10 +44,10 @@ the IP stacks with matching containees or composer projects are shown. See the
 ##### Zoom Into IP Stack Details
 
 **Click on a container or process** <ContaineeBadge containee={containerBox}
-endIcon={<FullscreenIcon/>}/> in order to navigate to a detail view showing
+endIcon={<FullScreenIcon/>}/> in order to navigate to a detail view showing
 detailed communication information about the IP stack used by that container or
 process. This zoom-in functionality is also indicated by the
-&#32;<FullscreenIcon className="icon"/> icon inside the badge.
+&#32;<FullScreenIcon className="icon"/> icon inside the badge.
 
 ##### IP Addresses
 

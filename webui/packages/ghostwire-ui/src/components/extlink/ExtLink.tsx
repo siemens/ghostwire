@@ -6,7 +6,7 @@ import React from 'react'
 
 import { styled } from '@mui/material'
 
-import LaunchIcon from '@mui/icons-material/Launch'
+import OpenExternalIcon from '../../icons/ix/OpenExternal'
 
 
 const NixWieWegHier = styled('span')(() => ({
@@ -52,11 +52,11 @@ export interface ExtLinkProps {
  */
 export const ExtLink = ({ href, iconposition, children }: ExtLinkProps) => (
     <NixWieWegHier>
-        {iconposition !== 'after' && <LaunchIcon className="before" />}<a
+        {iconposition !== 'after' && <OpenExternalIcon className="before" />}<a
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-        >{children}</a>{iconposition === 'after' && <LaunchIcon className="after" />}
+        >{children}</a>{iconposition === 'after' && <OpenExternalIcon className="after" />}
     </NixWieWegHier>
 )
 

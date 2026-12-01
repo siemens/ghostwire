@@ -223,7 +223,8 @@ This directory is a yarn workspace with two packages:
     - `icons/` – Typescript'ed SVG icons for immediate use in the UI; please
       note that we don't package the SVG icon source files directly, but instead
       use only their SVG paths and cleanly re-package them. See `yarn icons` as
-      well as the top-level `icon/` directory for details.
+      well as the top-level `icon/` directory for details. `icons/ix/` contains
+      the generated Siemens iX icons.
     - `models/gw/` – Ghostwire's information model, ready for easy navigation
       because it has the JSON textual references resolved into JS object
       references. Also contains the conversion from JSON into the final and

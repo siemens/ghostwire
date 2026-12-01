@@ -6,8 +6,8 @@ import React, { useState } from 'react'
 import clsx from 'clsx'
 
 import { IconButton, Collapse, Divider, Typography, styled } from '@mui/material'
-import ExpandLess from '@mui/icons-material/ExpandLess'
-import ExpandMore from '@mui/icons-material/ExpandMore'
+import ChevronDownIcon from '../../icons/ix/ChevronDown'
+import ChevronUpIcon from '../../icons/ix/ChevronUp'
 
 
 const CardSect = styled('div')(({ theme }) => ({
@@ -58,7 +58,7 @@ export const CardSection = ({ caption, collapsible, className, children, fragmen
                     size="small"
                     onClick={handleExpandClick}
                 >
-                    {expanded ? <ExpandLess /> : <ExpandMore />}
+                    {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
                 </IconButton>
             }
             <Typography variant="caption" color="textSecondary">{caption}</Typography>

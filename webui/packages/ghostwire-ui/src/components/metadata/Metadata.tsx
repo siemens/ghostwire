@@ -7,7 +7,8 @@ import { atomWithStorage } from 'jotai/utils'
 import { Collapse, IconButton, styled } from '@mui/material'
 import { useDiscovery } from '../discovery'
 import { useAtom } from 'jotai'
-import { ExpandLess, ExpandMore } from '@mui/icons-material'
+import ChevronDownIcon from '../../icons/ix/ChevronDown'
+import ChevronUpIcon from '../../icons/ix/ChevronUp'
 import { CPUList } from '../cpulist'
 
 const expandMetadata = 'ghostwire.expandmd'
@@ -109,7 +110,7 @@ const Metadata = () => {
                 edge="start"
                 size="small"
                 onClick={handleExpandClick}>
-                {expanded ? <ExpandLess /> : <ExpandMore />}
+                {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
             </IconButton>
             <Collapse in={expanded} mountOnEnter={true} timeout="auto">
                 <MetadataTable>

@@ -5,8 +5,8 @@
 import { type ReactNode, useState } from 'react'
 
 import { Alert, IconButton, Snackbar, styled, Tooltip } from '@mui/material'
-import ClearIcon from '@mui/icons-material/Clear'
-import { ContentCopy } from '@mui/icons-material'
+import ClearIcon from '../../icons/ix/Clear'
+import CopyIcon from '../../icons/ix/Copy'
 
 import { type NetworkInterface } from '../../models/gw'
 
@@ -100,7 +100,7 @@ export const NifInfo = ({ nif, className }: NifInfoProps) => {
                 <IconButton
                     style={{ float: 'right' }}
                     onClick={handleCopyToClipboard}
-                ><ContentCopy /></IconButton>
+                ><CopyIcon /></IconButton>
             </Tooltip>
             <Snackbar
                 open={snackbarOpen}

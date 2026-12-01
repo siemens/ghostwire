@@ -6,8 +6,8 @@ import React from 'react'
 
 import { useAtom } from 'jotai'
 
-import FilterAltIcon from '@mui/icons-material/FilterAlt'
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
+import FilterIcon from '../../icons/ix/Filter'
+import InfoIcon from '../../icons/ix/Info'
 import { Box, Typography } from '@mui/material'
 
 import { useDiscovery } from '../../components/discovery'
@@ -64,7 +64,7 @@ export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttrib
                     <Metadata />
                     {!!filterPattern &&
                         <StripedNotice>
-                            <FilterAltIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                            <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                             filtering applied
                         </StripedNotice>}
                     <NetnsBreadboard
@@ -75,12 +75,12 @@ export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttrib
                 </div>)
                 || (candidateNetnses.length &&
                     <Typography sx={{ m: 1 }} variant="body1" color="textSecondary" ref={ref}>
-                        <FilterAltIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                        <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                         no matches, please check the filter settings in the sidebar.
                     </Typography>)
                 || (<Ghost m={1}>
                     <Typography variant="body1" color="textSecondary" ref={ref}>
-                        <InfoOutlinedIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                        <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                         nothing discovered yet, please refresh <RefreshButton />
                     </Typography>
                 </Ghost>)}
