@@ -40,6 +40,7 @@ const colorTokens = [
     'color-data-categorical-15',
     'color-effects-backdrop',
     'color-effects-focus',
+    'color-text-caution',
     'color-text-danger',
     'color-text-disabled',
     'color-text-information',

@@ -91,19 +91,21 @@ export const ixThemeOptions = ({ colors, shadows, fonts, sizes }: IxTokens): The
                 privileged: { main: danger },
                 elevated: { main: caution },
             },
+            // The operational states color icons and outlines, so they use
+            // the iX status text colors that are legible on the backgrounds.
             operstate: {
-                unknown: success,
-                up: success,
-                down: danger,
-                lowerlayerdown: warning,
-                dormant: caution,
+                unknown: color('color-text-success'),
+                up: color('color-text-success'),
+                down: color('color-text-danger'),
+                lowerlayerdown: color('color-text-warning'),
+                dormant: color('color-text-caution'),
             },
             operstateoutline: {
-                unknown: alpha(success, 0.4),
-                up: alpha(success, 0.4),
-                down: alpha(danger, 0.4),
-                lowerlayerdown: alpha(warning, 0.4),
-                dormant: alpha(caution, 0.4),
+                unknown: alpha(color('color-text-success'), 0.4),
+                up: alpha(color('color-text-success'), 0.4),
+                down: alpha(color('color-text-danger'), 0.4),
+                lowerlayerdown: alpha(color('color-text-warning'), 0.4),
+                dormant: alpha(color('color-text-caution'), 0.4),
             },
             project: {
                 avatar: color('color-background-information-subtle'),

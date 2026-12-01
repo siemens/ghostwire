@@ -139,11 +139,15 @@ const Nif = styled(Button)(({ theme }) => ({
         borderColor: theme.palette.operstateoutline.dormant,
     },
 
-    // Reduce opacity of the type and operstate icons so that they become
-    // slightly a less prominent size compared to the following text.
+    // Reduce opacity of the type icons so that they become slightly a less
+    // prominent size compared to the following text, but keep the operational
+    // state indicators fully legible.
     '& .MuiSvgIcon-root': {
         verticalAlign: 'middle',
         fillOpacity: '0.6',
+    },
+    '& .MuiSvgIcon-root.operstate': {
+        fillOpacity: 1,
     },
     '& .MuiSvgIcon-root.hwnif': {
     },
@@ -322,7 +326,7 @@ export const NifBadge = ({
         <NifIcon nif={nif} />
         <OperstateIndicator
             as={OperstateIcon}
-            className={nif.operstate.toLowerCase()}
+            className={clsx('operstate', nif.operstate.toLowerCase())}
         />
         {name}{alias}{vid}
     </>
