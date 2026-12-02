@@ -64,9 +64,14 @@ test.describe('non-default theme and branding', () => {
         await expect(about).toContainText('An example downstream distribution')
         await expect(about).toContainText('web app version: 9.8.7-example')
         await about.getByRole('tab', { name: 'Legal Information' }).click()
+        await expect(page).toHaveURL(/\/about\/legal$/)
         const links = about.getByRole('list', { name: 'legal information' }).getByRole('link')
         await expect(links).toHaveText(['Imprint', 'Open Source Software Notices'])
         await expect(links.first()).toHaveAttribute('href', 'https://example.org/imprint')
+
+        await page.goto('/about/legal')
+        await expect(about.getByRole('tab', { name: 'Legal Information', selected: true })).toBeVisible()
+        await expect(links).toHaveText(['Imprint', 'Open Source Software Notices'])
     })
 
     test('brands the help', async ({ page }) => {

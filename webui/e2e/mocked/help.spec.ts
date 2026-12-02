@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import type { Page } from '@playwright/test'
 
+import { settingsSections } from '../../packages/ghostwire-ui/src/views/settings/sections'
 import {
     expectChapterRendered, expectCurrentChapter, main, openToc, settingsOverlay, tocTitles,
 } from '../fixtures'
@@ -12,7 +13,10 @@ const chapterFiles = readdirSync(
     path.join(import.meta.dirname, '../../packages/ghostwire-ui/src/views/help/chapters'))
     .filter(name => name.endsWith('.mdx'))
 
-const viewPaths = ['/w', '/n', '/lochla', '/settings', '/about']
+const viewPaths = [
+    '/w', '/n', '/lochla', '/settings', '/about',
+    ...settingsSections.map(section => `/settings/${section.key}`),
+]
 
 /** Returns the same-origin link paths in the current chapter not in validPaths. */
 const invalidChapterLinks = async (page: Page, validPaths: Set<string>) => {
@@ -96,9 +100,10 @@ test.describe('help', () => {
     test('follows in-chapter links to views', async ({ page }) => {
         await page.goto('/help/details')
         await main(page).getByRole('link', { name: 'settings', exact: true }).first().click()
-        await expect(page).toHaveURL(/\/settings$/)
-        await expect(settingsOverlay(page)).toBeVisible()
-        await expect(settingsOverlay(page)).toContainText('Theme')
+        await expect(page).toHaveURL(/\/settings\/expansion$/)
+        await expect(settingsOverlay(page)
+            .getByRole('tab', { name: 'Detail Sections', selected: true })).toBeVisible()
+        await expect(settingsOverlay(page)).toContainText('Expand routes section')
     })
 
 })

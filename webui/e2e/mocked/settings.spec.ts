@@ -5,8 +5,7 @@ test.describe('settings', () => {
 
     test('shows "lo"-only process network namespaces when enabled, persistently', async ({ page }) => {
         const id = hiddenNetnsIds[0]
-        await page.goto('/settings')
-        await settingsOverlay(page).getByRole('tab', { name: 'Data Link Layer' }).click()
+        await page.goto('/settings/datalink')
         await settingsOverlay(page).getByRole('listitem')
             .filter({ hasText: 'Show non-container "isolated" network namespaces' })
             .locator('input[type="checkbox"]').check()

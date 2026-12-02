@@ -145,6 +145,57 @@ test.describe('views', () => {
             await expect(settingsOverlay(page)).toBeHidden()
         })
 
+        test('binds the overlay tabs to their routes', async ({ page }) => {
+            const tab = (name: string) => settingsOverlay(page).getByRole('tab', { name, exact: true })
+            const selected = (name: string) =>
+                settingsOverlay(page).getByRole('tab', { name, exact: true, selected: true })
+            await gotoAndDiscover(page, '/n')
+            await menuItem(page, 'Settings').click()
+            await expect(selected('Appearance')).toBeVisible()
+
+            await tab('Data Link Layer').click()
+            await expect(page).toHaveURL(/\/settings\/datalink$/)
+            await expect(settingsOverlay(page)).toContainText('Show "lo" interfaces')
+            await tab('Network Layer').click()
+            await expect(page).toHaveURL(/\/settings\/network$/)
+
+            await page.goBack()
+            await expect(page).toHaveURL(/\/settings\/datalink$/)
+            await expect(selected('Data Link Layer')).toBeVisible()
+            await page.goBack()
+            await expect(page).toHaveURL(/\/settings$/)
+            await expect(selected('Appearance')).toBeVisible()
+            // going back must not have cut off the forward history.
+            await page.goForward()
+            await page.goForward()
+            await expect(page).toHaveURL(/\/settings\/network$/)
+            await expect(selected('Network Layer')).toBeVisible()
+
+            // reopens with the last shown tab.
+            await page.getByRole('button', { name: 'Close Settings' }).click()
+            await expect(page).toHaveURL(/\/n$/)
+            await menuItem(page, 'Settings').click()
+            await expect(page).toHaveURL(/\/settings\/network$/)
+            await expect(netnsCard(page, shownNetnsIds[0])).toBeAttached()
+        })
+
+        test('deep-links to overlay tabs, falling back to the first tab', async ({ page }) => {
+            await page.goto('/settings/expansion')
+            await expect(settingsOverlay(page)
+                .getByRole('tab', { name: 'Detail Sections', selected: true })).toBeVisible()
+            await expect(settingsOverlay(page)).toContainText('Expand routes section')
+
+            await page.goto('/settings/nonsense')
+            await expect(page).toHaveURL(/\/settings$/)
+            await expect(settingsOverlay(page)
+                .getByRole('tab', { name: 'Appearance', selected: true })).toBeVisible()
+
+            // without legal links, there is no legal information tab.
+            await page.goto('/about/legal')
+            await expect(page).toHaveURL(/\/about$/)
+            await expect(aboutOverlay(page).getByRole('tab')).toHaveText(['About'])
+        })
+
         test('remembers being expanded only on large screens', async ({ page }) => {
             // iX's large screen breakpoint is above 80em.
             const lg = { width: 1400, height: 800 }

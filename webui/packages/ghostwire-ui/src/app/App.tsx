@@ -95,12 +95,25 @@ const overviews = ['/w', '/n']
 const matchesAny = (patterns: string[], pathname: string) =>
     patterns.some(pattern => matchPath(pattern, pathname) !== null)
 
-// The overlays of the application menu with their routes.
+// The overlays of the application menu with their routes, optionally followed
+// by the tab to show, such as /settings/datalink; the plain routes show the
+// first tabs.
 type Overlay = 'settings' | 'about'
 
 const overlayOf = (pathname: string): Overlay | null =>
     matchPath('/settings/*', pathname) ? 'settings'
         : matchPath('/about/*', pathname) ? 'about' : null
+
+// Returns the tab part of the route of the specified overlay, if any.
+const overlayTabOf = (overlay: Overlay, pathname: string) =>
+    matchPath(`/${overlay}/*`, pathname)?.params['*'] || undefined
+
+// Returns the current route according to the browser location. Event handlers
+// need to use this route instead of the rendered location, as the rendered
+// location might be stale: React Router renders navigations as transitions and
+// thus keeps showing the previous location while rendering a busy view, and
+// iX components might emit events to handlers of the previous render.
+const currentRoute = () => window.location.pathname.slice(basename.length) || '/'
 
 const defaultLocation: Location = {
     pathname: '/w', search: '', hash: '', state: null, key: 'default',
@@ -170,18 +183,61 @@ const MenuLink = ({ to, icon, label, tooltip, active }: MenuLinkProps) => {
 
 /**
  * The application menu with the views, as well as the settings and about
- * overlays. The overlays are bound to their routes, so the browser history and
- * links can open and close them.
+ * overlays. The overlays and their tabs are bound to their routes, so the
+ * browser history and links can open and close them, and switch their tabs.
  *
  * On large screens, the expanded state of the menu is remembered.
  */
 const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | null }) => {
     const navigate = useNavigate()
+    const { pathname } = useLocation()
     const brandName = useBrandName()
     const { links } = useBranding()
     const [menuExpanded, setMenuExpanded] = useAtom(menuExpandedAtom)
-    const [settingsTab, setSettingsTab] = useState<SettingsSection>(settingsSections[0].key)
-    const [aboutTab, setAboutTab] = useState('about')
+
+    // The tabs of the overlays, where the first tab is shown by an overlay's
+    // plain route.
+    const overlayTabs: Record<Overlay, string[]> = {
+        settings: settingsSections.map(section => section.key),
+        about: links.length > 0 ? ['about', 'legal'] : ['about'],
+    }
+    const overlayRoute = (which: Overlay, tab: string) =>
+        tab === overlayTabs[which][0] ? `/${which}` : `/${which}/${tab}`
+    const requestedTab = overlay ? overlayTabOf(overlay, pathname) : undefined
+    const validTab = !overlay || !requestedTab || overlayTabs[overlay].includes(requestedTab)
+
+    // The tabs last shown by the overlays: the closing overlays keep showing
+    // their tabs while fading out, and the menu reopens the overlays with
+    // their last shown tabs.
+    const [shownTabs, setShownTabs] = useState<Record<Overlay, string>>(() => ({
+        settings: overlayTabs.settings[0],
+        about: overlayTabs.about[0],
+    }))
+    const routedTab = overlay && validTab ? requestedTab ?? overlayTabs[overlay][0] : undefined
+    if (overlay && routedTab && shownTabs[overlay] !== routedTab) {
+        setShownTabs({ ...shownTabs, [overlay]: routedTab })
+    }
+    const tabOf = (which: Overlay) => overlay === which && routedTab ? routedTab : shownTabs[which]
+
+    // Fall back to the first tab for unknown tabs, such as from outdated
+    // links.
+    useEffect(() => {
+        if (overlay && !validTab) {
+            navigate(`/${overlay}`, { replace: true })
+        }
+    }, [overlay, validTab, navigate])
+
+    // ix-tabs also emits its tab change events when we change the active tab,
+    // so navigate only for tab changes by the user, where the tab differs from
+    // the current route.
+    const selectTab = (which: Overlay, tab: string | undefined) => {
+        const route = currentRoute()
+        if (!tab || overlayOf(route) !== which
+            || tab === (overlayTabOf(which, route) ?? overlayTabs[which][0])) {
+            return
+        }
+        navigate(overlayRoute(which, tab))
+    }
 
     const menuRef = useRef<HTMLIxMenuElement>(null)
     // ix-menu emits its open events also when we toggle its overlays, so we
@@ -249,7 +305,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
             return
         }
         event.preventDefault()
-        navigate(overlay === which ? primary : `/${which}`)
+        navigate(overlayOf(currentRoute()) === which ? primary : overlayRoute(which, shownTabs[which]))
     }
 
     const at = (...patterns: string[]) => matchesAny(patterns, primary.pathname)
@@ -278,13 +334,13 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
             onClose={() => navigate(primary)}
         >
             <IxTabs
-                activeTabKey={settingsTab}
-                onTabChange={(event) => event.detail && setSettingsTab(event.detail as SettingsSection)}
+                activeTabKey={tabOf('settings')}
+                onTabChange={(event) => selectTab('settings', event.detail)}
             >
                 {settingsSections.map(({ key, tab }) =>
                     <IxTabItem key={key} tabKey={key} label={tab} />)}
             </IxTabs>
-            <SettingsView section={settingsTab} />
+            <SettingsView section={tabOf('settings') as SettingsSection} />
         </IxMenuSettings>
 
         <IxMenuAbout
@@ -294,13 +350,13 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
             onClose={() => navigate(primary)}
         >
             <IxTabs
-                activeTabKey={aboutTab}
-                onTabChange={(event) => event.detail && setAboutTab(event.detail)}
+                activeTabKey={tabOf('about')}
+                onTabChange={(event) => selectTab('about', event.detail)}
             >
                 <IxTabItem tabKey="about" label="About" />
                 {links.length > 0 && <IxTabItem tabKey="legal" label="Legal Information" />}
             </IxTabs>
-            <AboutView section={aboutTab === 'legal' && links.length > 0 ? 'legal' : 'about'} />
+            <AboutView section={tabOf('about') === 'legal' ? 'legal' : 'about'} />
         </IxMenuAbout>
     </IxMenu>
 }
