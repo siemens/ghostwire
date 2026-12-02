@@ -56,10 +56,10 @@ export const Settings = ({ section }: SettingsProps) => {
         appearance: <>
             <RadioField
                 label="Theme"
-                helperText="user preference follows the light or dark preference of your browser or operating system"
+                helperText="system follows the light or dark preference of your browser or operating system"
                 value={theme.toString()}
                 options={[
-                    { value: THEME_USERPREF.toString(), label: 'user preference' },
+                    { value: THEME_USERPREF.toString(), label: 'system' },
                     { value: THEME_LIGHT.toString(), label: 'light' },
                     { value: THEME_DARK.toString(), label: 'dark' },
                 ]}

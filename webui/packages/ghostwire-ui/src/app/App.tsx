@@ -35,6 +35,7 @@ import { iconQuestion } from '@siemens/ix-icons/icons'
 
 import { Discovery, useDiscovery } from '../components/discovery'
 import Refresher from '../components/refresher'
+import ThemeSwitcher from '../components/themeswitcher'
 
 import { ScreenshotIconUrl } from '../icons/Screenshot'
 import { WiringIconUrl } from '../icons/views/Wiring'
@@ -182,9 +183,10 @@ const MenuLink = ({ to, icon, label, tooltip, active }: MenuLinkProps) => {
 }
 
 /**
- * The application menu with the views, as well as the settings and about
- * overlays. The overlays and their tabs are bound to their routes, so the
- * browser history and links can open and close them, and switch their tabs.
+ * The application menu with the views, the theme switcher, as well as the
+ * settings and about overlays. The overlays and their tabs are bound to their
+ * routes, so the browser history and links can open and close them, and switch
+ * their tabs.
  *
  * On large screens, the expanded state of the menu is remembered.
  */
@@ -327,6 +329,8 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
         <MenuLink to="/n" icon={DetailsIconUrl} label="Details"
             tooltip="Network Namespace Details" active={at('/n', '/n/:slug')} />
         <MenuLink to="/help/gw" icon={iconQuestion} label="Help" active={at('/help/*')} />
+
+        <ThemeSwitcher />
 
         <IxMenuSettings
             slot="ix-menu-settings"

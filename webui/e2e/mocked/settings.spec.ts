@@ -1,4 +1,4 @@
-import { discover, gotoAndDiscover, settingsOverlay } from '../fixtures'
+import { discover, gotoAndDiscover, menuItem, settingsOverlay } from '../fixtures'
 import { expect, hiddenNetnsIds, netnsCard, test } from './discovery'
 
 test.describe('settings', () => {
@@ -31,6 +31,38 @@ test.describe('settings', () => {
         await dark.click()
         await expect(dark).toBeChecked()
         await expect(body).not.toHaveCSS('background-color', lightBackground)
+        await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
+    })
+
+    test('switches the theme from the application menu, in sync with the settings', async ({ page }) => {
+        await page.emulateMedia({ colorScheme: 'light' })
+        await page.goto('/settings')
+        const html = page.locator('html')
+        const switcher = menuItem(page, 'Theme')
+        const radio = (name: string) => settingsOverlay(page)
+            .getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name })
+        await expect(switcher).toHaveAccessibleName('Theme: System')
+
+        await switcher.click()
+        await expect(switcher).toHaveAccessibleName('Theme: Light')
+        await expect(radio('light')).toBeChecked()
+        await switcher.click()
+        await expect(switcher).toHaveAccessibleName('Theme: Dark')
+        await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
+        await expect(radio('dark')).toBeChecked()
+        // switching the theme keeps the settings open.
+        await expect(page).toHaveURL(/\/settings$/)
+        await expect(settingsOverlay(page)).toBeVisible()
+
+        await page.reload()
+        await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
+        await expect(switcher).toHaveAccessibleName('Theme: Dark')
+
+        await switcher.click()
+        await expect(switcher).toHaveAccessibleName('Theme: System')
+        await expect(radio('system')).toBeChecked()
+        await expect(html).toHaveAttribute('data-ix-color-schema', 'light')
+        await page.emulateMedia({ colorScheme: 'dark' })
         await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
     })
 

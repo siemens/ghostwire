@@ -46,6 +46,7 @@ const ixIcons = [
     'hourglass-start',
     'info',
     'label',
+    'light-dark',
     'list',
     'open-external',
     'question-filled',
