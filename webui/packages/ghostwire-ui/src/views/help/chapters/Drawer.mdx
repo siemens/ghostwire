@@ -8,7 +8,7 @@ import NetnsViewIcon from '../../../icons/views/Details'
 import SettingsIcon from '@mui/icons-material/Settings'
 import HelpIcon from '@mui/icons-material/Help'
 import Privileged from '../../../icons/containeestates/Privileged'
-import Capable from '../../../icons/containeestates/Capable'
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import CaseIcon from '../../../icons/Case'
 import RegexpIcon from '../../../icons/Regexp'
 import { FilterInput } from '../../../components/filterinput'
@@ -21,7 +21,7 @@ export const netns = [
   morbidNetns,
   {...morbidNetns, containers: [{...containerBox, ealdorman: {...containerBoxProcess, capbnd: JSBI.leftShift(JSBI.BigInt(1), JSBI.BigInt(21))}, state: ContainerState.Paused, name: 'Patient_Penguin_1'}]},
   {...morbidNetns, pods: [pod], containers: [podBox]},
-  {...morbidNetns, containers: [{...containerBox, name: 'Privileged_Pinhead_1', labels: {[GHOSTWIRE_LABEL_ROOT+'container.privileged']: 'True'}}]},
+  {...morbidNetns, containers: [{...containerBox, name: 'Privileged_Pinhead_1', labels: {[GHOSTWIRE_LABEL_ROOT+'container/privileged']: 'True'}}]},
 ];
 export const Navi = () => {
   const [filterPattern, setFilterPattern] = useAtom(filterPatternAtom)
@@ -170,7 +170,7 @@ security options necessary, instead of the heavy-handed "privileged" setting.
 ##### Capable Containers
 
 Non-privileged containers can be quite capable from the Linux capabilities they
-have been granted. <Brand/> shows an <Capable className="icon" /> icon next to
+have been granted. <Brand/> shows an <AutoFixHighIcon className="icon" /> icon next to
 the name of any container that posseses capabilities not from the [Docker
 default
 capabilities](https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities).

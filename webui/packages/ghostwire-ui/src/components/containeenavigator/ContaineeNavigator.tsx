@@ -13,7 +13,7 @@ import { type Containee, containeeDescription, containeeFullName, containeeState
 import { ContaineeIcon } from '../../utils/containeeicon'
 import { useContextualId } from '../idcontext'
 import PrivilegedIcon from '../../icons/containeestates/Privileged'
-import CapableIcon from '../../icons/containeestates/Capable'
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import AppProjectIcon from '../../icons/groups/AppProject'
 import ComposerProjectIcon from '../../icons/groups/ComposerProject'
 import K8sPodIcon from '../../icons/containees/K8sPod'
@@ -271,7 +271,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
             : isPod(containee) ? podNamespaceAndName(containee)[1] : containee.name
         const privileged = isPrivilegedContainer(containee)
             ? <PrivilegedIcon />
-            : isElevatedContainer(containee) ? <CapableIcon /> : ''
+            : isElevatedContainer(containee) ? <AutoFixHighIcon /> : ''
         const isCurrent = inDetails && current === containee.name
 
         return <ListItem key={`${netns.netnsid}${containee.name}`} disablePadding>

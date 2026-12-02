@@ -12,7 +12,7 @@ import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { TargetCapture } from '../targetcapture'
 import { PrivilegedIcon } from '../../icons/containeestates/Privileged'
 import { IEAppDebuggableStateIcon } from '../../icons/containeestates/IEAppDebuggableState'
-import CapableIcon from '../../icons/containeestates/Capable'
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 
 
 // Obviously, there is quite some styling going on here in order to render
@@ -231,7 +231,7 @@ export const ContaineeBadge = ({
 
     const kingOfBoxIcon = privileged
         ? <PrivilegedIcon className="kinginthebox" />
-        : elevated ? <CapableIcon className="kinginthebox" /> : ''
+        : elevated ? <AutoFixHighIcon className="kinginthebox" /> : ''
 
     const bugMeIcon = appdebuggable
         ? <IEAppDebuggableStateIcon className="iebugme" />
