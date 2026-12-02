@@ -1,14 +1,14 @@
-// (c) Siemens AG 2024
+// (c) Siemens AG 2024, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import { type ReactNode, useState } from 'react'
+import { type ReactNode } from 'react'
 
-import { Alert, IconButton, Snackbar, styled, Tooltip } from '@mui/material'
+import { styled } from '@mui/material'
 import ClearIcon from '../../icons/ix/Clear'
-import CopyIcon from '../../icons/ix/Copy'
 
 import { type NetworkInterface } from '../../models/gw'
+import { nifKind } from './nifinfotext'
 
 // nif details are a grid (table) of key-value pairs; even if some values are
 // arrays consisting of multiple values themselves, but we won't notice at this
@@ -45,15 +45,10 @@ export interface NifInfoProps {
 }
 
 /**
- * Renders (driver) information about a network interface as a property grid,
- * together with a button for copying this information to the clipboard.
+ * Renders (driver) information about a network interface as a property grid.
  */
 export const NifInfo = ({ nif, className }: NifInfoProps) => {
-    const [snackbarOpen, setSnackbarOpen] = useState(false)
-
-    const kind = nif.kind
-        ? `virtual ${nif.kind}`
-        : nif.isLoopback ? 'loopback' : '(virtualized) hardware'
+    const kind = nifKind(nif)
 
     // Render a single property with value row in the property grid.
     let row = 0
@@ -72,19 +67,6 @@ export const NifInfo = ({ nif, className }: NifInfoProps) => {
         ]
     }
 
-    const handleCopyToClipboard = () => {
-        let s = ''
-        s = add(s, 'interface name', nif.name)
-        nif.altnames?.forEach(altname => { s = add(s, 'alternate name', altname) })
-        s = add(s, 'type/kind', kind)
-        s = add(s, 'driver', nif.driverinfo.driver)
-        s = add(s, 'firmware version', (nif.driverinfo.fwversion || '') !== 'N/A' ? nif.driverinfo.fwversion : '')
-        s = add(s, 'ext ROM version', nif.driverinfo.eromversion)
-        s = add(s, 'bus', nif.driverinfo.businfo)
-        navigator.clipboard.writeText(s)
-        setSnackbarOpen(true)
-    }
-
     return (
         <div className={className}>
             <Details>
@@ -96,28 +78,8 @@ export const NifInfo = ({ nif, className }: NifInfoProps) => {
                 {prop('ext ROM version', nif.driverinfo.eromversion)}
                 {prop('bus', nif.driverinfo.businfo)}
             </Details>
-            <Tooltip title="copy information to clipboard">
-                <IconButton
-                    style={{ float: 'right' }}
-                    onClick={handleCopyToClipboard}
-                ><CopyIcon /></IconButton>
-            </Tooltip>
-            <Snackbar
-                open={snackbarOpen}
-                onClose={() => setSnackbarOpen(false)}
-                autoHideDuration={2000}
-            >
-                <Alert severity="info">copied to clipboard</Alert>
-            </Snackbar>
         </div>
     )
-}
-
-const add = (s: string, key: string, value: string | undefined) => {
-    if (!value) {
-        return s
-    }
-    return s + key + ': ' + value + '\n'
 }
 
 export default NifInfo

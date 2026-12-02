@@ -5,16 +5,8 @@
 
 import { type SvgIconProps } from '@mui/material'
 
-import HardwareNicIcon from '../../icons/nifs/HardwareNic'
-import HardwareNicPFIcon from '../../icons/nifs/HardwareNicPF'
-import HardwareNicVFIcon from '../../icons/nifs/HardwareNicVF'
-import { type NetworkInterface, SRIOVRole } from '../../models/gw/nif'
-
-const nifSRIOVIcons = {
-    [SRIOVRole.None]: HardwareNicIcon,
-    [SRIOVRole.PF]: HardwareNicPFIcon,
-    [SRIOVRole.VF]: HardwareNicVFIcon,
-}
+import { type NetworkInterface } from '../../models/gw/nif'
+import { nifHWIcon } from './nifhwicons'
 
 /**
  * Properties of the `NifHWIcon` component; additionally accepts all `SvgIcon`
@@ -31,8 +23,8 @@ export interface NifHWIconProps extends SvgIconProps {
  * an SR-IOV virtual function (VF).
  */
 export const NifHWIcon = ({ nif, ...props }: NifHWIconProps) => {
-    const HWIcon = nifSRIOVIcons[nif.sriovrole || SRIOVRole.None]
-    return <HWIcon {...props} />
+    const { Icon } = nifHWIcon(nif)
+    return <Icon {...props} />
 }
 
 export default NifHWIcon

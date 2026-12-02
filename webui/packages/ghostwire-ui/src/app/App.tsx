@@ -65,6 +65,7 @@ import { BrandIcon } from '../components/brandicon'
 
 import { BrandingProvider, useBranding, useBrandName } from '../components/branding'
 import { ScreenShooter, useScreenShooterModal } from '../components/screenshooter'
+import { NifInfoModalProvider } from '../components/nifinfomodal'
 import OpenHouse from '../views/openhouse/OpenHouse'
 import { FilterInput, type FilterPattern } from '../components/filterinput'
 import { createGhostwireTheme } from './themes'
@@ -673,7 +674,9 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
                     <ErrorBoundary FallbackComponent={AppErrorFallback}>
                         <Discovery />
                         <ScreenShooter basename={snapshotbasename}>
-                            <GhostwireApp />
+                            <NifInfoModalProvider>
+                                <GhostwireApp />
+                            </NifInfoModalProvider>
                         </ScreenShooter>
                     </ErrorBoundary>
                 </SnackbarProvider>

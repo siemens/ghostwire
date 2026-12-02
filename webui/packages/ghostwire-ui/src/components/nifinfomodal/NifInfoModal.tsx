@@ -1,87 +1,104 @@
-// (c) Siemens AG 2024
+// (c) Siemens AG 2024, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import React, { useState } from 'react'
-import { styled } from '@mui/material'
-import { type NetworkInterface } from '../../models/gw'
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton } from '@mui/material'
-import CloseIcon from '../../icons/ix/Close'
+import React, { useEffect, useRef, useState } from 'react'
 
-import { NifIcon } from '../nificon'
+import {
+    IxButton,
+    IxModal,
+    IxModalContent,
+    IxModalFooter,
+    IxModalHeader,
+} from '@siemens/ix-react'
+import { iconCopy, iconSingleCheck } from '@siemens/ix-icons/icons'
+
+import { type NetworkInterface } from '../../models/gw'
+import { nifIcon } from '../nificon/nificons'
 import { NifInfoModalContext } from './context'
 import { NifInfo } from './NifInfo'
+import { nifInfoText } from './nifinfotext'
 
-const NifDialogTitle = styled(DialogTitle)(({ theme }) => ({
-    '& .close': {
-        position: 'relative',
-        right: theme.spacing(-1),
-        top: theme.spacing(-0.5),
-    },
-    '& .nificon.MuiSvgIcon-root': {
-        position: 'relative',
-        top: theme.spacing(0.5),
-    },
-}))
-
-const CloseButton = styled(IconButton)(({ theme }) => ({
-    position: 'absolute',
-    right: theme.spacing(1),
-    top: theme.spacing(1),
-    color: theme.palette.grey[500],
-}))
-
-const Contents = styled(DialogContent)(({ theme }) => ({
-    marginLeft: theme.spacing(2),
-    marginRight: theme.spacing(2),
-    paddingLeft: 0,
-    paddingRight: 0,
-    fontFamily: theme.typography.fontFamily,
-    fontSize: theme.typography.body1.fontSize,
-}))
+// How long the copy button confirms a successful copy.
+const copiedDuration = 2000
 
 
 export interface NifInfoModalProviderProps {
     children: React.ReactNode
 }
 
+/**
+ * `NifInfoModalProvider` provides a Siemens iX modal showing (driver)
+ * information about a network interface. Descendants open the modal using the
+ * setter returned by `useNifInfoModal()` to set the network interface to show.
+ * The modal additionally offers to copy the information to the clipboard, where
+ * available.
+ */
 export const NifInfoModalProvider = ({ children }: NifInfoModalProviderProps) => {
+    const modalRef = useRef<HTMLIxModalElement>(null)
     const [nif, setNif] = useState<NetworkInterface>()
+    const [copied, setCopied] = useState(false)
 
-    const handleClose = () => {
+    // Setting a network interface shows the modal; closing or dismissing the
+    // modal then resets the network interface.
+    useEffect(() => {
+        if (nif) {
+            void modalRef.current?.showModal()
+        }
+    }, [nif])
+
+    useEffect(() => {
+        if (!copied) {
+            return
+        }
+        const timer = setTimeout(() => setCopied(false), copiedDuration)
+        return () => clearTimeout(timer)
+    }, [copied])
+
+    const handleCopy = () => {
+        if (nif) {
+            navigator.clipboard.writeText(nifInfoText(nif))
+                .then(() => setCopied(true))
+                .catch(() => setCopied(false))
+        }
+    }
+
+    const handleClosed = () => {
         setNif(undefined)
+        setCopied(false)
     }
 
     return (
         <NifInfoModalContext.Provider value={setNif}>
             {children}
-            {nif && <Dialog
-                scroll="paper"
-                open={!!nif}
-                onClose={handleClose}
+            <IxModal
+                ref={modalRef}
+                closeOnBackdropClick
+                onDialogClose={handleClosed}
+                onDialogDismiss={handleClosed}
             >
-                <NifDialogTitle>
-                    <NifIcon
-                        nif={nif}
-                        considerPhysical
-                        fontSize="medium"
-                        className="nificon"
-                    />&nbsp;Network Interface Information
-                    <CloseButton
-                        className="close"
-                        aria-label="close"
-                        onClick={handleClose}
-                        size="large">
-                        <CloseIcon />
-                    </CloseButton>
-                </NifDialogTitle>
-                <Contents dividers>
-                    <NifInfo nif={nif} />
-                </Contents>
-                <DialogActions>
-                    <Button autoFocus onClick={handleClose}>Close</Button>
-                </DialogActions>
-            </Dialog>}
+                {nif && <>
+                    <IxModalHeader icon={nifIcon(nif, true).url}>
+                        Network Interface Information
+                    </IxModalHeader>
+                    <IxModalContent>
+                        <NifInfo nif={nif} />
+                    </IxModalContent>
+                    <IxModalFooter>
+                        {/* the clipboard API is only available in secure contexts. */}
+                        {navigator.clipboard && <IxButton
+                            variant="secondary"
+                            icon={copied ? iconSingleCheck : iconCopy}
+                            onClick={handleCopy}
+                        >
+                            {copied ? 'Copied' : 'Copy'}
+                        </IxButton>}
+                        <IxButton auto-focus onClick={() => void modalRef.current?.closeModal('close')}>
+                            Close
+                        </IxButton>
+                    </IxModalFooter>
+                </>}
+            </IxModal>
         </NifInfoModalContext.Provider>
     )
 }
