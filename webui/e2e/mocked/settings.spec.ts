@@ -41,13 +41,13 @@ test.describe('settings', () => {
         const switcher = menuItem(page, 'Theme')
         const radio = (name: string) => settingsOverlay(page)
             .getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name })
-        await expect(switcher).toHaveAccessibleName('Theme: System')
+        await expect(switcher).toHaveAccessibleName('Toggle theme (currently system)')
 
         await switcher.click()
-        await expect(switcher).toHaveAccessibleName('Theme: Light')
+        await expect(switcher).toHaveAccessibleName('Toggle theme (currently light)')
         await expect(radio('light')).toBeChecked()
         await switcher.click()
-        await expect(switcher).toHaveAccessibleName('Theme: Dark')
+        await expect(switcher).toHaveAccessibleName('Toggle theme (currently dark)')
         await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
         await expect(radio('dark')).toBeChecked()
         // switching the theme keeps the settings open.
@@ -56,10 +56,10 @@ test.describe('settings', () => {
 
         await page.reload()
         await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
-        await expect(switcher).toHaveAccessibleName('Theme: Dark')
+        await expect(switcher).toHaveAccessibleName('Toggle theme (currently dark)')
 
         await switcher.click()
-        await expect(switcher).toHaveAccessibleName('Theme: System')
+        await expect(switcher).toHaveAccessibleName('Toggle theme (currently system)')
         await expect(radio('system')).toBeChecked()
         await expect(html).toHaveAttribute('data-ix-color-schema', 'light')
         await page.emulateMedia({ colorScheme: 'dark' })
