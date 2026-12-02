@@ -40,6 +40,7 @@ const filterRegexpKey = 'ghostwire.filter.regexp'
 const menuExpandedKey = 'ghostwire.menu.expanded'
 const navigatorExpandedKey = 'ghostwire.navigator.expanded'
 const navigatorCollapsedSectionsKey = 'ghostwire.navigator.collapsed'
+const helpTocExpandedKey = 'ghostwire.help.toc.expanded'
 
 
 /**
@@ -117,9 +118,11 @@ export const filterCaseSensitiveAtom = settingAtom(filterCaseSensitiveKey, false
 export const filterRegexpAtom = settingAtom(filterRegexpKey, false)
 
 // The remembered expanded states of the application menu (on large screens)
-// and of the containee navigator pane (on medium and large screens).
+// and of the containee navigator and help table of contents panes (on medium
+// and large screens).
 export const menuExpandedAtom = settingAtom(menuExpandedKey, false)
 export const navigatorExpandedAtom = settingAtom(navigatorExpandedKey, true)
+export const helpTocExpandedAtom = settingAtom(helpTocExpandedKey, true)
 
 // The kinds of containee sections the user collapsed in the containee
 // navigator.

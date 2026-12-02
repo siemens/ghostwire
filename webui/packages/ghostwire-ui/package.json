@@ -45,6 +45,7 @@
     "beautiful-react-hooks": "^5.0.3",
     "clsx": "^2.1.1",
     "color-rgba": "^3.1.1",
+    "github-slugger": "^2.0.0",
     "html-to-image": "^1.11.13",
     "ipaddr.js": "^2.5.0",
     "jotai": "^2.20.2",

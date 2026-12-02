@@ -1,0 +1,91 @@
+import WiringViewIcon from '../../../icons/views/Wiring'
+import OpenHouseIcon from '../../../icons/views/OpenHouse'
+import NetnsViewIcon from '../../../icons/views/Details'
+import ScreenshotIcon from '../../../icons/Screenshot'
+import QuestionIcon from '../../../icons/ix/Question'
+import SearchIcon from '../../../icons/ix/Search'
+import LightDarkIcon from '../../../icons/ix/LightDark'
+import CogwheelIcon from '../../../icons/ix/Cogwheel'
+import AboutIcon from '../../../icons/ix/About'
+import DoubleChevronLeftIcon from '../../../icons/ix/DoubleChevronLeft'
+import DoubleChevronRightIcon from '../../../icons/ix/DoubleChevronRight'
+import MoreMenuIcon from '../../../icons/ix/MoreMenu'
+import ReloadIcon from '../../../icons/ix/Reload'
+import RefreshIcon from '../../../icons/ix/Refresh'
+import NetnsIcon from '../../../icons/containees/Netns'
+import { MenuBurgerIcon } from '../examples'
+
+# Menu and App Header
+
+## Application Menu
+
+The application menu at the left side gives you quick access to the different
+views in <Brand/> into the discovered virtual communication inside container
+hosts:
+
+- &#32;<WiringViewIcon className="icon"/> **Wiring** shows <Brand/>'s trademark
+  [wiring view](/help/wiring), graphically depicting how the (virtual) IP stacks
+  are interconnected with each other.
+
+- &#32;<OpenHouseIcon className="icon"/> **Host Ports** shows the [host's open
+  and forwarding ports](/help/lochla). This view basically is a combined and
+  simplified view of the host's open/listening ports as well as port forwardings
+  from the host to containers (pods, et cetera).
+
+- &#32;<NetnsViewIcon className="icon"/> **Details** shows the [detailed
+  communication parameters](/help/details) of the (virtual) IP stacks, but
+  without any graphical wires.
+
+- &#32;<QuestionIcon className="icon"/> **Help** shows this help, with its
+  table of contents at the left side, listing the chapters as well as the
+  sections of the current chapter. Search the help using the &#32;<SearchIcon
+  className="icon"/> search field above the table of contents: it lists the
+  sections containing all the words searched for, and highlights them in the
+  chapter shown. Press "/" or Ctrl+f to move your text cursor directly into the
+  search field, Enter to move on to the first match, and Escape to clear the
+  search.
+
+The wiring and details views additionally show the [containee
+navigator](/help/navigator) to the left of the view.
+
+At the bottom of the menu:
+
+- &#32;<LightDarkIcon className="icon"/> **Toggle theme** cycles the
+  [theme](/help/settings) through system, light, and dark.
+
+- &#32;<CogwheelIcon className="icon"/> **Settings** allows [configuring general
+  aspects](/help/settings) of the views, such as the IP address families shown.
+
+- &#32;<AboutIcon className="icon"/> **About & legal information** shows the
+  [copyright and versioning information](/about) of the app and the discovery
+  service.
+
+Settings and About open on top of the current view; closing them returns to
+that view. As they have their own URLs, you can also bookmark them.
+
+On large screens, the &#32;<DoubleChevronRightIcon className="icon"/> button at
+the top of the menu expands the menu in order to show labels next to the icons,
+and &#32;<DoubleChevronLeftIcon className="icon"/> collapses it again; <Brand/>
+remembers your choice. On medium-sized screens, the menu shows only its icons
+and expands only temporarily on top of the current view. On small screens, such
+as phones, open the menu using the &#32;<MenuBurgerIcon className="icon"/> button
+in the application header.
+
+## Application Header
+
+Next to the <Brand/> name, the application header shows:
+
+- &#32;<NetnsIcon className="icon"/> the [number of IP stacks](/help/badge)
+  discovered,
+
+- &#32;<ScreenshotIcon className="icon"/> a button for downloading a PNG
+  screenshot of the wiring, details, and host ports views,
+
+- &#32;<ReloadIcon className="icon"/> a button for [refreshing](/help/refresh)
+  the discovery,
+
+- &#32;<RefreshIcon className="icon"/> a menu for choosing an [automatic
+  refresh interval](/help/refresh).
+
+On small screens, these items move into the &#32;<MoreMenuIcon
+className="icon"/> menu of the application header.

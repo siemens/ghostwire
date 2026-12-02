@@ -45,7 +45,7 @@ import { NetnsIconUrl } from '../icons/containees/Netns'
 import { ContainerIconUrl } from '../icons/containees/Container'
 
 import { About as AboutView } from '../views/about'
-import { Help as HelpView } from '../views/help'
+import { Help as HelpView, HelpPane, HelpStateProvider } from '../views/help'
 import {
     Settings as SettingsView, type SettingsSection, settingsSections,
     showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF,
@@ -57,8 +57,9 @@ import { NetnsWiring } from '../views/netnswiring'
 import { NetnsDetails as NetnsDetailsView } from '../views/netnsdetails'
 import { ContaineeNavigator, containeeNavigatorSections, countNavigatorContainees } from '../components/containeenavigator'
 import { useScrollToHash } from '../hooks/scrolltohash'
-import { ixBreakpoint, useIxBreakpoint } from '../hooks/ixbreakpoint'
-import { scrollIdIntoView } from '../utils'
+import { ixBreakpoint } from '../hooks/ixbreakpoint'
+import { usePaneExpanded } from '../hooks/paneexpanded'
+import { focusWhenVisible, scrollIdIntoView } from '../utils'
 import { emptyNonContainerNetns, type NetworkNamespace } from '../models/gw'
 import { BrandIcon } from '../components/brandicon'
 
@@ -92,6 +93,8 @@ const refresherIntervals = [
 // where the containee filter applies.
 const navigatorViews = ['/w', '/w/:slug', '/n', '/n/:slug']
 const overviews = ['/w', '/n']
+// The views showing the help table of contents.
+const helpViews = ['/help/*']
 
 const matchesAny = (patterns: string[], pathname: string) =>
     patterns.some(pattern => matchPath(pattern, pathname) !== null)
@@ -133,25 +136,6 @@ const usePrimaryLocation = () => {
         setPrimary(location)
     }
     return { location: overlay ? primary : location, overlay }
-}
-
-// Focuses the specified element as soon as it becomes visible, such as after
-// an iX pane finished expanding; gives up after about a second.
-const focusWhenVisible = (element: HTMLElement | null | undefined) => {
-    let frames = 60
-    const attempt = () => {
-        if (!element) {
-            return
-        }
-        if (element.checkVisibility()) {
-            element.focus()
-            return
-        }
-        if (--frames > 0) {
-            requestAnimationFrame(attempt)
-        }
-    }
-    attempt()
 }
 
 interface MenuLinkProps {
@@ -400,13 +384,11 @@ const PaneList = styled('div')(() => ({
  */
 const ContaineePane = ({ canFilter }: { canFilter: boolean }) => {
     const discovery = useDiscovery()
-    const small = useIxBreakpoint() === 'sm'
-    const [expanded, setExpanded] = useAtom(navigatorExpandedAtom)
-    const [smallExpanded, setSmallExpanded] = useState(false)
-    const paneExpanded = small ? smallExpanded : expanded
-    const setPaneExpanded = useCallback(
-        (newExpanded: boolean) => small ? setSmallExpanded(newExpanded) : setExpanded(newExpanded),
-        [small, setExpanded])
+    const {
+        expanded: paneExpanded,
+        setExpanded: setPaneExpanded,
+        small,
+    } = usePaneExpanded(navigatorExpandedAtom)
 
     const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
     const [filterPattern, setFilterPattern] = useAtom(filterPatternAtom)
@@ -475,7 +457,7 @@ const ContaineePane = ({ canFilter }: { canFilter: boolean }) => {
                         allnetns={discovery.networkNamespaces}
                         filterEmpty={!showEmptyNetns}
                         filter={canFilter ? filter : undefined}
-                        onNavigate={() => small && setSmallExpanded(false)}
+                        onNavigate={() => small && setPaneExpanded(false)}
                     />
                     {canFilter && filter.pattern && shown === 0 &&
                         <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1 }}>
@@ -507,31 +489,36 @@ const HeaderItems = styled('div')(() => ({
 
 /**
  * Lays out the primary views next to the containee navigator pane, which is
- * shown only in the wiring and details views.
+ * shown only in the wiring and details views, and next to the help pane with
+ * the table of contents in the help view.
  */
 const ContentLayout = () => {
     const { pathname } = useLocation()
     const discovery = useDiscovery()
     const showNavigator = matchesAny(navigatorViews, pathname)
-    return <IxPaneLayout style={{ height: '100%' }}>
-        {showNavigator && <ContaineePane canFilter={matchesAny(overviews, pathname)} />}
-        <ContentArea slot="content">
-            {/* a crashing view must not take down the app shell; retry
-                automatically after navigating or new discovery data. */}
-            <ErrorBoundary
-                resetKeys={[pathname, discovery]}
-                fallbackRender={({ error, resetErrorBoundary }) =>
-                    <ErrorNotice
-                        sx={{ m: 1 }}
-                        title="This view couldn't be shown"
-                        error={error}
-                        onRetry={resetErrorBoundary}
-                    />}
-            >
-                <Outlet />
-            </ErrorBoundary>
-        </ContentArea>
-    </IxPaneLayout>
+    const showHelpToc = matchesAny(helpViews, pathname)
+    return <HelpStateProvider>
+        <IxPaneLayout style={{ height: '100%' }}>
+            {showNavigator && <ContaineePane canFilter={matchesAny(overviews, pathname)} />}
+            {showHelpToc && <HelpPane />}
+            <ContentArea slot="content">
+                {/* a crashing view must not take down the app shell; retry
+                    automatically after navigating or new discovery data. */}
+                <ErrorBoundary
+                    resetKeys={[pathname, discovery]}
+                    fallbackRender={({ error, resetErrorBoundary }) =>
+                        <ErrorNotice
+                            sx={{ m: 1 }}
+                            title="This view couldn't be shown"
+                            error={error}
+                            onRetry={resetErrorBoundary}
+                        />}
+                >
+                    <Outlet />
+                </ErrorBoundary>
+            </ContentArea>
+        </IxPaneLayout>
+    </HelpStateProvider>
 }
 
 /**

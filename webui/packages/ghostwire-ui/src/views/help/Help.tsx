@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { type ReactNode, useMemo } from 'react'
+import React, { type ReactNode } from 'react'
 
 import { Provider, type WritableAtom } from 'jotai'
 
@@ -11,55 +11,15 @@ import { Box, Card } from '@mui/material'
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
 import { useBrandName } from '../../components/branding'
-import { HelpViewer, type HelpViewerChapter } from '../../components/helpviewer'
+import { HelpViewer } from '../../components/helpviewer'
 import { GwMarkdown } from '../../components/gwmarkdown'
 import { type MuiMarkdownProps } from '../../components/muimarkdown'
 
 import { containeesCutoffAtom, filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, navigatorCollapsedSectionsAtom, nifsCutoffAtom, persistSettingsAtom, portsCutoffAtom, routesCutoffAtom, showEmptyNetnsAtom, showIpv4Atom, showIpv6Atom, showLoopbackAtom, showMACAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../settings'
 import { useHydrateAtoms } from 'jotai/utils'
+import { helpBaseroute, useHelpChapters } from './chapters'
+import { useHelpState } from './helpstate'
 
-
-/**
- * Convenience wrapper for lazily importing a help chapter MDX module.
- * 
- * As `React.lazy()` caches a failed import forever, there's a separate lazy
- * component for each `attempt` as passed in by `MuiMarkdown`, so that retrying
- * after an error boundary reset actually attempts to import again.
- *
- * @param load function importing a chapter .mdx file from the chapters/
- * subdirectory. It must import using a literal path, as bundlers don't resolve
- * dynamic imports with variable paths in libraries installed as packages.
- */
-const ch = (load: () => Promise<{ default: React.ComponentType<Record<string, unknown>> }>) => {
-    const attempts = new Map<number, React.ComponentType<Record<string, unknown>>>()
-    const lazyChapter = (attempt: number) => {
-        if (!attempts.has(attempt)) {
-            attempts.set(attempt, React.lazy(load))
-        }
-        return attempts.get(attempt)!
-    }
-    return ({ attempt = 0, ...props }: Record<string, unknown>) => {
-        const Chapter = lazyChapter(attempt as number)
-        return <Chapter {...props} />
-    }
-}
-
-const brandChapter = ch(() => import('./chapters/Ghostwire.mdx'))
-
-// All chapters except for the first one, which gets titled with the brand name.
-const otherChapters: HelpViewerChapter[] = [
-    { title: 'Discovery/Refresh', chapter: ch(() => import('./chapters/Refresh.mdx')), slug: 'refresh' },
-    { title: 'IP Stacks Galore!', chapter: ch(() => import('./chapters/Badge.mdx')), slug: 'badge' },
-    { title: 'Technical Features', chapter: ch(() => import('./chapters/Technical.mdx')), slug: 'tech' },
-    { title: 'Menu & Navigator', chapter: ch(() => import('./chapters/Navigation.mdx')), slug: 'navigation' },
-    { title: 'Wiring View', chapter: ch(() => import('./chapters/Wiring.mdx')), slug: 'wiring' },
-    { title: 'Open & Forwarding Host Ports', chapter: ch(() => import('./chapters/Lochla.mdx')), slug: 'lochla' },
-    { title: 'Details View', chapter: ch(() => import('./chapters/Details.mdx')), slug: 'details' },
-    { title: 'Network Interfaces', chapter: ch(() => import('./chapters/Nifs.mdx')), slug: 'nifs' },
-    { title: 'Containees', chapter: ch(() => import('./chapters/Containees.mdx')), slug: 'containees' },
-    { title: 'Live Capture', chapter: ch(() => import('./chapters/Capture.mdx')), slug: 'capture' },
-    { title: 'Settings', chapter: ch(() => import('./chapters/Settings.mdx')), slug: 'settings' },
-]
 
 const markdowner = (props: MuiMarkdownProps) => (<GwMarkdown {...props} />)
 
@@ -115,7 +75,10 @@ const HydrateAtoms = ({ initialValues, children }: HydrateAtomsProps) => {
 const shortcodes = { Brand, BrandIcon, Example, FakeAppBar }
 
 /**
- * Render the detailed help (chapters).
+ * Render the detailed help (chapters). The table of contents and the search
+ * are shown by the `HelpPane`, which gets the sections of the chapter shown
+ * through an outer `HelpStateProvider`, which in turn passes the search query
+ * for highlighting the matches in the chapter shown.
  *
  * Note: the help viewer already handles overflow/scrolling itself (it has to).
  * It also does proper themed margins.
@@ -125,11 +88,8 @@ const shortcodes = { Brand, BrandIcon, Example, FakeAppBar }
  * settings.
  */
 export const Help = () => {
-    const brand = useBrandName()
-    const chapters = useMemo<HelpViewerChapter[]>(() => [
-        { title: brand, chapter: brandChapter, slug: 'gw' },
-        ...otherChapters,
-    ], [brand])
+    const chapters = useHelpChapters()
+    const helpState = useHelpState()
 
     return <Provider>
         <HydrateAtoms initialValues={[
@@ -152,9 +112,11 @@ export const Help = () => {
         ]}>
             <HelpViewer
                 chapters={chapters}
-                baseroute="/help"
+                baseroute={helpBaseroute}
                 markdowner={markdowner}
                 shortcodes={shortcodes as { [key: string]: React.ComponentType<unknown> }}
+                onSections={helpState?.setSections}
+                highlight={helpState?.search}
                 style={{ overflow: 'visible' }}
             />
         </HydrateAtoms>

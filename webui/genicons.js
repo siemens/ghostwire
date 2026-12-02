@@ -61,6 +61,7 @@ const ixIcons = [
     'reload',
     'route',
     'runtime-settings',
+    'search',
     'success',
     'success-filled',
 ]

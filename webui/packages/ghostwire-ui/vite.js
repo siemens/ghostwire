@@ -92,6 +92,25 @@ const singletons = [
 ]
 
 /**
+ * Returns the MDX plugin compiling the help and about contents, but not the
+ * MDX sources imported verbatim using Vite's "?raw" suffix, such as for
+ * searching the help; @mdx-js/rollup otherwise ignores the query.
+ *
+ * @returns {import('vite').Plugin}
+ */
+const mdxPlugin = () => {
+    const plugin = mdx(mdxConfiguration)
+    const transform = plugin.transform
+    return {
+        enforce: 'pre',
+        ...plugin,
+        transform(value, id) {
+            return /\?(?:.*&)?raw(?:&|$)/.test(id) ? undefined : transform.call(this, value, id)
+        },
+    }
+}
+
+/**
  * Returns the Vite plugins required for building apps using the Ghostwire UI
  * library: compiling the MDX help and about contents, SVG React components,
  * and deduplicating singleton dependencies. Apps additionally need to use
@@ -100,10 +119,7 @@ const singletons = [
  * @returns {import('vite').PluginOption[]}
  */
 export const ghostwireUI = () => [
-    {
-        enforce: 'pre',
-        ...mdx(mdxConfiguration),
-    },
+    mdxPlugin(),
     svgr({
         svgrOptions: {
             icon: true,

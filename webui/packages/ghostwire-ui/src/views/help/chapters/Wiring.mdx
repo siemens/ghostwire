@@ -39,9 +39,9 @@ stack. For example:
 
 The wiring view honors the filter of the containee navigator: only the IP stacks
 with matching containees or composer projects are shown. See the [containee
-navigator help](/help/navigation) for the exact matching rules.
+navigator help](/help/navigator) for the exact matching rules.
 
-##### Zoom Into IP Stack Details
+## Zoom Into IP Stack Details
 
 **Click on a container or process** <ContaineeBadge containee={containerBox}
 endIcon={<FullScreenIcon/>}/> in order to navigate to a detail view showing
@@ -49,14 +49,14 @@ detailed communication information about the IP stack used by that container or
 process. This zoom-in functionality is also indicated by the
 &#32;<FullScreenIcon className="icon"/> icon inside the badge.
 
-##### IP Addresses
+## IP Addresses
 
 **Hover your mouse over a network interface** <NifBadge nif={veth2Nif}/> to see
 a tool tip showing a short description as well as the IP addresses assigned to
 this network interface. Additionally, all related network interfaces and their
 connecting "wires" will light up.
 
-##### Navigate to Connected Network Interfaces
+## Navigate to Connected Network Interfaces
 
 **Click on a network interface** <NifBadge nif={veth2Nif} button /> to pop up a
 navigation menu with a list of related (connected) network interfaces. For
@@ -64,7 +64,7 @@ instance, for a "VETH" type network interface there is exactly one related peer
 network interface. Hardware network interfaces (which might rather be virtual)
 might have multiple related "MACVLAN" type network interfaces.
 
-##### Highlight a Virtual Wire
+## Highlight a Virtual Wire
 
 Hover over a virtual wire for it to become highlighted and all other virtual
 wires getting dimmed. Click or tap on a wire to select it: this wire now will

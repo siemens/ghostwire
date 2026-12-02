@@ -29,12 +29,14 @@ const muiComponents: MDXComponents = {
     // descendant of <p>" by using a <div> instead of Typography's default <p>.
     p: (props: object) => (<Typography {...props} component="div" />),
 
-    h1: (props: object) => (<Typography {...props} variant="h4" />),
-    h2: (props: object) => (<Typography {...props} variant="h5" />),
-    h3: (props: object) => (<Typography {...props} variant="h6" />),
-    h4: (props: object) => (<Typography {...props} variant="subtitle1" />),
-    h5: (props: object) => (<Typography {...props} variant="subtitle2" />),
-    h6: (props: object) => (<Typography {...props} variant="subtitle2" />),
+    // Keep the semantic heading levels, while styling them with the typography
+    // variants better suited to the (smaller) spaces of views.
+    h1: (props: object) => (<Typography {...props} variant="h4" component="h1" />),
+    h2: (props: object) => (<Typography {...props} variant="h5" component="h2" />),
+    h3: (props: object) => (<Typography {...props} variant="h6" component="h3" />),
+    h4: (props: object) => (<Typography {...props} variant="subtitle1" component="h4" />),
+    h5: (props: object) => (<Typography {...props} variant="subtitle2" component="h5" />),
+    h6: (props: object) => (<Typography {...props} variant="subtitle2" component="h6" />),
 
     // And once more: get us rid of that pesky "validateDOMNesting(...): <p>
     // cannot appear as a descendant of <p>" by using a <div> instead of

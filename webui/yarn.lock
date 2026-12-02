@@ -3608,6 +3608,7 @@ __metadata:
     beautiful-react-hooks: "npm:^5.0.3"
     clsx: "npm:^2.1.1"
     color-rgba: "npm:^3.1.1"
+    github-slugger: "npm:^2.0.0"
     html-to-image: "npm:^1.11.13"
     ipaddr.js: "npm:^2.5.0"
     jotai: "npm:^2.20.2"
