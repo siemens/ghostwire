@@ -1,4 +1,6 @@
-import { expectChapterRendered, gotoAndDiscover, main, menuItem } from '../fixtures'
+import type { Page } from '@playwright/test'
+
+import { expectChapterRendered, gotoAndDiscover, ixModal, main, menuItem, tocChapter } from '../fixtures'
 import { discovery, expect, netnsCard, netnsIdOf, test } from './discovery'
 
 // Production builds of React only report minified error messages.
@@ -63,15 +65,18 @@ test.describe('error handling', () => {
 
         const chapterChunk = /\/assets\/Refresh-[^/]+\.js$/
 
+        const loadErrorModal = (page: Page) => ixModal(page, "Content couldn't be loaded")
+
         test('offers to retry', async ({ page }) => {
             let failing = true
             await page.route(chapterChunk, route => failing ? route.abort() : route.fallback())
 
             await page.goto('/help/refresh')
-            const dialog = page.getByRole('dialog')
-            await expect(dialog).toContainText("Content couldn't be loaded")
-            await dialog.getByRole('button', { name: 'Close' }).click()
-            await expect(dialog).toBeHidden()
+            const modal = loadErrorModal(page)
+            await expect(modal.getByRole('dialog')).toBeVisible()
+            await expect(modal.getByRole('button', { name: 'Reload page' })).toBeFocused()
+            await modal.getByRole('button', { name: 'Close modal' }).click()
+            await expect(modal.getByRole('dialog')).toBeHidden()
             await expect(main(page)).toContainText("This content couldn't be loaded")
 
             failing = false
@@ -80,17 +85,30 @@ test.describe('error handling', () => {
             await expect(main(page)).not.toContainText("couldn't be loaded")
         })
 
+        test('retries from the modal, leaving the page usable', async ({ page }) => {
+            await page.route(chapterChunk, route => route.abort(), { times: 1 })
+
+            await page.goto('/help/refresh')
+            const modal = loadErrorModal(page)
+            await expect(modal.getByRole('dialog')).toBeVisible()
+            await modal.getByRole('button', { name: 'Retry' }).click()
+            await expectChapterRendered(page)
+            await expect(modal).toHaveCount(0)
+            await tocChapter(page, 'Settings').click()
+            await expect(page).toHaveURL(/\/help\/settings$/)
+        })
+
         test('offers to reload the page', async ({ page }) => {
             await page.route(chapterChunk, route => route.abort(), { times: 1 })
 
             await page.goto('/help/refresh')
-            const dialog = page.getByRole('dialog')
-            await expect(dialog).toBeVisible()
+            const modal = loadErrorModal(page)
+            await expect(modal.getByRole('dialog')).toBeVisible()
             const reloaded = page.waitForEvent('load')
-            await dialog.getByRole('button', { name: 'Reload page' }).click()
+            await modal.getByRole('button', { name: 'Reload page' }).click()
             await reloaded
             await expectChapterRendered(page)
-            await expect(dialog).toBeHidden()
+            await expect(modal).toHaveCount(0)
         })
 
     })
