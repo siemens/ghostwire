@@ -48,49 +48,40 @@ const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
     },
 })) as unknown as typeof ListItemButton
 
-const StatefulAvatar = styled(Avatar)(({ theme }) => ({
-    width: theme.spacing(4),
-    height: theme.spacing(4),
-
-    backgroundColor: theme.palette.containee.bindmount,
-
-    '&.MuiAvatar-colorDefault': {
-        color: theme.palette.mode === 'light' ? theme.palette.background.default : theme.palette.text.primary,
-    },
-
-    [`&.${containerStateString(ContainerState.Running)}`]: {
-        color: theme.palette.containee.running,
+const StatefulAvatar = styled(Avatar)(({ theme }) => {
+    // Only the ring signals the state of a container or process, while the
+    // icon keeps the normal text color.
+    const stateful = (color: string) => ({
+        color: theme.palette.text.primary,
         backgroundColor: "inherit",
-        borderColor: theme.palette.containee.running,
+        borderColor: color,
         borderWidth: 2,
         borderStyle: "solid",
-    },
-    [`&.${containerStateString(ContainerState.Restarted)}`]: {
-        color: theme.palette.containee.running,
-        backgroundColor: "inherit",
-        borderColor: theme.palette.containee.running,
-        borderWidth: 2,
-        borderStyle: "solid",
-    },
-    [`&.${containerStateString(ContainerState.Paused)}`]: {
-        color: theme.palette.containee.paused,
-        backgroundColor: "inherit",
-        borderColor: theme.palette.containee.paused,
-        borderWidth: 2,
-        borderStyle: "solid",
-    },
-    [`&.${containerStateString(ContainerState.Exited)}`]: {
-        color: theme.palette.containee.exited,
-        backgroundColor: "inherit",
-        borderColor: theme.palette.containee.exited,
-        borderWidth: 2,
-        borderStyle: "solid",
-    },
+    })
 
-    '&.pod': {
-        backgroundColor: theme.palette.containee.pod,
-    },
-}))
+    return {
+        width: theme.spacing(4),
+        height: theme.spacing(4),
+
+        backgroundColor: theme.palette.containee.bindmount,
+
+        // filled avatars of bind mounts and pods need icon colors contrasting
+        // with their fill colors, which can be light or dark, depending on theme.
+        '&.MuiAvatar-colorDefault': {
+            color: theme.palette.getContrastText(theme.palette.containee.bindmount),
+        },
+
+        [`&.${containerStateString(ContainerState.Running)}`]: stateful(theme.palette.containee.running),
+        [`&.${containerStateString(ContainerState.Restarted)}`]: stateful(theme.palette.containee.running),
+        [`&.${containerStateString(ContainerState.Paused)}`]: stateful(theme.palette.containee.paused),
+        [`&.${containerStateString(ContainerState.Exited)}`]: stateful(theme.palette.containee.exited),
+
+        '&.pod': {
+            backgroundColor: theme.palette.containee.pod,
+            color: theme.palette.getContrastText(theme.palette.containee.pod),
+        },
+    }
+})
 
 const GroupHeader = styled(ListSubheader)(({ theme }) => ({
     display: 'flex',
