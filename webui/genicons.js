@@ -36,7 +36,6 @@ const ixIcons = [
     'chevron-right',
     'chevron-up',
     'clear',
-    'clock',
     'close',
     'cogwheel',
     'command-line',
@@ -61,6 +60,7 @@ const ixIcons = [
     'refresh-cancelled',
     'reload',
     'route',
+    'runtime-settings',
     'success',
     'success-filled',
 ]
