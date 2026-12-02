@@ -10,9 +10,15 @@ import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
 import '@fontsource/roboto-mono/400.css'
 
+// Same iX foundation and themes as the app, for the iX components.
+import '@siemens/ix/css/foundation.css'
+import '@siemens/ix/css/theme/community-light.css'
+import '@siemens/ix/css/theme/community-dark.css'
+
 import { MemoryRouter } from "react-router-dom"
 import { createGhostwireTheme } from '../src/app/themes'
-import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
+import { IX_DEFAULT_THEME, readIxTokens } from '../src/styles/themes'
+import { type PaletteMode, StyledEngineProvider, type Theme, ThemeProvider } from '@mui/material/styles'
 import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
 import { Markdown } from '@storybook/addon-docs/blocks'
@@ -24,9 +30,21 @@ import { IdContext } from '../src/components/idcontext'
 // https://github.com/storybookjs/storybook/blob/514890e4cdd4e344c43f3dd03e03e9aaa626b7d9/code/core/src/theming/create.ts#L7
 import { ensure, themes, ThemeProvider as SbThemeProvider } from 'storybook/theming'
 
-// Same themes as the app.
-const lightTheme = createGhostwireTheme('light')
-const darkTheme = createGhostwireTheme('dark')
+// Same themes as the app. As these themes derive from the iX design tokens,
+// create them only when needed, and only cache them after the iX themes'
+// CSS has been loaded, as otherwise the themes would lack the iX tokens.
+const muiThemes = new Map<PaletteMode, Theme>()
+
+const ghostwireTheme = (mode: PaletteMode) => {
+    let theme = muiThemes.get(mode)
+    if (!theme) {
+        theme = createGhostwireTheme(mode)
+        if (readIxTokens(IX_DEFAULT_THEME, mode)) {
+            muiThemes.set(mode, theme)
+        }
+    }
+    return theme
+}
 
 export const parameters: Parameters = {
     options: {
@@ -51,7 +69,14 @@ const preview: Preview = {
             //
             // However, the backgrounds.value is undocumented :(
             const isDark = (context.globals.backgrounds?.value || themes.normal.base) === 'dark'
-            const theme = isDark ? darkTheme : lightTheme
+            const mode = isDark ? 'dark' : 'light'
+            const theme = ghostwireTheme(mode)
+
+            // the iX components and the iX foundation use the iX theme and
+            // color schema of the document, as in the app.
+            const root = document.documentElement
+            root.dataset.ixTheme = IX_DEFAULT_THEME
+            root.dataset.ixColorSchema = mode
 
             // support Story-individual MemoryRouter properties...
             const routerProps = context.parameters.routerProps || 
