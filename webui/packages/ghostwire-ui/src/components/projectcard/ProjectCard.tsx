@@ -45,9 +45,11 @@ const ProjCard = styled(Card)(({ theme }) => ({
 
     '& .MuiAvatar-root': {
         backgroundColor: theme.palette.project.avatar,
+        color: theme.palette.project.avataricon,
     },
     '&.flavor-ie-app .MuiAvatar-root': {
         backgroundColor: theme.palette.project.ieappavatar,
+        color: theme.palette.project.ieappavataricon,
     },
     '&.flavor-ie-app .MuiAvatar-root.ieapp-icon': {
         borderColor: theme.palette.divider,

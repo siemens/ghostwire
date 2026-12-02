@@ -107,9 +107,13 @@ export const ixThemeOptions = ({ colors, shadows, fonts, sizes }: IxTokens): The
                 lowerlayerdown: alpha(color('color-text-warning'), 0.4),
                 dormant: alpha(color('color-text-caution'), 0.4),
             },
+            // iX pairs its subtle backgrounds with the corresponding text
+            // colors.
             project: {
                 avatar: color('color-background-information-subtle'),
+                avataricon: color('color-text-information'),
                 ieappavatar: color('color-background-accent-secondary-hover'),
+                ieappavataricon: color('color-text-accent'),
             },
             routing: {
                 selected: {

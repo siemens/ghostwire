@@ -49,7 +49,9 @@ declare module '@mui/material/styles' {
         },
         project: {
             avatar: string,
+            avataricon: string, // icon color on the project avatar
             ieappavatar: string, // Industrial Edge app project avatar
+            ieappavataricon: string, // icon color on the IE app project avatar
         },
         routing: {
             selected: PaletteColor,
@@ -112,7 +114,9 @@ declare module '@mui/material/styles' {
         },
         project?: {
             avatar?: string,
+            avataricon?: string,
             ieappavatar?: string,
+            ieappavataricon?: string,
         },
         routing?: {
             selected?: SimplePaletteColorOptions,

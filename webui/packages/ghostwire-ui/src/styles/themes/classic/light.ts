@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { indigo, purple, blue, red, green, amber, yellow, orange, grey, pink, lightGreen } from '@mui/material/colors'
-import { lighten, type ThemeOptions } from '@mui/material/styles'
+import { darken, lighten, type ThemeOptions } from '@mui/material/styles'
 
 import { rgba } from '../../../utils/rgba'
 
@@ -75,7 +75,9 @@ export const classicLightThemeOptions: ThemeOptions = {
         },
         project: {
             avatar: lighten('#1993ef', 0.6),
+            avataricon: darken('#1993ef', 0.4),
             ieappavatar: lighten('#009999', 0.6),
+            ieappavataricon: darken('#009999', 0.4),
         },
         routing: {
             selected: {
