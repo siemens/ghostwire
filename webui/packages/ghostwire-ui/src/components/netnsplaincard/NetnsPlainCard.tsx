@@ -29,6 +29,8 @@ const NetnsPaper = styled(Paper)(({ theme }) => ({
     // All information on a paper (card) for a network namespace gets the
     // usual inner padding between information and the paper edges.
     padding: theme.spacing(2),
+    // when scrolled into view, keep some distance to the top edge.
+    scrollMarginTop: theme.spacing(1),
 }))
 
 // Style the containees which are listed in form of badges along the top
@@ -393,8 +395,8 @@ export const NetnsPlainCard = ({ netns, onNavigation, onNetnsZoom, onContaineeZo
     }
 
     return (
-        <NetnsPaper className={className}>
-            <Box id={netnsid} sx={{ position: 'relative' }}>
+        <NetnsPaper id={netnsid} className={className}>
+            <Box sx={{ position: 'relative' }}>
                 <CardButtonBox>
                     <Box sx={{ display: (enableMonolith || forceMonolith) ? 'inline-block' : 'none' }}>
                         <Fade in={selectNifs} timeout={500}>

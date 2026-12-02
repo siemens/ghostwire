@@ -29,6 +29,8 @@ const NetnsPaper = styled(Paper)(({ theme }) => ({
     // All information on a paper (card) for a network namespace gets the
     // usual inner padding between information and the paper edges.
     padding: theme.spacing(2),
+    // when scrolled into view, keep some distance to the top edge.
+    scrollMarginTop: theme.spacing(1),
 }))
 
 // Style the "containees" )such as containers and stand-alone processes)
@@ -274,9 +276,7 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
     }
 
     return (
-        <NetnsPaper className={className}>
-            {/* place the ID as an "anchor" at the *top* of the Paper component. */}
-            <span id={netnsid} />
+        <NetnsPaper id={netnsid} className={className}>
 
             {/* if needed, show a maximize (zoom in) button or a minimize (zoom out) button */}
             {canMaximize && (match?.params as { [key: string]: string })['base'] &&
