@@ -1,25 +1,45 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import { useAtom } from 'jotai'
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Select, type SelectChangeEvent, styled, useTheme } from '@mui/material'
+import { styled, useTheme } from '@mui/material'
+import {
+    IxButton,
+    IxIcon,
+    IxModal,
+    IxModalContent,
+    IxModalFooter,
+    IxModalHeader,
+    IxSelect,
+    IxSelectItem,
+} from '@siemens/ix-react'
 import { snapshotDensityAtom } from '../../views/settings'
-import DensityIcon from '../../icons/Density'
+import { ScreenshotIconUrl } from '../../icons/Screenshot'
+import { DensityIconUrl } from '../../icons/Density'
 import { toPng } from 'html-to-image'
 import { useSnackbar } from 'notistack'
 import { ScreenShooterModalContext } from './context'
 
 
-const Density = styled(DensityIcon)(({ theme }) => ({
-    marginRight: theme.spacing(1),
+// Places the density icon in front of the density select's input box.
+const DensityField = styled('div')(({ theme }) => ({
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: theme.spacing(1),
+    '& > ix-icon': {
+        flexShrink: 0,
+        marginBottom: 4, // vertically centers the icon on the 32px input box.
+    },
 }))
 
-const Contents = styled(DialogContent)(({ theme }) => ({
-    paddingTop: `${theme.spacing(1)} !important`, // override overtight padding to preceding title.
-}))
+const densities = [
+    { value: 1, label: 'single density' },
+    { value: 2, label: 'double density' },
+    { value: 4, label: '4× density' },
+]
 
 
 // Generates an at least slightly useful unique filename, given a base filename.
@@ -56,17 +76,31 @@ export interface ScreenShooterProps {
 export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShooterProps) => {
     const theme = useTheme()
 
+    const modalRef = useRef<HTMLIxModalElement>(null)
     const [htmlElement, setHtmlElement] = useState<HTMLElement|null>(null)
     const [density, setDensity] = useAtom(snapshotDensityAtom)
-    const safeDensity = [1, 2, 4].find(setting => Math.max(Math.floor(density), 1) <= setting) ?? 4
+    const safeDensity = densities.find(({ value }) => Math.max(Math.floor(density), 1) <= value)?.value ?? 4
 
     const { enqueueSnackbar } = useSnackbar() || {}
 
-    const handleChange = (event: SelectChangeEvent<number>) => {
-        setDensity(event.target.value as number)
+    // Setting an HTML element to capture shows the modal; closing or dismissing
+    // the modal then resets the element to capture.
+    useEffect(() => {
+        if (htmlElement) {
+            void modalRef.current?.showModal()
+        }
+    }, [htmlElement])
+
+    // As iX select values are strings, convert from and to density numbers.
+    const handleChange = (selected: string | string[]) => {
+        const newDensity = Number(selected)
+        if (typeof selected === 'string' && densities.some(({ value }) => value === newDensity)) {
+            setDensity(newDensity)
+        }
     }
 
     const handleDownload = () => {
+        void modalRef.current?.closeModal('download')
         if (!htmlElement) {
             return
         }
@@ -74,7 +108,7 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
             htmlElement,
             {
                 backgroundColor: theme.palette.background.default,
-                pixelRatio: density,
+                pixelRatio: safeDensity,
             }
         ).then(dataurl => {
             const link = document.createElement('a')
@@ -93,44 +127,49 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
                 console.error(err.toString())
             }
         })
-        setHtmlElement(null)
     }
 
-    const handleClose = () => {
+    const handleClosed = () => {
         setHtmlElement(null)
     }
 
     return (
         <ScreenShooterModalContext.Provider value={setHtmlElement}>
             {children}
-            <Dialog
-                open={!!htmlElement}
-                onClose={handleClose}
+            <IxModal
+                ref={modalRef}
+                onDialogClose={handleClosed}
+                onDialogDismiss={handleClosed}
             >
-                <DialogTitle>
-                    Download PNG screenshot?
-                </DialogTitle>
-                <Contents>
-                    <Select
-                        size="small"
-                        value={safeDensity}
-                        onChange={handleChange}
-                        startAdornment={<Density />}
-                    >
-                        <MenuItem value={1}>single density</MenuItem>
-                        <MenuItem value={2}>double density</MenuItem>
-                        <MenuItem value={4}>4× density</MenuItem>
-                    </Select>
-                </Contents>
-                <DialogActions>
-                    <Button onClick={handleClose} color="primary">
+                <IxModalHeader icon={ScreenshotIconUrl}>
+                    Download PNG screenshot
+                </IxModalHeader>
+                <IxModalContent>
+                    <DensityField>
+                        <IxIcon name={DensityIconUrl} size="24" aria-hidden="true" />
+                        {/* Not using the top layer, as the select then keeps its
+                            dropdown host in its layout, growing while open;
+                            the modal doesn't clip the dropdown anyway. */}
+                        <IxSelect
+                            label="Image density"
+                            value={safeDensity.toString()}
+                            hideListHeader
+                            onValueChange={(event) => handleChange(event.detail)}
+                        >
+                            {densities.map(({ value, label }) =>
+                                <IxSelectItem key={value} value={value.toString()} label={label} />)}
+                        </IxSelect>
+                    </DensityField>
+                </IxModalContent>
+                <IxModalFooter>
+                    <IxButton variant="secondary" onClick={() => void modalRef.current?.dismissModal()}>
                         Cancel
-                    </Button>
-                    <Button onClick={handleDownload} color="primary" autoFocus>
+                    </IxButton>
+                    <IxButton auto-focus onClick={handleDownload}>
                         Download
-                    </Button>
-                </DialogActions>
-            </Dialog>
+                    </IxButton>
+                </IxModalFooter>
+            </IxModal>
         </ScreenShooterModalContext.Provider>
     )
 

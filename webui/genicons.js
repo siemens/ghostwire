@@ -158,7 +158,9 @@ export const ${componentName + 'Url'} = ${stringLiteral(url)}
 /**
  * Returns the specified (Ghostwire) SVG icon as an optimized SVG data URL,
  * as Siemens iX components expect icons in form of names or data URLs. The
- * same attributes get dropped as from the SvgIcon components.
+ * same attributes get dropped as from the SvgIcon components. As iX icons fill
+ * all paths with the icon color, invisible unstroked paths without any fill,
+ * such as bounding boxes, get dropped.
  */
 const svgDataUrl = async (svgicon) => {
     const svg = await transform(svgicon, {
@@ -170,6 +172,7 @@ const svgDataUrl = async (svgicon) => {
         .replace(/\s(width|height)="[^"]*"/g, (attr, name, offset) =>
             offset < svg.trim().indexOf('>') ? '' : attr)
         .replace(/\s(color|overflow|style)="[^"]*"/g, '')
+        .replace(/<path(?=[^>]*\sfill="none")(?![^>]*\sstroke=)[^>]*\/>/g, '')
     return `data:image/svg+xml;utf8,${markup}`
 }
 

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { aboutOverlay, gotoAndDiscover, tocTitles } from '../fixtures'
+import { aboutOverlay, gotoAndDiscover, main, tocTitles } from '../fixtures'
 import { expect, test } from '../mocked/discovery'
 
 // Tests the production build with the e2e/branded/overlay/config.tsx app
@@ -32,26 +32,27 @@ test.describe('non-default theme and branding', () => {
         await expect(page.getByRole('banner')).toContainText(brand)
     })
 
-    // The iX application shell, including the settings, follows the iX theme,
-    // while the theme options apply to the MUI-based views and dialogs, such
-    // as the screenshot dialog.
-    const primaryDialogButton = async (page: Page) => {
-        await gotoAndDiscover(page, '/w')
-        await page.getByRole('banner').getByRole('button', { name: 'download PNG screenshot' }).click()
-        const button = page.getByRole('dialog').getByRole('button', { name: 'Cancel' })
-        await expect(button).toBeVisible()
-        return button
+    // The iX application shell, including the settings and the screenshot
+    // modal, follows the iX theme, while the theme options apply to the
+    // MUI-based views, such as the notes in help chapters. These notes use the
+    // dark (light theme) or light (dark theme) variants that MUI derives from
+    // the overridden primary main colors.
+    const helpNote = async (page: Page) => {
+        await page.goto('/help/navigator')
+        const note = main(page).locator('.MuiTypography-body2', { hasText: 'Ctrl+f' })
+        await expect(note).toBeVisible()
+        return note
     }
 
     test('applies the light theme options', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'light' })
-        await expect(await primaryDialogButton(page)).toHaveCSS('color', 'rgb(106, 27, 154)')
+        await expect(await helpNote(page)).toHaveCSS('border-left-color', 'rgb(74, 18, 107)')
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(243, 229, 245)')
     })
 
     test('applies the dark theme options', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'dark' })
-        await expect(await primaryDialogButton(page)).toHaveCSS('color', 'rgb(206, 147, 216)')
+        await expect(await helpNote(page)).toHaveCSS('border-left-color', 'rgb(215, 168, 223)')
         // The iX dark background stays, as it isn't overridden.
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 6, 9)')
     })

@@ -52,6 +52,13 @@ export const settingsOverlay = (page: Page) => page.locator('ix-menu-settings')
 /** Returns the about overlay of the application menu. */
 export const aboutOverlay = (page: Page) => page.locator('ix-menu-about')
 
+/**
+ * Returns the iX modal with the specified header title; use `.getByRole('dialog')`
+ * on it to check whether the modal is shown.
+ */
+export const ixModal = (page: Page, title: string) =>
+    page.locator('ix-modal', { has: page.locator('ix-modal-header', { hasText: title }) })
+
 /** Returns the application menu item with the specified name. */
 export const menuItem = (page: Page, name: string) =>
     page.locator('ix-menu').getByRole('menuitem', { name })
