@@ -258,6 +258,21 @@ test.describe('views', () => {
             await expect(navigator(page).getByRole('link')).toHaveText([/nostalgic_shannon/])
         })
 
+        test('filters by comma-separated substrings, but not regular expressions', async ({ page }) => {
+            const links = navigator(page).getByRole('link')
+            await gotoAndDiscover(page, '/w')
+            await containeeFilter(page).fill('NOSTALGIC,mock_bar , ')
+            await expect(links).toHaveText([/mock_bar_1/, /nostalgic_shannon/])
+            await expect(netnsCard(page, netnsIdOf('nostalgic_shannon'))).toBeVisible()
+            await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toBeVisible()
+            await expect(netnsCard(page, netnsIdOf('mock_foo_1'))).toHaveCount(0)
+
+            await page.getByRole('button', { name: 'regular expression' }).click()
+            await expect(links).toHaveCount(0)
+            await containeeFilter(page).fill('nostalgic|mock_bar')
+            await expect(links).toHaveText([/mock_bar_1/, /nostalgic_shannon/])
+        })
+
         test('filters by composer project name', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
             await containeeFilter(page).fill('mock')

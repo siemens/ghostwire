@@ -32,6 +32,16 @@ export const Substring: Story = {
     },
 }
 
+/**
+ * Commas separate alternative substrings, so this pattern matches either
+ * "moby" or "kind".
+ */
+export const AlternativeSubstrings: Story = {
+    args: {
+        filterPattern: { pattern: 'moby, kind', isCaseSensitive: false, isRegexp: false },
+    },
+}
+
 export const CaseSensitiveRegexp: Story = {
     args: {
         filterPattern: { pattern: '^Morbid_.*_1$', isCaseSensitive: true, isRegexp: true },

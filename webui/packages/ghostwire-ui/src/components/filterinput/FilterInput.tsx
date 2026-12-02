@@ -13,8 +13,8 @@ import { type FilterPattern } from './filter'
 export interface FilterInputProps {
     /**
      * an optional filter pattern, including the matching options, such as
-     * case-sensitive and interpretation of the pattern as a regexp instead of a
-     * verbatim substring.
+     * case-sensitive and interpretation of the pattern as a regexp instead of
+     * verbatim (comma-separated) substrings.
      */
     filterPattern?: FilterPattern
     /**
@@ -133,10 +133,10 @@ export const FilterInput = ({ filterPattern, onChange, debounceWait = 300, focus
             onChange={handleOptions}
             value={filterOptions}
         >
-            <ToggleButton value="case">
+            <ToggleButton value="case" aria-label="match case">
                 <CaseIcon />
             </ToggleButton>
-            <ToggleButton value="regexp">
+            <ToggleButton value="regexp" aria-label="regular expression">
                 <RegexpIcon />
             </ToggleButton>
         </ToggleButtonGroup>
