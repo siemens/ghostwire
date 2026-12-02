@@ -18,8 +18,9 @@ import { containerBox, pod, veth1Nif } from '../mockdata'
 "Live capture" *streams* your captured network packets _immediately_ from the
 system you are looking at to a [Wireshark™](https://wireshark.org) network
 protocol analyzer on your desktop system. For this, you'll need to have our
-Wireshark [cshargextcap
-plugin](https://github.com/siemens/cshargextcap/releases) installed.
+Wireshark [Containershark external capture
+plugin](https://siemens.github.io/cshargextcap/#/installation) ("cshargextcap")
+installed.
 
 Live captures allow you to see network packets in "real time" (albeit with some
 delay due to transmitting them from the capture host to your desktop Wireshark).
@@ -31,7 +32,9 @@ time.
 ## One-Click Capture
 
 To start live captures, simply click on one of the <CaptureIcon
-className="icon"/> capture buttons.
+className="icon"/> capture buttons. Your web browser then asks to open the
+`packetflix:` capture link with Wireshark; confirm, such as with "Open Link".
+Wireshark then starts and live captures right away.
 
 > **Important:** if you have restarted a container you want to capture from in
   the meantime since last refreshing <Brand/>'s display, you must
@@ -73,19 +76,40 @@ To leave the multi-interface selection mode, tap or click the
 <CaptureMultiOnIcon className="icon"/> button. It then turns into
 <CaptureMultiIcon className="icon"/> back again.
 
+## Industrial Edge Devices
+
+When <Brand/> runs as the Edgeshark app on a Siemens Industrial Edge device that
+requires a login, the capture plugin asks you to log in to the device when a
+capture starts: using your device username and password, just like the
+device's web UI does, and a verification code when the device asks for one. If
+you log in to your device only through single sign-on, you need a local device
+user with a password for capturing.
+
+The plugin keeps your login in your operating system's keychain – the
+Credential Manager on Windows, the login keychain on macOS, or the desktop
+keyring on Linux – and asks you again only after the device has ended your
+login session. Additionally, the plugin can remember your password: tick
+"Remember Industrial Edge device passwords" in the "Advanced" tab of the
+plugin's capture configuration in Wireshark. On Linux, the login dialogs need
+`zenity` or `kdialog`. Please see [Logging in to Industrial Edge
+Devices](https://siemens.github.io/cshargextcap/#/iedlogin) for the details.
+
 ## Notes
 
-#### Live Capture Wireshark Plugin and Service
+### Live Capture Wireshark Plugin and Service
 
 To use live packet capture you'll need:
 
-- both the [ClusterShark external capture
-  plugin](https://github.com/siemens/cshargextcap/releases) as well as a
-  **Wireshark™ version 3.0.2** or later installed on your client system.
-  Supported systems are:
-  - Linux x86 64 bit and ARM 64 bit,
-  - macos x86 64 bit and ARM 64 bit,
-  - Windows x86 64 bit only.
+- [Wireshark™](https://www.wireshark.org/download.html) and the [Containershark
+  external capture plugin](https://siemens.github.io/cshargextcap/#/installation)
+  installed on your desktop system. The plugin is available for:
+  - Windows 64 bit x86 and ARM, as installers,
+  - Linux 64 bit x86 and ARM, as .apk, .deb, and .rpm packages, as well as an
+    Arch `PKGBUILD`,
+  - macOS on Intel and Apple Silicon, using an install and update script.
+
+  Installing the plugin also registers the `packetflix:` capture links, so that
+  clicking a capture button starts Wireshark.
 
 - on the server side you'll need the [Packetflix live capture streaming
   service](https://github.com/siemens/edgeshark) which simultaneously acts as
@@ -94,7 +118,7 @@ To use live packet capture you'll need:
   Supported systems are:
   - Linux (including WSL2) x86 64 bit and ARM 64 bit.
 
-#### Capturing From All Network Interfaces
+### Capturing From All Network Interfaces
 
 Live packet capture streams include information about the network interface a
 particular packet was received on or transmitted from. This ensures a clear and
@@ -110,7 +134,7 @@ the capturing starts**.
   non-operational network interface becomes operational then such network
   interfaces will get ignored in the running capture stream.
 
-#### Many Containers, Same IP Stack
+### Many Containers, Same IP Stack
 
 When multiple containers share the same IP stack, it is **not possible to
 capture the traffic of a single container only**. This is due to the technical
