@@ -23,7 +23,7 @@ export const ghostwireThemeOptions = (mode: PaletteMode, ixTheme: string = IX_DE
     const tokens = readIxTokens(ixTheme, mode)
     return deepmerge<ThemeOptions>(
         classicThemeOptions(mode),
-        tokens ? ixThemeOptions(tokens) : {},
+        tokens ? ixThemeOptions(tokens, mode) : {},
         { palette: { mode } },
     )
 }

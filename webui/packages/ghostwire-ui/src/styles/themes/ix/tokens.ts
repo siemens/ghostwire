@@ -83,7 +83,15 @@ const sizeTokens = [
     'sizing-focus-ring-offset',
 ] as const
 
+// The iX reference design tokens used where the system design tokens fall
+// short, without their "--si-ref-" prefix. As reference tokens are specific to
+// the iX themes, they are optional.
+const refColorTokens = [
+    'color-main-green-600',
+] as const
+
 export type IxColorToken = typeof colorTokens[number]
+export type IxRefColorToken = typeof refColorTokens[number]
 export type IxShadowToken = typeof shadowTokens[number]
 export type IxTypographyToken = typeof typographyTokens[number]
 export type IxSizeToken = typeof sizeTokens[number]
@@ -98,10 +106,12 @@ export interface IxFont {
 /**
  * The resolved values of the iX design tokens used by the Ghostwire MUI
  * themes: colors as CSS rgb() colors, shadows as CSS box-shadows, fonts, and
- * sizes in pixels.
+ * sizes in pixels. Reference colors are only present when the iX theme
+ * defines them.
  */
 export interface IxTokens {
     colors: Record<IxColorToken, string>
+    refColors: Partial<Record<IxRefColorToken, string>>
     shadows: Record<IxShadowToken, string>
     fonts: Record<IxTypographyToken, IxFont>
     sizes: Record<IxSizeToken, number>
@@ -150,6 +160,12 @@ export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | und
             probe.style.color = `var(--si-sys-${name})`
             return style.color
         })
+        const refColors = Object.fromEntries(refColorTokens
+            .filter(name => style.getPropertyValue(`--si-ref-${name}`).trim() !== '')
+            .map(name => {
+                probe.style.color = `var(--si-ref-${name})`
+                return [name, style.color]
+            })) as IxTokens['refColors']
         const shadows = resolve(shadowTokens, name => {
             probe.style.boxShadow = `var(--si-sys-${name})`
             return style.boxShadow
@@ -172,7 +188,7 @@ export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | und
             }
         })
         const sizes = resolve(sizeTokens, name => parseFloat(token(name)))
-        return { colors, shadows, fonts, sizes }
+        return { colors, refColors, shadows, fonts, sizes }
     } finally {
         probe.remove()
     }

@@ -2,16 +2,17 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { alpha, type Shadows, type ThemeOptions } from '@mui/material/styles'
+import { alpha, type PaletteMode, type Shadows, type ThemeOptions } from '@mui/material/styles'
 
 import type { IxTokens, IxTypographyToken } from './tokens'
 
 /**
  * Returns the MUI theme options deriving the colors, shadows, and type scale
- * from the specified iX design tokens, keeping the font families. They are
- * meant to be deeply merged on top of the classic Ghostwire theme options.
+ * from the specified iX design tokens for the specified palette mode, keeping
+ * the font families. They are meant to be deeply merged on top of the classic
+ * Ghostwire theme options.
  */
-export const ixThemeOptions = ({ colors, shadows, fonts, sizes }: IxTokens): ThemeOptions => {
+export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxTokens, mode: PaletteMode): ThemeOptions => {
     const color = (name: keyof typeof colors) => colors[name]
     const font = (name: IxTypographyToken) => ({ ...fonts[name] })
 
@@ -29,6 +30,9 @@ export const ixThemeOptions = ({ colors, shadows, fonts, sizes }: IxTokens): The
     const caution = color('color-background-caution')
     const information = color('color-background-information')
     const accent = color('color-background-accent')
+    // In light mode, the iX success green is too dark for the thin state
+    // indicators next to dark icons, so these use the next lighter green.
+    const running = (mode === 'light' && refColors['color-main-green-600']) || success
 
     return {
         shape: {
@@ -84,7 +88,7 @@ export const ixThemeOptions = ({ colors, shadows, fonts, sizes }: IxTokens): The
             capture: color('color-text-information'),
             containee: {
                 exited: danger,
-                running: success,
+                running,
                 paused: caution,
                 pod: information,
                 bindmount: color('color-data-categorical-13'),
