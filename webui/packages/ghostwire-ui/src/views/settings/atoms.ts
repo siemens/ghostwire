@@ -37,6 +37,10 @@ const filterPatternKey = 'ghostwire.filter.pattern'
 const filterCaseSensitiveKey = 'ghostwire.filter.case'
 const filterRegexpKey = 'ghostwire.filter.regexp'
 
+const menuExpandedKey = 'ghostwire.menu.expanded'
+const navigatorExpandedKey = 'ghostwire.navigator.expanded'
+const navigatorCollapsedSectionsKey = 'ghostwire.navigator.collapsed'
+
 
 /**
  * Settings changes are persisted to local storage only in stores where this is
@@ -111,3 +115,12 @@ export const showMultiBroadcastRoutesAtom = settingAtom(showMultiBroadcastRoutes
 export const filterPatternAtom = settingAtom(filterPatternKey, '')
 export const filterCaseSensitiveAtom = settingAtom(filterCaseSensitiveKey, false)
 export const filterRegexpAtom = settingAtom(filterRegexpKey, false)
+
+// The remembered expanded states of the application menu (on large screens)
+// and of the containee navigator pane (on medium and large screens).
+export const menuExpandedAtom = settingAtom(menuExpandedKey, false)
+export const navigatorExpandedAtom = settingAtom(navigatorExpandedKey, true)
+
+// The kinds of containee sections the user collapsed in the containee
+// navigator.
+export const navigatorCollapsedSectionsAtom = settingAtom<string[]>(navigatorCollapsedSectionsKey, [])

@@ -2,3 +2,5 @@
 import { SvgIcon, type SvgIconProps } from "@mui/material";
 export const ContainerdIcon = (props: SvgIconProps) => <SvgIcon {...props}><path d="M6 3v18h13V3Zm9 4h2v12H8v-9h7zm-5 5v5h5v-5z" /></SvgIcon>;
 export default ContainerdIcon;
+/** SVG data URL of this icon, such as for use in Siemens iX components. */
+export const ContainerdIconUrl = "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M6 3v18h13V3Zm9 4h2v12H8v-9h7zm-5 5v5h5v-5z\"/></svg>";

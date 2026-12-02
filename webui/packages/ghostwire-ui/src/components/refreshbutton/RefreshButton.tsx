@@ -8,7 +8,7 @@ import { useAtom } from 'jotai'
 import { discoveryRefreshingAtom } from '../discovery'
 
 import { IconButton, Tooltip } from '@mui/material'
-import RefreshIcon from '../../icons/ix/Refresh'
+import ReloadIcon from '../../icons/ix/Reload'
 
 /**
  * Renders a small refresh icon button that triggers an ad-hoc discovery
@@ -23,7 +23,7 @@ const RefreshButton = () => {
             <IconButton color="inherit" size="small"
                 onClick={() => setRefreshing(true)}
             >
-                <RefreshIcon style={{ verticalAlign: 'middle' }} />
+                <ReloadIcon style={{ verticalAlign: 'middle' }} />
             </IconButton>
         </Tooltip>
     )

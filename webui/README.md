@@ -268,7 +268,6 @@ This directory is a yarn workspace with two packages:
     - `ComponentCard`
     - `MuiThemeWrapper`
   - `components/`
-    - `appbardrawer/`
     - `discovery/`
     - `dynvars/`
     - `extlink/`

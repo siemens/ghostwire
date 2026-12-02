@@ -4,12 +4,11 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box, Button, createSvgIcon, List, ThemeProvider, Typography, type Theme } from '@mui/material'
+import { Box, Button, createSvgIcon, ThemeProvider, type Theme } from '@mui/material'
+import { IxApplicationHeader } from '@siemens/ix-react'
 
-import AppBarDrawer, { DrawerLinkItem } from '../components/appbardrawer'
-import { Brand } from '../components/brand'
 import { BrandIcon } from '../components/brandicon'
-import { BrandingProvider } from '../components/branding'
+import { BrandingProvider, useBrandName } from '../components/branding'
 import { About } from '../views/about'
 
 import { resolveBranding, type GhostwireAppConfig } from './config'
@@ -33,8 +32,15 @@ const exampleConfig: Required<Pick<GhostwireAppConfig, 'themes' | 'branding'>> =
     },
 }
 
+// Renders the iX application header with the brand name and icon.
+const BrandedHeader = () => (
+    <IxApplicationHeader name={useBrandName()}>
+        <BrandIcon slot="logo" fontSize="large" />
+    </IxApplicationHeader>
+)
+
 /**
- * Renders the app bar and about view of the Ghostwire app, themed using
+ * Renders the application header and about view of the Ghostwire app, themed using
  * `createGhostwireTheme` with the specified app configuration's theme options
  * for the current light or dark mode.
  */
@@ -46,15 +52,7 @@ const Showcase = ({ config }: { config: GhostwireAppConfig }) => {
                 createGhostwireTheme(outer.palette.mode, config.themes?.[outer.palette.mode])}
             >
                 <Box sx={{ bgcolor: 'background.default' }}>
-                    <AppBarDrawer
-                        title={<><BrandIcon />&nbsp;<Typography variant="h6"><Brand /></Typography></>}
-                        drawertitle={<Typography variant="h6" color="textSecondary"><Brand /></Typography>}
-                        drawer={({ closeDrawer }) => (
-                            <List onClick={closeDrawer}>
-                                <DrawerLinkItem label="About" icon={<BrandIcon />} path="/" />
-                            </List>
-                        )}
-                    />
+                    <BrandedHeader />
                     <Box sx={{ m: 2 }}>
                         <Button variant="contained">primary</Button>&nbsp;
                         <Button variant="contained" color="secondary">secondary</Button>

@@ -1,4 +1,4 @@
-import { expectChapterRendered, gotoAndDiscover, main, openDrawer } from '../fixtures'
+import { expectChapterRendered, gotoAndDiscover, main, menuItem } from '../fixtures'
 import { discovery, expect, netnsCard, netnsIdOf, test } from './discovery'
 
 // Production builds of React only report minified error messages.
@@ -21,9 +21,9 @@ test.describe('error handling', () => {
             await expect(main(page)).toContainText("This view couldn't be shown")
             await expect(page.getByRole('banner')).toBeVisible()
 
-            await openDrawer(page)
-            await page.getByRole('link', { name: 'Settings', exact: true }).click()
-            await expect(page).toHaveURL(/\/settings$/)
+            await menuItem(page, 'Help').click()
+            await expect(page).toHaveURL(/\/help\/gw$/)
+            await expectChapterRendered(page)
             await expect(main(page)).not.toContainText("couldn't be shown")
         })
 

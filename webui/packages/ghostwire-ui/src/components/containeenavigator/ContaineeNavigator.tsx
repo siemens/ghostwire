@@ -1,23 +1,44 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
+import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
+import { useAtom } from 'jotai'
 
 import { Link as RouterLink, type LinkProps as RouterLinkProps, useMatch } from 'react-router-dom'
-import { Avatar, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, Typography } from '@mui/material'
+import { Avatar, Collapse, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps, Tooltip, Typography } from '@mui/material'
 
-import { type Containee, containeeState, type Container, ContainerState, containerStateString, emptyNonContainerNetns, isContainer, isElevatedContainer, isPod, isPodContainer, isPrivilegedContainer, netnsId, netnsMatchesFilter, type NetworkNamespaces, type Pod, PodFlavors, sortContaineesByName } from '../../models/gw'
+import { type Containee, containeeDescription, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isElevatedContainer, isPod, isPrivilegedContainer, netnsId, type NetworkNamespaces } from '../../models/gw'
 import { ContaineeIcon } from '../../utils/containeeicon'
 import { useContextualId } from '../idcontext'
 import PrivilegedIcon from '../../icons/containeestates/Privileged'
 import CapableIcon from '../../icons/containeestates/Capable'
-import { useAtom } from 'jotai'
-import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom } from '../../views/settings'
-import { getFilterFn } from '../filterinput'
+import AppProjectIcon from '../../icons/groups/AppProject'
+import ComposerProjectIcon from '../../icons/groups/ComposerProject'
+import K8sPodIcon from '../../icons/containees/K8sPod'
+import InitialIcon from '../../icons/containees/Initial'
+import ContainerIcon from '../../icons/containees/Container'
+import NetnsIcon from '../../icons/containees/Netns'
+import CommandLineIcon from '../../icons/ix/CommandLine'
+import ChevronRightIcon from '../../icons/ix/ChevronRight'
+import { navigatorCollapsedSectionsAtom } from '../../views/settings'
+import { type FilterPattern } from '../filterinput'
+
+import { containeeNavigatorSections, type GroupEntry, type NavigatorSection, type NavigatorSectionKind, podNamespaceAndName } from './entries'
 
 
 const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
+    gap: theme.spacing(0.5),
+    // indent the members of a group, with a guide line marking the group.
+    '&.grouped': {
+        marginLeft: theme.spacing(3),
+        paddingLeft: theme.spacing(1.5),
+        borderLeft: `2px solid ${theme.palette.divider}`,
+    },
+    '& .MuiListItemAvatar-root': {
+        minWidth: theme.spacing(5),
+    },
     '&.privileged > .MuiSvgIcon-root': {
         fill: theme.palette.containee.privileged.main,
     },
@@ -70,88 +91,85 @@ const StatefulAvatar = styled(Avatar)(({ theme }) => ({
     },
 }))
 
-// Groups (Kubernetes) pods with same namespace.
-interface PodNamespace {
-    name: string
-    pods: Pod[]
+const GroupHeader = styled(ListSubheader)(({ theme }) => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    lineHeight: 'normal',
+    paddingTop: theme.spacing(1),
+    paddingBottom: theme.spacing(1),
+    ...theme.typography.subtitle2,
+    color: theme.palette.text.secondary,
+    // same background as the iX inline pane.
+    backgroundColor: theme.palette.background.default,
+
+    '& .MuiSvgIcon-root': {
+        fontSize: '1.25rem',
+    },
+    '& .name': {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+    },
+}))
+
+const SectionHeader = styled(ListItemButton)(({ theme }) => ({
+    gap: theme.spacing(1),
+    paddingTop: theme.spacing(1),
+    paddingBottom: theme.spacing(1),
+    paddingLeft: theme.spacing(1),
+    ...theme.typography.subtitle2,
+
+    '& .MuiSvgIcon-root': {
+        fontSize: '1.25rem',
+        color: theme.palette.text.secondary,
+    },
+    '& .chevron': {
+        transition: theme.transitions.create('transform', {
+            duration: theme.transitions.duration.shortest,
+        }),
+    },
+    '&[aria-expanded="true"] .chevron': {
+        transform: 'rotate(90deg)',
+    },
+    '& .name': {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+    },
+    '& .count': {
+        ...theme.typography.caption,
+        color: theme.palette.text.secondary,
+        marginLeft: 'auto',
+    },
+}))
+
+const sectionLabels: Record<NavigatorSectionKind, string> = {
+    host: 'Host',
+    projects: 'Compose Projects & Apps',
+    pods: 'Kubernetes Pods',
+    containers: 'Standalone Containers',
+    processes: 'Processes',
+    bindmounts: 'Bind Mounts',
 }
 
-const isPodNamespace = (item: PodNamespace | Containee): item is PodNamespace => (
-    (item as PodNamespace).pods !== undefined
-)
-
-const sortItemsByName = (itemA: PodNamespace | Containee, itemB: PodNamespace | Containee) => (
-    (itemA as Containee).name.localeCompare((itemB as Containee).name)
-)
-
-// Given a list of containees, this function tries to find pods with namespaces:
-// it then creates dedicated pod namespace items for them and drops the
-// namespaced pods from the returned list. These dropped namespaced pods instead
-// are referenced through the newly added pod namespace items, so they're not
-// lost, but instead in a deeper level of hierarchy.
-const namespacify = (containees: Containee[]) => {
-    // Determine how certain turtle namespaces of containers map to KinD
-    // clusters.
-    const kindClusters = kindClusterMap(containees)
-    // Skim the containees for pods...
-    const podnamespaces: { [key: string]: PodNamespace } = {}
-    const filtered = containees.filter(containee => {
-        if (isPod(containee) && containee.flavor === PodFlavors.K8SPOD) {
-            const [namespace] = podNamespaceAndName(containee)
-            const kindCluster = kindClusters[containee.containers[0].turtleNamespace]
-            const namespaceOrCluster = (kindCluster && `${kindCluster}: ${namespace}`) || namespace
-            let podns = podnamespaces[namespaceOrCluster]
-            if (!podns) {
-                podns = {
-                    name: namespaceOrCluster,
-                    pods: []
-                } as PodNamespace
-                podnamespaces[namespaceOrCluster] = podns
-            }
-            podns.pods.push(containee)
-            // drop pod from containee list, it will be referenced from the pod
-            // namespace instead.
-            return false
-        }
-        // non-name-namespaceable containee, so keep it. :D
-        return true
-    })
-    return (Object.values(podnamespaces) as (Containee | PodNamespace)[])
-        .concat(filtered)
+const sectionIcons: Record<NavigatorSectionKind, ComponentType<SvgIconProps>> = {
+    host: InitialIcon,
+    projects: ComposerProjectIcon,
+    pods: K8sPodIcon,
+    containers: ContainerIcon,
+    processes: CommandLineIcon,
+    bindmounts: NetnsIcon,
 }
 
+const hasContainee = (section: NavigatorSection, name: string) =>
+    section.entries.some(entry => entry.kind === 'containee'
+        ? entry.containee.name === name
+        : entry.members.some(containee => containee.name === name))
 
-// Returns a map of container turtle namespaces mapping to their corresponding
-// KinD cluster names.
-const kindClusterMap = (containees: Containee[]) => {
-    // Build a map that is keyed by kind cluster containers' names and maps them
-    // onto their kind cluster names.
-    const kindTurtleNamespaceMap: { [key: string]: string } = {}
-    containees
-        .filter(containee =>
-            isContainer(containee)
-            && !!containee.labels['io.x-k8s.kind.cluster'])
-        .forEach((container) => {
-            kindTurtleNamespaceMap[container.name] = (container as Container).labels['io.x-k8s.kind.cluster']
-        })
-    return kindTurtleNamespaceMap
-}
-
-// Returns the namespace of a pod (if defined) and pod name sans namespace, or
-// just the pod name.
-const podNamespaceAndName = (pod: Pod, withoutTurtleNamespace: boolean = false): [string, string] => {
-    const turtleNamespace = withoutTurtleNamespace ? '' : pod.containers[0].turtleNamespace
-    const prefix = turtleNamespace ? `[${turtleNamespace}]:` : ''
-    switch (pod.flavor) {
-        case PodFlavors.K8SPOD: {
-            const parts = pod.name.split('/')
-            return parts.length ? [parts[0], prefix + parts.slice(1).join('/')]
-                : ['', prefix + parts[0]]
-        }
-        default:
-            return ['', prefix + pod.name]
-    }
-}
+const groupIcon = (entry: GroupEntry) =>
+    entry.kind === 'podnamespace' ? <K8sPodIcon />
+        : entry.flavor === ContainerFlavors.IEAPP ? <AppProjectIcon /> : <ComposerProjectIcon />
 
 
 export interface ContaineeNavigatorProps {
@@ -162,113 +180,171 @@ export interface ContaineeNavigatorProps {
      * only loopback interfaces in order to reduce clutter.
      */
     filterEmpty?: boolean
+    /**
+     * optional filter pattern; if specified, the navigator lists only the
+     * containees of network namespaces matching the filter, using the same
+     * rules as the wiring and details views.
+     */
+    filter?: FilterPattern
     /** disables links; for help usage only */
     nolink?: boolean
+    /** optional callback after the user navigated to a containee. */
+    onNavigate?: () => void
 }
 
 /**
  * The `ContaineeNavigator` renders navigation links to all discovered
- * containees, sorted lexicographically (except for the initial process in the
- * initial namespace, the "initsomething").
+ * containees, in collapsible sections by the kind of containee: host, composer
+ * projects and apps, Kubernetes pods, standalone containers, processes, and
+ * bind mounts. Inside the sections, the containees are in the same order as
+ * the wiring and details views show them, grouped by projects and Kubernetes
+ * namespaces. The collapsed sections are remembered; while filtering, as well
+ * as for the containee of the current view, collapsed sections temporarily
+ * expand.
  *
  * The containee names are adorned by their containee type icons. The icons
- * indicate the containee states by their background color.
+ * indicate the containee states by their background color. In views of a
+ * single network namespace, the navigator highlights the containee of the
+ * current view.
  *
- * When the filtering out empty network namespaces is specified, then the
- * navigator will not show any containees of such empty network namespaces.
+ * When filtering out empty network namespaces is specified, then the navigator
+ * will not show any containees of such empty network namespaces.
  */
-export const ContaineeNavigator = ({ allnetns, filterEmpty, nolink }: ContaineeNavigatorProps) => {
+export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNavigate }: ContaineeNavigatorProps) => {
 
     const domIdBase = useContextualId('')
 
     const match1 = useMatch('/:view')
     const match2 = useMatch('/:view/:details')
     const match = (match1 || match2) ? { ...match1, ...match2 } : null
+    const params = (match?.params ?? {}) as { [key: string]: string }
+    const current = params['details']
+    const inDetails = !!current
 
-    const inDetails = !!match && !!(match.params as { [key: string]: string })['details']
+    const sections = useMemo(
+        () => containeeNavigatorSections(allnetns, filterEmpty, filter),
+        [allnetns, filterEmpty, filter])
 
-    const [filterPattern] = useAtom(filterPatternAtom)
-    const [filterCase] = useAtom(filterCaseSensitiveAtom)
-    const [filterRegexp] = useAtom(filterRegexpAtom)
-    const filterfn = getFilterFn({
-        pattern: filterPattern,
-        isCaseSensitive: filterCase,
-        isRegexp: filterRegexp,
-    })
+    // Collapsed sections temporarily expand while filtering, as well as when
+    // containing the containee of the current view, unless the user collapses
+    // them again for the same filter pattern and current containee.
+    const [collapsedKinds, setCollapsedKinds] = useAtom(navigatorCollapsedSectionsAtom)
+    const filtering = !!filter?.pattern
+    const currentKind = inDetails
+        ? sections.find(section => hasContainee(section, current))?.kind
+        : undefined
+    const forceKey = `${filter?.pattern ?? ''}\n${current ?? ''}`
+    const [dismissed, setDismissed] = useState({ key: forceKey, kinds: [] as NavigatorSectionKind[] })
+    const dismissedKinds = dismissed.key === forceKey ? dismissed.kinds : []
+    const isForced = (kind: NavigatorSectionKind) => filtering || kind === currentKind
+    const isExpanded = (kind: NavigatorSectionKind) => !collapsedKinds.includes(kind)
+        || (isForced(kind) && !dismissedKinds.includes(kind))
+    const toggle = (kind: NavigatorSectionKind) => {
+        if (!isExpanded(kind)) {
+            setCollapsedKinds(kinds => kinds.filter(k => k !== kind))
+            return
+        }
+        setCollapsedKinds(kinds => kinds.includes(kind) ? kinds : [...kinds, kind])
+        if (isForced(kind)) {
+            setDismissed({ key: forceKey, kinds: [...dismissedKinds, kind] })
+        }
+    }
+    const sectionId = useId()
 
-    // Get all pods and those pesky primitive containees that aren't pot'ed. In
-    // case a containee should appear multiple times, it is attached to multiple
-    // network namespaces and we're fine with that. The containee filter is
-    // applied per network namespace using the same matching rules as in the
-    // wiring and details views, so the navigator lists exactly the containees
-    // of the network namespaces visible in these views.
-    const allContainees = Object.values(allnetns)
-        .filter(netns => !emptyNonContainerNetns(netns) || !filterEmpty)
-        .filter(netns => netnsMatchesFilter(netns, filterfn))
-        .map(netns => (netns.pods as Containee[]).concat(
-            netns.containers.filter(primcontainee => !isPodContainer(primcontainee))))
-        .flat() // bang all namespace-local containees into a single flat list.
+    // Keep the containee of the current view visible in the navigator.
+    const listRef = useRef<HTMLUListElement>(null)
+    useEffect(() => {
+        listRef.current?.querySelector('[aria-current="page"]')
+            ?.scrollIntoView({ block: 'nearest' })
+    }, [current, sections])
 
-    // Prepare the item list from the containees where this list now replaces
-    // groups of pod'ed containers with the (identifier) namespace with a
-    // namespace item. This then allows us to render a more useful two-level
-    // hierarchy instead of just flat containees.
-    const items = namespacify(allContainees)
-        .sort(sortItemsByName)
-
-    const containeeItem = (containee: Containee, dropTurtleNamespace: boolean = false) => {
+    const containeeItem = (containee: Containee, grouped: boolean = false) => {
         const CeeIcon = ContaineeIcon(containee)
         const netns = isPod(containee) ? containee.containers[0].netns : containee.netns
-        const view = match && (match.params as { [key: string]: string })['view'] || ''
+        const view = params['view'] || ''
         const path = match && !nolink ? (inDetails ?
             `/${view}/${encodeURIComponent(containee.name)}` :
             `/${view}#${domIdBase + netnsId(netns)}`)
             : (nolink ? undefined : '.')
-        const name = isPod(containee)
-            ? podNamespaceAndName(containee, dropTurtleNamespace)[1]
-            : containee.name
+        const name = isPod(containee) && grouped
+            ? podNamespaceAndName(containee, true)[1]
+            : isPod(containee) ? podNamespaceAndName(containee)[1] : containee.name
         const privileged = isPrivilegedContainer(containee)
             ? <PrivilegedIcon />
             : isElevatedContainer(containee) ? <CapableIcon /> : ''
+        const isCurrent = inDetails && current === containee.name
 
-        return <ContaineeItem
-            key={`${netns.netnsid}${containee.name}`}
-            dense
-            to={path || ''}
-            component={RouterLink}
-            className={clsx(
-                (isPrivilegedContainer(containee) && 'privileged') ||
-                (isElevatedContainer(containee) && 'elevated'),
-            )}
-        >
-            <ListItemAvatar>
-                <StatefulAvatar
+        return <ListItem key={`${netns.netnsid}${containee.name}`} disablePadding>
+            <Tooltip
+                placement="right"
+                title={<>{containeeFullName(containee)}<br />{containeeDescription(containee)}</>}
+            >
+                <ContaineeItem
+                    dense
+                    to={path || ''}
+                    component={RouterLink}
+                    selected={isCurrent}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    onClick={onNavigate}
                     className={clsx(
-                        containeeState(containee),
-                        isPod(containee) && 'pod',
+                        grouped && 'grouped',
+                        (isPrivilegedContainer(containee) && 'privileged') ||
+                        (isElevatedContainer(containee) && 'elevated'),
                     )}
-                ><CeeIcon /></StatefulAvatar>
-            </ListItemAvatar>
-            {privileged}
-            <Typography>{name}</Typography>
-        </ContaineeItem>
+                >
+                    <ListItemAvatar>
+                        <StatefulAvatar
+                            className={clsx(
+                                containeeState(containee),
+                                isPod(containee) && 'pod',
+                            )}
+                        ><CeeIcon /></StatefulAvatar>
+                    </ListItemAvatar>
+                    {privileged}
+                    <Typography noWrap>{name}</Typography>
+                </ContaineeItem>
+            </Tooltip>
+        </ListItem>
     }
 
-    return (<>{items.map(item => (
-        !isPodNamespace(item)
-            ? containeeItem(item)
-            : <ListItem
-                key={`${item.name}`}
-                dense
-            >
-                <List
-                    subheader={<ListSubheader>{`${item.name}/`}</ListSubheader>}
-                    dense
+    const groupItem = (entry: GroupEntry) =>
+        <ListItem key={entry.key} disablePadding sx={{ display: 'block' }}>
+            <List dense disablePadding aria-label={entry.name}>
+                <GroupHeader disableSticky>
+                    {groupIcon(entry)}
+                    <span className="name">{entry.kind === 'podnamespace' ? `${entry.name}/` : entry.name}</span>
+                </GroupHeader>
+                {entry.members.map(containee => containeeItem(containee, true))}
+            </List>
+        </ListItem>
+
+    return <List ref={listRef} dense disablePadding aria-label="containees">
+        {sections.map(section => {
+            const SectionIcon = sectionIcons[section.kind]
+            const label = sectionLabels[section.kind]
+            const expanded = isExpanded(section.kind)
+            const id = `${sectionId}-${section.kind}`
+            return <ListItem key={section.kind} disablePadding sx={{ display: 'block' }}>
+                <SectionHeader
+                    aria-expanded={expanded}
+                    aria-controls={id}
+                    onClick={() => toggle(section.kind)}
                 >
-                    {item.pods
-                        .sort(sortContaineesByName)
-                        .map(pod => containeeItem(pod, true))}
-                </List>
+                    <ChevronRightIcon className="chevron" />
+                    <SectionIcon />
+                    <span className="name">{label}</span>
+                    <span className="count">{section.count}</span>
+                </SectionHeader>
+                <Collapse in={expanded} unmountOnExit>
+                    {/* indent the section's entries to line up with the
+                        section's type icon after the chevron. */}
+                    <List id={id} dense disablePadding aria-label={label} sx={{ pl: 2.5 }}>
+                        {section.entries.map(entry => entry.kind === 'containee'
+                            ? containeeItem(entry.containee)
+                            : groupItem(entry))}
+                    </List>
+                </Collapse>
             </ListItem>
-    ))}</>)
+        })}
+    </List>
 }

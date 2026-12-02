@@ -1,6 +1,6 @@
 import {
-    expect, expectChapterRendered, expectCurrentChapter, gotoAndDiscover, main, openDrawer, test,
-    tocTitles,
+    aboutOverlay, expect, expectChapterRendered, expectCurrentChapter, gotoAndDiscover, main, menuItem,
+    settingsOverlay, test, tocTitles,
 } from '../fixtures'
 import { brand, containees, forwardedPort } from './setup'
 
@@ -55,7 +55,7 @@ test.describe('live Ghostwire service', () => {
 
     test('shows the discovery engine version', async ({ page }) => {
         await gotoAndDiscover(page, '/about')
-        await expect(main(page)).toContainText(/discovery backend engine: gostwire \S+/)
+        await expect(aboutOverlay(page)).toContainText(/discovery backend engine: gostwire \S+/)
     })
 
     test.describe('behind a path-rewriting proxy', () => {
@@ -109,17 +109,20 @@ test.describe('live Ghostwire service', () => {
 
         test('links from about to help below the prefix', async ({ page }) => {
             await page.goto(`${prefix}/about`)
-            await main(page).getByRole('link', { name: 'help', exact: true }).click()
+            await aboutOverlay(page).getByRole('link', { name: 'help', exact: true }).click()
             await expect(page).toHaveURL(new RegExp(`${prefix}/help/gw$`))
             await expectChapterRendered(page)
         })
 
         test('navigates views below the prefix', async ({ page }) => {
             await page.goto(`${prefix}/w`)
-            await openDrawer(page)
-            await page.getByRole('link', { name: 'Settings', exact: true }).click()
+            await menuItem(page, 'Details').click()
+            await expect(page).toHaveURL(new RegExp(`${prefix}/n$`))
+            await menuItem(page, 'Settings').click()
             await expect(page).toHaveURL(new RegExp(`${prefix}/settings$`))
-            await expect(main(page)).toContainText('Appearance')
+            await expect(settingsOverlay(page)).toContainText('Theme')
+            await page.getByRole('button', { name: 'Close Settings' }).click()
+            await expect(page).toHaveURL(new RegExp(`${prefix}/n$`))
         })
 
     })

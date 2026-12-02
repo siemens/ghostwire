@@ -1,16 +1,13 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import React, { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useAtom } from 'jotai'
 
-import { Button, CircularProgress, Fade, IconButton, Menu, MenuItem, styled, Tooltip } from '@mui/material';
-import RefreshIcon from '@mui/icons-material/Refresh'
-import SyncIcon from '@mui/icons-material/Sync'
-import SyncDisabledIcon from '@mui/icons-material/SyncDisabled'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import { IxDropdownButton, IxDropdownItem, IxIconButton, IxTooltip } from '@siemens/ix-react'
+import { iconRefresh, iconRefreshCancelled, iconReload } from '@siemens/ix-icons/icons'
 
 import { discoveryRefreshingAtom, discoveryRefreshIntervalAtom } from '../discovery'
 import useId from '../../hooks/id/id'
@@ -64,28 +61,26 @@ const intervalToLabel = (interval: number | null) => {
     return t.join(' ')
 }
 
-const Refreshee = styled('div')(() => ({
-    display: 'inline-flex', // keep buttons in line; this is soo ugly
-}))
-
-const Wrapper = styled('div')(({ theme }) => ({
-    margin: theme.spacing(1),
-    position: 'relative',
-}))
-
-const Progress = styled(CircularProgress)(({ theme }) => ({
-    color: theme.palette.secondary.main,
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    zIndex: 1,
-}))
-
-const IntervalButton = styled(Button)(() => ({
-    margin: '8px 0',
-    borderRadius: '42em',
-}))
-
+// Returns true after the specified delay as long as active is true; returns
+// false immediately after active becomes false.
+const useDelayed = (active: boolean, delay: number) => {
+    const [delayed, setDelayed] = useState(false)
+    const [prevActive, setPrevActive] = useState(active)
+    if (active !== prevActive) {
+        setPrevActive(active)
+        if (!active) {
+            setDelayed(false)
+        }
+    }
+    useEffect(() => {
+        if (!active) {
+            return
+        }
+        const timer = setTimeout(() => setDelayed(true), delay)
+        return () => clearTimeout(timer)
+    }, [active, delay])
+    return delayed
+}
 
 export interface RefresherProps {
     /** 
@@ -104,101 +99,66 @@ export interface RefresherProps {
  * A refresher that doesn't stink. This component gives users control over the
  * interval between refreshes, as well as a chance to fire off single-shot
  * on-demand refreshes. Users can switch off automatic refreshing completely. If
- * a refresh takes more than a certain threshold (defaults to 500ms), then a
- * rotating progress indicator appears around the refresh button.
+ * a refresh takes more than a certain threshold (defaults to 500ms), then the
+ * refresh button shows a progress indicator instead of its icon.
  *
- * This component actually renders two buttons:
+ * This component actually renders two Siemens iX buttons:
  * - on-demand refresh button,
- * - refresh interval selector button, which shows an interval selection menu
+ * - refresh interval dropdown button, which shows an interval selection menu
  *   when pressed (clicked, touched, ...).
  *
  * This component is licensed under the [Apache License, Version
  * 2.0](http://www.apache.org/licenses/LICENSE-2.0).
  */
 const Refresher = ({ throbberThreshold, intervals }: RefresherProps) => {
-    const menuId = useId('refreshermenu')
-
-    // Refresh interval and status (is a refresh ongoing?).
+    const refreshId = useId('refresher')
+    const intervalsId = useId('refresherintervals')
     const [refreshInterval, setRefreshInterval] = useAtom(discoveryRefreshIntervalAtom)
     const [refreshing, setRefreshing] = useAtom(discoveryRefreshingAtom)
+    const throbbing = useDelayed(refreshing, throbberThreshold ?? defaultThrobberThreshold)
+    const [showIntervals, setShowIntervals] = useState(false)
 
-    // Used for popping up the interval menu.
-    const [anchorEl, setAnchorEl] = useState<EventTarget & HTMLElement>()
-
-    // Create the final list of interval values and labels, based on what we
-    // were given, or rather, no given.
     intervals = [...(intervals || defaultIntervals)]
         .map(i => ({
             interval: i.interval,
             label: i.label || intervalToLabel(i.interval)
         } as RefresherInterval))
 
-    // User clicks on the auto-refresh button to pop up the associated menu.
-    const handleIntervalButtonClick = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget)
-    };
-
-    // User selects an auto-refresh interval menu item.
-    const handleIntervalMenuChange = (interval: RefresherInterval) => {
-        setAnchorEl(undefined)
-        setRefreshInterval(interval.interval)
-    };
-
-    // User clicks outside the popped up interval menu.
-    const handleIntervalMenuClose = () => setAnchorEl(undefined);
-
     const intervalTitle = refreshInterval !== null
         ? "auto-refresh interval " + intervalToLabel(refreshInterval)
         : "auto-refresh off"
 
-    return (
-        <Refreshee>
-            <Tooltip title="refresh">
-                <Wrapper>
-                    <IconButton color="inherit" aria-label="refresh" onClick={() => setRefreshing(true)} size="large"><RefreshIcon /></IconButton>
-                    {refreshing &&
-                        <Fade
-                            in={true}
-                            style={{ transitionDelay: `${throbberThreshold || defaultThrobberThreshold}ms` }}
-                            unmountOnExit
-                        >
-                            <Progress size={32} />
-                        </Fade>
-                    }
-                </Wrapper>
-            </Tooltip>
-            <Tooltip title={intervalTitle}>
-                <IntervalButton
-                    aria-haspopup="true"
-                    aria-controls={menuId}
-                    onClick={handleIntervalButtonClick}
-                    color="inherit"
-                    centerRipple={true}
-                >
-                    {refreshInterval !== null ? <SyncIcon /> : <SyncDisabledIcon />}
-                    <ExpandMoreIcon />
-                </IntervalButton>
-            </Tooltip>
-            <Menu
-                id={menuId}
-                anchorEl={anchorEl}
-                keepMounted
-                open={Boolean(anchorEl)}
-                onClose={handleIntervalMenuClose}
-            >
-                {intervals.map(i => {
-                    return <MenuItem
-                        key={i.interval || -1}
-                        value={i.interval || -1}
-                        selected={i.interval === refreshInterval}
-                        onClick={() => handleIntervalMenuChange(i)}
-                    >
-                        {i.label}
-                    </MenuItem>
-                })}
-            </Menu>
-        </Refreshee>
-    );
+    return <>
+        <IxIconButton
+            id={refreshId}
+            variant="subtle-tertiary"
+            icon={iconReload}
+            loading={throbbing}
+            aria-label="refresh"
+            onClick={() => setRefreshing(true)}
+        />
+        <IxTooltip for={`#${refreshId}`}>refresh</IxTooltip>
+        {/* without a label, iX renders the compact icon-only trigger with its
+            dropdown indicator right at the icon, so that icon and indicator
+            read as a single control; the tooltip tells the interval. */}
+        <IxDropdownButton
+            id={intervalsId}
+            variant="subtle-tertiary"
+            icon={refreshInterval !== null ? iconRefresh : iconRefreshCancelled}
+            aria-label={intervalTitle}
+            onShowChanged={(event) => setShowIntervals(event.detail)}
+        >
+            {intervals.map(i =>
+                <IxDropdownItem
+                    key={i.interval ?? -1}
+                    label={i.label}
+                    checked={i.interval === refreshInterval}
+                    onClick={() => setRefreshInterval(i.interval)}
+                />)}
+        </IxDropdownButton>
+        {/* the tooltip would otherwise cover the opened interval menu */}
+        {!showIntervals && <IxTooltip for={`#${intervalsId}`}>{intervalTitle}</IxTooltip>}
+    </>
 }
 
 export default Refresher

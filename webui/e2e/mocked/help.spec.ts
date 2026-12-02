@@ -4,7 +4,7 @@ import path from 'node:path'
 import type { Page } from '@playwright/test'
 
 import {
-    expectChapterRendered, expectCurrentChapter, main, openToc, tocTitles,
+    expectChapterRendered, expectCurrentChapter, main, openToc, settingsOverlay, tocTitles,
 } from '../fixtures'
 import { expect, test } from './discovery'
 
@@ -97,7 +97,8 @@ test.describe('help', () => {
         await page.goto('/help/details')
         await main(page).getByRole('link', { name: 'settings', exact: true }).first().click()
         await expect(page).toHaveURL(/\/settings$/)
-        await expect(main(page)).toContainText('Appearance')
+        await expect(settingsOverlay(page)).toBeVisible()
+        await expect(settingsOverlay(page)).toContainText('Theme')
     })
 
 })

@@ -54,7 +54,7 @@ export const Navi = () => {
         </Grid>
       </ListSubheader>}
     >
-    <ContaineeNavigator nolink allnetns={netns} />
+    <ContaineeNavigator nolink allnetns={netns} filter={{ pattern: filterPattern, isCaseSensitive: filterCase, isRegexp: filterRegexp }} />
   </List>
 }
 

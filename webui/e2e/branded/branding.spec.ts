@@ -1,4 +1,6 @@
-import { gotoAndDiscover, main, openDrawer, tocTitles } from '../fixtures'
+import type { Page } from '@playwright/test'
+
+import { aboutOverlay, gotoAndDiscover, settingsOverlay, tocTitles } from '../fixtures'
 import { expect, test } from '../mocked/discovery'
 
 // Tests the production build with the e2e/branded/overlay/config.tsx app
@@ -30,39 +32,46 @@ test.describe('non-default theme and branding', () => {
         await expect(page.getByRole('banner')).toContainText(brand)
     })
 
+    // The iX application shell follows the iX theme, while the theme options
+    // apply to the views.
+    const checkFirstToggle = async (page: Page) => {
+        await page.goto('/settings')
+        await settingsOverlay(page).getByRole('tab', { name: 'Network Layer' }).click()
+        const toggle = settingsOverlay(page).locator('.MuiSwitch-switchBase').first()
+        await toggle.click()
+        await expect(toggle).toHaveClass(/Mui-checked/)
+        return toggle
+    }
+
     test('applies the light theme options', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'light' })
-        await gotoAndDiscover(page, '/w')
-        await expect(page.locator('header.MuiAppBar-root')).toHaveCSS('background-color', 'rgb(106, 27, 154)')
+        await expect(await checkFirstToggle(page)).toHaveCSS('color', 'rgb(106, 27, 154)')
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(243, 229, 245)')
     })
 
     test('applies the dark theme options', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'dark' })
-        await page.goto('/settings')
-        const toggle = main(page).locator('.MuiSwitch-switchBase').first()
-        await toggle.click()
-        await expect(toggle).toHaveClass(/Mui-checked/)
-        await expect(toggle).toHaveCSS('color', 'rgb(206, 147, 216)')
+        await expect(await checkFirstToggle(page)).toHaveCSS('color', 'rgb(206, 147, 216)')
         // The iX dark background stays, as it isn't overridden.
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 6, 9)')
     })
 
     test('shows the about content, version, and legal links', async ({ page }) => {
         await gotoAndDiscover(page, '/about')
-        await expect(main(page).getByRole('heading').first()).toHaveText(brand)
-        await expect(main(page)).toContainText('An example downstream distribution')
-        await expect(main(page)).toContainText('web app version: 9.8.7-example')
-        const links = main(page).getByRole('list', { name: 'legal information' }).getByRole('link')
+        const about = aboutOverlay(page)
+        await expect(about.getByRole('heading', { name: `About ${brand}`, exact: true })).toBeVisible()
+        await expect(about.getByRole('heading', { name: brand, exact: true })).toBeVisible()
+        await expect(about).toContainText('An example downstream distribution')
+        await expect(about).toContainText('web app version: 9.8.7-example')
+        await about.getByRole('tab', { name: 'Legal Information' }).click()
+        const links = about.getByRole('list', { name: 'legal information' }).getByRole('link')
         await expect(links).toHaveText(['Imprint', 'Open Source Software Notices'])
         await expect(links.first()).toHaveAttribute('href', 'https://example.org/imprint')
     })
 
-    test('brands the help and drawer', async ({ page }) => {
+    test('brands the help', async ({ page }) => {
         await page.goto('/help/gw')
         expect((await tocTitles(page))[0]).toBe(brand)
-        await openDrawer(page)
-        await expect(page.getByRole('link', { name: 'About' }).getByTestId('example-brand-icon')).toBeVisible()
     })
 
 })

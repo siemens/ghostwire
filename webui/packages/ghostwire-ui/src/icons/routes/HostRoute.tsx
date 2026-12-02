@@ -2,3 +2,5 @@
 import { SvgIcon, type SvgIconProps } from "@mui/material";
 export const HostRouteIcon = (props: SvgIconProps) => <SvgIcon {...props}><circle cx={12} cy={12} r={3} /></SvgIcon>;
 export default HostRouteIcon;
+/** SVG data URL of this icon, such as for use in Siemens iX components. */
+export const HostRouteIconUrl = "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>";

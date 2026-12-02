@@ -36,19 +36,26 @@ const CaptureMode = () => {
 // MDX "shortcode" component rendering the web app version.
 const AppVersion = () => <span>{useBranding().version}</span>
 
+export interface AboutProps {
+    /**
+     * optionally renders only the about content or only the legal links;
+     * otherwise, renders the about content followed by the legal links.
+     */
+    section?: 'about' | 'legal'
+}
+
 /*
  * Render version and help information about this web application, using
  * either the default or the branding's about content, followed by any legal
  * links of the branding.
  */
-export const About = () => {
+export const About = ({ section }: AboutProps) => {
     const { about, links } = useBranding()
     return (
-        // As we want automatic scrollbars, we need to wrap the rendered markdown
-        // into its own flexible box.
         <Box sx={{ m: 2, flex: 1, overflow: 'auto' }}>
-            <GwMarkdown mdx={about ?? AboutMDX} shortcodes={{ Brand, BrandIcon, AppVersion, DiscoveryMetadata, CaptureMode }} />
-            {links.length > 0 &&
+            {section !== 'legal' &&
+                <GwMarkdown mdx={about ?? AboutMDX} shortcodes={{ Brand, BrandIcon, AppVersion, DiscoveryMetadata, CaptureMode }} />}
+            {section !== 'about' && links.length > 0 &&
                 <Box component="ul" aria-label="legal information" sx={{ typography: 'body1' }}>
                     {links.map(({ label, href }) =>
                         <li key={href}>

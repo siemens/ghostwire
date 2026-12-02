@@ -2,45 +2,14 @@
 //
 // SPDX-License-Identifier: MIT
 
-import type { ReactNode } from 'react'
-
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
-
-import { Provider, type WritableAtom } from 'jotai'
-import { useHydrateAtoms } from 'jotai/utils'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { discovery } from '../../models/gw/mock'
-import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, persistSettingsAtom } from '../../views/settings'
 
 import { ContaineeNavigator } from './ContaineeNavigator'
 
-interface HydrateAtomsProps {
-    initialValues: [WritableAtom<unknown, any[], any>, unknown][] // eslint-disable-line @typescript-eslint/no-explicit-any
-    children: ReactNode
-}
-
-const HydrateAtoms = ({ initialValues, children }: HydrateAtomsProps) => {
-    useHydrateAtoms(initialValues)
-    return children
-}
-
-// Scopes the (user settings) filter atoms to the individual story, supplying a
-// deterministic, non-persisted containee filter pattern.
-const withFilterPattern = (pattern: string): Decorator => {
-    const FilterPatternDecorator: Decorator = (Story) => (
-        <Provider>
-            <HydrateAtoms initialValues={[
-                [persistSettingsAtom, false],
-                [filterPatternAtom, pattern],
-                [filterCaseSensitiveAtom, false],
-                [filterRegexpAtom, false],
-            ]}>
-                <Story />
-            </HydrateAtoms>
-        </Provider>
-    )
-    return FilterPatternDecorator
-}
+// Returns a substring filter pattern.
+const substring = (pattern: string) => ({ pattern, isCaseSensitive: false, isRegexp: false })
 
 const meta: Meta<typeof ContaineeNavigator> = {
     title: 'Ghostwire/ContaineeNavigator',
@@ -50,6 +19,7 @@ const meta: Meta<typeof ContaineeNavigator> = {
     },
     argTypes: {
         allnetns: { control: false },
+        filter: { control: false },
     },
     tags: ['autodocs'],
 }
@@ -61,8 +31,11 @@ type Story = StoryObj<typeof ContaineeNavigator>
 export const Standard: Story = {}
 
 /**
- * Thanks to our mock data, this containee navigator shows quite some stuff,
- * including Kubernetes pods, neatly grouped into namespaces.
+ * Thanks to our mock data, this containee navigator shows quite some stuff in
+ * its sections by the kinds of containees. Inside the sections, the
+ * containees are in the same order as in the wiring and details views, with
+ * the containees of composer projects grouped by project and Kubernetes pods
+ * grouped by their namespaces.
  */
 export const FilterEmpty: Story = {
     args: {
@@ -84,7 +57,9 @@ export const NoLinks: Story = {
  * listed.
  */
 export const FilterByContaineeName: Story = {
-    decorators: [withFilterPattern('edge-iot')],
+    args: {
+        filter: substring('edge-iot'),
+    },
 }
 
 /**
@@ -93,5 +68,7 @@ export const FilterByContaineeName: Story = {
  * the pattern "mock", because it is a member of the "mock" composer project.
  */
 export const FilterByProjectName: Story = {
-    decorators: [withFilterPattern('mock')],
+    args: {
+        filter: substring('mock'),
+    },
 }

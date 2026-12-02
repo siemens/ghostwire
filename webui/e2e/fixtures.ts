@@ -39,11 +39,40 @@ export const test = base.extend<Options & Fixtures>({
     }, { auto: true }],
 })
 
-export const main = (page: Page) => page.getByRole('main')
+// The iX application shell renders its landmarks and dialogs inside shadow
+// DOMs, so our slotted content isn't a descendant of them for locators; thus,
+// locators need to start from the slotted elements instead.
+
+/** Returns the content area showing the current primary view. */
+export const main = (page: Page) => page.locator('ix-pane-layout > [slot="content"]')
+
+/** Returns the settings overlay of the application menu. */
+export const settingsOverlay = (page: Page) => page.locator('ix-menu-settings')
+
+/** Returns the about overlay of the application menu. */
+export const aboutOverlay = (page: Page) => page.locator('ix-menu-about')
+
+/** Returns the application menu item with the specified name. */
+export const menuItem = (page: Page, name: string) =>
+    page.locator('ix-menu').getByRole('menuitem', { name })
+
+/** Returns the expand/collapse button of the application menu. */
+export const menuToggle = (page: Page, name: 'Expand' | 'Collapse') =>
+    page.locator('ix-menu').getByRole('button', { name, exact: true })
+
+/** Returns the list of the containee navigator. */
+export const navigator = (page: Page) => page.getByRole('list', { name: 'containees' })
+
+/** Returns the collapsible header of the containee navigator section with the specified label. */
+export const navigatorSection = (page: Page, label: string) =>
+    navigator(page).getByRole('button', { name: label })
+
+/** Returns the containee filter input in the navigator pane. */
+export const containeeFilter = (page: Page) => page.getByPlaceholder('filter')
 
 /**
- * Refreshes the discovery via the app bar button and waits for the discovery
- * API response, as automatic refreshing is off by default.
+ * Refreshes the discovery via the application header button and waits for the
+ * discovery API response, as automatic refreshing is off by default.
  */
 export const discover = async (page: Page) => {
     const response = page.waitForResponse(resp => new URL(resp.url()).pathname.endsWith('/json'))
@@ -55,10 +84,6 @@ export const discover = async (page: Page) => {
 export const gotoAndDiscover = async (page: Page, path: string) => {
     await page.goto(path)
     await discover(page)
-}
-
-export const openDrawer = async (page: Page) => {
-    await page.getByRole('button', { name: 'navigation drawer' }).click()
 }
 
 /** Opens the help table of contents and returns its menu. */

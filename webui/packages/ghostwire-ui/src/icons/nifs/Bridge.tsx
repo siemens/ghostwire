@@ -2,3 +2,5 @@
 import { SvgIcon, type SvgIconProps } from "@mui/material";
 export const BridgeIcon = (props: SvgIconProps) => <SvgIcon {...props}><path d="M2 6v12h3v-2c0-4 3-6 7-6s7 2 7 6v2h3V6Z" /><path d="M6 16.5q1.5-2 3 0t3 0 3 0 3 0V18q-1.5 2-3 0t-3 0-3 0-3 0Z" /></SvgIcon>;
 export default BridgeIcon;
+/** SVG data URL of this icon, such as for use in Siemens iX components. */
+export const BridgeIconUrl = "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M2 6v12h3v-2c0-4 3-6 7-6s7 2 7 6v2h3V6Z\"/><path d=\"M6 16.5q1.5-2 3 0t3 0 3 0 3 0V18q-1.5 2-3 0t-3 0-3 0-3 0Z\"/></svg>";

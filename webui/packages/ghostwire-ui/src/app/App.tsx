@@ -2,10 +2,14 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { BrowserRouter as Router, Route, Routes, useMatch, Navigate, useLocation } from 'react-router-dom'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+    BrowserRouter as Router, type Location, matchPath, Navigate, Outlet, Route, Routes,
+    useHref, useLocation, useNavigate,
+} from 'react-router-dom'
 
 import { ErrorBoundary } from 'react-error-boundary'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 import { basename } from '../utils/basename'
 
@@ -14,45 +18,47 @@ import { SnackbarProvider } from 'notistack'
 import { Provider as StateProvider, useAtom } from 'jotai'
 
 import {
-    Badge,
     Box,
     CssBaseline,
-    Divider,
-    IconButton,
-    List,
-    ListSubheader,
+    styled,
     ThemeProvider,
     StyledEngineProvider,
-    Tooltip,
     Typography,
     useMediaQuery,
-    Grid,
-    ListItem,
-} from '@mui/material';
+} from '@mui/material'
+
+import {
+    IxApplication, IxApplicationHeader, IxBadge, IxIconButton, IxMenu, IxMenuAbout, IxMenuItem,
+    IxMenuSettings, IxPane, IxPaneLayout, IxTabItem, IxTabs, IxTooltip,
+} from '@siemens/ix-react'
+import { iconQuestion } from '@siemens/ix-icons/icons'
 
 import { Discovery, useDiscovery } from '../components/discovery'
 import Refresher from '../components/refresher'
-import AppBarDrawer, { DrawerLinkItem } from '../components/appbardrawer'
 
-import SettingsIcon from '@mui/icons-material/Settings'
-import HelpIcon from '@mui/icons-material/Help'
-
-import ScreenshotIcon from '../icons/Screenshot'
-import WiringViewIcon from '../icons/views/Wiring'
-import NetnsViewIcon from '../icons/views/Details'
-import OpenHouseIcon from '../icons/views/OpenHouse'
+import { ScreenshotIconUrl } from '../icons/Screenshot'
+import { WiringIconUrl } from '../icons/views/Wiring'
+import { DetailsIconUrl } from '../icons/views/Details'
+import { OpenHouseIconUrl } from '../icons/views/OpenHouse'
+import { NetnsIconUrl } from '../icons/containees/Netns'
+import { ContainerIconUrl } from '../icons/containees/Container'
 
 import { About as AboutView } from '../views/about'
 import { Help as HelpView } from '../views/help'
-import { Settings as SettingsView, showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF, filterPatternAtom, filterCaseSensitiveAtom, filterRegexpAtom } from '../views/settings'
+import {
+    Settings as SettingsView, type SettingsSection, settingsSections,
+    showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF,
+    filterPatternAtom, filterCaseSensitiveAtom, filterRegexpAtom,
+    menuExpandedAtom, navigatorExpandedAtom,
+} from '../views/settings'
 import { Everything as EverythingView } from '../views/everything'
 import { NetnsWiring } from '../views/netnswiring'
 import { NetnsDetails as NetnsDetailsView } from '../views/netnsdetails'
-import { ContaineeNavigator } from '../components/containeenavigator'
+import { ContaineeNavigator, containeeNavigatorSections, countNavigatorContainees } from '../components/containeenavigator'
 import { useScrollToHash } from '../hooks/scrolltohash'
+import { ixBreakpoint, useIxBreakpoint } from '../hooks/ixbreakpoint'
 import { scrollIdIntoView } from '../utils'
 import { emptyNonContainerNetns, type NetworkNamespace } from '../models/gw'
-import { Brand } from '../components/brand'
 import { BrandIcon } from '../components/brandicon'
 
 import { BrandingProvider, useBranding, useBrandName } from '../components/branding'
@@ -72,9 +78,6 @@ import '@siemens/ix/css/theme/community-light.css'
 import '@siemens/ix/css/theme/community-dark.css'
 
 
-const SettingsViewIcon = SettingsIcon
-const AboutViewIcon = BrandIcon
-
 const refresherIntervals = [
     { interval: null },
     { interval: 1000 },
@@ -84,29 +87,276 @@ const refresherIntervals = [
     { interval: 5 * 60 * 1000 },
 ]
 
-interface GwDrawerProps {
-    closeDrawer: () => void
-    focusRef: React.RefObject<HTMLDivElement | null>
+// The views showing the containee navigator, and among them the overviews
+// where the containee filter applies.
+const navigatorViews = ['/w', '/w/:slug', '/n', '/n/:slug']
+const overviews = ['/w', '/n']
+
+const matchesAny = (patterns: string[], pathname: string) =>
+    patterns.some(pattern => matchPath(pattern, pathname) !== null)
+
+// The overlays of the application menu with their routes.
+type Overlay = 'settings' | 'about'
+
+const overlayOf = (pathname: string): Overlay | null =>
+    matchPath('/settings/*', pathname) ? 'settings'
+        : matchPath('/about/*', pathname) ? 'about' : null
+
+const defaultLocation: Location = {
+    pathname: '/w', search: '', hash: '', state: null, key: 'default',
 }
 
-// Must stay at module level: defining it inside another component would remount
-// it on every parent render, losing the filter input focus.
-const GwDrawer = ({ closeDrawer, focusRef }: GwDrawerProps) => {
+/**
+ * Returns the location of the primary view to show: either the current
+ * location, or while showing an overlay, the location of the primary view
+ * before the overlay got opened, defaulting to the wiring view.
+ */
+const usePrimaryLocation = () => {
+    const location = useLocation()
+    const overlay = overlayOf(location.pathname)
+    const [primary, setPrimary] = useState(() => overlay ? defaultLocation : location)
+    if (!overlay && primary !== location) {
+        setPrimary(location)
+    }
+    return { location: overlay ? primary : location, overlay }
+}
+
+// Focuses the specified element as soon as it becomes visible, such as after
+// an iX pane finished expanding; gives up after about a second.
+const focusWhenVisible = (element: HTMLElement | null | undefined) => {
+    let frames = 60
+    const attempt = () => {
+        if (!element) {
+            return
+        }
+        if (element.checkVisibility()) {
+            element.focus()
+            return
+        }
+        if (--frames > 0) {
+            requestAnimationFrame(attempt)
+        }
+    }
+    attempt()
+}
+
+interface MenuLinkProps {
+    to: string
+    icon: string
+    label: string
+    tooltip?: string
+    active: boolean
+}
+
+// An application menu item navigating to the specified route, which also can
+// be opened in a new tab, et cetera.
+const MenuLink = ({ to, icon, label, tooltip, active }: MenuLinkProps) => {
+    const href = useHref(to)
+    const navigate = useNavigate()
+    return <IxMenuItem
+        icon={icon}
+        href={href}
+        active={active}
+        tooltipText={tooltip}
+        onClick={(event: React.MouseEvent) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                return
+            }
+            event.preventDefault()
+            navigate(to)
+        }}
+    >{label}</IxMenuItem>
+}
+
+/**
+ * The application menu with the views, as well as the settings and about
+ * overlays. The overlays are bound to their routes, so the browser history and
+ * links can open and close them.
+ *
+ * On large screens, the expanded state of the menu is remembered.
+ */
+const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | null }) => {
+    const navigate = useNavigate()
+    const brandName = useBrandName()
+    const { links } = useBranding()
+    const [menuExpanded, setMenuExpanded] = useAtom(menuExpandedAtom)
+    const [settingsTab, setSettingsTab] = useState<SettingsSection>(settingsSections[0].key)
+    const [aboutTab, setAboutTab] = useState('about')
+
+    const menuRef = useRef<HTMLIxMenuElement>(null)
+    // ix-menu emits its open events also when we toggle its overlays, so we
+    // need to ignore our own toggles.
+    const applying = useRef(0)
+    // The overlay ix-menu currently shows, if any.
+    const shown = useRef<Overlay | null>(null)
+
+    // ix-menu closes its overlays all by itself, without us asking: when an
+    // overlay's close button emits a close event, and when the user clicks one
+    // of our menu items (but not the built-in settings and about items, as
+    // their clicks get retargeted to ix-menu itself). Notice these
+    // self-closings, so that the reconciliation below knows that the overlay is
+    // gone and reopens it in case the location returns to the overlay's route,
+    // such as when quickly navigating back. The ix-menu element stays the same
+    // throughout, so it suffices to register the listeners only once.
+    useEffect(() => {
+        const menu = menuRef.current
+        if (!menu) {
+            return
+        }
+        const closed = () => { shown.current = null }
+        const clicked = (event: Event) => {
+            if ((event.target as Element).tagName === 'IX-MENU-ITEM') {
+                closed()
+            }
+        }
+        menu.addEventListener('close', closed)
+        menu.addEventListener('click', clicked)
+        return () => {
+            menu.removeEventListener('close', closed)
+            menu.removeEventListener('click', clicked)
+        }
+    }, [])
+
+    // Reconcile after every render instead of only upon overlay changes, as
+    // React might skip rendering intermediate locations, such as when quickly
+    // navigating back after ix-menu closed an overlay by itself.
+    useEffect(() => {
+        const menu = menuRef.current
+        if (!menu || shown.current === overlay) {
+            return
+        }
+        shown.current = overlay
+        const apply = async () => {
+            await customElements.whenDefined('ix-menu')
+            applying.current++
+            try {
+                if (overlay === 'settings') {
+                    await menu.toggleSettings(true)
+                } else if (overlay === 'about') {
+                    await menu.toggleAbout(true)
+                } else if (menu.showSettings || menu.showAbout) {
+                    await menu.toggleSettings(false)
+                }
+            } finally {
+                applying.current--
+            }
+        }
+        apply()
+    })
+
+    const toggleOverlay = (event: CustomEvent, which: Overlay) => {
+        if (applying.current > 0) {
+            return
+        }
+        event.preventDefault()
+        navigate(overlay === which ? primary : `/${which}`)
+    }
+
+    const at = (...patterns: string[]) => matchesAny(patterns, primary.pathname)
+
+    return <IxMenu
+        ref={menuRef}
+        startExpanded={menuExpanded}
+        onExpandChange={(event) => {
+            if (ixBreakpoint() === 'lg') {
+                setMenuExpanded(event.detail)
+            }
+        }}
+        onOpenSettings={(event) => toggleOverlay(event, 'settings')}
+        onOpenAbout={(event) => toggleOverlay(event, 'about')}
+    >
+        <MenuLink to="/w" icon={WiringIconUrl} label="Wiring" active={at('/w', '/w/:slug')} />
+        <MenuLink to="/lochla" icon={OpenHouseIconUrl} label="Host Ports"
+            tooltip="Open & Forwarding Host Ports" active={at('/lochla')} />
+        <MenuLink to="/n" icon={DetailsIconUrl} label="Details"
+            tooltip="Network Namespace Details" active={at('/n', '/n/:slug')} />
+        <MenuLink to="/help/gw" icon={iconQuestion} label="Help" active={at('/help/*')} />
+
+        <IxMenuSettings
+            slot="ix-menu-settings"
+            suppressLegacyTabs
+            onClose={() => navigate(primary)}
+        >
+            <IxTabs
+                activeTabKey={settingsTab}
+                onTabChange={(event) => event.detail && setSettingsTab(event.detail as SettingsSection)}
+            >
+                {settingsSections.map(({ key, tab }) =>
+                    <IxTabItem key={key} tabKey={key} label={tab} />)}
+            </IxTabs>
+            <SettingsView section={settingsTab} />
+        </IxMenuSettings>
+
+        <IxMenuAbout
+            slot="ix-menu-about"
+            label={`About ${brandName}`}
+            suppressLegacyTabs
+            onClose={() => navigate(primary)}
+        >
+            <IxTabs
+                activeTabKey={aboutTab}
+                onTabChange={(event) => event.detail && setAboutTab(event.detail)}
+            >
+                <IxTabItem tabKey="about" label="About" />
+                {links.length > 0 && <IxTabItem tabKey="legal" label="Legal Information" />}
+            </IxTabs>
+            <AboutView section={aboutTab === 'legal' && links.length > 0 ? 'legal' : 'about'} />
+        </IxMenuAbout>
+    </IxMenu>
+}
+
+const PaneCount = styled('span')(({ theme }) => ({
+    ...theme.typography.caption,
+    color: theme.palette.text.secondary,
+    marginLeft: 'auto',
+    whiteSpace: 'nowrap',
+}))
+
+// Fills the content area of the pane: the containee filter keeps its natural
+// height, while only the containee list below it scrolls, so that containees
+// never end up hidden behind the filter.
+const PaneContent = styled('div')(() => ({
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+}))
+
+const PaneFilter = styled(Box)(({ theme }) => ({
+    flex: 'none',
+    padding: theme.spacing(0, 1, 1, 2),
+}))
+
+const PaneList = styled('div')(() => ({
+    flex: 1,
+    minHeight: 0,
+    overflow: 'auto',
+}))
+
+/**
+ * The pane with the containee navigator and, in the overviews, the containee
+ * filter. On medium and large screens, the expanded state of the pane is
+ * remembered, while on small screens the pane always starts collapsed and
+ * collapses after navigating to a containee.
+ */
+const ContaineePane = ({ canFilter }: { canFilter: boolean }) => {
+    const discovery = useDiscovery()
+    const small = useIxBreakpoint() === 'sm'
+    const [expanded, setExpanded] = useAtom(navigatorExpandedAtom)
+    const [smallExpanded, setSmallExpanded] = useState(false)
+    const paneExpanded = small ? smallExpanded : expanded
+    const setPaneExpanded = useCallback(
+        (newExpanded: boolean) => small ? setSmallExpanded(newExpanded) : setExpanded(newExpanded),
+        [small, setExpanded])
 
     const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
     const [filterPattern, setFilterPattern] = useAtom(filterPatternAtom)
     const [filterCase, setFilterCase] = useAtom(filterCaseSensitiveAtom)
     const [filterRegexp, setFilterRegexp] = useAtom(filterRegexpAtom)
-
-    const discovery = useDiscovery()
-
-    const wmatch1 = useMatch('/w')
-    const wmatch2 = useMatch('/w/:slug')
-    const nmatch1 = useMatch('/n')
-    const nmatch2 = useMatch('/n/:slug')
-    const listContainees = wmatch1 !== null || wmatch2 !== null
-        || nmatch1 !== null || nmatch2 !== null
-    const canFilter = wmatch1 !== null || nmatch1 !== null
+    const filter = useMemo<FilterPattern>(() => ({
+        pattern: filterPattern,
+        isCaseSensitive: filterCase,
+        isRegexp: filterRegexp,
+    }), [filterPattern, filterCase, filterRegexp])
 
     const onFilterChangeHandler = useCallback((fp: FilterPattern) => {
         setFilterPattern(fp.pattern)
@@ -114,101 +364,128 @@ const GwDrawer = ({ closeDrawer, focusRef }: GwDrawerProps) => {
         setFilterRegexp(fp.isRegexp)
     }, [setFilterPattern, setFilterCase, setFilterRegexp])
 
-    return <>
-        <List onClick={closeDrawer}>
-            <DrawerLinkItem
-                key="wiring"
-                icon={<WiringViewIcon />}
-                label="Wiring"
-                path="/w"
-            />
-            <DrawerLinkItem
-                key="openhouse"
-                icon={<OpenHouseIcon />}
-                label="Open & Forwarding Host Ports"
-                path="/lochla"
-            />
-            <DrawerLinkItem
-                key="details"
-                icon={<NetnsViewIcon />}
-                label="Network Namespace Details"
-                path="/n"
-            />
-            <DrawerLinkItem
-                key="settings"
-                icon={<SettingsViewIcon />}
-                label="Settings"
-                path="/settings"
-            />
-            <DrawerLinkItem
-                key="help"
-                icon={<HelpIcon />}
-                label="Help"
-                path="/help/gw"
-            />
-            <DrawerLinkItem
-                key="about"
-                icon={<AboutViewIcon />}
-                label="About"
-                path="/about"
-            />
-        </List>
+    const total = useMemo(
+        () => countNavigatorContainees(containeeNavigatorSections(discovery.networkNamespaces, !showEmptyNetns)),
+        [discovery.networkNamespaces, showEmptyNetns])
+    const shown = useMemo(
+        () => canFilter && filter.pattern
+            ? countNavigatorContainees(containeeNavigatorSections(discovery.networkNamespaces, !showEmptyNetns, filter))
+            : total,
+        [canFilter, filter, discovery.networkNamespaces, showEmptyNetns, total])
 
-        {/* show containee navigation only in wiring and detail views */}
-        {listContainees && <>
-            <Divider />
-            <List
-                subheader={<ListSubheader onClick={(event) => {
-                    event.stopPropagation()
-                    event.preventDefault()
-                }}>
-                    <Grid container sx={{ flexDirection: "column" }}>
-                        <Grid>Containees</Grid>
-                        {canFilter &&
-                            <Grid>
-                                <FilterInput
-                                    focusRef={focusRef}
-                                    filterPattern={{
-                                        pattern: filterPattern,
-                                        isCaseSensitive: filterCase,
-                                        isRegexp: filterRegexp,
-                                    }}
-                                    onChange={onFilterChangeHandler}
-                                    onEnter={closeDrawer}
-                                />
-                            </Grid>
-                        }
-                    </Grid>
-                </ListSubheader>}
-                onClick={closeDrawer}
-            >
+    const filterRef = useRef<HTMLDivElement | null>(null)
+    const listRef = useRef<HTMLDivElement | null>(null)
+
+    useHotkeys(['/', 'ctrl+f'], (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        setPaneExpanded(true)
+        focusWhenVisible(filterRef.current)
+    }, { useKey: true, enabled: canFilter }, [canFilter, setPaneExpanded])
+
+    return <IxPane
+        slot="left"
+        heading="Containees"
+        icon={ContainerIconUrl}
+        size="360px"
+        noPadding
+        expanded={paneExpanded}
+        onExpandedChanged={(event) => setPaneExpanded(event.detail.expanded)}
+    >
+        <PaneCount slot="header" aria-label="number of containees">
+            {canFilter && filter.pattern ? `${shown} of ${total}` : total}
+        </PaneCount>
+        <PaneContent>
+            {canFilter &&
+                <PaneFilter>
+                    <FilterInput
+                        focusRef={filterRef}
+                        filterPattern={filter}
+                        onChange={onFilterChangeHandler}
+                        onEnter={() => (listRef.current?.querySelector('a') as HTMLElement | null)?.focus()}
+                    />
+                </PaneFilter>}
+            <PaneList ref={listRef}>
                 <ErrorBoundary
                     resetKeys={[discovery.networkNamespaces]}
                     fallbackRender={({ error }) =>
-                        <ListItem>
-                            <ErrorNotice sx={{ flex: 1 }} title="containee list unavailable" error={error} />
-                        </ListItem>}
+                        <ErrorNotice sx={{ m: 1 }} title="containee list unavailable" error={error} />}
                 >
                     <ContaineeNavigator
                         allnetns={discovery.networkNamespaces}
                         filterEmpty={!showEmptyNetns}
+                        filter={canFilter ? filter : undefined}
+                        onNavigate={() => small && setSmallExpanded(false)}
                     />
+                    {canFilter && filter.pattern && shown === 0 &&
+                        <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1 }}>
+                            no containees match the filter
+                        </Typography>}
                 </ErrorBoundary>
-            </List>
-        </>}
-    </>
+            </PaneList>
+        </PaneContent>
+    </IxPane>
+}
+
+const ContentArea = styled('div')(() => ({
+    height: '100%',
+    overflow: 'auto',
+    display: 'flex',
+    flexDirection: 'column',
+}))
+
+// Spaces the application header items so that the focus ring of an item
+// doesn't overlap its neighbors, as the iX header lines up its items without
+// any gaps. The tooltips are zero-size and thus must not be spaced.
+const HeaderItems = styled('div')(() => ({
+    display: 'flex',
+    alignItems: 'center',
+    '& > :not(ix-tooltip) ~ :not(ix-tooltip)': {
+        marginLeft: 'var(--si-sys-sizing-spacing-x-20, 4px)',
+    },
+}))
+
+/**
+ * Lays out the primary views next to the containee navigator pane, which is
+ * shown only in the wiring and details views.
+ */
+const ContentLayout = () => {
+    const { pathname } = useLocation()
+    const discovery = useDiscovery()
+    const showNavigator = matchesAny(navigatorViews, pathname)
+    return <IxPaneLayout style={{ height: '100%' }}>
+        {showNavigator && <ContaineePane canFilter={matchesAny(overviews, pathname)} />}
+        <ContentArea slot="content">
+            {/* a crashing view must not take down the app shell; retry
+                automatically after navigating or new discovery data. */}
+            <ErrorBoundary
+                resetKeys={[pathname, discovery]}
+                fallbackRender={({ error, resetErrorBoundary }) =>
+                    <ErrorNotice
+                        sx={{ m: 1 }}
+                        title="This view couldn't be shown"
+                        error={error}
+                        onRetry={resetErrorBoundary}
+                    />}
+            >
+                <Outlet />
+            </ErrorBoundary>
+        </ContentArea>
+    </IxPaneLayout>
 }
 
 /**
  * The `GhostwireApp` component renders the general app layout without thinking
  * about providers for routing, themes, discovery, et cetera. So this component
  * deals with:
- * - app bar with title, number of namespaces badge, quick actions.
- * - drawer for navigating the different views and types of namespaces.
- * - scrollable content area.
+ * - application header with title, number of namespaces badge, quick actions.
+ * - application menu for navigating the different views, with the settings
+ *   and about overlays.
+ * - containee navigator pane and scrollable content area.
  */
 const GhostwireApp = () => {
 
+    const brandName = useBrandName()
     const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
 
     // Determine the number of discovered network namespaces, as well as the
@@ -224,23 +501,10 @@ const GhostwireApp = () => {
     const badgeContent = visibleIpStackCount.toString()
         + (visibleIpStackCount !== IpStackCount ? '+' : '')
 
-    // Show containees only for specific views/routes: wiring and details,
-    // either all or for a single namespace only. This allows navigating between
-    // individual detail views.
-    const wmatch1 = useMatch('/w')
-    const wmatch2 = useMatch('/w/:slug')
-    const isWiring = wmatch1 !== null || wmatch2 !== null
-
-    const nmatch1 = useMatch('/n')
-    const nmatch2 = useMatch('/n/:slug')
-    const isDetails = nmatch1 !== null || nmatch2 !== null
-
-    const listContainees = isWiring || isDetails
-
-    const alsoSnapshotable = useMatch('/lochla') !== null
+    const { location: primary, overlay } = usePrimaryLocation()
 
     // When to show the integrated snapshot functionality?
-    const enableSnapshot = listContainees || alsoSnapshotable
+    const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
 
     // What to capture, if any.
     const snapshotRef = useRef<HTMLDivElement | null>(null)
@@ -249,76 +513,55 @@ const GhostwireApp = () => {
 
     useScrollToHash(scrollIdIntoView)
 
-    const { pathname } = useLocation()
-
     return (
-        <Box
-            sx={{
-                width: '100vw',
-                height: '100vh',
-                display: 'flex',
-                flexDirection: 'column',
-            }}
-        >
-            <AppBarDrawer
-                drawerwidth={360}
-
-                title={<>
-                    <Typography variant="h6"><Brand /></Typography>&nbsp;
-                    <Badge badgeContent={badgeContent} invisible={!IpStackCount} color="secondary">
-                        <AboutViewIcon />
-                    </Badge>
-                </>}
-
-                tools={() => <>
-                    {enableSnapshot && allnetns.length > 0 && <Tooltip title="download PNG screenshot">
-                        <IconButton
-                            color="inherit"
+        <IxApplication>
+            <IxApplicationHeader name={brandName}>
+                <BrandIcon slot="logo" fontSize="large" />
+                <HeaderItems>
+                    {IpStackCount > 0 && <>
+                        <IxBadge
+                            id="netns-count"
+                            type="label"
+                            variant="neutral"
+                            icon={NetnsIconUrl}
+                            label={badgeContent}
+                            aria-label={`${badgeContent} network namespaces`}
+                        />
+                        <IxTooltip for="#netns-count">
+                            {visibleIpStackCount !== IpStackCount
+                                ? `${visibleIpStackCount} of ${IpStackCount} network namespaces shown`
+                                : `${IpStackCount} network namespaces`}
+                        </IxTooltip>
+                    </>}
+                    {enableSnapshot && IpStackCount > 0 && <>
+                        <IxIconButton
+                            id="screenshot"
+                            variant="subtle-tertiary"
+                            icon={ScreenshotIconUrl}
+                            aria-label="download PNG screenshot"
                             onClick={() => setModal && setModal(snapshotRef.current)}
-                            size="large">
-                            <ScreenshotIcon color="inherit" />
-                        </IconButton>
-                    </Tooltip>}
+                        />
+                        <IxTooltip for="#screenshot">download PNG screenshot</IxTooltip>
+                    </>}
                     <Refresher intervals={refresherIntervals} />
-                </>}
+                </HeaderItems>
+            </IxApplicationHeader>
 
-                drawertitle={() => <>
-                    <Typography variant="h6" style={{ flexGrow: 1 }} color="textSecondary" component="span">
-                        <Brand />
-                    </Typography>
-                </>}
-                drawer={GwDrawer}
-            />
+            <GwMenu primary={primary} overlay={overlay} />
 
-            {/* main content area */}
-            <Box component="main" sx={{ m: 0, flex: 1, overflow: "auto", display: "flex", flexDirection: "column" }}>
-                {/* a crashing view must not take down the app bar and drawer;
-                    retry automatically after navigating or new discovery data. */}
-                <ErrorBoundary
-                    resetKeys={[pathname, discovery]}
-                    fallbackRender={({ error, resetErrorBoundary }) =>
-                        <ErrorNotice
-                            sx={{ m: 1 }}
-                            title="This view couldn't be shown"
-                            error={error}
-                            onRetry={resetErrorBoundary}
-                        />}
-                >
-                    <Routes>
-                        <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-                        <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
-                        <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-                        <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
-                        <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
-                        <Route path="/settings" element={<SettingsView />} />
-                        <Route path="/about" element={<AboutView />} />
-                        <Route path="/help/*" element={<HelpView />} />
-                        <Route path="/" element={<Navigate replace to="/w" />} />
-                    </Routes>
-                </ErrorBoundary>
-            </Box>
-        </Box>
-    );
+            <Routes location={primary}>
+                <Route element={<ContentLayout />}>
+                    <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+                    <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
+                    <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+                    <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
+                    <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
+                    <Route path="/help/*" element={<HelpView />} />
+                    <Route path="*" element={<Navigate replace to="/w" />} />
+                </Route>
+            </Routes>
+        </IxApplication>
+    )
 }
 
 // We need to wrap the application as otherwise we won't get a confirmer ...

@@ -1,7 +1,8 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
+import type { ReactNode } from 'react'
 import { useAtom, useSetAtom } from 'jotai'
 
 import {
@@ -30,6 +31,7 @@ import {
     showIpv6Atom, showLoopbackAtom, showMACAtom, showMultiBroadcastRoutesAtom,
     showNamespaceIdsAtom, showSandboxesAtom,
 } from './atoms'
+import { type SettingsSection, settingsSections } from './sections'
 
 const cutOffEm = 12
 
@@ -37,7 +39,7 @@ const SettingsGrid = styled(Grid)(({ theme }) => ({
     width: `calc(100% - calc(${theme.spacing(2)} * 2))`,
     margin: theme.spacing(2),
 
-    '& .MuiCard-root + .MuiTypography-subtitle1': {
+    '& .section + .section': {
         marginTop: theme.spacing(4),
     },
 
@@ -47,10 +49,18 @@ const SettingsGrid = styled(Grid)(({ theme }) => ({
 }))
 
 
+export interface SettingsProps {
+    /**
+     * optionally renders only the specified section, without its title;
+     * otherwise, renders all sections with their titles.
+     */
+    section?: SettingsSection
+}
+
 /**
  * Renders the "settings" page (view) of the Ghostwire client browser app.
  */
-export const Settings = () => {
+export const Settings = ({ section }: SettingsProps) => {
     // Tons of settings to play around with...
     const [theme, setTheme] = useAtom(themeAtom)
     const [showLoopbacks, setShowLoopbacks] = useAtom(showLoopbackAtom)
@@ -79,6 +89,151 @@ export const Settings = () => {
         setTheme(event.target.value as number)
     }
 
+    const sectionContents: Record<SettingsSection, ReactNode> = {
+        appearance: (
+            <Card>
+                <List>
+                    <ListItem>
+                        <ListItemText primary="Theme" />
+                        <Select size="small" value={theme} onChange={handleThemeChange}>
+                            <MenuItem value={THEME_USERPREF}>user preference</MenuItem>
+                            <MenuItem value={THEME_LIGHT}>light</MenuItem>
+                            <MenuItem value={THEME_DARK}>dark</MenuItem>
+                        </Select>
+                    </ListItem>
+                </List>
+            </Card>
+        ),
+        network: (
+            <Card>
+                <List>
+                    <ListItem>
+                        <ListItemText primary="Show IP address families" />
+                        <Select size="small" value={showIpFamilies.toString()} onChange={handleFamilyChange}>
+                            <MenuItem value={[AddressFamily.IPv4].toString()}>IPv4 only</MenuItem>
+                            <MenuItem value={[AddressFamily.IPv4, AddressFamily.IPv6].toString()}>IPv4 and IPv6</MenuItem>
+                            <MenuItem value={[AddressFamily.IPv6].toString()}>IPv6 only</MenuItem>
+                        </Select>
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary="Show multicast and broadcast routes" />
+                        <Toggle
+                            checked={showMultiBroadcastRoutes}
+                            onChange={() => setShowMultiBroadcastRoutes(!showMultiBroadcastRoutes)}
+                            color="primary"
+                        />
+                    </ListItem>
+                </List>
+            </Card>
+        ),
+        datalink: (
+            <Card>
+                <List>
+
+                    <ListItem>
+                        <ListItemText primary='Show non-container "isolated" network namespaces with only "lo"' />
+                        <Toggle
+                            checked={showEmptyNetns}
+                            onChange={() => setShowEmptyNetns(!showEmptyNetns)}
+                            color="primary"
+                        />
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary='Show "lo" interfaces' />
+                        <Toggle
+                            checked={showLoopbacks}
+                            onChange={() => setShowLoopbacks(!showLoopbacks)}
+                            color="primary"
+                        />
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary='Show MAC addresses unless 00:00:00:00:00:00' />
+                        <Toggle
+                            checked={showMAC}
+                            onChange={() => setShowMAC(!showMAC)}
+                            color="primary"
+                        />
+                    </ListItem>
+                </List>
+            </Card>
+        ),
+        containees: (
+            <Card>
+                <List>
+                    <ListItem>
+                        <ListItemText primary="Show &quot;sandbox&quot; containers" />
+                        <Toggle
+                            checked={showSandboxes}
+                            onChange={() => setShowSandboxes(!showSandboxes)}
+                            color="primary"
+                        />
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary="Show namespace identifiers" />
+                        <Toggle
+                            checked={showNamespaceIds}
+                            onChange={() => setShowNamespaceIds(!showNamespaceIds)}
+                            color="primary"
+                        />
+                    </ListItem>
+                </List>
+            </Card>
+        ),
+        expansion: (
+            <Card>
+                <List>
+                    <ListItem>
+                        <ListItemText primary="Expand containees section" />
+                        <CutoffSelector atom={containeesCutoffAtom} element="containee" em={cutOffEm} />
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary="Expand neighborhood services section" />
+                        <CutoffSelector atom={neighborhoodCutoffAtom} element="service" em={cutOffEm} />
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary="Expand forwarded transport ports section" />
+                        <CutoffSelector atom={forwardedPortsCutoffAtom} element="port" em={cutOffEm} />
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary="Expand transport ports section" />
+                        <CutoffSelector atom={portsCutoffAtom} element="port" em={cutOffEm} />
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary="Expand routes section" />
+                        <CutoffSelector atom={routesCutoffAtom} element="route" em={cutOffEm} />
+                    </ListItem>
+                    <Divider />
+                    <ListItem>
+                        <ListItemText primary="Expand network interfaces section" />
+                        <CutoffSelector atom={nifsCutoffAtom} element="interface" em={cutOffEm} />
+                    </ListItem>
+                </List>
+            </Card>
+        ),
+        industrialedge: (
+            <Card>
+                <List>
+                    <ListItem>
+                        <ListItemText primary="Show IE Apps icons and titles" />
+                        <Toggle
+                            checked={showIEAppIcons}
+                            onChange={() => setShowIEAppIcons(!showIEAppIcons)}
+                            color="primary"
+                        />
+                    </ListItem>
+                </List>
+            </Card>
+        ),
+    }
+
     return (
         <Box sx={{ m: 1, overflow: 'auto' }}>
             <SettingsGrid
@@ -87,147 +242,13 @@ export const Settings = () => {
                 sx={{ justifyContent: 'center' }}
             >
                 <Stack style={{ minWidth: '35em', maxWidth: '60em' }}>
-                    <Typography variant="subtitle1">Appearance</Typography>
-                    <Card>
-                        <List>
-                            <ListItem>
-                                <ListItemText primary="Theme" />
-                                <Select size="small" value={theme} onChange={handleThemeChange}>
-                                    <MenuItem value={THEME_USERPREF}>user preference</MenuItem>
-                                    <MenuItem value={THEME_LIGHT}>light</MenuItem>
-                                    <MenuItem value={THEME_DARK}>dark</MenuItem>
-                                </Select>
-                            </ListItem>
-                        </List>
-                    </Card>
-
-                    <Typography variant="subtitle1">Display Filters Network Layer</Typography>
-                    <Card>
-                        <List>
-                            <ListItem>
-                                <ListItemText primary="Show IP address families" />
-                                <Select size="small" value={showIpFamilies.toString()} onChange={handleFamilyChange}>
-                                    <MenuItem value={[AddressFamily.IPv4].toString()}>IPv4 only</MenuItem>
-                                    <MenuItem value={[AddressFamily.IPv4, AddressFamily.IPv6].toString()}>IPv4 and IPv6</MenuItem>
-                                    <MenuItem value={[AddressFamily.IPv6].toString()}>IPv6 only</MenuItem>
-                                </Select>
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary="Show multicast and broadcast routes" />
-                                <Toggle
-                                    checked={showMultiBroadcastRoutes}
-                                    onChange={() => setShowMultiBroadcastRoutes(!showMultiBroadcastRoutes)}
-                                    color="primary"
-                                />
-                            </ListItem>
-                        </List>
-                    </Card>
-
-                    <Typography variant="subtitle1">Display Filters Data Link Layer</Typography>
-                    <Card>
-                        <List>
-
-                            <ListItem>
-                                <ListItemText primary='Show non-container "isolated" network namespaces with only "lo"' />
-                                <Toggle
-                                    checked={showEmptyNetns}
-                                    onChange={() => setShowEmptyNetns(!showEmptyNetns)}
-                                    color="primary"
-                                />
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary='Show "lo" interfaces' />
-                                <Toggle
-                                    checked={showLoopbacks}
-                                    onChange={() => setShowLoopbacks(!showLoopbacks)}
-                                    color="primary"
-                                />
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary='Show MAC addresses unless 00:00:00:00:00:00' />
-                                <Toggle
-                                    checked={showMAC}
-                                    onChange={() => setShowMAC(!showMAC)}
-                                    color="primary"
-                                />
-                            </ListItem>
-                        </List>
-                    </Card>
-
-                    <Typography variant="subtitle1">Containee Details</Typography>
-                    <Card>
-                        <List>
-                            <ListItem>
-                                <ListItemText primary="Show &quot;sandbox&quot; containers" />
-                                <Toggle
-                                    checked={showSandboxes}
-                                    onChange={() => setShowSandboxes(!showSandboxes)}
-                                    color="primary"
-                                />
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary="Show namespace identifiers" />
-                                <Toggle
-                                    checked={showNamespaceIds}
-                                    onChange={() => setShowNamespaceIds(!showNamespaceIds)}
-                                    color="primary"
-                                />
-                            </ListItem>
-                        </List>
-                    </Card>
-
-                    <Typography variant="subtitle1">Detail Sections Default Expansion</Typography>
-                    <Card>
-                        <List>
-                            <ListItem>
-                                <ListItemText primary="Expand containees section" />
-                                <CutoffSelector atom={containeesCutoffAtom} element="containee" em={cutOffEm} />
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary="Expand neighborhood services section" />
-                                <CutoffSelector atom={neighborhoodCutoffAtom} element="service" em={cutOffEm} />
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary="Expand forwarded transport ports section" />
-                                <CutoffSelector atom={forwardedPortsCutoffAtom} element="port" em={cutOffEm} />
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary="Expand transport ports section" />
-                                <CutoffSelector atom={portsCutoffAtom} element="port" em={cutOffEm} />
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary="Expand routes section" />
-                                <CutoffSelector atom={routesCutoffAtom} element="route" em={cutOffEm} />
-                            </ListItem>
-                            <Divider />
-                            <ListItem>
-                                <ListItemText primary="Expand network interfaces section" />
-                                <CutoffSelector atom={nifsCutoffAtom} element="interface" em={cutOffEm} />
-                            </ListItem>
-                        </List>
-                    </Card>
-
-                    <Typography variant="subtitle1">Siemens Industrial Edge</Typography>
-                    <Card>
-                        <List>
-                            <ListItem>
-                                <ListItemText primary="Show IE Apps icons and titles" />
-                                <Toggle
-                                    checked={showIEAppIcons}
-                                    onChange={() => setShowIEAppIcons(!showIEAppIcons)}
-                                    color="primary"
-                                />
-                            </ListItem>
-                        </List>
-                    </Card>
+                    {settingsSections
+                        .filter(({ key }) => !section || key === section)
+                        .map(({ key, title }) =>
+                            <Box key={key} className="section">
+                                {!section && <Typography variant="subtitle1">{title}</Typography>}
+                                {sectionContents[key]}
+                            </Box>)}
                 </Stack>
             </SettingsGrid>
         </Box>
