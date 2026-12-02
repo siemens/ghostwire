@@ -7,61 +7,71 @@ the <Brand/> user interface. This allows you to have different settings for
 different devices, to tune the display to your specific needs per individual
 device.
 
-## Appearance
+## [Appearance](/settings)
 
-Choose between the **light** or **dark** theme. In some environments, the **user
-preference** choice will pick up the environment preference for either a light
-or dark theme. However, not all environments or browsers support this automatic
-detection at this time.
+**Theme** chooses between the **light** and **dark** themes. The **user
+preference** follows the light or dark preference of your browser or operating
+system, where supported.
 
-## Display Filters Layer 2/3
+## [Network Layer](/settings/network)
 
-**Show IP address families** defaults to showing only IPv4 addresses and
-routes. Other options are showing both IP6 and IPv4 addresses, as well as only
-IPv6 addresses.
+**IP address families** defaults to showing only IPv4 addresses and routes.
+Alternatively, show both IPv4 and IPv6 addresses, or only IPv6 addresses.
 
-**Show network namespaces** (virtual IP stacks) even if they **only contain a
-single "lo"** (loopback) network interface, but no other network interface.
-Normally, you won't want to see them, as these are network-wise isolated
-network namespaces, so this setting defaults to "off".
+**Multicast and broadcast routes** are hidden by default in order to reduce
+clutter in the routes sections.
 
-**Show lo network interfaces** defaults to "off", hiding the loopback network
-interfaces in all views.
+## [Data Link Layer](/settings/datalink)
 
-**Show MAC layer addresses of network interfaces** also defaults to "off", not
-showing any MAC layer addresses. Please note that `00:00:00:00:00:00` MACs will
-*always be hidden* in order to reduce UI clutter.
+**Isolated network namespaces** are network namespaces (virtual IP stacks)
+without any container, which only contain a single "lo" (loopback) network
+interface, but no other network interface. Normally, you won't want to see
+them, as these are network-wise isolated network namespaces, so they are hidden
+by default.
 
-## Containee Details
+**"lo" network interfaces** are hidden by default in all views.
 
-**Show "sandbox" containers** defaults to "off", hiding the so-called "sandbox"
-containers that are part of pods. These sandbox containers are automatically
-created by a container engine or orchestration system in order to create a
-common network namespace shared by all user containers of the same pod. Please
-do not confuse sandbox containers with the user's (application developer's)
-containers, the sandboxes are automatically managed by the container engine or
-orchestration system, but never by users or developers.
+**MAC addresses** of network interfaces are hidden by default. Please note that
+`00:00:00:00:00:00` MAC addresses are *always hidden* in order to reduce UI
+clutter.
 
-**Show namespace identifiers** displays the Linux kernel-level namespace
-identifiers for network and PID namespaces. Technically, these namespace
-identifiers are inode numbers on the special "nsfs" filesystem. Please note that
-&#x200b;<Brand/> follows established Linux kernel practice and thus does *not
-show* the nsfs device number(s).
+## [Containees](/settings/containees)
 
-## Detail Sections Default Expansion
+**Sandbox containers** are hidden by default. These sandbox containers are part
+of pods and automatically created by a container engine or orchestration system
+in order to create a common network namespace shared by all user containers of
+the same pod. Please do not confuse sandbox containers with the user's
+(application developer's) containers, the sandboxes are automatically managed by
+the container engine or orchestration system, but never by users or developers.
 
-Controls when to expand or collapse the individual sections ("containees",
-"transport", "routes", and "network interfaces") of a network namespace detail
-card, based on the amount of items in a section. It is possible to automatically
-collapse huge sections, while keeping small sections expanded for quickly
-picking up the information displayed.
+**Namespace identifiers** shows the Linux kernel-level namespace identifiers for
+network and PID namespaces. Technically, these namespace identifiers are inode
+numbers on the special "nsfs" filesystem. Please note that &#x200b;<Brand/>
+follows established Linux kernel practice and thus does *not show* the nsfs
+device number(s).
+
+## [Detail Sections](/settings/expansion)
+
+Controls when to expand or collapse the individual sections of a network
+namespace detail card – containees, neighborhood services, forwarded transport
+ports, transport ports, routes, and network interfaces – based on the amount of
+items in a section. It is possible to automatically collapse huge sections,
+while keeping small sections expanded for quickly picking up the information
+displayed.
 
 For each section, you can choose between:
 
-- always collapsed, in case you don't want to see the details until you expand
-  them yourself.
-- always expanded, if you're always interested in them, regardless of how large
+- **always collapse**, in case you don't want to see the details until you
+  expand them yourself.
+- **show always**, if you're always interested in them, regardless of how large
   that section might get.
-- expand only up to a certain limit of items, above that threshold collapse the
-  section instead. This is most useful for the transport section, which can get
-  quite huge for the initial network namespace in busy hosts.
+- expand only **up to** a certain limit of items, above that threshold collapse
+  the section instead. This is most useful for the transport ports section,
+  which can get quite huge for the initial network namespace in busy hosts.
+
+## [Industrial Edge](/settings/industrialedge)
+
+**IE app icons and titles** are an *experimental* function that queries an
+Industrial Edge device for the specific icons and titles of its Industrial Edge
+apps and then displays them. It is off by default, unless the <Brand/> service
+has been started with its `--prefer-showing-app-icons` flag.

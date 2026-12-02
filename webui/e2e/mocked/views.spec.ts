@@ -155,7 +155,8 @@ test.describe('views', () => {
 
             await tab('Data Link Layer').click()
             await expect(page).toHaveURL(/\/settings\/datalink$/)
-            await expect(settingsOverlay(page)).toContainText('Show "lo" interfaces')
+            await expect(settingsOverlay(page)
+                .getByRole('switch', { name: '"lo" network interfaces' })).toBeVisible()
             await tab('Network Layer').click()
             await expect(page).toHaveURL(/\/settings\/network$/)
 
@@ -183,7 +184,7 @@ test.describe('views', () => {
             await page.goto('/settings/expansion')
             await expect(settingsOverlay(page)
                 .getByRole('tab', { name: 'Detail Sections', selected: true })).toBeVisible()
-            await expect(settingsOverlay(page)).toContainText('Expand routes section')
+            await expect(settingsOverlay(page).getByRole('combobox', { name: 'Routes' })).toBeVisible()
 
             await page.goto('/settings/nonsense')
             await expect(page).toHaveURL(/\/settings$/)

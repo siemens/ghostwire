@@ -1,11 +1,10 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import { type PrimitiveAtom, useAtom } from 'jotai'
-import { MenuItem, Select, type SelectChangeEvent } from '@mui/material'
-import useId from '../../hooks/id/id'
 
+import { IxSelect, IxSelectItem } from '@siemens/ix-react'
 
 // Arbitrary high cutoff value
 export const NEVER = 1e6
@@ -21,12 +20,19 @@ export interface CutoffSelectorProps {
     elements?: string
     /** minimal width in ems */
     em?: number
+    /** optional label above the selector. */
+    label?: string
+    /** optional helper text below the selector. */
+    helperText?: string
 }
 
-export const CutoffSelector = ({ atom, element, elements: elems, em: ems }: CutoffSelectorProps) => {
+/**
+ * Renders a Siemens iX select for choosing up to how many elements to expand
+ * a section, or to always collapse or expand it.
+ */
+export const CutoffSelector = ({ atom, element, elements: elems, em: ems, label, helperText }: CutoffSelectorProps) => {
 
     const [cutoff, setCutoff] = useAtom(atom)
-    const id = useId()
 
     // Yeah, very poor I18N.
     const elements = elems || `${element}s`
@@ -38,26 +44,33 @@ export const CutoffSelector = ({ atom, element, elements: elems, em: ems }: Cuto
         ? [...cutoffs, cutoff].sort((a, b) => a - b)
         : cutoffs
 
-    const handleChange = (event: SelectChangeEvent<number>) => {
-        setCutoff(event.target.value as number)
+    // As iX select values are strings, convert from and to cutoff numbers.
+    const handleChange = (value: string | string[]) => {
+        const newCutoff = Number(value)
+        if (typeof value === 'string' && value !== '' && Number.isFinite(newCutoff)) {
+            setCutoff(newCutoff)
+        }
     }
 
     return (
-        <Select
-            size="small"
-            id={id}
-            value={cutoff}
-            onChange={handleChange}
+        <IxSelect
+            label={label}
+            helperText={helperText}
+            value={cutoff.toString()}
+            hideListHeader
+            enableTopLayer
+            onValueChange={(event) => handleChange(event.detail)}
             style={{ minWidth: `${em}em` }}
         >
-            <MenuItem value={0}>always collapse</MenuItem>
-            {options.map(n => (
-                <MenuItem key={n} value={n}>
-                    {n !== 1 ? 'up to ' : ''}{n} {n === 1 ? element : elements}
-                </MenuItem>
-            ))}
-            <MenuItem key={NEVER} value={NEVER}>show always</MenuItem>
-        </Select>
+            <IxSelectItem value="0" label="always collapse" />
+            {options.map(n =>
+                <IxSelectItem
+                    key={n}
+                    value={n.toString()}
+                    label={`${n !== 1 ? 'up to ' : ''}${n} ${n === 1 ? element : elements}`}
+                />)}
+            <IxSelectItem value={NEVER.toString()} label="show always" />
+        </IxSelect>
     )
 }
 

@@ -103,7 +103,7 @@ test.describe('help', () => {
         await expect(page).toHaveURL(/\/settings\/expansion$/)
         await expect(settingsOverlay(page)
             .getByRole('tab', { name: 'Detail Sections', selected: true })).toBeVisible()
-        await expect(settingsOverlay(page)).toContainText('Expand routes section')
+        await expect(settingsOverlay(page).getByRole('combobox', { name: 'Routes' })).toBeVisible()
     })
 
 })

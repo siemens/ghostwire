@@ -50,3 +50,16 @@ export const ShowAlways: Story = {
         element: 'network interface',
     },
 }
+
+/**
+ * In the settings, the cutoff selectors come with their labels and optional
+ * helper texts.
+ */
+export const WithLabel: Story = {
+    args: {
+        atom: atom(5),
+        element: 'route',
+        label: 'Routes',
+        helperText: 'expands the routes section up to the selected number of routes',
+    },
+}
