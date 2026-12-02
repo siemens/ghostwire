@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { isContainer, type Pod, type PrimitiveContainee, type Project, sortContaineesByName } from './containee'
+import { isBusybox, isContainer, type Pod, type PrimitiveContainee, processContaineeName, type Project, sortContaineesByName } from './containee'
 import type { ForwardedPort } from './forwardedports'
 import type { NetworkInterfaces } from './nif'
 import type { TransportPort } from './ports'
@@ -102,6 +102,8 @@ export const emptyNonContainerNetns = (netns: NetworkNamespace) =>
  * names matches the filter predicate:
  *
  * - the name of an attached stand-alone container or process,
+ * - the process name of an attached stand-alone process, such as
+ *   "node: MainThread" (see `processContaineeName`),
  * - the name of an attached pod'ed container,
  * - the name of an attached pod,
  * - the name of the composer project this network namespace belongs to; this
@@ -117,7 +119,8 @@ export const emptyNonContainerNetns = (netns: NetworkNamespace) =>
  * @param matchfn name matching predicate, such as returned by `getFilterFn`.
  */
 export const netnsMatchesFilter = (netns: NetworkNamespace, matchfn: (name: string) => boolean) =>
-    netns.containers.some(cntee => matchfn(cntee.name))
+    netns.containers.some(cntee => matchfn(cntee.name)
+        || (isBusybox(cntee) && matchfn(processContaineeName(cntee))))
     || netns.pods.some(pod => matchfn(pod.name))
     || (!!netns.project && matchfn(netns.project.name))
 

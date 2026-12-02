@@ -11,7 +11,7 @@ import FullScreenIcon from '../../icons/ix/FullScreen'
 
 import { CardSection } from '../cardsection'
 import { ContaineeBadge } from '../containeebadge'
-import { AddressFamily, type AddressFamilySet, containeeKey, isPod, netnsId, type NetworkInterface, type NetworkNamespace, nifId, orderRoutes, routeKey, containeesOfNetns, RouteTableLocal, isContainer, isSandbox, sortContaineesByName, type Containee, type Container } from '../../models/gw'
+import { AddressFamily, type AddressFamilySet, containeeKey, isPod, netnsId, type NetworkInterface, type NetworkNamespace, nifId, orderRoutes, routeKey, containeesOfNetns, RouteTableLocal, isContainer, isSandbox, sortContaineesByName, type Containee, type Container, groupContainees } from '../../models/gw'
 import { NifTree } from '../niftree'
 import { Route } from '../route'
 import { useContextualId } from '../idcontext'
@@ -300,16 +300,17 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
 
             {/*
               * render (a series of) containee badge(s); please note that this
-              * will render pods in place of individual containers, so not too
+              * will render pods in place of individual containers, and
+              * same-named stand-alone processes as single badges, so not too
               * many details here.
               */}
             <Containees>
-                {containeesOfNetns(netns)
-                    .sort(sortContaineesByName)
-                    .map(containee =>
+                {groupContainees(containeesOfNetns(netns).sort(sortContaineesByName))
+                    .map(members =>
                         <ContaineeBadge
-                            containee={containee}
-                            key={containeeKey(containee)}
+                            containee={members[0]}
+                            members={members}
+                            key={containeeKey(members[0])}
                             capture
                             button={canMaximize}
                             angled={canMaximize}

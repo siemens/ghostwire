@@ -9,9 +9,10 @@ import { useAtom } from 'jotai'
 import { Link as RouterLink, type LinkProps as RouterLinkProps, useMatch } from 'react-router-dom'
 import { Avatar, Collapse, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps, Tooltip, Typography } from '@mui/material'
 
-import { type Containee, containeeDescription, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isElevatedContainer, isPod, isPrivilegedContainer, netnsId, type NetworkNamespaces } from '../../models/gw'
+import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeIcon } from '../../utils/containeeicon'
 import { useContextualId } from '../idcontext'
+import { ProcessGroupList } from '../containeebadge'
 import PrivilegedIcon from '../../icons/containeestates/Privileged'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import AppProjectIcon from '../../icons/groups/AppProject'
@@ -25,7 +26,7 @@ import ChevronRightIcon from '../../icons/ix/ChevronRight'
 import { navigatorCollapsedSectionsAtom } from '../../views/settings'
 import { type FilterPattern } from '../filterinput'
 
-import { containeeNavigatorSections, type GroupEntry, type NavigatorSection, type NavigatorSectionKind, podNamespaceAndName } from './entries'
+import { containeeNavigatorSections, type ContaineeEntry, type GroupEntry, type NavigatorSection, type NavigatorSectionKind, podNamespaceAndName } from './entries'
 
 
 const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
@@ -162,10 +163,13 @@ const sectionIcons: Record<NavigatorSectionKind, ComponentType<SvgIconProps>> = 
     bindmounts: NetnsIcon,
 }
 
+const entryHasContainee = (entry: ContaineeEntry, name: string) =>
+    entry.members.some(containee => containee.name === name)
+
 const hasContainee = (section: NavigatorSection, name: string) =>
     section.entries.some(entry => entry.kind === 'containee'
-        ? entry.containee.name === name
-        : entry.members.some(containee => containee.name === name))
+        ? entryHasContainee(entry, name)
+        : entry.entries.some(member => entryHasContainee(member, name)))
 
 const groupIcon = (entry: GroupEntry) =>
     entry.kind === 'podnamespace' ? <K8sPodIcon />
@@ -198,9 +202,10 @@ export interface ContaineeNavigatorProps {
  * projects and apps, Kubernetes pods, standalone containers, processes, and
  * bind mounts. Inside the sections, the containees are in the same order as
  * the wiring and details views show them, grouped by projects and Kubernetes
- * namespaces. The collapsed sections are remembered; while filtering, as well
- * as for the containee of the current view, collapsed sections temporarily
- * expand.
+ * namespaces. Same-named stand-alone processes attached to the same network
+ * namespace share a single entry, such as "bash ×3". The collapsed sections
+ * are remembered; while filtering, as well as for the containee of the
+ * current view, collapsed sections temporarily expand.
  *
  * The containee names are adorned by their containee type icons. The icons
  * indicate the containee states by their background color. In views of a
@@ -258,7 +263,9 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
             ?.scrollIntoView({ block: 'nearest' })
     }, [current, sections])
 
-    const containeeItem = (containee: Containee, grouped: boolean = false) => {
+    const containeeItem = ({ members }: ContaineeEntry, grouped: boolean = false) => {
+        const containee = members[0]
+        const processes = isProcessGroup(members) ? members : undefined
         const CeeIcon = ContaineeIcon(containee)
         const netns = isPod(containee) ? containee.containers[0].netns : containee.netns
         const view = params['view'] || ''
@@ -266,18 +273,22 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
             `/${view}/${encodeURIComponent(containee.name)}` :
             `/${view}#${domIdBase + netnsId(netns)}`)
             : (nolink ? undefined : '.')
-        const name = isPod(containee) && grouped
-            ? podNamespaceAndName(containee, true)[1]
-            : isPod(containee) ? podNamespaceAndName(containee)[1] : containee.name
+        const name = processes ? `${processContaineeName(processes[0])} ×${processes.length}`
+            : isPod(containee) && grouped ? podNamespaceAndName(containee, true)[1]
+                : isPod(containee) ? podNamespaceAndName(containee)[1]
+                    : isBusybox(containee) ? containeeDisplayName(containee)
+                        : containee.name
         const privileged = isPrivilegedContainer(containee)
             ? <PrivilegedIcon />
             : isElevatedContainer(containee) ? <AutoFixHighIcon /> : ''
-        const isCurrent = inDetails && current === containee.name
+        const isCurrent = inDetails && members.some(member => member.name === current)
 
         return <ListItem key={`${netns.netnsid}${containee.name}`} disablePadding>
             <Tooltip
                 placement="right"
-                title={<>{containeeFullName(containee)}<br />{containeeDescription(containee)}</>}
+                title={processes
+                    ? <>{name}<br />{processGroupDescription(processes)}<ProcessGroupList processes={processes} /></>
+                    : <>{containeeFullName(containee)}<br />{containeeDescription(containee)}</>}
             >
                 <ContaineeItem
                     dense
@@ -314,7 +325,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                     {groupIcon(entry)}
                     <span className="name">{entry.kind === 'podnamespace' ? `${entry.name}/` : entry.name}</span>
                 </GroupHeader>
-                {entry.members.map(containee => containeeItem(containee, true))}
+                {entry.entries.map(member => containeeItem(member, true))}
             </List>
         </ListItem>
 
@@ -340,7 +351,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                         section's type icon after the chevron. */}
                     <List id={id} dense disablePadding aria-label={label} sx={{ pl: 2.5 }}>
                         {section.entries.map(entry => entry.kind === 'containee'
-                            ? containeeItem(entry.containee)
+                            ? containeeItem(entry)
                             : groupItem(entry))}
                     </List>
                 </Collapse>

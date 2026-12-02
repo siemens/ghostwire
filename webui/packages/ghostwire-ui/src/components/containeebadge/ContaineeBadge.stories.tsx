@@ -9,7 +9,7 @@ import { Box } from '@mui/material'
 
 import { DynVarsProvider } from '../dynvars'
 import { type Containee, ContainerFlavors, ContainerState } from '../../models/gw'
-import { boundBox, containerBox, pod, standaloneBox } from '../../views/help/mockdata'
+import { boundBox, containerBox, nodeBox, pod, shellBoxes, standaloneBox } from '../../views/help/mockdata'
 
 import { ContaineeBadge } from './ContaineeBadge'
 
@@ -71,6 +71,21 @@ export const Types: Story = {
  */
 export const DockerStates: Story = {
     render: () => badges(dockerStates),
+}
+
+/**
+ * Stand-alone processes show their program names together with their command
+ * names where these differ, such as "node: MainThread". Same-named processes
+ * attached to the same network namespace, such as the shells inside a
+ * development container, can be shown as a single badge by passing them in
+ * `members`, as returned by `groupContainees`. The tooltip then lists their
+ * PIDs and command lines.
+ */
+export const Processes: Story = {
+    render: () => <>
+        <Box sx={{ py: 1 }}><ContaineeBadge containee={nodeBox} /></Box>
+        <Box sx={{ py: 1 }}><ContaineeBadge containee={shellBoxes[0]} members={shellBoxes} /></Box>
+    </>,
 }
 
 /**

@@ -254,6 +254,10 @@ export const sortContaineesByName = (containeeA: Containee, containeeB: Containe
     if (rankDiff !== 0) {
         return rankDiff
     }
+    if (isBusybox(containeeA) && isBusybox(containeeB)) {
+        return processContaineeName(containeeA).localeCompare(processContaineeName(containeeB))
+            || containeeA.ealdorman.pid - containeeB.ealdorman.pid
+    }
     return `${isContainer(containeeA) ? containeeA.turtleNamespace : ''}:${containeeA.name}`
         .localeCompare(`${isContainer(containeeB) ? containeeB.turtleNamespace : ''}:${containeeB.name}`)
 }
@@ -370,19 +374,134 @@ export const containeeState = (containee: Containee) => {
 }
 
 /**
- * Returns the "display name" of a containee: this is the name of a sandbox or
- * busybox, but in case of containers this isn't always the container name as
- * reported by the responsible container engine. For CRI-managed containers this
- * is the name as set via CRI, not the container ID (name).
+ * Returns the "display name" of a containee: this is the name of a sandbox,
+ * but in case of containers this isn't always the container name as reported
+ * by the responsible container engine. For CRI-managed containers this is the
+ * name as set via CRI, not the container ID (name). For stand-alone processes
+ * this is the process name (see `processContaineeName`) with the PID appended.
  *
  * @param containee containee object
  */
 export const containeeDisplayName = (containee: Containee) => {
+    if (isBusybox(containee)) {
+        const name = processContaineeName(containee)
+        return name === processComm(containee) ? containee.name
+            : `${name}(${containee.ealdorman.pid})`
+    }
     if (!isContainer(containee)) {
         return containee.name
     }
     return containee.labels['io.kubernetes.container.name'] || containee.name
 }
+
+/**
+ * Returns the command name ("comm") of the leader process of a stand-alone
+ * process containee, without the "(PID)" suffix of the containee name.
+ *
+ * @param busybox stand-alone process containee object
+ */
+export const processComm = (busybox: Busybox) => {
+    const suffix = `(${busybox.ealdorman.pid})`
+    return busybox.name.endsWith(suffix)
+        ? busybox.name.slice(0, -suffix.length).trimEnd()
+        : busybox.name
+}
+
+/**
+ * Returns the name of a process, based on its command name ("comm") and its
+ * program name, that is, the base name of its first command line argument
+ * without the leading "-" of login shells. Shows only a single name when the
+ * command and program names are the same, or when one name contains the
+ * other, such as a command name truncated by the kernel to 15 characters; then
+ * the longer name. Otherwise, returns "program: command", such as
+ * "node: MainThread". Processes that rewrote their command lines to show a
+ * title, such as "nginx: worker process", are named by their titles, but
+ * without any arguments: a title ends before its first option, path, or
+ * repetition of the program name. For instance, "nginx: master process nginx
+ * -g daemon off;" becomes "nginx: master process", and "sshd: /usr/sbin/sshd
+ * -D" just "sshd".
+ *
+ * @param comm command name of the process.
+ * @param cmdline command line of the process.
+ */
+export const processName = (comm: string, cmdline: string[]) => {
+    const argv0 = cmdline[0] ?? ''
+    if (argv0.endsWith(':')) {
+        const program = argv0.slice(0, -1)
+        const words = cmdline.slice(1).filter(word => word)
+        const end = words.findIndex(word =>
+            word.startsWith('-') || word.includes('/') || word === program)
+        const title = (end < 0 ? words : words.slice(0, end)).join(' ')
+        return title ? `${program}: ${title}` : program
+    }
+    const program = argv0.slice(argv0.lastIndexOf('/') + 1).replace(/^-/, '')
+    if (!program || comm.includes(program)) {
+        return comm
+    }
+    if (program.includes(comm)) {
+        return program
+    }
+    return `${program}: ${comm}`
+}
+
+/**
+ * Returns the process name of a stand-alone process containee (see
+ * `processName`), without the PID. The initial process with PID 1 always
+ * keeps its command name, such as "systemd" instead of "init: systemd".
+ *
+ * @param busybox stand-alone process containee object
+ */
+export const processContaineeName = (busybox: Busybox) =>
+    busybox.ealdorman.pid === 1 || !busybox.ealdorman.cmdline
+        ? processComm(busybox)
+        : processName(processComm(busybox), busybox.ealdorman.cmdline)
+
+/**
+ * Returns the containees in groups: stand-alone processes with the same process
+ * name (see `processContaineeName`) that are attached to the same network
+ * namespace form a single group, while all other containees form groups of
+ * their own. The groups are in the order of their first members.
+ *
+ * @param containees list of containees
+ */
+export const groupContainees = (containees: Containee[]): Containee[][] => {
+    const groups: Containee[][] = []
+    const processGroups = new Map<string, Containee[]>()
+    containees.forEach(containee => {
+        if (!isBusybox(containee)) {
+            groups.push([containee])
+            return
+        }
+        const key = `${containee.netns.netnsid}:${processContaineeName(containee)}`
+        const group = processGroups.get(key)
+        if (group) {
+            group.push(containee)
+            return
+        }
+        const newGroup = [containee]
+        processGroups.set(key, newGroup)
+        groups.push(newGroup)
+    })
+    return groups
+}
+
+/**
+ * Returns true if the specified containees are a group of more than one
+ * same-named stand-alone processes, such as returned by `groupContainees`.
+ *
+ * @param containees optional list of containees
+ */
+export const isProcessGroup = (containees?: Containee[]): containees is Busybox[] =>
+    !!containees && containees.length > 1 && containees.every(isBusybox)
+
+/**
+ * Returns a short textual description of a group of stand-alone processes,
+ * suitable for use in tooltips, et cetera.
+ *
+ * @param processes list of stand-alone process containees
+ */
+export const processGroupDescription = (processes: Busybox[]) =>
+    `${processes.length} running stand-alone processes`
 
 /**
  * A "Pod" is a group of containers, all sharing the same network namespace. The
@@ -497,10 +616,28 @@ export const containeesOfNetns = (netns: NetworkNamespace) => (
             .filter(containee => !isPodContainer(containee)))
 )
 
+/**
+ * Returns the full name of a containee, as shown on containee badges and in
+ * tooltips; unlike `containeeDisplayName`, the full name of a container or pod
+ * isn't its CRI name, but its engine name.
+ *
+ * - stand-alone processes: the process name with the PID, such as
+ *   "node: MainThread(1395)" or "bash(2203)", see `containeeDisplayName`.
+ * - containers and pods: the name prefixed by the turtle namespace in
+ *   brackets in case of containers managed by a container engine inside
+ *   another container, such as the pod
+ *   "[kindlymock-control-plane]:kube-system/coredns-f9fd979d6-bz2tc" inside a
+ *   KinD node container, otherwise just the name.
+ * - bind mounts: the bind-mount path(s).
+ *
+ * @param containee containee object
+ */
 export const containeeFullName = (containee: Containee) => {
-    // Determine the containee name, taking an optional turtle namespace into
-    // account. But as pods do not have a turtle namespace, but only their
-    // pod'ed containers, we then go for the first container in a pod.
+    if (isBusybox(containee)) {
+        return containeeDisplayName(containee)
+    }
+    // Pods do not have a turtle namespace, only their pod'ed containers have,
+    // so we go for the first container in a pod.
     const turtleNamespace =
         (isPod(containee) && containee.containers[0].turtleNamespace)
         || (isContainer(containee) && containee.turtleNamespace)

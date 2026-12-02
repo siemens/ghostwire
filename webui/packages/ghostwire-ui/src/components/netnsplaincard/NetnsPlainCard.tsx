@@ -10,7 +10,7 @@ import FullScreenIcon from '../../icons/ix/FullScreen'
 import RouteIcon from '../../icons/ix/Route'
 
 import { ContaineeBadge } from '../containeebadge'
-import { type PrimitiveContainee, containeeKey, netnsId, type NetworkNamespace, orderNifByName, type NetworkInterface, type AddressFamilySet, containeesOfNetns, sortContaineesByName, type Containee } from '../../models/gw'
+import { type PrimitiveContainee, containeeKey, netnsId, type NetworkNamespace, orderNifByName, type NetworkInterface, type AddressFamilySet, containeesOfNetns, sortContaineesByName, type Containee, groupContainees } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { NifBadge } from '../nifbadge'
 import { NifNavigator } from '../nifnavigator'
@@ -433,14 +433,15 @@ export const NetnsPlainCard = ({ netns, onNavigation, onNetnsZoom, onContaineeZo
                         </Tooltip>}
                 </CardButtonBox>
 
-                {/* render the containees of this network namespace. */}
+                {/* render the containees of this network namespace, with
+                    same-named stand-alone processes as single badges. */}
                 <Containees>
-                    {containeesOfNetns(netns)
-                        .sort(sortContaineesByName)
-                        .map(cntr =>
+                    {groupContainees(containeesOfNetns(netns).sort(sortContaineesByName))
+                        .map(members =>
                             <ContaineeBadge
-                                containee={cntr}
-                                key={containeeKey(cntr)}
+                                containee={members[0]}
+                                members={members}
+                                key={containeeKey(members[0])}
                                 angled
                                 button
                                 capture

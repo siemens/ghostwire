@@ -2,14 +2,20 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { type Containee, containeesOfNetns, type Container, emptyNonContainerNetns, isBusybox, isContainer, isPod, netnsMatchesFilter, type NetworkNamespace, type NetworkNamespaces, orderNetnsByContainees, type Pod, PodFlavors, sortContaineesByName } from '../../models/gw'
+import { type Containee, containeesOfNetns, type Container, emptyNonContainerNetns, groupContainees, isBusybox, isContainer, isPod, netnsMatchesFilter, type NetworkNamespace, type NetworkNamespaces, orderNetnsByContainees, type Pod, PodFlavors, sortContaineesByName } from '../../models/gw'
 import { type FilterPattern, getFilterFn } from '../filterinput'
 
-// The entries of navigator sections are either individual containees or groups
-// of containees, namely (composer) projects and Kubernetes namespaces of pods.
-interface ContaineeEntry {
+// The entries of navigator sections are either individual containees (or
+// same-named stand-alone processes) or groups of containees, namely (composer)
+// projects and Kubernetes namespaces of pods.
+export interface ContaineeEntry {
     kind: 'containee'
-    containee: Containee
+    /**
+     * either a single containee, or the same-named stand-alone processes
+     * attached to the same network namespace, as returned by
+     * `groupContainees`.
+     */
+    members: Containee[]
 }
 
 export interface GroupEntry {
@@ -20,7 +26,13 @@ export interface GroupEntry {
     name: string
     /** project flavor, only for projects. */
     flavor?: string
-    members: Containee[]
+    /**
+     * the members of this group, in the order the navigator lists them below
+     * the group header. Each member entry is either a single containee, or
+     * the same-named stand-alone processes of a network namespace, so that
+     * such processes are also grouped inside projects.
+     */
+    entries: ContaineeEntry[]
 }
 
 export type ContaineeNavigatorEntry = ContaineeEntry | GroupEntry
@@ -88,7 +100,8 @@ const sectionKindOf = (netns: NetworkNamespace, containee: Containee): Navigator
  *
  * Inside a section, the containees and groups are in the same order as the
  * wiring and details views show the network namespaces and their projects: a
- * group appears in place of its first member.
+ * group appears in place of its first member. Same-named stand-alone processes
+ * attached to the same network namespace form a single entry.
  *
  * Only if a filter pattern is specified, only the containees of matching
  * network namespaces are returned, using the same matching rules as the wiring
@@ -120,35 +133,36 @@ export const containeeNavigatorSections = (
         const key = `${kind}:${flavor ?? ''}:${name}`
         let entry = groups.get(key)
         if (!entry) {
-            entry = { kind, key, name, flavor, members: [] }
+            entry = { kind, key, name, flavor, entries: [] }
             groups.set(key, entry)
             sec.entries.push(entry)
         }
         return entry
     }
     netnses.forEach(netns => {
-        containeesOfNetns(netns)
-            .sort(sortContaineesByName)
-            .forEach(containee => {
+        groupContainees(containeesOfNetns(netns).sort(sortContaineesByName))
+            .forEach(members => {
+                const containee = members[0]
                 const sec = section(sectionKindOf(netns, containee))
-                sec.count++
+                sec.count += members.length
+                const entry: ContaineeEntry = { kind: 'containee', members }
                 if (netns.project) {
-                    group(sec, 'project', netns.project.name, netns.project.flavor).members.push(containee)
+                    group(sec, 'project', netns.project.name, netns.project.flavor).entries.push(entry)
                     return
                 }
                 if (isPod(containee) && containee.flavor === PodFlavors.K8SPOD) {
                     const [namespace] = podNamespaceAndName(containee)
                     const kindCluster = kindClusters[containee.containers[0].turtleNamespace]
                     group(sec, 'podnamespace', (kindCluster && `${kindCluster}: ${namespace}`) || namespace)
-                        .members.push(containee)
+                        .entries.push(entry)
                     return
                 }
-                sec.entries.push({ kind: 'containee', containee })
+                sec.entries.push(entry)
             })
     })
     groups.forEach(entry => {
         if (entry.kind === 'podnamespace') {
-            entry.members.sort(sortContaineesByName)
+            entry.entries.sort((entryA, entryB) => sortContaineesByName(entryA.members[0], entryB.members[0]))
         }
     })
     return navigatorSectionKinds

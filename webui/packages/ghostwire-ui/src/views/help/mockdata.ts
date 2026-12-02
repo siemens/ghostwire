@@ -82,6 +82,37 @@ export const initNetns: NetworkNamespace = {
 
 standaloneBox.netns = initNetns
 
+// Returns a stand-alone process containee attached to a non-initial network
+// namespace, with its name in the "comm(PID)" format of the discovery service.
+const standaloneProcess = (comm: string, pid: number, cmdline: string): Busybox => {
+    const proc: Process = {
+        ...containerBoxProcess,
+        name: `${comm}(${pid})`,
+        pid,
+        cmdline: cmdline.split(' '),
+    }
+    return { ...standaloneBox, name: proc.name, netns: processNetns, ealdorman: proc, leaders: [proc] }
+}
+
+const processNetns: NetworkNamespace = {
+    ...initNetns,
+    containers: [],
+    isInitial: false,
+    netnsid: 4711,
+}
+
+/** same-named stand-alone processes, such as the shells in a devcontainer. */
+export const shellBoxes: Busybox[] = [
+    standaloneProcess('bash', 2203, '/bin/bash --init-file /vscode/shellIntegration-bash.sh'),
+    standaloneProcess('bash', 2711, '-bash'),
+    standaloneProcess('bash', 2735, '/bin/bash'),
+]
+
+/** a stand-alone process whose command name differs from its program name. */
+export const nodeBox = standaloneProcess('MainThread', 1395, '/vscode/vscode-server/bin/node /vscode/out/server-main.js')
+
+processNetns.containers = [...shellBoxes, nodeBox]
+
 export const morbidNetns: NetworkNamespace = {
     containers: [containerBox],
     isInitial: true,

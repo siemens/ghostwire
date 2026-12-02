@@ -123,7 +123,8 @@ A (virtual) IP stack – and with it all its containees – matches the filter w
 the pattern matches at least one of the following names:
 
 - the name of a container or stand-alone process attached to the IP stack,
-  including the names of containers grouped into pods,
+  including the names of containers grouped into pods, as well as the program
+  names of stand-alone processes, such as "node" for "node: MainThread",
 
 - the name of a pod attached to the IP stack,
 
@@ -148,6 +149,10 @@ The so-called "pods" group containers with the same virtual IP stack, the
 navigation drawer only shows the pods, but not the individual grouped
 containers. This reduces clutter. In addition, pods get grouped by their
 namespaces into sections, to better visualize their organization.
+
+Similarly, stand-alone processes with the same name that are attached to the
+same virtual IP stack share a single entry, such as "bash ×3"; please see
+[containees](/help/containees) for details.
 
 ##### Status Color
 

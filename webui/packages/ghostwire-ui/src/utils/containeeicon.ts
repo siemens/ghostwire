@@ -13,7 +13,7 @@ import KinDIcon from '../icons/containees/Kind'
 import PodIcon from '../icons/containees/Pod'
 import K8sPodIcon from '../icons/containees/K8sPod'
 
-import { isContainer, isPod, type Containee, ContainerFlavors, PodFlavors, isBusybox } from '../models/gw'
+import { isContainer, isPod, type Containee, ContainerFlavors, PodFlavors, isBusybox, processComm } from '../models/gw'
 import { IEAppProjectIcon } from './appicon'
 import DockerManagedPluginIcon from '../icons/containees/DockerManagedPlugin'
 import InitialIcon from '../icons/containees/Initial'
@@ -93,7 +93,5 @@ const netnsIcon = (containee: Containee) => {
     if (!isBusybox(containee)) {
         return ContaineeTypeIcons.netns
     }
-    const pidsuffix = `(${containee.ealdorman.pid})`
-    const name = containee.ealdorman.name.substring(0, containee.ealdorman.name.indexOf(pidsuffix))
-    return BusyboxIcons[name] || ContaineeTypeIcons.netns
+    return BusyboxIcons[processComm(containee)] || ContaineeTypeIcons.netns
 }

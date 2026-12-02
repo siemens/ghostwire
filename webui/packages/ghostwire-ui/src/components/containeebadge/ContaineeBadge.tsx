@@ -7,7 +7,7 @@ import clsx from 'clsx'
 
 import { Box, Button, styled, Tooltip } from '@mui/material'
 
-import { containeeDescription, containeeState, ContainerState, containerStateString, type Containee, containeeFullName, isPrivilegedContainer, isElevatedContainer, isContainer, GHOSTWIRE_LABEL_ROOT } from '../../models/gw'
+import { containeeDescription, containeeState, ContainerState, containerStateString, type Containee, containeeFullName, isPrivilegedContainer, isElevatedContainer, isContainer, GHOSTWIRE_LABEL_ROOT, type Busybox, isProcessGroup, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { TargetCapture } from '../targetcapture'
 import { PrivilegedIcon } from '../../icons/containeestates/Privileged'
@@ -142,6 +142,14 @@ export interface ContaineeBadgeProps {
      * to render information about.
      */
     containee: Containee
+    /**
+     * optional group of same-named stand-alone processes, including
+     * `containee` as its first member, such as returned by `groupContainees`.
+     * Instead of a single process, the badge then shows the process name
+     * together with the number of processes, and its tooltip lists the
+     * processes.
+     */
+    members?: Containee[]
     /** 
      * turns the badge into a clickable button that fires an onclick event
      * with the boxed entity object (container, process) the user has clicked.
@@ -201,9 +209,15 @@ export interface ContaineeBadgeProps {
  * - a tooltip with the name and optional status of the boxed entity (can be
  *   disabled via the `notooltip` property). The initial process with PID 1
  *   also gets its own distinctive tooltip description.
+ *
+ * A group of same-named stand-alone processes renders as a single badge with
+ * the process name and the number of processes, such as "bash ×3", and with a
+ * tooltip listing the PIDs and command lines of the processes. Clicking the
+ * badge passes the first process.
  */
 export const ContaineeBadge = ({
     containee,
+    members,
     button,
     angled,
     endIcon,
@@ -215,6 +229,7 @@ export const ContaineeBadge = ({
     const privileged = isPrivilegedContainer(containee)
     const elevated = !privileged && isElevatedContainer(containee)
     const appdebuggable = isContainer(containee) && !!containee.labels[GHOSTWIRE_LABEL_ROOT+'ieapp/debuggable']
+    const grouped = isProcessGroup(members)
 
     const classNames = clsx(
         containeeState(containee),
@@ -245,6 +260,10 @@ export const ContaineeBadge = ({
         }
     }
 
+    const name = grouped
+        ? <>{processContaineeName(members[0])} <span className="count">×{members.length}</span></>
+        : containeeFullName(containee)
+
     const badge = (button &&
         <Badge>
             <CeeBadge
@@ -252,16 +271,48 @@ export const ContaineeBadge = ({
                 className={classNames}
                 onClick={handleClick}
             >
-                <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{containeeFullName(containee)}{endIcon && <span className="endicon">{endIcon}</span>}
+                <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{name}{endIcon && <span className="endicon">{endIcon}</span>}
             </CeeBadge>
             {shark}
         </Badge>
     ) || <Badge>
             <CeeBadge as="div" className={classNames}>
-                <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{containeeFullName(containee)}{endIcon && <span className="endicon">{endIcon}</span>}
+                <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{name}{endIcon && <span className="endicon">{endIcon}</span>}
             </CeeBadge>
             {shark}
         </Badge>
 
-    return notooltip ? badge : <Tooltip title={containeeDescription(containee)}>{badge}</Tooltip>
+    const tooltip = grouped
+        ? <>{processGroupDescription(members)}<ProcessGroupList processes={members} /></>
+        : containeeDescription(containee)
+
+    return notooltip ? badge : <Tooltip title={tooltip}>{badge}</Tooltip>
 }
+
+// Show the command lines of only so many processes in a group, in order to not
+// overflow tooltips.
+const maxListedProcesses = 10
+
+const ProcessItems = styled('ul')(({ theme }) => ({
+    margin: 0,
+    marginTop: theme.spacing(0.5),
+    padding: 0,
+    listStyle: 'none',
+    '& > li': {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+    },
+}))
+
+/**
+ * Lists the PIDs and command lines of a group of stand-alone processes, such as
+ * in tooltips. The command lines get shortened as necessary to a single line.
+ */
+export const ProcessGroupList = ({ processes }: { processes: Busybox[] }) =>
+    <ProcessItems>
+        {processes.slice(0, maxListedProcesses).map(proc =>
+            <li key={proc.ealdorman.pid}>{proc.ealdorman.pid}: {proc.ealdorman.cmdline.join(' ')}</li>)}
+        {processes.length > maxListedProcesses &&
+            <li>…and {processes.length - maxListedProcesses} more</li>}
+    </ProcessItems>

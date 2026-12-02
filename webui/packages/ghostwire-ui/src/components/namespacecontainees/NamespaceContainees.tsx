@@ -4,7 +4,7 @@
 
 import { styled } from '@mui/material'
 
-import { type PrimitiveContainee, type NetworkNamespace, sortContaineesByName, containeesOfNetns, isPod, type Containee } from '../../models/gw'
+import { type PrimitiveContainee, type NetworkNamespace, sortContaineesByName, containeesOfNetns, isPod, type Containee, groupContainees } from '../../models/gw'
 import { ContaineeBadge } from '../containeebadge'
 
 
@@ -49,16 +49,16 @@ export interface NamespaceContaineesProps {
  * busy (host) network namespaces, such as certain Kubernetes configurations
  * with lots of system containers.
  *
- * Please note that the containee (badges) are always rendered as buttons.
+ * Please note that the containee (badges) are always rendered as buttons, and
+ * that same-named stand-alone processes render as single badges.
  */
 export const NamespaceContainees = ({ netns, limit, onNavigation }: NamespaceContaineesProps) => {
-    const containees = containeesOfNetns(netns)
-        .sort(sortContaineesByName)
-        .slice(0, limit || defaultBadgeLimit)
+    const groups = groupContainees(containeesOfNetns(netns).sort(sortContaineesByName))
+    const shownGroups = groups.slice(0, limit || defaultBadgeLimit)
 
     // Did we need to cut the list of boxed entities short? Then later show the
     // usual ellipsis indication when rendering the badge list...
-    const optionalEllipsis = (netns.containers.length > containees.length &&
+    const optionalEllipsis = (groups.length > shownGroups.length &&
         <span className="separator">…</span>) || ''
 
     // trigger the callback for navigating to a specific containee.
@@ -70,14 +70,15 @@ export const NamespaceContainees = ({ netns, limit, onNavigation }: NamespaceCon
 
     return (
         <Containees>
-            {containees.map((containee, idx) => (
+            {shownGroups.map((members, idx) => (
                 <span
-                    key={`${isPod(containee) ? containee.containers[0].netns : containee.netns}-${containee.name}`}
+                    key={`${isPod(members[0]) ? members[0].containers[0].netns : members[0].netns}-${members[0].name}`}
                 >
                     {idx > 0 && <span className="separator">+</span>}
                     <ContaineeBadge
-                        key={containee.name}
-                        containee={containee}
+                        key={members[0].name}
+                        containee={members[0]}
+                        members={members}
                         button
                         onClick={handleBadgeClick as (_: Containee) => void}
                     />
