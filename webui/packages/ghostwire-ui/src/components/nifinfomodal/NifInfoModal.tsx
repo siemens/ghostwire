@@ -73,6 +73,7 @@ export const NifInfoModalProvider = ({ children }: NifInfoModalProviderProps) =>
             {children}
             <IxModal
                 ref={modalRef}
+                size="840"
                 closeOnBackdropClick
                 onDialogClose={handleClosed}
                 onDialogDismiss={handleClosed}

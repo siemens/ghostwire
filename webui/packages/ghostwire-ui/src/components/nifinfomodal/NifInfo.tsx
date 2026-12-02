@@ -8,7 +8,8 @@ import { styled } from '@mui/material'
 import ClearIcon from '../../icons/ix/Clear'
 
 import { type NetworkInterface } from '../../models/gw'
-import { nifKind } from './nifinfotext'
+import { Address } from '../address'
+import { nifAddressGroups, nifKind, nifUserAlias } from './nifinfotext'
 
 // nif details are a grid (table) of key-value pairs; even if some values are
 // arrays consisting of multiple values themselves, but we won't notice at this
@@ -45,10 +46,12 @@ export interface NifInfoProps {
 }
 
 /**
- * Renders (driver) information about a network interface as a property grid.
+ * Renders information about a network interface as a property grid, such as
+ * its names, kind, driver details, and MAC, IPv4, and IPv6 addresses.
  */
 export const NifInfo = ({ nif, className }: NifInfoProps) => {
     const kind = nifKind(nif)
+    const alias = nifUserAlias(nif)
 
     // Render a single property with value row in the property grid.
     let row = 0
@@ -72,11 +75,18 @@ export const NifInfo = ({ nif, className }: NifInfoProps) => {
             <Details>
                 {prop('interface name', nif.name)}
                 {nif.altnames?.flatMap(altname => prop('alternate name', altname))}
+                {alias && prop('alias', alias)}
                 {prop('type/kind', kind)}
                 {prop('driver', nif.driverinfo.driver)}
+                {prop('driver version', nif.driverinfo.version)}
                 {prop('firmware version', nif.driverinfo.fwversion !== 'N/A' && nif.driverinfo.fwversion)}
                 {prop('ext ROM version', nif.driverinfo.eromversion)}
                 {prop('bus', nif.driverinfo.businfo)}
+                {nifAddressGroups(nif).flatMap(({ name, addresses }) =>
+                    prop(addresses.length > 1 ? `${name}es` : name, addresses.length > 0 && addresses.map(addr =>
+                        <div key={`${addr.address}/${addr.prefixlen}`}>
+                            <Address address={addr} notooltip nofamilyicon />
+                        </div>)))}
             </Details>
         </div>
     )
