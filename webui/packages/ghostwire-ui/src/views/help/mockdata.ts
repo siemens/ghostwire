@@ -1,5 +1,6 @@
 import JSBI from 'jsbi'
-import { AddressFamily, type Busybox, type Container, ContainerState, type DNSSettings, type HostAddressBinding, type IpAddress, type NetworkInterface, type NetworkNamespace, OperationalState, type Pod, type Process, type Sandbox, SRIOVRole } from '../../models/gw'
+import { AddressFamily, type Busybox, type Container, ContainerState, type DNSSettings, type HostAddressBinding, type IpAddress, type NetworkInterface, type NetworkNamespace, OperationalState, type Pod, type PortUser, type Process, type Sandbox, SRIOVRole, type TransportPort } from '../../models/gw'
+import type { ForwardedPort } from '../../models/gw/forwardedports'
 
 // Mock data needed here solely for illustrational purposes, to explain
 // Ghostwire's display to unsuspecting users.
@@ -208,4 +209,57 @@ export const eth0: NetworkInterface = {
     } as IpAddress],
     labels: {},
     driverinfo: { driver: 'e1000' },
+}
+
+// Returns an IP address object for the specified IPv4 or IPv6 address.
+const ip = (address: string) => {
+    const family = address.includes(':') ? AddressFamily.IPv6 : AddressFamily.IPv4
+    return { address, family, prefixlen: family === AddressFamily.IPv6 ? 128 : 32 } as IpAddress
+}
+
+const sshd: PortUser = { pid: 812, cmdline: ['/usr/sbin/sshd', '-D'], containee: standaloneBox }
+const resolved: PortUser = { pid: 527, cmdline: ['/lib/systemd/systemd-resolved'], containee: standaloneBox }
+const fool: PortUser = { pid: containerBoxProcess.pid, cmdline: containerBoxProcess.cmdline, containee: containerBox }
+
+// Returns a listening (or open UDP) transport port of a host process.
+const listening = (protocol: string, address: string, port: number, servicename: string, user: PortUser): TransportPort => ({
+    state: protocol === 'udp' ? 'unconnected' : 'listening',
+    macroState: protocol === 'udp' ? 'unconnected' : 'listening',
+    protocol,
+    localAddress: ip(address),
+    localPort: port,
+    localServicename: servicename,
+    remoteAddress: ip(address.includes(':') ? '::' : '0.0.0.0'),
+    remotePort: 0,
+    v4mapped: false,
+    users: [user],
+})
+
+// Returns a port forwarded from the host into the container of morbidNetns.
+const forwarded = (address: string, port: number): ForwardedPort => ({
+    protocol: 'tcp',
+    address: ip(address),
+    port,
+    forwardedAddress: ip('172.17.0.2'),
+    forwardedPort: 80,
+    forwardedServicename: 'http',
+    netns: morbidNetns,
+    users: [fool],
+})
+
+/**
+ * The host's network namespace with open and forwarding ports: SSH and DNS
+ * served by host processes, and an HTTP port forwarded into a container.
+ */
+export const hostPortsNetns: NetworkNamespace = {
+    ...initNetns,
+    transportPorts: [
+        listening('tcp', '0.0.0.0', 22, 'ssh', sshd),
+        listening('tcp', '::', 22, 'ssh', sshd),
+        listening('udp', '127.0.0.53', 53, 'domain', resolved),
+    ],
+    forwardedPorts: [
+        forwarded('0.0.0.0', 8080),
+        forwarded('::', 8080),
+    ],
 }

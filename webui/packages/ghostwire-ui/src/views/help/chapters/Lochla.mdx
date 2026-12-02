@@ -1,29 +1,6 @@
-import { Box } from "@mui/material"
-import BookmarkIcon from "../../../icons/ix/Bookmark"
-import ChevronDownIcon from "../../../icons/ix/ChevronDown"
-import ChevronUpIcon from "../../../icons/ix/ChevronUp"
-import FullScreenIcon from "../../../icons/ix/FullScreen"
 import OpenHouseIcon from "../../../icons/views/OpenHouse"
-import ScreenshotIcon from '../../../icons/Screenshot'
-import { NetnsDetailCard } from "../../../components/netnsdetailcard"
-import {
-  standaloneBox,
-  containerBox,
-  containerBoxProcess,
-  boundBox,
-  veth2Nif,
-} from "../mockdata"
-import { initNetns, morbidNetns as morbid } from "../mockdata"
-import JSBI from "jsbi"
-export const cbp = {...containerBoxProcess, capbnd: JSBI.leftShift(JSBI.BigInt(1), JSBI.BigInt(21))}
-export const morbidNetns = {
-  ...morbid,
-  containers: [{
-    ...containerBox,
-    ealdorman: cbp,
-    leaders: [cbp],
-  }]
-}
+import { OpenPortTable } from "../../../components/openporttable"
+import { hostPortsNetns } from "../mockdata"
 
 # <OpenHouseIcon className="icon"/> Open and Forwarded Host Ports View
 
@@ -33,7 +10,19 @@ simplification of the "port forwarding" and "transport" tables, specifically for
 the host itself.
 
 This table is designed to give users a quick overview on what kind of traffic
-the host will accept. It does **not** show established connections. Please
-switch into the [detail view](/help/details) for the host itself in order to also see
+the host will accept. For instance, the host might accept SSH and DNS traffic
+served by host processes, as well as HTTP traffic forwarded to a container:
+
+<Example>
+  <OpenPortTable netns={hostPortsNetns} />
+</Example>
+
+The first columns show the protocol, address, and port the host accepts traffic
+on, together with the well-known service name, if any. For forwarded ports, the
+"forwarded to" columns then show where the host forwards the traffic to. The
+last column finally shows the containee and process serving the traffic.
+
+This view does **not** show any established connections. Please switch into the
+[detail view](/help/details) for the host itself in order to also see
 established connections to host processes. For established connections to
 container services, please switch to the detail view of a particular container.
