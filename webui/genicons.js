@@ -29,6 +29,7 @@ const ixdestdir = path.join(destdir, 'ix')
 // The (MIT-licensed) Siemens iX icons used by Ghostwire, see also:
 // https://ix.siemens.io/docs/icons/icon-library
 const ixIcons = [
+    'about',
     'bookmark',
     'chevron-down',
     'chevron-left',
@@ -37,8 +38,11 @@ const ixIcons = [
     'clear',
     'clock',
     'close',
+    'cogwheel',
     'command-line',
     'copy',
+    'double-chevron-left',
+    'double-chevron-right',
     'error-filled',
     'filter',
     'full-screen',
@@ -48,9 +52,13 @@ const ixIcons = [
     'label',
     'light-dark',
     'list',
+    'more-menu',
     'open-external',
+    'question',
     'question-filled',
     'radio-waves',
+    'refresh',
+    'refresh-cancelled',
     'reload',
     'route',
     'success',

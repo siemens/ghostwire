@@ -264,8 +264,11 @@ docker buildx build -f deployments/gostwire/Dockerfile \
 
 ## Web UI: Themes and Branding
 
-The web UI keeps all its MUI-based components, views, and mechanics, but the MUI
-themes and the branding can be configured at build time.
+The web UI consists of an application shell built from [Siemens
+iX](https://ix.siemens.io) web components – application header and menu,
+containee navigator pane, as well as settings and about overlays – and of views
+built from MUI components. Both the themes and the branding can be configured at
+build time.
 
 The web UI in `webui/` is a yarn workspace consisting of:
 
@@ -288,7 +291,7 @@ const config: GhostwireAppConfig = {
         dark: { palette: { primary: { main: '#ce93d8' } } },
     },
     branding: {
-        name: 'Foo',               // app bar, title, about, help
+        name: 'Foo',               // application header, title, about, help
         icon: FooIcon,             // React component taking MUI SvgIconProps
         favicon: fooFaviconUrl,    // replaces the favicon at runtime
         about: FooAbout,           // MDX content replacing the about content
@@ -321,6 +324,11 @@ with the selected theme and light or dark mode. Downstream builds can switch to
 a different iX theme, such as a brand theme, by loading the iX theme's CSS and
 setting `ixTheme` to its name. Without the iX theme's CSS, the default theme
 options fall back to the classic Ghostwire look.
+
+The iX components of the application shell get their colors only from the iX
+theme, so color overrides in the MUI theme options, such as `palette.primary`,
+change the views, but not the application shell. In order to change the colors
+of the application shell, use a different iX theme.
 
 About content can use the `<Brand/>`, `<BrandIcon/>`, `<AppVersion/>`,
 `<DiscoveryMetadata/>`, and `<CaptureMode/>` shortcodes; please see

@@ -6,7 +6,7 @@ import React, { type ReactNode, useMemo } from 'react'
 
 import { Provider, type WritableAtom } from 'jotai'
 
-import { Box, Card, useTheme } from '@mui/material'
+import { Box, Card } from '@mui/material'
 
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
@@ -15,7 +15,7 @@ import { HelpViewer, type HelpViewerChapter } from '../../components/helpviewer'
 import { GwMarkdown } from '../../components/gwmarkdown'
 import { type MuiMarkdownProps } from '../../components/muimarkdown'
 
-import { containeesCutoffAtom, filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, nifsCutoffAtom, persistSettingsAtom, portsCutoffAtom, routesCutoffAtom, showEmptyNetnsAtom, showIpv4Atom, showIpv6Atom, showLoopbackAtom, showMACAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../settings'
+import { containeesCutoffAtom, filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, navigatorCollapsedSectionsAtom, nifsCutoffAtom, persistSettingsAtom, portsCutoffAtom, routesCutoffAtom, showEmptyNetnsAtom, showIpv4Atom, showIpv6Atom, showLoopbackAtom, showMACAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../settings'
 import { useHydrateAtoms } from 'jotai/utils'
 
 
@@ -51,7 +51,7 @@ const otherChapters: HelpViewerChapter[] = [
     { title: 'Discovery/Refresh', chapter: ch(() => import('./chapters/Refresh.mdx')), slug: 'refresh' },
     { title: 'IP Stacks Galore!', chapter: ch(() => import('./chapters/Badge.mdx')), slug: 'badge' },
     { title: 'Technical Features', chapter: ch(() => import('./chapters/Technical.mdx')), slug: 'tech' },
-    { title: 'Navigation Drawer', chapter: ch(() => import('./chapters/Drawer.mdx')), slug: 'drawer' },
+    { title: 'Menu & Navigator', chapter: ch(() => import('./chapters/Navigation.mdx')), slug: 'navigation' },
     { title: 'Wiring View', chapter: ch(() => import('./chapters/Wiring.mdx')), slug: 'wiring' },
     { title: 'Open & Forwarding Host Ports', chapter: ch(() => import('./chapters/Lochla.mdx')), slug: 'lochla' },
     { title: 'Details View', chapter: ch(() => import('./chapters/Details.mdx')), slug: 'details' },
@@ -86,21 +86,18 @@ const Example = ({ children, p, card, ...otherprops }: ExampleProps) => {
 }
 
 /**
- * Renders a "fake" application bar for use in help examples.
+ * Renders a "fake" application header for use in help examples, with the
+ * brand icon and name, followed by the children as the header items.
  */
 const FakeAppBar = ({ children }: { children: ReactNode }) => {
-    const theme = useTheme()
+    const brand = useBrandName()
     return (
-        <Example p={2} card={{
-            square: true,
-            style: {
-                maxWidth: '15em',
-                color: theme.palette.primary.contrastText,
-                background: theme.palette.primary.main,
-            },
-        }}>
-            ☰&nbsp;&nbsp;
-            {children}
+        <Example p={0} card={{ square: true, style: { maxWidth: '22em' } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 1 }}>
+                <BrandIcon fontSize="large" />
+                <Box component="span" sx={{ typography: 'subtitle2', flexGrow: 1 }}>{brand}</Box>
+                {children}
+            </Box>
         </Example>
     )
 }
@@ -150,7 +147,8 @@ export const Help = () => {
             [showNamespaceIdsAtom, true],
             [filterPatternAtom, ""],
             [filterCaseSensitiveAtom, false],
-            [filterRegexpAtom, false]
+            [filterRegexpAtom, false],
+            [navigatorCollapsedSectionsAtom, []],
         ]}>
             <HelpViewer
                 chapters={chapters}

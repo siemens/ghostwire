@@ -1,29 +1,25 @@
-import { Badge as MuiBadge } from "@mui/material";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import SyncIcon from "@mui/icons-material/Sync";
-import MenuIcon from "@mui/icons-material/Menu";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { IxBadge } from "@siemens/ix-react";
+import ReloadIcon from "../../../icons/ix/Reload";
+import NetnsIcon, { NetnsIconUrl } from "../../../icons/containees/Netns";
 
 # IP Stacks Galore!
 
-So, what's the meaning of the number badge hovering above our <Brand/> mascot in
-the application bar that appears after pressing the &#32;<RefreshIcon
-className="icon"/> button?
+So, what's the meaning of the &#32;<NetnsIcon className="icon"/> number badge in
+the application header that appears after pressing the &#32;<ReloadIcon
+className="icon"/> refresh button?
 
 It shows the _number_ of discovered "virtual IP network stacks" (including the
 host's own IP stack). This badge will only appear after discovery data has
 successfully been received from the <Brand/> discovery service. For instance:
 
 <FakeAppBar>
-  <b><Brand/></b>{" "}
-  <MuiBadge badgeContent="42" color="secondary">
-    <BrandIcon size="default" style={{ verticalAlign: "middle" }} />
-  </MuiBadge>
+  <IxBadge type="label" variant="neutral" icon={NetnsIconUrl} label="42" />
 </FakeAppBar>
 
 In case some IP stacks have been filtered from display (see
 [settings](/help/settings)), this is indicated by a "+" after the number of IP stacks
-shown. With the default settings this can be the case when a host contains
+shown; hovering over the badge then tells the numbers of IP stacks shown and
+discovered. With the default settings this can be the case when a host contains
 "isolated" network namespaces without any connections other than their own
 isolated loopback ("lo") network interface. Typical examples of applications
 creating isolated "sandbox" IP stacks are *Chrome*, *Firefox*, *haveged* (for
@@ -31,10 +27,7 @@ generating random numbers and feeding the Linux random device), as well as
 others.
 
 <FakeAppBar>
-  <b><Brand/></b>{" "}
-  <MuiBadge badgeContent="42+" color="secondary">
-    <BrandIcon size="default" style={{ verticalAlign: "middle" }} />
-  </MuiBadge>
+  <IxBadge type="label" variant="neutral" icon={NetnsIconUrl} label="42+" />
 </FakeAppBar>
 
 ## Background: Virtual IP Stacks / Network Namespaces

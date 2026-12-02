@@ -4,9 +4,15 @@ This `app/` folder finally defines the Ghostwire App (in form of the `App`
 component), by stitching together the main elements of the application. Namely,
 the ...
 
-- application bar with app title, drawer menu button, and a few action buttons,
-- swipeable drawer for navigation,
+- application header with app name and icon, the network namespace badge, and
+  a few action buttons, such as screenshot and refresh,
+- application menu for navigating the different views, with the theme switcher
+  as well as the settings and about overlays,
+- containee navigator pane next to the wiring and details views,
 - routing for selecting the correct view components based on the current route. For details on the views, please refer to the `views/` folder.
+
+The application shell uses the [Siemens iX](https://ix.siemens.io) web
+components, while the views use MUI components.
 
 Additionally, the App also provides the infrastructure in form of...
 
@@ -22,8 +28,9 @@ That's it.
 ## Themes and Branding
 
 `createGhostwireApp(config)` returns the App component configured with
-different MUI theme options for light and dark mode, as well as a different
-branding (name, icon, favicon, about content, legal links, and version). All
+different theme options for light and dark mode, the iX theme, as well as a
+different branding (name, icon, favicon, about content, legal links, and
+version). All
 configuration elements default to Ghostwire's defaults; please see
 `config.ts`, `themes.ts`, and `components/branding/` for details. The default
 theme options are the classic Ghostwire theme options in

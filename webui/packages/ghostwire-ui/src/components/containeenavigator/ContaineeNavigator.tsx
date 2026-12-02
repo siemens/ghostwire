@@ -92,8 +92,8 @@ const GroupHeader = styled(ListSubheader)(({ theme }) => ({
     paddingBottom: theme.spacing(1),
     ...theme.typography.subtitle2,
     color: theme.palette.text.secondary,
-    // same background as the iX inline pane.
-    backgroundColor: theme.palette.background.default,
+    // not sticky, so let the background of the pane or card show through.
+    backgroundColor: 'transparent',
 
     '& .MuiSvgIcon-root': {
         fontSize: '1.25rem',

@@ -94,7 +94,8 @@ const standaloneProcess = (comm: string, pid: number, cmdline: string): Busybox 
     return { ...standaloneBox, name: proc.name, netns: processNetns, ealdorman: proc, leaders: [proc] }
 }
 
-const processNetns: NetworkNamespace = {
+/** network namespace with stand-alone processes, see below. */
+export const processNetns: NetworkNamespace = {
     ...initNetns,
     containers: [],
     isInitial: false,

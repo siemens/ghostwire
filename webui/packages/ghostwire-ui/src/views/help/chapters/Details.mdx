@@ -39,7 +39,7 @@ export const morbidNetns = {
 
 > **Pro Tip:** you can easily create a complete screenshot of the details by
   simply clicking on the screenshot <ScreenshotIcon className="icon"/> button in
-  the application bar. This allows downloading the details screenshot in PNG
+  the application header. This allows downloading the details screenshot in PNG
   image format, in user-selectable image density. Please note that the
   screenshot button <ScreenshotIcon className="icon"/> only appears after the
   details have been discovered successfully for the first time.
@@ -49,10 +49,10 @@ communication details, but without any graphical wiring. Instead, network
 interfaces related to other network interfaces will show these "relatives" next
 to them.
 
-Like the wiring view, the details view honors the containee filter from the
-navigation drawer: only the IP stacks with matching containees or composer
-projects are shown. See the [navigation drawer help](/help/drawer) for the
-exact matching rules.
+Like the wiring view, the details view honors the filter of the containee
+navigator: only the IP stacks with matching containees or composer projects are
+shown. See the [containee navigator help](/help/navigation) for the exact
+matching rules.
 
 <Box sx={{ m: 2 }}>
   <NetnsDetailCard netns={morbidNetns} />
