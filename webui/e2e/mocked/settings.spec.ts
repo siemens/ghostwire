@@ -1,3 +1,6 @@
+import type { Locator } from '@playwright/test'
+import { iconLightDark, iconMoon, iconSun } from '@siemens/ix-icons/icons'
+
 import { discover, gotoAndDiscover, menuItem, settingsOverlay } from '../fixtures'
 import { expect, hiddenNetnsIds, netnsCard, test } from './discovery'
 
@@ -18,50 +21,39 @@ test.describe('settings', () => {
         await expect(netnsCard(page, id)).toBeVisible()
     })
 
-    test('switches the theme', async ({ page }) => {
+    test('switches the theme from the application menu, below the settings', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'light' })
         await page.goto('/settings')
-        const body = page.locator('body')
-        const lightBackground = await body.evaluate(el => getComputedStyle(el).backgroundColor)
         const html = page.locator('html')
         await expect(html).toHaveAttribute('data-ix-theme', 'community')
-        await expect(html).toHaveAttribute('data-ix-color-schema', 'light')
-        const dark = settingsOverlay(page).getByRole('radiogroup', { name: 'Theme' })
-            .getByRole('radio', { name: 'dark' })
-        await dark.click()
-        await expect(dark).toBeChecked()
-        await expect(body).not.toHaveCSS('background-color', lightBackground)
-        await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
-    })
+        const toggle = page.locator('ix-menu').getByRole('menuitemcheckbox', { name: /^Toggle theme/ })
+        const expectTheme = async (name: string, icon: string, colorSchema: string) => {
+            await expect(toggle).toHaveAccessibleName(`Toggle theme (${name})`)
+            await expect(page.locator('ix-menu #toggleTheme')).toHaveJSProperty('icon', icon)
+            await expect(html).toHaveAttribute('data-ix-color-schema', colorSchema)
+        }
 
-    test('switches the theme from the application menu, in sync with the settings', async ({ page }) => {
-        await page.emulateMedia({ colorScheme: 'light' })
-        await page.goto('/settings')
-        const html = page.locator('html')
-        const switcher = menuItem(page, 'Theme')
-        const radio = (name: string) => settingsOverlay(page)
-            .getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name })
-        await expect(switcher).toHaveAccessibleName('Toggle theme (currently system)')
+        // following the iX application menu guide, the theme toggle sits
+        // between the settings and the about items.
+        const top = async (item: Locator) => (await item.boundingBox())!.y
+        const toggleTop = await top(toggle)
+        expect(await top(menuItem(page, 'Settings'))).toBeLessThan(toggleTop)
+        expect(await top(menuItem(page, 'About & legal information'))).toBeGreaterThan(toggleTop)
 
-        await switcher.click()
-        await expect(switcher).toHaveAccessibleName('Toggle theme (currently light)')
-        await expect(radio('light')).toBeChecked()
-        await switcher.click()
-        await expect(switcher).toHaveAccessibleName('Toggle theme (currently dark)')
-        await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
-        await expect(radio('dark')).toBeChecked()
+        await expectTheme('system', iconLightDark, 'light')
+        await toggle.click()
+        await expectTheme('light', iconSun, 'light')
+        await toggle.click()
+        await expectTheme('dark', iconMoon, 'dark')
         // switching the theme keeps the settings open.
         await expect(page).toHaveURL(/\/settings$/)
         await expect(settingsOverlay(page)).toBeVisible()
 
         await page.reload()
-        await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
-        await expect(switcher).toHaveAccessibleName('Toggle theme (currently dark)')
+        await expectTheme('dark', iconMoon, 'dark')
 
-        await switcher.click()
-        await expect(switcher).toHaveAccessibleName('Toggle theme (currently system)')
-        await expect(radio('system')).toBeChecked()
-        await expect(html).toHaveAttribute('data-ix-color-schema', 'light')
+        await toggle.click()
+        await expectTheme('system', iconLightDark, 'light')
         await page.emulateMedia({ colorScheme: 'dark' })
         await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
     })

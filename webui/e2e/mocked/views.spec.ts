@@ -151,32 +151,32 @@ test.describe('views', () => {
                 settingsOverlay(page).getByRole('tab', { name, exact: true, selected: true })
             await gotoAndDiscover(page, '/n')
             await menuItem(page, 'Settings').click()
-            await expect(selected('Appearance')).toBeVisible()
+            await expect(selected('Network Layer')).toBeVisible()
 
             await tab('Data Link Layer').click()
             await expect(page).toHaveURL(/\/settings\/datalink$/)
             await expect(settingsOverlay(page)
                 .getByRole('switch', { name: '"lo" network interfaces' })).toBeVisible()
-            await tab('Network Layer').click()
-            await expect(page).toHaveURL(/\/settings\/network$/)
+            await tab('Containees').click()
+            await expect(page).toHaveURL(/\/settings\/containees$/)
 
             await page.goBack()
             await expect(page).toHaveURL(/\/settings\/datalink$/)
             await expect(selected('Data Link Layer')).toBeVisible()
             await page.goBack()
             await expect(page).toHaveURL(/\/settings$/)
-            await expect(selected('Appearance')).toBeVisible()
+            await expect(selected('Network Layer')).toBeVisible()
             // going back must not have cut off the forward history.
             await page.goForward()
             await page.goForward()
-            await expect(page).toHaveURL(/\/settings\/network$/)
-            await expect(selected('Network Layer')).toBeVisible()
+            await expect(page).toHaveURL(/\/settings\/containees$/)
+            await expect(selected('Containees')).toBeVisible()
 
             // reopens with the last shown tab.
             await page.getByRole('button', { name: 'Close Settings' }).click()
             await expect(page).toHaveURL(/\/n$/)
             await menuItem(page, 'Settings').click()
-            await expect(page).toHaveURL(/\/settings\/network$/)
+            await expect(page).toHaveURL(/\/settings\/containees$/)
             await expect(netnsCard(page, shownNetnsIds[0])).toBeAttached()
         })
 
@@ -189,7 +189,7 @@ test.describe('views', () => {
             await page.goto('/settings/nonsense')
             await expect(page).toHaveURL(/\/settings$/)
             await expect(settingsOverlay(page)
-                .getByRole('tab', { name: 'Appearance', selected: true })).toBeVisible()
+                .getByRole('tab', { name: 'Network Layer', selected: true })).toBeVisible()
 
             // without legal links, there is no legal information tab.
             await page.goto('/about/legal')

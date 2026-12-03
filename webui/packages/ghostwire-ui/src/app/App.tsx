@@ -35,7 +35,6 @@ import { iconQuestion } from '@siemens/ix-icons/icons'
 
 import { Discovery, useDiscovery } from '../components/discovery'
 import Refresher from '../components/refresher'
-import ThemeSwitcher from '../components/themeswitcher'
 
 import { ScreenshotIconUrl } from '../icons/Screenshot'
 import { WiringIconUrl } from '../icons/views/Wiring'
@@ -59,6 +58,7 @@ import { ContaineeNavigator, containeeNavigatorSections, countNavigatorContainee
 import { useScrollToHash } from '../hooks/scrolltohash'
 import { ixBreakpoint } from '../hooks/ixbreakpoint'
 import { usePaneExpanded } from '../hooks/paneexpanded'
+import { useMenuThemeToggle } from '../hooks/menuthemetoggle'
 import { focusWhenVisible, scrollIdIntoView } from '../utils'
 import { emptyNonContainerNetns, type NetworkNamespace } from '../models/gw'
 import { BrandIcon } from '../components/brandicon'
@@ -227,6 +227,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
     }
 
     const menuRef = useRef<HTMLIxMenuElement>(null)
+    const toggleThemeLabel = useMenuThemeToggle(menuRef)
     // ix-menu emits its open events also when we toggle its overlays, so we
     // need to ignore our own toggles.
     const applying = useRef(0)
@@ -299,6 +300,8 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
 
     return <IxMenu
         ref={menuRef}
+        enableToggleTheme
+        i18nToggleTheme={toggleThemeLabel}
         startExpanded={menuExpanded}
         onExpandChange={(event) => {
             if (ixBreakpoint() === 'lg') {
@@ -314,8 +317,6 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
         <MenuLink to="/n" icon={DetailsIconUrl} label="Details"
             tooltip="Network Namespace Details" active={at('/n', '/n/:slug')} />
         <MenuLink to="/help/gw" icon={iconQuestion} label="Help" active={at('/help/*')} />
-
-        <ThemeSwitcher />
 
         <IxMenuSettings
             slot="ix-menu-settings"

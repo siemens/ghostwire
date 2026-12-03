@@ -105,7 +105,7 @@ test.describe('help', () => {
         await page.goto('/help/settings')
         await expectChapterRendered(page)
         const sections = toc(page).getByRole('list', { name: 'sections of Settings' }).getByRole('link')
-        await expect(sections.first()).toHaveText('Appearance')
+        await expect(sections.first()).toHaveText('Network Layer')
         await expect(sections.last()).toHaveText('Industrial Edge')
         await expect(toc(page).getByRole('list')).toHaveCount(1)
 

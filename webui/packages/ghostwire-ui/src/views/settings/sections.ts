@@ -4,7 +4,6 @@
 
 /** the sections of the settings, in their order, with titles and short tab labels. */
 export const settingsSections = [
-    { key: 'appearance', title: 'Appearance', tab: 'Appearance' },
     { key: 'network', title: 'Display Filters Network Layer', tab: 'Network Layer' },
     { key: 'datalink', title: 'Display Filters Data Link Layer', tab: 'Data Link Layer' },
     { key: 'containees', title: 'Containee Details', tab: 'Containees' },

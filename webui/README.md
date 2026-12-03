@@ -105,8 +105,9 @@ permanent URLs, so they can even be bookmarked. Some day, we might even add
 
 ### Dark Mode
 
-Switch the theme using the theme item at the bottom of the application menu, or
-in the appearance settings.
+Switch the theme using the "Toggle theme" item at the bottom of the application
+menu, right below the settings: it cycles through following the system
+preference, light, and dark.
 
 ![Dark Mode](images/dark-theme.png)
 

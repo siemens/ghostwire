@@ -10,7 +10,6 @@ import { IxLayoutAuto, IxTypography } from '@siemens/ix-react'
 import { AddressFamily } from '../../models/gw'
 import { CutoffSelector } from '../../components/cutoffselector'
 import {
-    THEME_DARK, THEME_LIGHT, THEME_USERPREF, themeAtom,
     containeesCutoffAtom, forwardedPortsCutoffAtom, neighborhoodCutoffAtom,
     nifsCutoffAtom, portsCutoffAtom, routesCutoffAtom,
     showEmptyNetnsAtom, showIEAppIconsAtom, showIpFamiliesAtom, showIpv4Atom,
@@ -38,7 +37,6 @@ export interface SettingsProps {
  * using Siemens iX form fields.
  */
 export const Settings = ({ section }: SettingsProps) => {
-    const [theme, setTheme] = useAtom(themeAtom)
     const [showIpFamilies] = useAtom(showIpFamiliesAtom)
     const setIpv4 = useSetAtom(showIpv4Atom)
     const setIpv6 = useSetAtom(showIpv6Atom)
@@ -53,20 +51,6 @@ export const Settings = ({ section }: SettingsProps) => {
     }
 
     const sectionContents: Record<SettingsSection, ReactNode> = {
-        appearance: <>
-            <RadioField
-                label="Theme"
-                helperText="system follows the light or dark preference of your browser or operating system"
-                value={theme.toString()}
-                options={[
-                    { value: THEME_USERPREF.toString(), label: 'system' },
-                    { value: THEME_LIGHT.toString(), label: 'light' },
-                    { value: THEME_DARK.toString(), label: 'dark' },
-                ]}
-                row
-                onChange={(value) => setTheme(Number(value))}
-            />
-        </>,
         network: <>
             <RadioField
                 label="IP address families"
