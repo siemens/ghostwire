@@ -457,7 +457,7 @@ schema instead; the list in
   `color-background-success`, `color-background-warning`,
 - border colors: `color-border-3`, `color-border-4`, `color-border-accent`,
 - data colors: `color-data-categorical-3`, `-4`, `-5`, `-7`, `-9`, `-12`, `-13`,
-  `-14`, and `-15`,
+  and `-14`,
 - effect colors: `color-effects-backdrop`, `color-effects-focus`,
 - text colors: `color-text-primary`, `color-text-secondary`,
   `color-text-disabled`, `color-text-accent`, `color-text-caution`,

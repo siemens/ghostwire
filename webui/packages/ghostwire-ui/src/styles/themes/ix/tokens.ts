@@ -37,7 +37,6 @@ const colorTokens = [
     'color-data-categorical-12',
     'color-data-categorical-13',
     'color-data-categorical-14',
-    'color-data-categorical-15',
     'color-effects-backdrop',
     'color-effects-focus',
     'color-text-accent',

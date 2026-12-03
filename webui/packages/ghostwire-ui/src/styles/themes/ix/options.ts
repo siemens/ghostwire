@@ -139,7 +139,10 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
                 netkitband: color('color-text-on-caution'),
                 veth: color('color-data-categorical-3'),
                 vlan: color('color-data-categorical-12'),
-                vxlan: color('color-data-categorical-15'),
+                // fixed browns, as in dark mode the remaining iX categorical
+                // colors are either too close to other wire colors or the same
+                // yellow as the caution color of netkit wires.
+                vxlan: mode === 'dark' ? '#c8915b' : '#8c6640',
             },
             sched: {
                 nice: color('color-text-success'),
