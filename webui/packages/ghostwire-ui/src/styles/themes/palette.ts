@@ -77,6 +77,11 @@ declare module '@mui/material/styles' {
             relaxed: string // scheduler NORMAL/BATCH/IDLE color
             stressed: string // scheduler FIFO/RR/DEADLINE color
         },
+        // help and about content; optional so that it defaults to the primary
+        // color, also when only overriding the primary color.
+        markdown?: {
+            heading?: string // heading color, such as "inherit" for the text color
+        },
     }
 
     // allow configuration using `createMuiTheme`
@@ -141,6 +146,9 @@ declare module '@mui/material/styles' {
             prio?: string
             relaxed?: string
             stressed?: string
+        },
+        markdown?: {
+            heading?: string
         },
     }
     

@@ -313,6 +313,11 @@ want to change, but they can also change the Ghostwire-specific elements. The
 same goes for `typography.fontFamilyMono`, the monospace font family for network
 interface names, addresses, ports, and code.
 
+The headings of the help and about content use the primary color, unless
+`palette.markdown.heading` specifies a different color; for instance,
+`palette: { markdown: { heading: 'inherit' } }` switches off colored headings,
+so that they use the text color instead.
+
 The default theme options derive their colors, shadows, and type scale from the
 design tokens of the [Siemens iX](https://ix.siemens.io) theme named by
 `ixTheme`, which defaults to the open source "community" theme, on top of the

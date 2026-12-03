@@ -52,7 +52,9 @@ test.describe('non-default theme and branding', () => {
     test('applies the dark theme options', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'dark' })
         await expect(await helpLink(page)).toHaveCSS('color', 'rgb(206, 147, 216)')
-        await expect(main(page).getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(206, 147, 216)')
+        // the dark theme options switch off colored headings.
+        const textColor = await page.locator('body').evaluate(body => getComputedStyle(body).color)
+        await expect(main(page).getByRole('heading', { level: 1 })).toHaveCSS('color', textColor)
         // The iX dark background stays, as it isn't overridden.
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 6, 9)')
     })

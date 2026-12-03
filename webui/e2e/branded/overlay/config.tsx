@@ -28,6 +28,7 @@ const config: GhostwireAppConfig = {
         dark: {
             palette: {
                 primary: { main: '#ce93d8' },
+                markdown: { heading: 'inherit' },
             },
         },
     },

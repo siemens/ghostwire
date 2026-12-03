@@ -58,7 +58,8 @@ const markdownComponents: MDXComponents = {
 }
 
 
-// Styles the markdown elements in the Siemens iX look: headings and links use
+// Styles the markdown elements in the Siemens iX look: headings use the
+// palette's markdown heading color, defaulting to the primary color, links use
 // the primary color, notes look like iX information message bars, and tables
 // like iX tables. Additionally styles some Mui components, such as Mui SVG
 // icons to fit into the overall styling.
@@ -68,7 +69,7 @@ const MarkdownArea = styled('div')(({ theme }) => ({
     color: theme.palette.text.primary,
     // ...and now for the details...
     '& :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6)': {
-        color: theme.palette.primary.main,
+        color: theme.palette.markdown?.heading ?? theme.palette.primary.main,
     },
     '& .md-h1, & .md-h2, & .md-h3': {
         margin: theme.spacing(3, 0, 2),
