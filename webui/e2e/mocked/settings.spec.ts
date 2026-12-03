@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test'
 import { iconLightDark, iconMoon, iconSun } from '@siemens/ix-icons/icons'
 
 import { discover, gotoAndDiscover, menuItem, settingsOverlay } from '../fixtures'
-import { expect, hiddenNetnsIds, netnsCard, test } from './discovery'
+import { expect, hiddenNetnsIds, netnsCard, shownNetnsIds, test } from './discovery'
 
 test.describe('settings', () => {
 
@@ -16,6 +16,9 @@ test.describe('settings', () => {
         await expect(toggle).toBeChecked()
         await gotoAndDiscover(page, '/w')
         await expect(netnsCard(page, id)).toBeVisible()
+        await expect(page.getByRole('img', {
+            name: `${shownNetnsIds.length + hiddenNetnsIds.length} network namespaces`, exact: true,
+        })).toBeVisible()
         await page.reload()
         await discover(page)
         await expect(netnsCard(page, id)).toBeVisible()

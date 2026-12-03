@@ -23,6 +23,10 @@ test.describe('views', () => {
             for (const id of hiddenNetnsIds) {
                 await expect(netnsCard(page, id)).toHaveCount(0)
             }
+            const total = shownNetnsIds.length + hiddenNetnsIds.length
+            await expect(page.getByRole('img', {
+                name: `${shownNetnsIds.length} of ${total} network namespaces shown`,
+            })).toBeVisible()
         })
 
         test('zooms into the network namespace of a containee', async ({ page }) => {
@@ -256,6 +260,11 @@ test.describe('views', () => {
             await expect(netnsCard(page, netnsIdOf('nostalgic_shannon'))).toBeVisible()
             await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toHaveCount(0)
             await expect(navigator(page).getByRole('link')).toHaveText([/nostalgic_shannon/])
+
+            await page.getByRole('button', { name: 'clear filter' }).click()
+            await expect(containeeFilter(page)).toHaveValue('')
+            await expect(main(page)).not.toContainText('filtering applied')
+            await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toBeVisible()
         })
 
         test('filters by comma-separated substrings, but not regular expressions', async ({ page }) => {

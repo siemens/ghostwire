@@ -121,6 +121,7 @@ export const FilterInput = ({ filterPattern, onChange, debounceWait = 300, focus
                         sx={{ visibility: pattern && 'visible' || 'hidden' }}
                         onClick={handleClear}
                         size="small"
+                        aria-label="clear filter"
                     >
                         <ClearIcon fontSize="small" />
                     </IconButton>

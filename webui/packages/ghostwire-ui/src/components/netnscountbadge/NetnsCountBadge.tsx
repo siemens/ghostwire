@@ -19,11 +19,15 @@ export interface NetnsCountBadgeProps {
  * namespaces shown, such as in the application header. When some network
  * namespaces are hidden, such as the "lo"-only network namespaces of
  * stand-alone processes, the number gets a "+" appended, and the badge's
- * tooltip tells how many network namespaces are shown out of all.
+ * tooltip tells how many network namespaces are shown out of all. Screen
+ * readers announce the badge as an image named by its tooltip text.
  */
 export const NetnsCountBadge = ({ shown, total }: NetnsCountBadgeProps) => {
     const id = useId('netns-count-')
     const label = shown.toString() + (shown !== total ? '+' : '')
+    const description = shown !== total
+        ? `${shown} of ${total} network namespaces shown`
+        : `${total} network namespaces`
     return <>
         <IxBadge
             id={id}
@@ -31,13 +35,10 @@ export const NetnsCountBadge = ({ shown, total }: NetnsCountBadgeProps) => {
             variant="neutral"
             icon={NetnsIconUrl}
             label={label}
-            aria-label={`${label} network namespaces`}
+            role="img"
+            aria-label={description}
         />
-        <IxTooltip for={`#${id}`}>
-            {shown !== total
-                ? `${shown} of ${total} network namespaces shown`
-                : `${total} network namespaces`}
-        </IxTooltip>
+        <IxTooltip for={`#${id}`}>{description}</IxTooltip>
     </>
 }
 
