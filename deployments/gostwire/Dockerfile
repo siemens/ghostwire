@@ -8,6 +8,30 @@
 
 # TAGS can be used to pass additional Go build tags to the service binary build
 # step.
+#
+# Downstream builds can compose their own service binary from additional Go
+# modules without forking: pass each module as a build context "bctxN" and
+# its directory inside the Go workspace as "MODN", list all workspace module
+# directories in WSDISKPATHS, and finally set MAINPKG to the main package to
+# build, relative to the Ghostwire module directory. For instance:
+#
+#   --build-context bctx1=../foo --build-arg MOD1=./foo \
+#   --build-arg WSDISKPATHS="./ghostwire ./foo" \
+#   --build-arg MAINPKG=../foo/cmd/foo
+#
+# scripts/docker-build.sh derives the bctxN, MODN, and WSDISKPATHS arguments
+# from a go.work file.
+#
+# Downstream builds can also theme and brand the web UI built from webappsrc by
+# passing an overlay directory as the "webappoverlay" build context, which gets
+# placed in "overlay/" inside the web UI sources, together with the
+# VITE_APP_CONFIG and optionally VITE_APP_PUBLIC_DIR and VITE_APP_INDEX_HTML
+# build args, such as:
+#
+#   --build-context webappoverlay=../foo/webui-overlay \
+#   --build-arg VITE_APP_CONFIG=overlay/config.tsx
+#
+# Please see docs/downstream.md for details.
 
 # Debian packages come from snapshot.debian.org as of this point in time, so
 # rebuilds get the same package versions; use "make bump-debian" to pick up
@@ -21,10 +45,13 @@ ARG YARN_VERSION=4.18.1
 
 # Go build settings
 ARG LDFLAGS="-s -w -extldflags=-static"
-ARG TAGS="osusergo,netgo,sqlite_omit_load_extension"
+ARG TAGS="osusergo,netgo"
 
 # VERSION is the (git describe/tag) version to stamp the binary and web UI with.
 ARG VERSION=""
+
+# MAINPKG is the main package of the service binary to build.
+ARG MAINPKG=./cmd/gostwire
 
 # https://github.com/tonistiigi/xx/blob/master/README.md
 FROM --platform=${BUILDPLATFORM} tonistiigi/xx:1.10.0@sha256:40fe21f44bb8cddf1eb1226db190d0a984118f62ee02a91b77d99448d28264a6 AS cc-helpers
@@ -33,7 +60,7 @@ FROM --platform=${BUILDPLATFORM} tonistiigi/xx:1.10.0@sha256:40fe21f44bb8cddf1eb
 #
 # Debian stable with the Go toolchain, and its package sources pointing to our
 # fixed snapshot.
-FROM --platform=${BUILDPLATFORM} golang:1.26-trixie@sha256:9ce8fcba4b6fa1ae0fc1c00d255c073cfb9f9783237bb6315512fed4051d83ce AS debian
+FROM --platform=${BUILDPLATFORM} golang:1.27-trixie@sha256:f18c3d73a184fb0582828510722e723b63a93f7188d11dd223d9be6f6880e65d AS debian
 
 ARG DEBIAN_SNAPSHOT
 
@@ -62,6 +89,10 @@ FROM scratch AS bctx7
 FROM scratch AS bctx8
 FROM scratch AS bctx9
 
+# Empty default for the web UI overlay, unless overridden using
+# --build-context webappoverlay=...
+FROM scratch AS webappoverlay
+
 # -- 1st stage ---------------------------------------------------------------
 #
 # Build the gostwire binary, now this requires cgo and we thus need a C (cross-)
@@ -76,6 +107,7 @@ FROM debian AS builder
 
 ARG LDFLAGS
 ARG TAGS
+ARG MAINPKG
 
 ARG TARGETPLATFORM
 
@@ -117,8 +149,32 @@ COPY --from=bctx9 . ${MOD9}
 # Make sure we have the main module containing a main package to be built...
 COPY go.mod go.sum ./ghostwire/
 
-# Establish the Go workspace
-RUN go work init ${WSDISKPATHS}
+# Establish the Go workspace. Additional modules might require (and even
+# replace) specific versions of other modules in this workspace, such as the
+# Ghostwire module itself: pin these versions to the workspace modules, so that
+# they are neither fetched nor replaced with directories outside the workspace.
+# Only versioned go.work replacements achieve this, as they override go.mod
+# replacements and need no version lookup, so pin each required version.
+#
+# Effect: without additional modules, the Ghostwire module doesn't require
+# itself, so nothing gets pinned. With a downstream module, it gets compiled
+# against exactly the Ghostwire module source in this build, regardless of
+# which version it requires (released, unreleased, or locally replaced). This
+# works in any direction, such as for downstream modules requiring each other.
+RUN go work init ${WSDISKPATHS} && \
+    go list -m -f '{{.Path}} {{.Dir}}' | while read -r modpath moddir; do \
+        for gomod in $(go list -m -f '{{.GoMod}}'); do \
+            go mod edit -print "${gomod}" | awk -v p="${modpath}" ' \
+                $1 == "require" && $2 == "(" { inreq = 1; next }; \
+                inreq && $1 == ")" { inreq = 0; next }; \
+                inreq && $1 == p { print $2 }; \
+                $1 == "require" && $2 == p { print $3 }' | \
+            while read -r version; do \
+                echo "pinning ${modpath}@${version} to ${moddir}"; \
+                go work edit -replace="${modpath}@${version}=${moddir}"; \
+            done; \
+        done; \
+    done
 
 WORKDIR /ws/ghostwire
 # We now try to cache only the dependencies in a separate layer, so we can speed
@@ -138,47 +194,78 @@ COPY network/ ./network/
 COPY passedthrough/ ./passedthrough/
 COPY xsk/ ./xsk/
 COPY *.go ./
+# The webui package without the web UI build itself, which only gets embedded
+# later using the "webui" build tag.
+COPY webui/*.go ./webui/
 
 RUN --mount=type=cache,target=/root/.cache/go-build \
     xx-go build -v \
     -trimpath \
     -tags="${TAGS}" \
     -ldflags="${LDFLAGS}" \
-    -o /gostwire ./cmd/gostwire && \
+    -o /gostwire ${MAINPKG} && \
     xx-verify --static /gostwire
 
 # -- 2nd stage ---------------------------------------------------------------
 #
-# Build Ghostwire's frontend UI browser application.
-FROM --platform=${BUILDPLATFORM} node:${NODE_VERSION}-alpine AS webui
+# Build Ghostwire's frontend UI browser application from the "webappsrc" build
+# context: a yarn project (such as Ghostwire's webui/ yarn workspace, or a
+# downstream web app depending on the ghostwire-ui library) whose "yarn build"
+# writes the static web UI files into the build/ directory in its root.
+
+# stage 2.0 extracts only the manifests from webappsrc, as well as any package
+# tarballs (such as from "yarn pack"), so that installing the dependencies is
+# cached as long as these don't change.
+FROM --platform=${BUILDPLATFORM} node:${NODE_VERSION}-trixie-slim AS webuimanifests
+WORKDIR /webappsrc
+COPY --from=webappsrc . ./
+RUN mkdir /manifests && \
+    find . \( -name node_modules -o -name build \) -prune -o \
+        \( -name package.json -o -name yarn.lock -o -name .yarnrc.yml -o -name '*.tgz' \
+           -o -path ./.yarn/releases -o -path ./.yarn/plugins -o -path ./.yarn/patches \) -print | \
+    tar -cf - -T - | tar -xf - -C /manifests
+
+FROM --platform=${BUILDPLATFORM} node:${NODE_VERSION}-trixie-slim AS webui
+ARG YARN_VERSION
+SHELL ["/bin/bash", "-o", "pipefail", "-ec"]
+# Use the same Debian (snapshot) package sources as the other stages, as this
+# Node.js image is based on the same Debian stable release.
+COPY --from=debian /etc/apt/sources.list.d/debian.sources /etc/apt/sources.list.d/
+COPY --from=debian /etc/apt/apt.conf.d/99snapshot /etc/apt/apt.conf.d/
+# Always use this yarn version with the node-modules linker, regardless of
+# the yarn configuration of webappsrc; git is needed for git dependencies.
+WORKDIR /tmp/yarn
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates git && \
+    rm -rf /var/lib/apt/lists/* && \
+    yarn set version ${YARN_VERSION} && \
+    install -D -m 0644 .yarn/releases/yarn-${YARN_VERSION}.cjs /opt/yarn/yarn.cjs && \
+    rm -rf /tmp/yarn /usr/local/bin/yarn /usr/local/bin/yarnpkg && \
+    printf '#!/bin/sh\nexec node /opt/yarn/yarn.cjs "$@"\n' > /usr/local/bin/yarn && \
+    chmod 0755 /usr/local/bin/yarn
+ENV YARN_NODE_LINKER=node-modules YARN_YARN_PATH=/opt/yarn/yarn.cjs
 WORKDIR /webui
 ENV PATH=/webui/node_modules/.bin:$PATH
-ARG YARN_VERSION
-RUN yarn set version ${YARN_VERSION} && \
-    yarn config set nodeLinker node-modules
 # stage 2.1 :) install a full-blown node_modules dependency hell; we need to
 # tell yarn to be more patient. This gives us a nice cached layer.
-COPY --from=webappsrc package.json yarn.lock ./
-
-#RUN yarn workspaces focus --production
-RUN yarn
+COPY --from=webuimanifests /manifests/ ./
+RUN yarn install
 
 # stage 2.2 only now copy in the web ui completely and build the optimized
-# static artefacts.
-COPY --from=webappsrc \
-    eslint.config.js \
-    tsconfig.json \
-    tsconfig.app.json \
-    tsconfig.node.json \
-    vite.config.ts \
-    index.html \
-    ghostwire.svg \
-    ./
-COPY --from=webappsrc public/ ./public/
-COPY --from=webappsrc src/ ./src/
-COPY --from=webappsrc .env ./
+# static artefacts, optionally with an app configuration overlay.
+COPY --from=webappsrc . ./
+COPY --from=webappoverlay . ./overlay/
 ARG VERSION
-RUN sed -i "s/^VITE_REACT_APP_GIT_VERSION=.*/VITE_REACT_APP_GIT_VERSION=${VERSION#v}/" .env
+RUN for env in .env packages/*/.env; do \
+        if [ -f "${env}" ]; then \
+            sed -i "s/^VITE_REACT_APP_GIT_VERSION=.*/VITE_REACT_APP_GIT_VERSION=${VERSION#v}/" "${env}"; \
+        fi; \
+    done
+# app configuration module, static assets directory, and index.html page
+# shell, relative to /webui.
+ARG VITE_APP_CONFIG=""
+ARG VITE_APP_PUBLIC_DIR=""
+ARG VITE_APP_INDEX_HTML=""
 RUN yarn build
 
 # -- 3. stage ---------------------------------------------------------------
@@ -189,21 +276,21 @@ FROM builder AS embedder
 ARG LDFLAGS
 ARG TAGS
 ARG VERSION
+ARG MAINPKG
 
 ARG TARGETPLATFORM
 
 WORKDIR /ws/ghostwire
 
-# Now we need the webui package that simply consists of a go:embed directive and
-# the Webui fs.FS export.
-COPY --from=webappsrc webui.go ./webui/
+# The webui package with its go:embed directive is already in place from the
+# builder stage, so we now only need to add the web UI build to embed.
 COPY --from=webui /webui/build/ ./webui/build/
 RUN --mount=type=cache,target=/root/.cache/go-build \
     xx-go build -v \
     -trimpath \
     -tags="${TAGS},webui" \
     -ldflags="${LDFLAGS} -X github.com/siemens/ghostwire/v2.SemVersion=${VERSION#v}" \
-    -o /gostwire ./cmd/gostwire && \
+    -o /gostwire ${MAINPKG} && \
     xx-verify --static /gostwire
 RUN setcap "cap_sys_admin,cap_sys_chroot,cap_sys_ptrace,cap_dac_read_search,cap_dac_override,cap_net_raw,cap_net_admin+ep" /gostwire
 

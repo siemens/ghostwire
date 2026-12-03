@@ -1,7 +1,7 @@
 openapi: 3.0.2
 info:
     title: Ghostwire Classic API
-    version: 1.0.1
+    version: 1.1.0
     x-logo:
         url: gw-mascot.png
         altText: Ghostwire mascot
@@ -510,8 +510,21 @@ components:
                             type: string
                 alias:
                     description: |-
-                        optional alias name assigned to this network interface.
-                        For instance, a Docker network name.
+                        Deprecated: optional alias name, which is either the
+                        Linux kernel network interface alias or, overwriting it,
+                        the name of a container engine-managed network (such as
+                        a Docker network name). Use "ifalias" for the Linux
+                        kernel network interface alias and the label
+                        "gostwire/network/name" for the container engine network
+                        name instead.
+                    type: string
+                    deprecated: true
+                ifalias:
+                    description: |-
+                        optional Linux kernel network interface alias
+                        ("ifalias") assigned to this network interface. In
+                        contrast to the deprecated "alias", this is never
+                        overwritten with container engine network names.
                     type: string
                 altnames:
                     description: |-
@@ -542,6 +555,14 @@ components:
                         parlance) of virtual interface, such as "bridge",
                         "veth", "macvlan", and so on.
                     type: string
+                labels:
+                    description: |-
+                        Network interface labels, if any. Ghostwire labels
+                        network interfaces of container engine-managed networks
+                        with the network name ("gostwire/network/name") and ID
+                        ("gostwire/network/id"), as well as with any
+                        user-defined network labels.
+                    additionalProperties: true
                 loopback:
                     description: |-
                         Indicates if this is a loopback interface, that is, the

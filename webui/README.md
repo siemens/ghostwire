@@ -7,8 +7,11 @@ application and using the discovery REST API directly.
   and developed using the component-based [React](https://reactjs.org/) ("*A
   JavaScript* [sic!] *library for building user interfaces*").
 
-- The UI uses [Material-UI](https://material-ui.com/) React components for its
-  basic (and not-so-basic) UI elements.
+- The UI uses [Siemens iX](https://ix.siemens.io) web components, in the open
+  source "community" theme, for its application shell: the application header
+  and menu, the containee navigator pane, the settings and about overlays, as
+  well as the settings controls. The views use [MUI](https://mui.com/) React
+  components, themed from the same iX design tokens.
 
 - Yet, the new UI bases on all the good stuff of Ghostwire's original ... *erm*
   ... "ghost" extendis on it. The wiring display is more prominent than ever, as
@@ -21,8 +24,9 @@ application and using the discovery REST API directly.
 - Ghostwire's trademark **wiring display finally is now the default view** for
   first-time visitors.
 
-- **dark mode**: users can switch between light and dark theme; defaults to
-  picking up the user's browser/OS preference, when available.
+- **light and dark themes**: users can quickly switch between the system, light,
+  and dark themes right from the application menu; the system theme follows the
+  user's browser/OS preference, when available.
 
 - detail views now list **container labels**.
 
@@ -31,9 +35,17 @@ application and using the discovery REST API directly.
   container or network namespace, even when stopping and restarting them without
   loosing their focused view. These URLs (specific displays) can be bookmarked.
 
+- **containee navigator** listing the containees in collapsible sections by
+  their kind: host, compose projects & apps, Kubernetes pods, standalone
+  containers, stand-alone processes, and bind mounts.
+
 - improved [KinD/Kubernetes IN Docker](https://kind.sigs.k8s.io/) support that shows
-  and sorts Kubernetes namespaces by their KinD cluster names in the navigation
-  drawer. Also supports multiple KinD clusters simultaneously.
+  and sorts Kubernetes namespaces by their KinD cluster names in the containee
+  navigator. Also supports multiple KinD clusters simultaneously.
+
+- stand-alone processes are named by their programs and command names, such as
+  `node: MainThread`, and same-named processes get grouped, such as `bash ×3`,
+  reducing the clutter especially from development containers.
 
 - **discovery refresh without reloading the page** or application. Only those
   parts in the UI update when discovery information changes.
@@ -41,13 +53,14 @@ application and using the discovery REST API directly.
 - either manual or **automatic refresh**; users can easily choose between
   different refresh intervals in the UI.
 
-- **filter settings are now persistent.** They are stored in browser local
-  storage and apply per Ghostwire service host.
+- **filtering** by containee and composer project names, using comma-separated
+  substrings or regular expressions. **Filter settings are persistent.** They
+  are stored in browser local storage and apply per Ghostwire service host.
 
 - integrated **extensive help manual**.
 
-- improved, **cleaner design incorporating Material Design**; dynamically
-  themable.
+- **Siemens iX design**, dynamically themable; downstream builds can use other
+  iX themes and their own branding.
 
 - **animations** ... rocking wires and bubbling capture buttons!
 
@@ -63,7 +76,7 @@ application and using the discovery REST API directly.
   pleasingly warm hands.
 
 - UI components can be viewed and worked upon independently of the complete
-  application in form of a "UI style guide". Please see below for details.
+  application in Storybook. Please see below for details.
 
 - the component architecture of React improves development and maintenance of
   the Ghostwire UI. Additionally, the UI can now draw from several large eco
@@ -75,22 +88,26 @@ application and using the discovery REST API directly.
 
 ![Ghostwire Wiring UI](images/ghostwireui.png)
 
-In case you still wonder: the number display in the badge hovering above our
-Ghostwire mascot is the number of discovered virtual IP stacks (that is,
-network namespaces).
+In case you still wonder: the number in the badge in the application header is
+the number of discovered virtual IP stacks (that is, network namespaces). The
+containee navigator at the left lists the containers, pods, stand-alone
+processes, et cetera, using these IP stacks.
 
 ### Detail View
 
 Users can now easily view the communication configuration of a single
-container, for instance, by clicking on a container name in the wiring view.
-These detail views possess their own (quasi) permanent URLs, so they can even
-be bookmarked. Some day, we might even add "like" buttons.
+container, for instance, by clicking on a container name in the wiring view or
+in the containee navigator. These detail views possess their own (quasi)
+permanent URLs, so they can even be bookmarked. Some day, we might even add
+"like" buttons.
 
 ![Ghostwire Detail UI](images/ghostwireui-detail.png)
 
 ### Dark Mode
 
-Go to settings and switch the theme.
+Switch the theme using the "Toggle theme" item at the bottom of the application
+menu, right below the settings: it cycles through following the system
+preference, light, and dark.
 
 ![Dark Mode](images/dark-theme.png)
 
@@ -150,16 +167,15 @@ The solution deployed by our Ghostwire UI is thus as follows:
 
 ## Development
 
-- `nodejs` and `yarn` (nodejs package manager) installed. `yarn` can be
-  installed via `npm`, the nodejs package manager. And yes, you need `yarn`
-  and not just plain `npm`.
+- `nodejs` and `yarn` 4 (via corepack) installed. And yes, you need `yarn` and
+  not just plain `npm`, as this is a yarn workspace.
 
 - to read and develop individual Ghostwire UI components outside the full-blown
-  application: `yarn styleguidist`, then navigate to <http://localhost:6060>.
+  application: `yarn storybook`, then navigate to <http://localhost:6006>.
 
-- to develop and serve the Ghostwire UI web app: `yarn start`, make sure you
+- to develop and serve the Ghostwire UI web app: `yarn dev`, make sure you
   have the Ghostwire service running on port 5000 and then navigate to
-  <http://localhost:3000> (sic!) to load the new Ghostwire web app.
+  <http://localhost:3400> to load the Ghostwire web app.
 
 - to develop and test the static build serving with correct base href handling
   behind rewriting proxies, run both
@@ -173,6 +189,21 @@ The solution deployed by our Ghostwire UI is thus as follows:
 
 - to build a static distributable in `build/`: `yarn build`.
 
+- to build with different themes and branding: `VITE_APP_CONFIG=<config
+  module> yarn build`, optionally with `VITE_APP_INDEX_HTML=<page shell>`;
+  please see [Downstream
+  Distributions](../docs/downstream.md#web-ui-themes-and-branding).
+
+- to lint and type-check: `yarn lint` and `yarn typecheck`.
+
+- to run the end-to-end tests: `yarn e2e` against a mocked discovery service,
+  and `yarn e2e:live` against a real Ghostwire service. The latter needs
+  Docker: it builds the service image with the current web UI and starts it
+  together with some test containers; set `GW_E2E_IMAGE` to an already built
+  image to skip building. Don't run both at the same time, as Chromium aborts
+  loading resources when the live tests create or remove their Docker networks;
+  the live tests keep their results in `test-results-live/`.
+
 ## Ghostwire Discovery Information Model
 
 The UI uses its own discovery information model which is closely modelled after
@@ -182,8 +213,8 @@ For instance, while network namespace reference their embraced (primitive)
 containees, these containees also back-reference the network namespace they're
 contained (well, confined) in.
 
-For more details, please refer to the introduction in the live style guide:
-`yarn styleguide` is your friend here.
+For more details, please refer to the introduction in Storybook: `yarn
+storybook` is your friend here.
 
 ## No Redux
 
@@ -199,26 +230,43 @@ extremely cumbersome.
 
 ## Overall Project Structure
 
-- `src/`
-  - `app/` – the App component which stitches everything together. The chaos
-    starts here. The individual views are to be found in `views/`.
-  - `components/` – many, many nice React components making up Ghostwire's new
-    UI. Please see below on a list of OpenSource components used in this
-    project, and their licenses.
-  - `hooks/` – useful React hooks.
-  - `icons/` – Typescript'ed SVG icons for immediate use in the UI; please note
-    that we don't package the SVG icon source files directly, but instead use
-    only their SVG paths and cleanly re-package them. See `yarn icons` as well
-    as the top-level `icon/` directory for details.
-  - `models/gw/` – Ghostwire's information model, ready for easy navigation
-    because it has the JSON textual references resolved into JS object
-    references. Also contains the conversion from JSON into the final and easily
-    navigatable object mess.
-  - `utils/` – misc. non-component things.
-  - `views/` – the individual views/routes of the Ghostwire UI.
-- `public/` – static assets needed for the Ghostwire UI when generating a static
-  build as well as running the development server.
+This directory is a yarn workspace with two packages:
+
+- `packages/ghostwire-ui/` – the `ghostwire-ui` library that downstream web
+  apps can use, please see [Downstream
+  Distributions](../docs/downstream.md#own-web-app-using-the-library).
+  - `src/`
+    - `app/` – the App component which stitches everything together, as well
+      as `createGhostwireApp` and the theme creation. The chaos starts here. The
+      individual views are to be found in `views/`.
+    - `components/` – many, many nice React components making up Ghostwire's
+      new UI. Please see below on a list of OpenSource components used in this
+      project, and their licenses.
+    - `hooks/` – useful React hooks.
+    - `icons/` – Typescript'ed SVG icons for immediate use in the UI; please
+      note that we don't package the SVG icon source files directly, but instead
+      use only their SVG paths and cleanly re-package them. See `yarn icons` as
+      well as the top-level `icon/` directory for details. `icons/ix/` contains
+      the generated Siemens iX icons.
+    - `models/gw/` – Ghostwire's information model, ready for easy navigation
+      because it has the JSON textual references resolved into JS object
+      references. Also contains the conversion from JSON into the final and
+      easily navigatable object mess.
+    - `styles/` – the Ghostwire-specific theme palette elements, and the theme
+      options derived from the iX design tokens.
+    - `utils/` – misc. non-component things.
+    - `views/` – the individual views/routes of the Ghostwire UI.
+    - `index.ts` – the public API of the library.
+  - `vite.js` – the Vite plugin preset for apps using the library.
+  - `.storybook/` – the Storybook configuration; the stories live next to their
+    components.
+- `packages/app/` – the OSS web app that gets embedded into the Gostwire
+  service binary.
+  - `src/` – the app's entry point and default app configuration.
+  - `public/` – static assets needed for the Ghostwire UI when generating a
+    static build as well as running the development server.
 - `build/` – the output directory for a static build after running `yarn build`.
+- `e2e/` – the Playwright end-to-end tests.
 - `fakegw/` – contains development helpers in form of a static build and
   discovery API server (note: needs a running Ghostwire instance) as well as a
   rewriting proxy server. They are used to test the general mechanics of
@@ -226,42 +274,38 @@ extremely cumbersome.
 - `icons/` – icon SVG sources. Please note that these sources are not directly
   included in the web bundle. In the sources, we use Typescript SvgIcon
   components instead. These are generated from the SVG icon sources in this
-  directory by running `yarn icons` in the repository top-level directory.
+  directory by running `yarn icons` in this directory.
 - `images/` – app screenshots. Please note that the app icons are to be found in
   `icons/` instead.
 - `mock/` – supplemental stuff to set up a set of example containers with weird
   wirings. Also to be used for generating mock discovery data from such a
   running example configuration.
-- `styleguidist/` – support code to allow viewing and developing Ghostwire's UI
-  components using the [React
-  Styleguidist](https://github.com/styleguidist/react-styleguidist). Use `yarn
-  styleguidist` to start the Styleguidist server, then connect your browser to
-  port `6060`.
+- `webui.go` – the Go package embedding `build/` into the service binary.
 
 ## Licenses
 
-- The Ghostwire client UI is Copyright (c) Siemens AG 2023 and licensed under the MIT License, see also [LICENSE](../LICENSE).
-- The following components are open source components from the
-  [lxkns](https://github.com/thediveo/lxkns) project, and have been licensed
-  under the MIT License to this project:
-  - `stlyeguidist/`
-    - `ComponentCard`
-    - `MuiThemeWrapper`
+- The Ghostwire client UI is Copyright (c) Siemens AG 2023 and licensed under
+  the MIT License, see also [LICENSE](../LICENSE).
+- The following components in `packages/ghostwire-ui/src/` are open source
+  components from the [lxkns](https://github.com/thediveo/lxkns) project, and
+  have been licensed under the MIT License to this project:
   - `components/`
-    - `appbardrawer/`
     - `discovery/`
     - `dynvars/`
     - `extlink/`
     - `helpviewer/`
     - `idcontext/`
-    - `muimarkdown/`
+    - `markdown/` (formerly `muimarkdown/`)
     - `refresher/`
   - `hooks/id/`
-  
-- The `hooks/interval` component bases on the code snippet from
-  <https://overreacted.io/making-setinterval-declarative-with-react-hooks/> is
+- The `packages/ghostwire-ui/src/hooks/interval/` hook is based on the code
+  snippet from
+  <https://overreacted.io/making-setinterval-declarative-with-react-hooks/>,
   licensed under the MIT license, see:
   <https://github.com/gaearon/overreacted.io/blob/master/LICENSE-code-snippets>.
+- The icons in `packages/ghostwire-ui/src/icons/ix/` are generated from the
+  [Siemens iX icons](https://github.com/siemens/ix-icons), licensed under the
+  MIT License.
 
 ## Useful Survival References
 

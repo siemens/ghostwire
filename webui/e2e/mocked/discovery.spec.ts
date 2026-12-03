@@ -20,6 +20,26 @@ test.describe('discovery', () => {
         expect(discoveries).toHaveLength(1)
     })
 
+    test('shows a spinner on the refresh button while a discovery takes long', async ({ page }) => {
+        let respond = () => { }
+        await page.route(url => url.pathname === '/json', async route => {
+            await new Promise<void>(resolve => { respond = resolve })
+            await route.fallback()
+        })
+        await page.goto('/w')
+        const refresh = page.getByRole('banner').getByRole('button', { name: 'refresh', exact: true })
+        await expect(refresh.locator('ix-spinner')).toHaveCount(0)
+
+        await refresh.click()
+        await expect(refresh.locator('ix-spinner')).toBeVisible()
+        await expect(refresh).toBeDisabled()
+
+        respond()
+        await expect(netnsCard(page, shownNetnsIds[0])).toBeVisible()
+        await expect(refresh.locator('ix-spinner')).toHaveCount(0)
+        await expect(refresh).toBeEnabled()
+    })
+
     test.describe('failing', () => {
 
         test.use({

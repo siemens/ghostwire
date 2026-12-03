@@ -17,6 +17,7 @@ import (
 	"github.com/thediveo/nonstd/without"
 
 	gostwire "github.com/siemens/ghostwire/v2"
+	"github.com/siemens/ghostwire/v2/decorator/dockernet"
 	"github.com/siemens/ghostwire/v2/network"
 )
 
@@ -142,8 +143,11 @@ func lsallnifs(cmd *cobra.Command, _ []string) error {
 		for _, netif := range allnifs {
 			nif := netif.Nif()
 			alias := ""
-			if nif.Alias != "" {
-				alias = fmt.Sprintf(" ~'%s'", nif.Alias)
+			if nif.IfAlias != "" {
+				alias = fmt.Sprintf(" ~'%s'", nif.IfAlias)
+			}
+			if netname := nif.Labels[dockernet.GostwireNetworkNameKey]; netname != "" {
+				alias += fmt.Sprintf(" [network '%s']", netname)
 			}
 			_, _ = fmt.Fprintf(out, "    %s %s(%d)%s: kind %s, address %s\n",
 				nif.State.TerminalIcon(), nif.Name, nif.Index, alias, nif.Kind, nif.L2Addr.String())

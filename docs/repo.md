@@ -41,12 +41,12 @@ Ghostwire module. The interesting stuff mostly lives in the sub directories.
   containers.
   - `all/`: pulls in all defined Ghostwire decorator modules, so they register
     themselves.
-  - `dockernet/`: discovers Docker-managed networks and adds their names as
-    alias names to the corresponding Linux network interfaces.
+  - `dockernet/`: discovers Docker-managed networks and labels the corresponding
+    Linux network interfaces with the network names and IDs.
   - `ieappicon/`: discovers the IE App-specific icons of IE Apps from an IED's
     appengine data base (via the Docker compose project name).
-  - `nerdctlnet/`: discovers nerdctl-managed CNI networks and adds their names
-    as alias names to the corresponding Linux network interfaces.
+  - `nerdctlnet/`: discovers nerdctl-managed CNI networks and labels the
+    corresponding Linux network interfaces with the network names and IDs.
 
 - `metadata/`: implements the plugin-based discovery metadata mechanism. Plugins
   can discover and retrieve discovery meta-information, such as the host OS name

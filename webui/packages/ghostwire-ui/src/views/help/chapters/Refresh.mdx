@@ -1,0 +1,31 @@
+import ReloadIcon from '../../../icons/ix/Reload'
+import RefreshIcon from '../../../icons/ix/Refresh'
+import RefreshCancelledIcon from '../../../icons/ix/RefreshCancelled'
+
+# <ReloadIcon className="icon"/> Discovery/Refresh
+
+If you don't see any communication information yet, manually refresh the display
+using the &#32;<ReloadIcon className="icon"/> button in the application header.
+Do not use your browser's refresh button.
+
+Rest assured, this just starts the app-internal new discovery process and does
+not reload the web application itself. As soon as the discovery data becomes
+available, <Brand/>'s display will update automatically. Whenever a discovery
+takes more than half a second, a spinning throbber replaces the &#32;<ReloadIcon
+className="icon"/> refresh button until the discovery has finished.
+
+After discovery, first time users will automatically be shown the [wiring
+view](/help/wiring): the virtual IP stacks found of containers, et cetera, with their
+virtual wiring connecting them to the host, to other containers, and so on.
+
+## Automatic Refresh Interval
+
+Automatic refreshing is off by default, so that you stay in control of when
+discoveries happen; the &#32;<RefreshCancelledIcon className="icon"/> button
+next to the refresh button then signals that automatic refreshing is off.
+
+If you hate clicking refresh buttons, you can set an automatic refresh interval
+using the menu of this button, which then changes into &#32;<RefreshIcon
+className="icon"/>; hovering over it tells the interval. However, please bear in
+mind that discoveries are putting some load on your host, so please opt for
+slower refresh intervals.

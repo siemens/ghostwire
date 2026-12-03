@@ -39,11 +39,47 @@ export const test = base.extend<Options & Fixtures>({
     }, { auto: true }],
 })
 
-export const main = (page: Page) => page.getByRole('main')
+// The iX application shell renders its landmarks and dialogs inside shadow
+// DOMs, so our slotted content isn't a descendant of them for locators; thus,
+// locators need to start from the slotted elements instead.
+
+/** Returns the content area showing the current primary view. */
+export const main = (page: Page) => page.locator('ix-pane-layout > [slot="content"]')
+
+/** Returns the settings overlay of the application menu. */
+export const settingsOverlay = (page: Page) => page.locator('ix-menu-settings')
+
+/** Returns the about overlay of the application menu. */
+export const aboutOverlay = (page: Page) => page.locator('ix-menu-about')
 
 /**
- * Refreshes the discovery via the app bar button and waits for the discovery
- * API response, as automatic refreshing is off by default.
+ * Returns the iX modal with the specified header title; use `.getByRole('dialog')`
+ * on it to check whether the modal is shown.
+ */
+export const ixModal = (page: Page, title: string) =>
+    page.locator('ix-modal', { has: page.locator('ix-modal-header', { hasText: title }) })
+
+/** Returns the application menu item with the specified name. */
+export const menuItem = (page: Page, name: string) =>
+    page.locator('ix-menu').getByRole('menuitem', { name })
+
+/** Returns the expand/collapse button of the application menu. */
+export const menuToggle = (page: Page, name: 'Expand' | 'Collapse') =>
+    page.locator('ix-menu').getByRole('button', { name, exact: true })
+
+/** Returns the list of the containee navigator. */
+export const navigator = (page: Page) => page.getByRole('list', { name: 'containees' })
+
+/** Returns the collapsible header of the containee navigator section with the specified label. */
+export const navigatorSection = (page: Page, label: string) =>
+    navigator(page).getByRole('button', { name: label })
+
+/** Returns the containee filter input in the navigator pane. */
+export const containeeFilter = (page: Page) => page.getByPlaceholder('filter')
+
+/**
+ * Refreshes the discovery via the application header button and waits for the
+ * discovery API response, as automatic refreshing is off by default.
  */
 export const discover = async (page: Page) => {
     const response = page.waitForResponse(resp => new URL(resp.url()).pathname.endsWith('/json'))
@@ -57,29 +93,23 @@ export const gotoAndDiscover = async (page: Page, path: string) => {
     await discover(page)
 }
 
-export const openDrawer = async (page: Page) => {
-    await page.getByRole('button', { name: 'navigation drawer' }).click()
-}
+/** Returns the table of contents in the help pane. */
+export const toc = (page: Page) => page.getByRole('list', { name: 'table of contents' })
 
-/** Opens the help table of contents and returns its menu. */
-export const openToc = async (page: Page) => {
-    await main(page).getByRole('button', { name: 'open table of contents' }).click()
-    const menu = page.getByRole('menu')
-    await expect(menu).toBeVisible()
-    return menu
-}
+/**
+ * Returns the chapter links of the help table of contents, but not the links
+ * to the sections of the current chapter.
+ */
+export const tocChapters = (page: Page) => toc(page).locator(':scope > li > a')
 
-export const closeToc = async (page: Page) => {
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('menu')).toBeHidden()
-}
+/** Returns the link to the chapter with the specified title in the help table of contents. */
+export const tocChapter = (page: Page, title: string) =>
+    tocChapters(page).and(page.getByRole('link', { name: title, exact: true }))
 
 /** Returns the chapter titles from the help table of contents, in order. */
 export const tocTitles = async (page: Page) => {
-    const menu = await openToc(page)
-    const titles = await menu.getByRole('menuitem').allTextContents()
-    await closeToc(page)
-    return titles
+    await expect(tocChapters(page).first()).toBeVisible()
+    return tocChapters(page).allTextContents()
 }
 
 /** Waits for the lazily loaded help chapter to have been fully rendered. */
@@ -90,7 +120,5 @@ export const expectChapterRendered = async (page: Page) => {
 
 /** Expects the table of contents to mark the specified chapter as current. */
 export const expectCurrentChapter = async (page: Page, title: string) => {
-    const menu = await openToc(page)
-    await expect(menu.locator('.Mui-selected')).toHaveText(title)
-    await closeToc(page)
+    await expect(tocChapters(page).and(page.locator('[aria-current="page"]'))).toHaveText(title)
 }

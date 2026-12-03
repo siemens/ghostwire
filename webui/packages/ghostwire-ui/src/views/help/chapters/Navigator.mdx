@@ -1,0 +1,154 @@
+import DoubleChevronLeftIcon from '../../../icons/ix/DoubleChevronLeft'
+import DoubleChevronRightIcon from '../../../icons/ix/DoubleChevronRight'
+import ChevronRightIcon from '../../../icons/ix/ChevronRight'
+import CommandLineIcon from '../../../icons/ix/CommandLine'
+import NetnsIcon from '../../../icons/containees/Netns'
+import ContainerIcon from '../../../icons/containees/Container'
+import InitialIcon from '../../../icons/containees/Initial'
+import K8sPodIcon from '../../../icons/containees/K8sPod'
+import ComposerProjectIcon from '../../../icons/groups/ComposerProject'
+import Privileged from '../../../icons/containeestates/Privileged'
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
+import CaseIcon from '../../../icons/Case'
+import RegexpIcon from '../../../icons/Regexp'
+import { NavigatorExample } from '../examples'
+
+# Containee Navigator
+
+The wiring and details views show the **containee navigator** to the left of
+the view: it lists the pods, containers, stand-alone processes, et cetera – the
+so-called "[containees](/help/containees)" – using the IP stacks shown. The navigator header tells the number of containees listed.
+
+Collapse the navigator using its &#32;<DoubleChevronLeftIcon className="icon"/>
+button, and expand it again using the &#32;<DoubleChevronRightIcon
+className="icon"/> button of the collapsed navigator; <Brand/> remembers whether
+the navigator is collapsed. On small screens, the navigator opens on top of the
+view and closes again after navigating to a containee.
+
+Following is a live example with which you can interact, such as by collapsing
+and expanding the navigator sections and filtering the containees.
+
+<p/>
+
+<Example style={{ maxWidth: '22em'}}>
+  <NavigatorExample/>
+</Example>
+
+<p/>
+
+In the overall wiring and details views, clicking on a containee scrolls its IP
+stack into view. When showing only a single IP stack, clicking on a containee
+instead shows the IP stack of that containee; the navigator then highlights the
+containee currently shown.
+
+## Sections
+
+The navigator sorts the containees into sections by their kind, as far as there
+are such containees:
+
+- &#32;<InitialIcon className="icon"/> **Host**: the initial process of the
+  host,
+
+- &#32;<ComposerProjectIcon className="icon"/> **Compose Projects & Apps**: the
+  containers of (Docker) composer projects and Industrial Edge apps, grouped by
+  their projects,
+
+- &#32;<K8sPodIcon className="icon"/> **Kubernetes Pods**, grouped by their
+  Kubernetes namespaces (and KinD clusters),
+
+- &#32;<ContainerIcon className="icon"/> **Standalone Containers**, which
+  belong neither to a project nor to a pod,
+
+- &#32;<CommandLineIcon className="icon"/> **Processes**: stand-alone processes
+  outside any container,
+
+- &#32;<NetnsIcon className="icon"/> **Bind Mounts**: IP stacks without any
+  processes.
+
+Click on the header of a section to collapse &#32;<ChevronRightIcon
+className="icon"/> or expand it; the number at the right of a section header
+tells the number of containees in this section. <Brand/> remembers the collapsed
+sections. While filtering, collapsed sections with matching containees expand
+temporarily, as does the section of the containee shown in a single IP stack
+view.
+
+## Filter
+
+In the overall wiring and details views, the containees – as well as the IP
+stacks in these views – can be filtered to show only elements matching a filter
+pattern. The pattern is interpreted to be either a substring or an
+ECMAScript/JavaScript [regular expression](https://regex101.com/). While
+filtering, the navigator header tells the number of matching containees out of
+all containees. If you like, you can try in our above example: it is live!
+
+Separate multiple substrings by commas, such as "nginx, postgres", in order to
+match any of them; spaces around the substrings don't matter. Regular
+expressions instead use "|" for alternatives, such as "nginx|postgres".
+
+- &#32;<CaseIcon className="icon"/> switches case sensitivity on or off.
+
+- &#32;<RegexpIcon className="icon"/> switches between substring match and
+  regular expression match.
+
+A (virtual) IP stack – and with it all its containees – matches the filter when
+the pattern matches at least one of the following names:
+
+- the name of a container or stand-alone process attached to the IP stack,
+  including the names of containers grouped into pods, as well as the program
+  names of stand-alone processes, such as "node" for "node: MainThread",
+
+- the name of a pod attached to the IP stack,
+
+- the name of the (Docker) composer project the IP stack belongs to.
+
+Composer projects appear whenever at least one of their IP stacks matches, but
+show only their matching IP stacks. Filtering by a composer **project name**
+thus reveals the complete project – even where container names don't contain
+the project name, such as with explicitly configured container names. In
+contrast, filtering by a single **container name** shows just that container's
+IP stack within its project.
+
+These matching rules apply alike to the containee navigator and to the wiring
+and details views.
+
+> **Note:** press "/" or Ctrl+f to show the navigator and move your text cursor
+> directly into the filter input field. Then press Enter to move on to the first
+> containee listed.
+
+## Pods ./. Containers
+
+The so-called "pods" group containers with the same virtual IP stack, the
+navigator only shows the pods, but not the individual grouped containers. This
+reduces clutter. In addition, pods get grouped by their namespaces, to better
+visualize their organization.
+
+Similarly, stand-alone processes with the same name that are attached to the
+same virtual IP stack share a single entry, such as "bash ×3"; please see
+[containees](/help/containees) for details.
+
+## Status Color
+
+The icons signal the type of pod, container, standalone process, et cetera.
+Besides, the color of the ring around an icon signals the status of a
+containee, such as "running" or "paused".
+
+Please note that pods don't have any state though: from the perspective
+of <Brand/> a pod only exist when its virtual IP stack has been created, or that
+pod doesn't exist at all. Thus, pods show a neutral filled "pod" color instead,
+as do bind-mounted IP stacks without any processes.
+
+## Privileged Docker Containers
+
+To foster better security awareness, <Brand/> shows an <Privileged
+className="icon" /> icon next to the name of a Docker container if it is
+privileged. Deploying containers as "privileged" should be avoided if possible
+and such containers instead be deployed with only the precise capabilities and
+security options necessary, instead of the heavy-handed "privileged" setting.
+
+## Capable Containers
+
+Non-privileged containers can be quite capable from the Linux capabilities they
+have been granted. <Brand/> shows an <AutoFixHighIcon className="icon" /> icon next to
+the name of any container that posseses capabilities not from the [Docker
+default
+capabilities](https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities).

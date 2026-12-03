@@ -1,18 +1,21 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.js
 
 # testing
 /coverage
 /test-results
+/test-results-live
 /playwright-report
+/playwright-report-live
 
 # production
 /build
-/styleguide
+/build-branded
+storybook-static/
 
 # misc
 .DS_Store

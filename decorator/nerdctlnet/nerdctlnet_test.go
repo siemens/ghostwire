@@ -17,6 +17,7 @@ import (
 	"github.com/thediveo/whalewatcher/v2/watcher/containerd"
 
 	"github.com/siemens/ghostwire/v2/decorator"
+	"github.com/siemens/ghostwire/v2/decorator/dockernet"
 	"github.com/siemens/ghostwire/v2/internal/discover"
 	"github.com/siemens/ghostwire/v2/network"
 	"github.com/siemens/ghostwire/v2/test/nerdctl"
@@ -118,7 +119,8 @@ var _ = Describe("nerdctlnet decorator", func() {
 			bridge := veth.Veth().Peer.Nif().Bridge
 			Expect(bridge).NotTo(BeNil())
 			Expect(bridge).To(network.HaveInterfaceAlias(testNetworkName))
-			Expect(bridge.Nif().Labels).To(HaveKeyWithValue(GostwireNetworkNameKey, testNetworkName))
+			Expect(bridge.Nif().Labels).To(HaveKeyWithValue("gostwire/network/name", testNetworkName))
+			Expect(bridge.Nif().Labels).To(HaveKeyWithValue(dockernet.GostwireNetworkIDKey, Not(BeEmpty())))
 			Expect(bridge.Nif().Labels).To(HaveKeyWithValue("foo", "bar"))
 		})
 

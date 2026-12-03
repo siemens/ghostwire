@@ -1,0 +1,157 @@
+// (c) Siemens AG 2026
+//
+// SPDX-License-Identifier: MIT
+
+import { useCallback, useMemo, useRef } from 'react'
+import { useAtom } from 'jotai'
+import { ErrorBoundary } from 'react-error-boundary'
+import { useHotkeys } from 'react-hotkeys-hook'
+
+import { Box, styled, Typography } from '@mui/material'
+import { IxPane } from '@siemens/ix-react'
+
+import { ContainerIconUrl } from '../../icons/containees/Container'
+import { type NetworkNamespaces } from '../../models/gw'
+import { usePaneExpanded } from '../../hooks/paneexpanded'
+import { focusWhenVisible } from '../../utils'
+import {
+    filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom,
+    navigatorExpandedAtom, showEmptyNetnsAtom,
+} from '../../views/settings'
+import { ContaineeNavigator, containeeNavigatorSections, countNavigatorContainees } from '../containeenavigator'
+import { ErrorNotice } from '../errorfallback'
+import { FilterInput, type FilterPattern } from '../filterinput'
+
+const PaneCount = styled('span')(({ theme }) => ({
+    ...theme.typography.caption,
+    color: theme.palette.text.secondary,
+    marginLeft: 'auto',
+    whiteSpace: 'nowrap',
+}))
+
+// Fills the content area of the pane: the containee filter keeps its natural
+// height, while only the containee list below it scrolls, so that containees
+// never end up hidden behind the filter.
+const PaneContent = styled('div')(() => ({
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+}))
+
+const PaneFilter = styled(Box)(({ theme }) => ({
+    flex: 'none',
+    padding: theme.spacing(0, 1, 1, 2),
+}))
+
+const PaneList = styled('div')(() => ({
+    flex: 1,
+    minHeight: 0,
+    overflow: 'auto',
+}))
+
+export interface ContaineePaneProps {
+    /** the discovered network namespaces with their containees. */
+    allnetns: NetworkNamespaces
+    /**
+     * if true, shows the containee filter, applying it to the containees
+     * listed; the overall wiring and details views filter their network
+     * namespaces using the same filter.
+     */
+    canFilter?: boolean
+}
+
+/**
+ * `ContaineePane` renders the Siemens iX pane with the containee navigator
+ * and, if enabled, the containee filter, for placing into the left slot of an
+ * iX pane layout. On medium and large screens, the expanded state of the pane
+ * is remembered, while on small screens the pane always starts collapsed and
+ * collapses after navigating to a containee. "/" or Ctrl+F expand the pane and
+ * move into the containee filter.
+ */
+export const ContaineePane = ({ allnetns, canFilter = false }: ContaineePaneProps) => {
+    const {
+        expanded: paneExpanded,
+        setExpanded: setPaneExpanded,
+        small,
+    } = usePaneExpanded(navigatorExpandedAtom)
+
+    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
+    const [filterPattern, setFilterPattern] = useAtom(filterPatternAtom)
+    const [filterCase, setFilterCase] = useAtom(filterCaseSensitiveAtom)
+    const [filterRegexp, setFilterRegexp] = useAtom(filterRegexpAtom)
+    const filter = useMemo<FilterPattern>(() => ({
+        pattern: filterPattern,
+        isCaseSensitive: filterCase,
+        isRegexp: filterRegexp,
+    }), [filterPattern, filterCase, filterRegexp])
+
+    const onFilterChangeHandler = useCallback((fp: FilterPattern) => {
+        setFilterPattern(fp.pattern)
+        setFilterCase(fp.isCaseSensitive)
+        setFilterRegexp(fp.isRegexp)
+    }, [setFilterPattern, setFilterCase, setFilterRegexp])
+
+    const total = useMemo(
+        () => countNavigatorContainees(containeeNavigatorSections(allnetns, !showEmptyNetns)),
+        [allnetns, showEmptyNetns])
+    const shown = useMemo(
+        () => canFilter && filter.pattern
+            ? countNavigatorContainees(containeeNavigatorSections(allnetns, !showEmptyNetns, filter))
+            : total,
+        [canFilter, filter, allnetns, showEmptyNetns, total])
+
+    const filterRef = useRef<HTMLDivElement | null>(null)
+    const listRef = useRef<HTMLDivElement | null>(null)
+
+    useHotkeys(['/', 'ctrl+f'], (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        setPaneExpanded(true)
+        focusWhenVisible(filterRef.current)
+    }, { useKey: true, enabled: canFilter }, [canFilter, setPaneExpanded])
+
+    return <IxPane
+        slot="left"
+        heading="Containees"
+        icon={ContainerIconUrl}
+        size="360px"
+        noPadding
+        expanded={paneExpanded}
+        onExpandedChanged={(event) => setPaneExpanded(event.detail.expanded)}
+    >
+        <PaneCount slot="header" aria-label="number of containees">
+            {canFilter && filter.pattern ? `${shown} of ${total}` : total}
+        </PaneCount>
+        <PaneContent>
+            {canFilter &&
+                <PaneFilter>
+                    <FilterInput
+                        focusRef={filterRef}
+                        filterPattern={filter}
+                        onChange={onFilterChangeHandler}
+                        onEnter={() => (listRef.current?.querySelector('a') as HTMLElement | null)?.focus()}
+                    />
+                </PaneFilter>}
+            <PaneList ref={listRef}>
+                <ErrorBoundary
+                    resetKeys={[allnetns]}
+                    fallbackRender={({ error }) =>
+                        <ErrorNotice sx={{ m: 1 }} title="containee list unavailable" error={error} />}
+                >
+                    <ContaineeNavigator
+                        allnetns={allnetns}
+                        filterEmpty={!showEmptyNetns}
+                        filter={canFilter ? filter : undefined}
+                        onNavigate={() => small && setPaneExpanded(false)}
+                    />
+                    {canFilter && filter.pattern && shown === 0 &&
+                        <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1 }}>
+                            no containees match the filter
+                        </Typography>}
+                </ErrorBoundary>
+            </PaneList>
+        </PaneContent>
+    </IxPane>
+}
+
+export default ContaineePane

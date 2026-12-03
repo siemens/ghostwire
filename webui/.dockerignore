@@ -1,3 +1,9 @@
-node_modules/
+**/node_modules/
 build/
-styleguidist/
+build-branded/
+**/storybook-static/
+test-results/
+test-results-live/
+playwright-report/
+playwright-report-live/
+.yarn/install-state.gz

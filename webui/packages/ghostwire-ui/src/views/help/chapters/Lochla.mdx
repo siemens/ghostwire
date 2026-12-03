@@ -1,0 +1,28 @@
+import OpenHouseIcon from "../../../icons/views/OpenHouse"
+import { OpenPortTable } from "../../../components/openporttable"
+import { hostPortsNetns } from "../mockdata"
+
+# <OpenHouseIcon className="icon"/> Open and Forwarded Host Ports View
+
+This view shows a table with the discovered open ports and forwarded ports of
+the host that are accept traffic. It is basically a combination and
+simplification of the "port forwarding" and "transport" tables, specifically for
+the host itself.
+
+This table is designed to give users a quick overview on what kind of traffic
+the host will accept. For instance, the host might accept SSH and DNS traffic
+served by host processes, as well as HTTP traffic forwarded to a container:
+
+<Example>
+  <OpenPortTable netns={hostPortsNetns} />
+</Example>
+
+The first columns show the protocol, address, and port the host accepts traffic
+on, together with the well-known service name, if any. For forwarded ports, the
+"forwarded to" columns then show where the host forwards the traffic to. The
+last column finally shows the containee and process serving the traffic.
+
+This view does **not** show any established connections. Please switch into the
+[detail view](/help/details) for the host itself in order to also see
+established connections to host processes. For established connections to
+container services, please switch to the detail view of a particular container.

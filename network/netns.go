@@ -569,7 +569,7 @@ func NewNetworkNamespaces(
 					first = false
 					nif := netns.Nifs[nifIndex]
 					names.WriteString(nif.Nif().Name)
-					if alias := nif.Nif().Alias; alias != "" {
+					if alias := nif.Nif().IfAlias; alias != "" {
 						names.WriteString("(~")
 						names.WriteString(alias)
 						names.WriteRune(')')

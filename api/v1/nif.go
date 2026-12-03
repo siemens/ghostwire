@@ -19,7 +19,8 @@ type networkInterface struct {
 	ID            string                `json:"id"`
 	Kind          string                `json:"kind"`
 	Name          string                `json:"name"`
-	Alias         string                `json:"alias,omitempty"`
+	Alias         string                `json:"alias,omitempty"` // Deprecated: use IfAlias and the "gostwire/network/name" label instead.
+	IfAlias       string                `json:"ifalias,omitempty"`
 	AltNames      []string              `json:"altnames,omitempty"`
 	Index         int                   `json:"index"`
 	Addresses     addresses             `json:"addresses"`
@@ -235,6 +236,7 @@ func newNif(nif network.Interface) networkInterface {
 		ID:       nifID(nif),
 		Name:     nifattrs.Name,
 		Alias:    nifattrs.Alias,
+		IfAlias:  nifattrs.IfAlias,
 		AltNames: nifattrs.AltNames,
 		Index:    nifattrs.Index,
 		Kind:     nifattrs.Kind,

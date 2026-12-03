@@ -1,0 +1,43 @@
+# The `app/` Folder
+
+This `app/` folder finally defines the Ghostwire App (in form of the `App`
+component), by stitching together the main elements of the application. Namely,
+the ...
+
+- application header with app name and icon, the network namespace badge, and
+  a few action buttons, such as screenshot and refresh,
+- application menu for navigating the different views, with the theme switcher
+  as well as the settings and about overlays,
+- containee navigator pane next to the wiring and details views,
+- routing for selecting the correct view components based on the current route. For details on the views, please refer to the `views/` folder.
+
+The application shell uses the [Siemens iX](https://ix.siemens.io) web
+components, while the views use MUI components.
+
+Additionally, the App also provides the infrastructure in form of...
+
+- snack bar for showing (error) toasts, such as when the discovery service
+  fails.
+- `Discovery` component for fetching and providing the latest and greates
+  Ghostwire discovery results.
+- [jotai](https://github.com/pmndrs/jotai) state provider for distributing
+  application state to all the different places in the application.
+
+That's it.
+
+## Themes and Branding
+
+`createGhostwireApp(config)` returns the App component configured with
+different theme options for light and dark mode, the iX theme, as well as a
+different branding (name, icon, favicon, about content, legal links, and
+version). All
+configuration elements default to Ghostwire's defaults; please see
+`config.ts`, `themes.ts`, and `components/branding/` for details. The default
+theme options derive their colors, shadows, and type scale from the design
+tokens of the configured iX theme (`styles/themes/ix/`), falling back to the
+"community" iX theme if the configured one hasn't been loaded.
+
+The OSS app in `packages/app/` creates the app using the configuration from
+the `ghostwire-app-config` module, which defaults to its `src/defaultconfig.ts`
+unless the `VITE_APP_CONFIG` environment variable points to a different module
+at build time.

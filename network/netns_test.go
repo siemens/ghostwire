@@ -224,7 +224,9 @@ var _ = Describe("network namespace", func() {
 			allnetns, _ := discoverRedux()
 			dmynetns := allnetns[species.NamespaceIDfromInode(netns.Ino(netnsfd))]
 			Expect(dmynetns).NotTo(BeNil())
-			Expect(dmynetns.NamedNifs[dmy.Attrs().Name].Nif().Alias).To(Equal("lost-in-space"))
+			Expect(dmynetns.NamedNifs[dmy.Attrs().Name]).To(And(
+				HaveInterfaceIfAlias("lost-in-space"),
+				HaveInterfaceAlias("lost-in-space")))
 		})
 
 	})

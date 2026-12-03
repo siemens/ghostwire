@@ -819,6 +819,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@lit/react@npm:^1.0.8":
+  version: 1.0.8
+  resolution: "@lit/react@npm:1.0.8"
+  peerDependencies:
+    "@types/react": 17 || 18 || 19
+  checksum: 10c0/18bf3eb6584fa989e0ad40988b349a4401da1cecd5bf1c6edfc1c5caed80037852a4ebe5685b04941e5b28ccf93e740676dae32773d7ae44b1479b96538392b1
+  languageName: node
+  linkType: hard
+
 "@mdx-js/mdx@npm:^3.0.0":
   version: 3.1.1
   resolution: "@mdx-js/mdx@npm:3.1.1"
@@ -1492,6 +1501,70 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@siemens/ix-icons@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "@siemens/ix-icons@npm:4.0.0"
+  checksum: 10c0/9bb7bfb0cd69c760c851057f2e9572d03430391f5d937eaf63c99610f13f4d23a54d155582a965a6f791b36790a41d7a88dec2698765aee8b4ca4ad534008dba
+  languageName: node
+  linkType: hard
+
+"@siemens/ix-react@npm:~6.0.0":
+  version: 6.0.0
+  resolution: "@siemens/ix-react@npm:6.0.0"
+  dependencies:
+    "@siemens/ix": "npm:~6.0.0"
+    "@stencil/react-output-target": "npm:^1.6.5"
+    tslib: "npm:*"
+  peerDependencies:
+    "@siemens/ix-icons": ^4.0.0
+    react: ^18 || ^19
+    react-dom: ^18 || ^19
+  checksum: 10c0/8a58df22984554966dadc69577e4ae4070f15e86785e9623e99b5c021e4c4d6d9b08bce45c43ebe0038a7ab60f66998fe96c467f21e1c42400b96eddd3696c5a
+  languageName: node
+  linkType: hard
+
+"@siemens/ix@npm:~6.0.0":
+  version: 6.0.0
+  resolution: "@siemens/ix@npm:6.0.0"
+  peerDependencies:
+    "@floating-ui/dom": ^1.6.13
+    "@siemens/ix-icons": ^4.0.0
+    "@stencil/core": ^4.43.5
+    luxon: ^3.4.4
+  peerDependenciesMeta:
+    "@floating-ui/dom":
+      optional: true
+    "@stencil/core":
+      optional: true
+    luxon:
+      optional: true
+  checksum: 10c0/a429db0eeb27f45e55299d0802b187745b59bf6d251608074ef93897a34fef6bfdc051c0b828b657147ae18937c18952f42a6d64a9e708fe3dea9871003d62aa
+  languageName: node
+  linkType: hard
+
+"@stencil/react-output-target@npm:^1.6.5":
+  version: 1.8.1
+  resolution: "@stencil/react-output-target@npm:1.8.1"
+  dependencies:
+    "@lit/react": "npm:^1.0.8"
+    html-react-parser: "npm:^5.2.17"
+    react-style-stringify: "npm:^1.2.0"
+    ts-morph: "npm:^28.0.0"
+  peerDependencies:
+    "@stencil/core": ">=3 || >=4.0.0 || ^5.0.0 || >=5.0.0-beta.18"
+    react: ^18 || ^19
+    react-dom: ^18 || ^19
+  peerDependenciesMeta:
+    "@stencil/core":
+      optional: false
+    react:
+      optional: false
+    react-dom:
+      optional: false
+  checksum: 10c0/8ab8d83ed3899be7b2d40c8d4f1036853825d62556f26aeaef44c2dd4530c01666e8d5cbdade599fedb00aa673bc6ea8094b41f4bc576f64d2356319d4191da8
+  languageName: node
+  linkType: hard
+
 "@storybook/addon-docs@npm:^10.5.5":
   version: 10.6.0
   resolution: "@storybook/addon-docs@npm:10.6.0"
@@ -1805,6 +1878,17 @@ __metadata:
   peerDependencies:
     "@testing-library/dom": ">=7.21.4"
   checksum: 10c0/21f5e01bea2699b069947ae06d0b0fbabe0e90d2a2206b8f56a3f46126d09bd85320cba3fd3910c4d18710b1873e6966fb9021668966c615aaa14bf35d7df3ef
+  languageName: node
+  linkType: hard
+
+"@ts-morph/common@npm:~0.29.0":
+  version: 0.29.1
+  resolution: "@ts-morph/common@npm:0.29.1"
+  dependencies:
+    minimatch: "npm:^11.0.1"
+    path-browserify: "npm:^1.0.1"
+    tinyglobby: "npm:^0.2.14"
+  checksum: 10c0/410326753d1caa71a0fe7bf65ba31b995436d87648297a924a13ba078ebd155722e3d04fc249e2c84af9e6e85c9e5f00a1595534a175cd089ecaadadb0bc5214
   languageName: node
   linkType: hard
 
@@ -2562,6 +2646,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"code-block-writer@npm:^13.0.3":
+  version: 13.0.3
+  resolution: "code-block-writer@npm:13.0.3"
+  checksum: 10c0/87db97b37583f71cfd7eced8bf3f0a0a0ca53af912751a734372b36c08cd27f3e8a4878ec05591c0cd9ae11bea8add1423e132d660edd86aab952656dd41fd66
+  languageName: node
+  linkType: hard
+
 "collapse-white-space@npm:^2.0.0":
   version: 2.1.0
   resolution: "collapse-white-space@npm:2.1.0"
@@ -2890,7 +2981,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"domhandler@npm:^5.0.2, domhandler@npm:^5.0.3":
+"domhandler@npm:5.0.3, domhandler@npm:^5.0.2, domhandler@npm:^5.0.3":
   version: 5.0.3
   resolution: "domhandler@npm:5.0.3"
   dependencies:
@@ -2899,7 +2990,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"domutils@npm:^3.0.1":
+"domutils@npm:^3.0.1, domutils@npm:^3.2.2":
   version: 3.2.2
   resolution: "domutils@npm:3.2.2"
   dependencies:
@@ -2938,6 +3029,13 @@ __metadata:
   version: 4.5.0
   resolution: "entities@npm:4.5.0"
   checksum: 10c0/5b039739f7621f5d1ad996715e53d964035f75ad3b9a4d38c6b3804bb226e282ffeae2443624d8fdd9c47d8e926ae9ac009c54671243f0c3294c26af7cc85250
+  languageName: node
+  linkType: hard
+
+"entities@npm:^7.0.1":
+  version: 7.0.1
+  resolution: "entities@npm:7.0.1"
+  checksum: 10c0/b4fb9937bb47ecb00aaaceb9db9cdd1cc0b0fb649c0e843d05cf5dbbd2e9d2df8f98721d8b1b286445689c72af7b54a7242fc2d63ef7c9739037a8c73363e7ca
   languageName: node
   linkType: hard
 
@@ -3452,13 +3550,38 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ghostwire-ui@workspace:.":
+"ghostwire-app@workspace:packages/app":
   version: 0.0.0-use.local
-  resolution: "ghostwire-ui@workspace:."
+  resolution: "ghostwire-app@workspace:packages/app"
   dependencies:
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.1"
-    "@eslint/js": "npm:^10.0.1"
+    "@fontsource/roboto": "npm:^5.3.0"
+    "@fontsource/roboto-mono": "npm:^5.3.0"
+    "@mui/icons-material": "npm:^9.2.0"
+    "@mui/material": "npm:^9.2.0"
+    "@mui/system": "npm:^9.2.0"
+    "@siemens/ix": "npm:~6.0.0"
+    "@siemens/ix-icons": "npm:^4.0.0"
+    "@siemens/ix-react": "npm:~6.0.0"
+    "@types/node": "npm:^26.1.2"
+    "@types/react": "npm:^19.2.18"
+    "@types/react-dom": "npm:^19.2.4"
+    "@vitejs/plugin-react": "npm:^6.0.5"
+    ghostwire-ui: "workspace:^"
+    react: "npm:^19.2.8"
+    react-dom: "npm:^19.2.8"
+    typescript: "npm:^6.0.3"
+    vite: "npm:^8.2.0"
+  languageName: unknown
+  linkType: soft
+
+"ghostwire-ui@workspace:^, ghostwire-ui@workspace:packages/ghostwire-ui":
+  version: 0.0.0-use.local
+  resolution: "ghostwire-ui@workspace:packages/ghostwire-ui"
+  dependencies:
+    "@emotion/react": "npm:^11.14.0"
+    "@emotion/styled": "npm:^11.14.1"
     "@fontsource/roboto": "npm:^5.3.0"
     "@fontsource/roboto-mono": "npm:^5.3.0"
     "@mdx-js/react": "npm:^3.1.1"
@@ -3466,7 +3589,9 @@ __metadata:
     "@mui/icons-material": "npm:^9.2.0"
     "@mui/material": "npm:^9.2.0"
     "@mui/system": "npm:^9.2.0"
-    "@playwright/test": "npm:^1.64.0"
+    "@siemens/ix": "npm:~6.0.0"
+    "@siemens/ix-icons": "npm:^4.0.0"
+    "@siemens/ix-react": "npm:~6.0.0"
     "@storybook/addon-docs": "npm:^10.5.5"
     "@storybook/addon-links": "npm:^10.5.5"
     "@storybook/react-vite": "npm:^10.5.5"
@@ -3483,16 +3608,12 @@ __metadata:
     beautiful-react-hooks: "npm:^5.0.3"
     clsx: "npm:^2.1.1"
     color-rgba: "npm:^3.1.1"
-    eslint: "npm:^10.8.0"
-    eslint-plugin-react-hooks: "npm:^7.1.1"
-    eslint-plugin-react-refresh: "npm:^0.5.3"
-    glob: "npm:^13.0.6"
-    globals: "npm:^17.9.0"
-    html-to-image: "npm:^1.11.13"
+    github-slugger: "npm:^2.0.0"
     ipaddr.js: "npm:^2.5.0"
     jotai: "npm:^2.20.2"
     jsbi: "npm:^4.3.2"
     lodash: "npm:^4.18.1"
+    modern-screenshot: "npm:^4.7.0"
     notistack: "npm:^3.0.2"
     react: "npm:^19.2.8"
     react-dom: "npm:^19.2.8"
@@ -3510,7 +3631,6 @@ __metadata:
     storybook: "npm:^10.5.5"
     string-similarity: "npm:^4.0.4"
     typescript: "npm:^6.0.3"
-    typescript-eslint: "npm:^8.65.0"
     typographic-apostrophes: "npm:^1.1.1"
     typographic-apostrophes-for-possessive-plurals: "npm:^1.0.5"
     typographic-ellipses: "npm:^1.0.11"
@@ -3519,6 +3639,37 @@ __metadata:
     usehooks-ts: "npm:^3.1.1"
     vite: "npm:^8.2.0"
     vite-plugin-svgr: "npm:^5.2.0"
+  peerDependencies:
+    "@emotion/react": ^11.14.0
+    "@emotion/styled": ^11.14.1
+    "@mui/icons-material": ^9.2.0
+    "@mui/material": ^9.2.0
+    "@mui/system": ^9.2.0
+    "@siemens/ix": ~6.0.0
+    "@siemens/ix-icons": ^4.0.0
+    "@siemens/ix-react": ~6.0.0
+    react: ^19.2.8
+    react-dom: ^19.2.8
+    vite: ^8.2.0
+  languageName: unknown
+  linkType: soft
+
+"ghostwire-webui@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "ghostwire-webui@workspace:."
+  dependencies:
+    "@eslint/js": "npm:^10.0.1"
+    "@playwright/test": "npm:^1.64.0"
+    "@siemens/ix-icons": "npm:^4.0.0"
+    "@svgr/core": "npm:^8.1.0"
+    "@types/node": "npm:^26.1.2"
+    eslint: "npm:^10.8.0"
+    eslint-plugin-react-hooks: "npm:^7.1.1"
+    eslint-plugin-react-refresh: "npm:^0.5.3"
+    glob: "npm:^13.0.6"
+    globals: "npm:^17.9.0"
+    typescript: "npm:^6.0.3"
+    typescript-eslint: "npm:^8.65.0"
   languageName: unknown
   linkType: soft
 
@@ -3703,10 +3854,43 @@ __metadata:
   languageName: node
   linkType: hard
 
-"html-to-image@npm:^1.11.13":
-  version: 1.11.13
-  resolution: "html-to-image@npm:1.11.13"
-  checksum: 10c0/03bd7192d87b99499e37ff12a8e2b41ddce4cf8e33a93dfadff18df0f213434c7f1ba8328db2158f4805da07b7aec3c90aec3152908281153217e86784218b10
+"html-dom-parser@npm:5.1.8":
+  version: 5.1.8
+  resolution: "html-dom-parser@npm:5.1.8"
+  dependencies:
+    domhandler: "npm:5.0.3"
+    htmlparser2: "npm:10.1.0"
+  checksum: 10c0/749c2b7767e8385c95d3ed6e78cce8ddea65d63b7d3c310b5e51d8ae96a71689f13eb5a0ba22775a981edacf13f1f4ab616e6469ce8ae1bd805887082bda32b9
+  languageName: node
+  linkType: hard
+
+"html-react-parser@npm:^5.2.17":
+  version: 5.2.17
+  resolution: "html-react-parser@npm:5.2.17"
+  dependencies:
+    domhandler: "npm:5.0.3"
+    html-dom-parser: "npm:5.1.8"
+    react-property: "npm:2.0.2"
+    style-to-js: "npm:1.1.21"
+  peerDependencies:
+    "@types/react": 0.14 || 15 || 16 || 17 || 18 || 19
+    react: 0.14 || 15 || 16 || 17 || 18 || 19
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/57b3ea22f851fbd9a6a5772550981d4608053f018afbadf8a31484c90a1f333f8f5d0f371ccce0b3d396dc46095b1b67ba417ee6c4747135858222f7e7b34d53
+  languageName: node
+  linkType: hard
+
+"htmlparser2@npm:10.1.0":
+  version: 10.1.0
+  resolution: "htmlparser2@npm:10.1.0"
+  dependencies:
+    domelementtype: "npm:^2.3.0"
+    domhandler: "npm:^5.0.3"
+    domutils: "npm:^3.2.2"
+    entities: "npm:^7.0.1"
+  checksum: 10c0/36394e29b80cfcc5e78e0fa4d3aa21fdaac3e6778d23e5c933e625c290987cd9a724a2eb0753ab60ed0c69dfaba0ab115f0ee50fb112fd8f0c4d522e7e0089a2
   languageName: node
   linkType: hard
 
@@ -4945,6 +5129,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"modern-screenshot@npm:^4.7.0":
+  version: 4.7.0
+  resolution: "modern-screenshot@npm:4.7.0"
+  checksum: 10c0/9c5fbe4f4c73d3dcf0ba7fb76c1671ad148fdedffc84700e0b8ca1c1640a6ab1930718ae1424b0a6517b98d8f18c898ea0e62ee0ca57a25bfce7b914df721a63
+  languageName: node
+  linkType: hard
+
 "ms@npm:^2.1.3":
   version: 2.1.3
   resolution: "ms@npm:2.1.3"
@@ -5261,6 +5452,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"path-browserify@npm:^1.0.1":
+  version: 1.0.1
+  resolution: "path-browserify@npm:1.0.1"
+  checksum: 10c0/8b8c3fd5c66bd340272180590ae4ff139769e9ab79522e2eb82e3d571a89b8117c04147f65ad066dccfb42fcad902e5b7d794b3d35e0fd840491a8ddbedf8c66
+  languageName: node
+  linkType: hard
+
 "path-exists@npm:^4.0.0":
   version: 4.0.0
   resolution: "path-exists@npm:4.0.0"
@@ -5512,6 +5710,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-property@npm:2.0.2":
+  version: 2.0.2
+  resolution: "react-property@npm:2.0.2"
+  checksum: 10c0/27a3dfa68d29d45fc3582552715203291d26c6f1b228fdb6775e7ca19b10753141dbe98a0aa3a4da745b39fcd7427dc2d623055e63742062231ee18692a6f0fa
+  languageName: node
+  linkType: hard
+
 "react-router-dom@npm:^7.18.2":
   version: 7.18.3
   resolution: "react-router-dom@npm:7.18.3"
@@ -5537,6 +5742,15 @@ __metadata:
     react-dom:
       optional: true
   checksum: 10c0/77686cad916f8928e6c4aeafe5f8dc26384e84897849ff7d771ddee67af02b788c103503d029ffa442f7bf42aa47b3779440e70fc1aeae90532120fae4036b0f
+  languageName: node
+  linkType: hard
+
+"react-style-stringify@npm:^1.2.0":
+  version: 1.2.0
+  resolution: "react-style-stringify@npm:1.2.0"
+  dependencies:
+    "@emotion/unitless": "npm:^0.10.0"
+  checksum: 10c0/34a595004b8ea2f98f4a812eee630978beaff1e45f8598a242bc7a8081dbcc7cca1d0cf1ca135632070f6fb97920a0c4036504c7143e7be2244281f1efd72def
   languageName: node
   linkType: hard
 
@@ -6048,7 +6262,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"style-to-js@npm:^1.0.0":
+"style-to-js@npm:1.1.21, style-to-js@npm:^1.0.0":
   version: 1.1.21
   resolution: "style-to-js@npm:1.1.21"
   dependencies:
@@ -6131,7 +6345,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tinyglobby@npm:^0.2.12, tinyglobby@npm:^0.2.15, tinyglobby@npm:^0.2.17":
+"tinyglobby@npm:^0.2.12, tinyglobby@npm:^0.2.14, tinyglobby@npm:^0.2.15, tinyglobby@npm:^0.2.17":
   version: 0.2.17
   resolution: "tinyglobby@npm:0.2.17"
   dependencies:
@@ -6185,6 +6399,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ts-morph@npm:^28.0.0":
+  version: 28.0.0
+  resolution: "ts-morph@npm:28.0.0"
+  dependencies:
+    "@ts-morph/common": "npm:~0.29.0"
+    code-block-writer: "npm:^13.0.3"
+  checksum: 10c0/969570a5e983b4193735fff43878ce7b78787b4860bf3d23f330c86d7de707286969e5a82d486dce333eea27bf9d373a46f9de58a80c0bf86d2a462620563a55
+  languageName: node
+  linkType: hard
+
 "tsconfig-paths@npm:^4.2.0":
   version: 4.2.0
   resolution: "tsconfig-paths@npm:4.2.0"
@@ -6193,6 +6417,13 @@ __metadata:
     minimist: "npm:^1.2.6"
     strip-bom: "npm:^3.0.0"
   checksum: 10c0/09a5877402d082bb1134930c10249edeebc0211f36150c35e1c542e5b91f1047b1ccf7da1e59babca1ef1f014c525510f4f870de7c9bda470c73bb4e2721b3ea
+  languageName: node
+  linkType: hard
+
+"tslib@npm:*":
+  version: 2.9.1
+  resolution: "tslib@npm:2.9.1"
+  checksum: 10c0/8ff46e7a4d19fa62c23483c89cf5ccc3906e742ef6e6d60bd3826b686143b300b4f6f04161cc1cf31a6b11fe70e1058ae4d4e4a108b5c68326d469684736a83c
   languageName: node
   linkType: hard
 

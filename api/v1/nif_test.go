@@ -5,6 +5,7 @@
 package v1
 
 import (
+	"encoding/json"
 	"os"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/thediveo/notwork/vlan"
 	"github.com/thediveo/notwork/vxlan"
 	"github.com/thediveo/spacetest/netns"
+	"github.com/vishvananda/netlink"
 
 	"github.com/siemens/ghostwire/v2/network"
 
@@ -35,6 +37,7 @@ var _ = Describe("v1 network interfaces", func() {
 
 		By("creating virtual network interfaces")
 		parent := dummy.NewTransientUp()
+		Expect(netlink.LinkSetAlias(parent, "lost-in-space")).To(Succeed())
 		mcvl := macvlan.NewTransient(parent)
 		vl := vlan.NewTransient(42, parent)
 		vx := vxlan.NewTransient(parent, vxlan.WithID(666), vxlan.WithDestinationPort(4789))
@@ -69,6 +72,11 @@ var _ = Describe("v1 network interfaces", func() {
 		Expect(nif(mcvl.Attrs().Name).MacvlanMaster).To(withName(parent.Attrs().Name))
 		parentnif := nif(parent.Attrs().Name)
 		Expect(parentnif.Macvlans).To(ConsistOf(withName(mcvl.Attrs().Name)))
+
+		By("checking the kernel alias of the master")
+		Expect(json.Marshal(parentnif)).To(And(
+			ContainSubstring(`"alias":"lost-in-space"`),
+			ContainSubstring(`"ifalias":"lost-in-space"`)))
 
 		By("checking the VLAN")
 		vlannif := nif(vl.Attrs().Name)

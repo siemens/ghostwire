@@ -12,7 +12,7 @@
 <br/>
 ![goroutines](https://img.shields.io/badge/go%20routines-not%20leaking-success)
 ![file descriptors](https://img.shields.io/badge/file%20descriptors-not%20leaking-success)
-![Coverage](https://img.shields.io/badge/Coverage-89.5%25-brightgreen)
+![Coverage](https://img.shields.io/badge/Coverage-89.1%25-brightgreen)
 
 **G(h)ostwire** discovers the virtual (or not) network configuration inside
 _Linux_ hosts – and can be deployed as a REST service or consumed as a Go
@@ -148,10 +148,36 @@ standalone service binary with the web UI embedded:
 
 ```bash
 (cd webui && yarn install && yarn build)
-go build -tags=osusergo,netgo,sqlite_omit_load_extension,webui \
+go build -tags=osusergo,netgo,webui \
     -ldflags="-s -w -extldflags=-static" ./cmd/gostwire
 sudo ./gostwire --debug
 ```
+
+For development, leave out the `webui` build tag: the binary then doesn't
+embed the web UI, but serves it from the `webui/build` directory relative to
+its current working directory, so start it from the repository root. After
+rebuilding the web UI, reloading it in the browser suffices, without rebuilding
+the binary:
+
+```bash
+go build ./cmd/gostwire
+sudo ./gostwire --debug
+```
+
+For web UI development with hot reloading, additionally start the Vite
+development server: it serves the web UI on port 3400 and forwards the API
+calls to the Gostwire service on port 5000:
+
+```bash
+cd webui && yarn dev
+```
+
+### Downstream Distributions
+
+Downstream builds can compose their own service binaries and container images
+from this repository without forking it, adding their own decorators, HTTP
+endpoints, and web UI theming and branding. Please see [Downstream
+Distributions](docs/downstream.md) for details.
 
 ## Go Module Documentation
 

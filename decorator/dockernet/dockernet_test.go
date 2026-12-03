@@ -142,6 +142,7 @@ var _ = Describe("dockernet decorator", func() {
 
 			By("setting up our own isolated MACVLAN network")
 			dmymaster := dummy.NewTransient()
+			Expect(netlink.LinkSetAlias(dmymaster, "lost-in-space")).To(Succeed())
 
 			sess := Successful(morbyd.NewSession(ctx, session.WithAutoCleaning("test.decorator.dockernet=")))
 			DeferCleanup(func(ctx context.Context) { sess.Close(ctx) })
@@ -186,10 +187,12 @@ var _ = Describe("dockernet decorator", func() {
 			Expect(macvlan).NotTo(BeNil())
 			Expect(macvlan.Macvlan().Master).NotTo(BeNil())
 
-			// Expect a physical network interface with the alias and label of the test network.
+			// Expect a physical network interface with the alias and label of
+			// the test network, but still with its kernel alias.
 			master := macvlan.Macvlan().Master
 			Expect(master).To(network.HaveInterfaceName(dmymaster.Attrs().Name))
 			Expect(master).To(network.HaveInterfaceAlias(testMACVLANNetworkName))
+			Expect(master).To(network.HaveInterfaceIfAlias("lost-in-space"))
 			Expect(master.Nif().Labels).To(HaveKeyWithValue(GostwireNetworkNameKey, testMACVLANNetworkName))
 			Expect(master.Nif().Labels).To(HaveKeyWithValue("foo", "bar"))
 		})
@@ -242,6 +245,7 @@ var _ = Describe("dockernet decorator", func() {
 			eth0 := Successful(nlh.LinkByName("eth0"))
 			Expect(nlh.LinkAddAltName(eth0, passedthrough.AltNameOriginalIfnamePrefix+origNifname)).To(Succeed())
 			Expect(nlh.LinkAddAltName(eth0, passedthrough.AltNameDockerNetworkPrefix+docker0.ID)).To(Succeed())
+			Expect(nlh.LinkSetAlias(eth0, "lost-in-space")).To(Succeed())
 
 			By("running a discovery")
 			ctx, cancel := context.WithCancel(ctx)
@@ -262,7 +266,9 @@ var _ = Describe("dockernet decorator", func() {
 			wlnetns := allnetns[wlnetnsid]
 			Expect(wlnetns.NamedNifs).To(network.ContainInterfaceWithName("eth0"))
 			cntreth0 := wlnetns.NamedNifs["eth0"]
-			Expect(cntreth0.Nif().Alias).To(Equal("bridge"))
+			Expect(cntreth0).To(network.HaveInterfaceAlias("bridge"))
+			Expect(cntreth0).To(network.HaveInterfaceIfAlias("lost-in-space"))
+			Expect(cntreth0.Nif().Labels).To(HaveKeyWithValue(GostwireNetworkNameKey, "bridge"))
 			Expect(cntreth0.Nif().Labels).To(HaveKeyWithValue(GhostwireInterfaceOrigNameKey, origNifname))
 		})
 

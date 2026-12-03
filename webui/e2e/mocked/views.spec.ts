@@ -1,4 +1,7 @@
-import { gotoAndDiscover, main, openDrawer } from '../fixtures'
+import {
+    aboutOverlay, containeeFilter, discover, gotoAndDiscover, main, menuItem, menuToggle, navigator,
+    navigatorSection, settingsOverlay,
+} from '../fixtures'
 import {
     discovery, expect, hiddenNetnsIds, netnsCard, netnsIdOf, shownNetnsIds, test,
 } from './discovery'
@@ -20,6 +23,10 @@ test.describe('views', () => {
             for (const id of hiddenNetnsIds) {
                 await expect(netnsCard(page, id)).toHaveCount(0)
             }
+            const total = shownNetnsIds.length + hiddenNetnsIds.length
+            await expect(page.getByRole('img', {
+                name: `${shownNetnsIds.length} of ${total} network namespaces shown`,
+            })).toBeVisible()
         })
 
         test('zooms into the network namespace of a containee', async ({ page }) => {
@@ -49,7 +56,7 @@ test.describe('views', () => {
         test('maximizes and minimizes a single network namespace', async ({ page }) => {
             const id = netnsIdOf('mock_bar_1')
             await gotoAndDiscover(page, '/n')
-            await netnsCard(page, id).locator('..')
+            await netnsCard(page, id)
                 .getByRole('link', { name: 'show only this network namespace' }).click()
             await expect(page).toHaveURL(new RegExp(`/n/${id}$`))
             await expect(netnsCard(page, id)).toBeAttached()
@@ -83,8 +90,8 @@ test.describe('views', () => {
 
     test('shows app and discovery engine versions', async ({ page }) => {
         await gotoAndDiscover(page, '/about')
-        await expect(main(page)).toContainText(/web app version:\s*\S+/)
-        await expect(main(page)).toContainText(
+        await expect(aboutOverlay(page)).toContainText(/web app version:\s*\S+/)
+        await expect(aboutOverlay(page)).toContainText(
             `discovery backend engine: ${discovery.metadata['creator-id']} ${discovery.metadata['creator-version']}`)
     })
 
@@ -103,50 +110,181 @@ test.describe('views', () => {
         }
     })
 
-    test.describe('navigation drawer', () => {
+    test.describe('application menu', () => {
 
         test('links to all views', async ({ page }) => {
             const views: [string, RegExp][] = [
-                ['Open & Forwarding Host Ports', /\/lochla$/],
-                ['Network Namespace Details', /\/n$/],
-                ['Settings', /\/settings$/],
+                ['Host Ports', /\/lochla$/],
+                ['Details', /\/n$/],
                 ['Help', /\/help\/gw$/],
-                ['About', /\/about$/],
                 ['Wiring', /\/w$/],
             ]
             await page.goto('/about')
             for (const [label, url] of views) {
-                await openDrawer(page)
-                await page.getByRole('link', { name: label, exact: true }).click()
+                await menuItem(page, label).click()
                 await expect(page).toHaveURL(url)
                 await expect(main(page)).not.toBeEmpty()
+                await expect(aboutOverlay(page)).toBeHidden()
             }
         })
+
+        test('binds the overlays to their routes, keeping the current view', async ({ page }) => {
+            await gotoAndDiscover(page, '/n')
+            await menuItem(page, 'Settings').click()
+            await expect(page).toHaveURL(/\/settings$/)
+            await expect(settingsOverlay(page)).toBeVisible()
+            await expect(netnsCard(page, shownNetnsIds[0])).toBeAttached()
+
+            await page.getByRole('button', { name: 'Close Settings' }).click()
+            await expect(page).toHaveURL(/\/n$/)
+            await expect(settingsOverlay(page)).toBeHidden()
+
+            await page.goBack()
+            await expect(page).toHaveURL(/\/settings$/)
+            await expect(settingsOverlay(page)).toBeVisible()
+
+            await menuItem(page, 'About').click()
+            await expect(page).toHaveURL(/\/about$/)
+            await expect(aboutOverlay(page)).toBeVisible()
+            await expect(settingsOverlay(page)).toBeHidden()
+        })
+
+        test('binds the overlay tabs to their routes', async ({ page }) => {
+            const tab = (name: string) => settingsOverlay(page).getByRole('tab', { name, exact: true })
+            const selected = (name: string) =>
+                settingsOverlay(page).getByRole('tab', { name, exact: true, selected: true })
+            await gotoAndDiscover(page, '/n')
+            await menuItem(page, 'Settings').click()
+            await expect(selected('Network Layer')).toBeVisible()
+
+            await tab('Data Link Layer').click()
+            await expect(page).toHaveURL(/\/settings\/datalink$/)
+            await expect(settingsOverlay(page)
+                .getByRole('switch', { name: '"lo" network interfaces' })).toBeVisible()
+            await tab('Containees').click()
+            await expect(page).toHaveURL(/\/settings\/containees$/)
+
+            await page.goBack()
+            await expect(page).toHaveURL(/\/settings\/datalink$/)
+            await expect(selected('Data Link Layer')).toBeVisible()
+            await page.goBack()
+            await expect(page).toHaveURL(/\/settings$/)
+            await expect(selected('Network Layer')).toBeVisible()
+            // going back must not have cut off the forward history.
+            await page.goForward()
+            await page.goForward()
+            await expect(page).toHaveURL(/\/settings\/containees$/)
+            await expect(selected('Containees')).toBeVisible()
+
+            // reopens with the last shown tab.
+            await page.getByRole('button', { name: 'Close Settings' }).click()
+            await expect(page).toHaveURL(/\/n$/)
+            await menuItem(page, 'Settings').click()
+            await expect(page).toHaveURL(/\/settings\/containees$/)
+            await expect(netnsCard(page, shownNetnsIds[0])).toBeAttached()
+        })
+
+        test('deep-links to overlay tabs, falling back to the first tab', async ({ page }) => {
+            await page.goto('/settings/expansion')
+            await expect(settingsOverlay(page)
+                .getByRole('tab', { name: 'Detail Sections', selected: true })).toBeVisible()
+            await expect(settingsOverlay(page).getByRole('combobox', { name: 'Routes' })).toBeVisible()
+
+            await page.goto('/settings/nonsense')
+            await expect(page).toHaveURL(/\/settings$/)
+            await expect(settingsOverlay(page)
+                .getByRole('tab', { name: 'Network Layer', selected: true })).toBeVisible()
+
+            // without legal links, there is no legal information tab.
+            await page.goto('/about/legal')
+            await expect(page).toHaveURL(/\/about$/)
+            await expect(aboutOverlay(page).getByRole('tab')).toHaveText(['About'])
+        })
+
+        test('remembers being expanded only on large screens', async ({ page }) => {
+            // iX's large screen breakpoint is above 80em.
+            const lg = { width: 1400, height: 800 }
+            await page.setViewportSize(lg)
+            await page.goto('/w')
+            await menuToggle(page, 'Expand').click()
+            await page.reload()
+            await expect(menuToggle(page, 'Collapse')).toBeVisible()
+
+            await page.setViewportSize({ width: 1000, height: 800 })
+            await expect(menuToggle(page, 'Expand')).toBeVisible()
+            await menuToggle(page, 'Expand').click()
+            await menuToggle(page, 'Collapse').click()
+            await page.setViewportSize(lg)
+            await expect(menuToggle(page, 'Collapse')).toBeVisible()
+        })
+
+    })
+
+    test.describe('containee navigator', () => {
 
         test('navigates to a containee in the wiring view', async ({ page }) => {
             const id = netnsIdOf('mock_bar_1')
             await gotoAndDiscover(page, '/w')
-            await openDrawer(page)
-            await page.getByRole('link').filter({ hasText: 'mock_bar_1' }).click()
+            await navigator(page).getByRole('link').filter({ hasText: 'mock_bar_1' }).click()
             await expect(page).toHaveURL(new RegExp(`/w#.*netns-${id}$`))
             await expect(netnsCard(page, id)).toBeInViewport()
         })
 
+        test('scrolls to the top of the card of a containee', async ({ page }) => {
+            const id = netnsIdOf('kindlymock-worker')
+            for (const view of ['/w', '/n']) {
+                await test.step(view, async () => {
+                    await gotoAndDiscover(page, view)
+                    await navigator(page).getByRole('link').filter({ hasText: 'kindlymock-worker' }).click()
+                    // the distance of the card's top edge from the top of the
+                    // view, once smooth scrolling has settled: the card must
+                    // be fully visible, with some distance to the top.
+                    const distance = async () =>
+                        (await netnsCard(page, id).boundingBox())!.y - (await main(page).boundingBox())!.y
+                    await expect(async () => {
+                        const before = await distance()
+                        await page.waitForTimeout(100)
+                        const settled = await distance()
+                        expect(settled).toBe(before)
+                        expect(settled).toBeGreaterThanOrEqual(4)
+                        expect(settled).toBeLessThan(12)
+                    }).toPass({ timeout: 5_000 })
+                })
+            }
+        })
+
         test('filters containees', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
-            await openDrawer(page)
-            await page.getByPlaceholder('filter').fill('nostalgic')
-            await page.keyboard.press('Escape')
+            await containeeFilter(page).fill('nostalgic')
             await expect(main(page)).toContainText('filtering applied')
             await expect(netnsCard(page, netnsIdOf('nostalgic_shannon'))).toBeVisible()
             await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toHaveCount(0)
+            await expect(navigator(page).getByRole('link')).toHaveText([/nostalgic_shannon/])
+
+            await page.getByRole('button', { name: 'clear filter' }).click()
+            await expect(containeeFilter(page)).toHaveValue('')
+            await expect(main(page)).not.toContainText('filtering applied')
+            await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toBeVisible()
+        })
+
+        test('filters by comma-separated substrings, but not regular expressions', async ({ page }) => {
+            const links = navigator(page).getByRole('link')
+            await gotoAndDiscover(page, '/w')
+            await containeeFilter(page).fill('NOSTALGIC,mock_bar , ')
+            await expect(links).toHaveText([/mock_bar_1/, /nostalgic_shannon/])
+            await expect(netnsCard(page, netnsIdOf('nostalgic_shannon'))).toBeVisible()
+            await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toBeVisible()
+            await expect(netnsCard(page, netnsIdOf('mock_foo_1'))).toHaveCount(0)
+
+            await page.getByRole('button', { name: 'regular expression' }).click()
+            await expect(links).toHaveCount(0)
+            await containeeFilter(page).fill('nostalgic|mock_bar')
+            await expect(links).toHaveText([/mock_bar_1/, /nostalgic_shannon/])
         })
 
         test('filters by composer project name', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
-            await openDrawer(page)
-            await page.getByPlaceholder('filter').fill('mock')
-            await page.keyboard.press('Escape')
+            await containeeFilter(page).fill('mock')
             await expect(main(page)).toContainText('filtering applied')
             // "edge-iot-core" doesn't contain its composer project name
             // "mock", so its IP stack can only match via the project name.
@@ -156,9 +294,7 @@ test.describe('views', () => {
 
         test('shows only the matching members of a composer project', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
-            await openDrawer(page)
-            await page.getByPlaceholder('filter').fill('edge-iot')
-            await page.keyboard.press('Escape')
+            await containeeFilter(page).fill('edge-iot')
             await expect(netnsCard(page, netnsIdOf('edge-iot-core'))).toBeVisible()
             // ...other members of the same "mock" composer project must now be
             // filtered out.
@@ -167,18 +303,102 @@ test.describe('views', () => {
 
         test('applies project-aware filtering also in the details view', async ({ page }) => {
             await gotoAndDiscover(page, '/n')
-            await openDrawer(page)
-            await page.getByPlaceholder('filter').fill('edge-iot')
-            await page.keyboard.press('Escape')
+            await containeeFilter(page).fill('edge-iot')
             await expect(netnsCard(page, netnsIdOf('edge-iot-core'))).toBeAttached()
             await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toHaveCount(0)
-            await openDrawer(page)
-            await page.getByPlaceholder('filter').fill('mock')
-            await page.keyboard.press('Escape')
+            await containeeFilter(page).fill('mock')
             // mock_bar_1 only reappears after the changed filter has been
             // applied; edge-iot-core then proves project name matching.
             await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toBeAttached()
             await expect(netnsCard(page, netnsIdOf('edge-iot-core'))).toBeAttached()
+        })
+
+        test('marks the current containee in single views, without filtering', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            await containeeFilter(page).fill('mock')
+            await expect(netnsCard(page, netnsIdOf('nostalgic_shannon'))).toHaveCount(0)
+            await main(page).getByRole('button').filter({ hasText: 'mock_bar_1' }).click()
+            await expect(page).toHaveURL(/\/w\/mock_bar_1$/)
+            await expect(containeeFilter(page)).toHaveCount(0)
+            await expect(navigator(page).getByRole('link').filter({ hasText: 'mock_bar_1' }))
+                .toHaveAttribute('aria-current', 'page')
+            await expect(navigator(page).getByRole('link').filter({ hasText: 'nostalgic_shannon' }))
+                .toBeVisible()
+        })
+
+        test('focuses the filter via hotkey, and then the first containee', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            await page.getByRole('button', { name: 'Collapse pane' }).click()
+            await expect(navigator(page)).toBeHidden()
+            await page.keyboard.press('/')
+            await expect(containeeFilter(page)).toBeFocused()
+            await page.keyboard.type('nostalgic')
+            await expect(navigator(page).getByRole('link')).toHaveCount(1)
+            await page.keyboard.press('Enter')
+            await expect(navigator(page).getByRole('link')).toBeFocused()
+        })
+
+        test('remembers being collapsed', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            await page.getByRole('button', { name: 'Collapse pane' }).click()
+            await expect(navigator(page)).toBeHidden()
+            await page.reload()
+            await discover(page)
+            await expect(netnsCard(page, shownNetnsIds[0])).toBeVisible()
+            await expect(navigator(page)).toBeHidden()
+        })
+
+        test('sections containees by their kinds', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            await expect(navigator(page).getByRole('button')).toHaveText([
+                /^Host\s*1$/,
+                /^Compose Projects & Apps\s*14$/,
+                /^Kubernetes Pods\s*12$/,
+                /^Standalone Containers\s*3$/,
+            ])
+            const projects = navigator(page).getByRole('list', { name: 'Compose Projects & Apps' })
+            await expect(projects.getByRole('list', { name: 'mock' }).getByRole('link')
+                .filter({ hasText: 'mock_bar_1' })).toBeVisible()
+        })
+
+        test('remembers collapsed sections, expanding them for filter matches', async ({ page }) => {
+            const pods = navigatorSection(page, 'Kubernetes Pods')
+            const coredns = navigator(page).getByRole('link').filter({ hasText: 'coredns' })
+            await gotoAndDiscover(page, '/w')
+            await pods.click()
+            await expect(pods).toHaveAttribute('aria-expanded', 'false')
+            await expect(coredns).toHaveCount(0)
+            await page.reload()
+            await discover(page)
+            await expect(navigatorSection(page, 'Host')).toHaveAttribute('aria-expanded', 'true')
+            await expect(pods).toHaveAttribute('aria-expanded', 'false')
+
+            await containeeFilter(page).fill('coredns')
+            await expect(pods).toHaveAttribute('aria-expanded', 'true')
+            await expect(coredns).toHaveCount(2)
+            // collapsing again sticks while still filtering.
+            await pods.click()
+            await expect(coredns).toHaveCount(0)
+            await pods.click()
+            await expect(coredns).toHaveCount(2)
+            await containeeFilter(page).fill('')
+            await expect(pods).toHaveAttribute('aria-expanded', 'true')
+            await pods.click()
+            await expect(pods).toHaveAttribute('aria-expanded', 'false')
+        })
+
+        test('expands the collapsed section of the current containee', async ({ page }) => {
+            const projects = navigatorSection(page, 'Compose Projects & Apps')
+            await gotoAndDiscover(page, '/w')
+            await projects.click()
+            await expect(projects).toHaveAttribute('aria-expanded', 'false')
+            await main(page).getByRole('button').filter({ hasText: 'mock_bar_1' }).click()
+            await expect(page).toHaveURL(/\/w\/mock_bar_1$/)
+            await expect(projects).toHaveAttribute('aria-expanded', 'true')
+            await expect(navigator(page).getByRole('link').filter({ hasText: 'mock_bar_1' }))
+                .toHaveAttribute('aria-current', 'page')
+            await main(page).getByRole('link', { name: 'back to overall view' }).click()
+            await expect(projects).toHaveAttribute('aria-expanded', 'false')
         })
 
     })

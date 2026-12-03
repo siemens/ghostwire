@@ -1,1 +1,0 @@
-export { NifHWIcon } from './NifHWIcon'
