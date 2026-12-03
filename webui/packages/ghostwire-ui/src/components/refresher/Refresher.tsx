@@ -107,8 +107,8 @@ export interface RefresherProps {
  * - refresh interval dropdown button, which shows an interval selection menu
  *   when pressed (clicked, touched, ...).
  *
- * This component is licensed under the [Apache License, Version
- * 2.0](http://www.apache.org/licenses/LICENSE-2.0).
+ * This component originates from the [lxkns](https://github.com/thediveo/lxkns)
+ * project and has been licensed under the MIT License to this project.
  */
 const Refresher = ({ throbberThreshold, intervals }: RefresherProps) => {
     const refreshId = useId('refresher')

@@ -29,8 +29,8 @@ import {
  * Please note that this component doesn't accept any children. Instead, just
  * place it somewhere where it can post notifications.
  *
- * This component is licensed under the [Apache License, Version
- * 2.0](http://www.apache.org/licenses/LICENSE-2.0).
+ * This component originates from the [lxkns](https://github.com/thediveo/lxkns)
+ * project and has been licensed under the MIT License to this project.
  */
 export const Discovery = () => {
     // In order to report discovery REST API failures... 

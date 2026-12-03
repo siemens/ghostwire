@@ -127,8 +127,8 @@ export interface HelpViewerProps {
  * This help component renders the chapters using the
  * [Markdown](?path=/docs/universal-markdown--description) MDX renderer.
  *
- * This component is licensed under the [Apache License, Version
- * 2.0](http://www.apache.org/licenses/LICENSE-2.0).
+ * This component originates from the [lxkns](https://github.com/thediveo/lxkns)
+ * project and has been licensed under the MIT License to this project.
  */
 export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highlight, style }: HelpViewerProps) => {
     const currentChapterIndex = useCurrentChapterIndex(chapters, baseroute)

@@ -284,27 +284,28 @@ This directory is a yarn workspace with two packages:
 
 ## Licenses
 
-- The Ghostwire client UI is Copyright (c) Siemens AG 2023 and licensed under the MIT License, see also [LICENSE](../LICENSE).
-- The following components are open source components from the
-  [lxkns](https://github.com/thediveo/lxkns) project, and have been licensed
-  under the MIT License to this project:
-  - `stlyeguidist/`
-    - `ComponentCard`
-    - `MuiThemeWrapper`
+- The Ghostwire client UI is Copyright (c) Siemens AG 2023 and licensed under
+  the MIT License, see also [LICENSE](../LICENSE).
+- The following components in `packages/ghostwire-ui/src/` are open source
+  components from the [lxkns](https://github.com/thediveo/lxkns) project, and
+  have been licensed under the MIT License to this project:
   - `components/`
     - `discovery/`
     - `dynvars/`
     - `extlink/`
     - `helpviewer/`
     - `idcontext/`
-    - `muimarkdown/`
+    - `markdown/` (formerly `muimarkdown/`)
     - `refresher/`
   - `hooks/id/`
-  
-- The `hooks/interval` component bases on the code snippet from
-  <https://overreacted.io/making-setinterval-declarative-with-react-hooks/> is
+- The `packages/ghostwire-ui/src/hooks/interval/` hook is based on the code
+  snippet from
+  <https://overreacted.io/making-setinterval-declarative-with-react-hooks/>,
   licensed under the MIT license, see:
   <https://github.com/gaearon/overreacted.io/blob/master/LICENSE-code-snippets>.
+- The icons in `packages/ghostwire-ui/src/icons/ix/` are generated from the
+  [Siemens iX icons](https://github.com/siemens/ix-icons), licensed under the
+  MIT License.
 
 ## Useful Survival References
 

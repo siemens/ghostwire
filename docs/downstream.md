@@ -333,7 +333,8 @@ options fall back to the classic Ghostwire look.
 The iX components of the application shell get their colors only from the iX
 theme, so color overrides in the MUI theme options, such as `palette.primary`,
 change the views, but not the application shell. In order to change the colors
-of the application shell, use a different iX theme.
+of the application shell, use a different iX theme; please see [iX
+Themes](#ix-themes) for what such a theme needs to define.
 
 About content can use the `<Brand/>`, `<BrandIcon/>`, `<AppVersion/>`,
 `<DiscoveryMetadata/>`, and `<CaptureMode/>` shortcodes; please see
@@ -424,6 +425,57 @@ any page shell must contain:
 Optionally, `<script>if (!!window.dynvars.brand) { document.title =
 window.dynvars.brand }</script>` sets the brand name passed by the service as
 the title right away, instead of only after the app has loaded.
+
+### iX Themes
+
+The web UI loads the iX "community" theme's CSS for its light and dark color
+schemas. iX themes define their design tokens as CSS custom properties on
+`[data-ix-theme=<name>][data-ix-color-schema=light]` and
+`[data-ix-theme=<name>][data-ix-color-schema=dark]`, so an iX theme for
+Ghostwire must define its tokens for both color schemas, using the name set in
+`ixTheme`. As the iX components of the application shell use the full set of iX
+system design tokens, a downstream iX theme should be a complete iX theme, such
+as a brand theme package. A quick way to get a different iX theme is to derive
+it from the community theme by renaming its selectors and overriding some
+tokens; the e2e test overlay `webui/e2e/branded/overlay/config.tsx` derives its
+"example" theme this way, with different background colors.
+
+The default theme options get derived from the following iX system design
+tokens, given here without their `--si-sys-` prefix. If the iX theme lacks any
+of them in a color schema, or if a shadow token doesn't resolve to a box shadow,
+then the web UI silently uses the classic Ghostwire theme options for that color
+schema instead; the list in
+`packages/ghostwire-ui/src/styles/themes/ix/tokens.ts` is authoritative.
+
+- background colors: `color-background-0`, `color-background-1`,
+  `color-background-3`, `color-background-accent`,
+  `color-background-accent-secondary-hover`, `color-background-caution`,
+  `color-background-critical`, `color-background-danger`,
+  `color-background-disabled`, `color-background-hover`,
+  `color-background-information`, `color-background-information-subtle`,
+  `color-background-neutral`, `color-background-selected`,
+  `color-background-success`, `color-background-warning`,
+- border colors: `color-border-3`, `color-border-4`, `color-border-accent`,
+- data colors: `color-data-categorical-3`, `-4`, `-5`, `-7`, `-9`, `-12`, `-13`,
+  `-14`, and `-15`,
+- effect colors: `color-effects-backdrop`, `color-effects-focus`,
+- text colors: `color-text-primary`, `color-text-secondary`,
+  `color-text-disabled`, `color-text-accent`, `color-text-caution`,
+  `color-text-danger`, `color-text-information`, `color-text-success`,
+  `color-text-warning`, `color-text-on-accent`, `color-text-on-caution`,
+  `color-text-on-danger`, `color-text-on-information`, `color-text-on-neutral`,
+  `color-text-on-success`, `color-text-on-warning`,
+- shadows: `color-effects-shadow-10`, `-20`, `-30`, and `-40`,
+- typography: `typography-h2`, `typography-h3`, `typography-h4`,
+  `typography-body-lg`, `typography-body-paragraph`,
+  `typography-body-paragraph-sbold`, `typography-body-sbold`,
+  `typography-body-sm`, `typography-body-sm-sbold`,
+- sizes: `sizing-border-radius-sm`, `sizing-focus-ring-width`,
+  `sizing-focus-ring-offset`.
+
+Optionally, in the light color schema the reference design token
+`--si-ref-color-main-green-600` colors the "running" state indicators, which
+otherwise use `color-background-success`.
 
 ### Own Web App Using the Library
 
