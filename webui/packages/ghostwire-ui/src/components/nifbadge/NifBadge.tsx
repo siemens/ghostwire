@@ -10,7 +10,7 @@ import HearingIcon from '@mui/icons-material/Hearing'
 
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
 
-import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifId, orderAddresses, SRIOVRole } from '../../models/gw'
+import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, orderAddresses, SRIOVRole } from '../../models/gw'
 import { OperationalState } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
@@ -317,7 +317,8 @@ export const NifBadge = ({
     const nifDomId = domIdBase + nifId(nif)
 
     const name = <span className="name">{nif.name}</span>
-    const alias = (nif.alias && nif.alias !== "") && <> (~<span className="alias">{nif.alias}</span>)</>
+    const displayAlias = nifDisplayAlias(nif)
+    const alias = displayAlias && <> (~<span className="alias">{displayAlias}</span>)</>
     const vid = (nif.vlanDetails) && <> VID&nbsp;{nif.vlanDetails.vid}</>
 
     const OperstateIcon = operStateIcons[nif.operstate]
@@ -362,7 +363,7 @@ export const NifBadge = ({
 
     const stretchBadgeClass = stretch ? 'stretch' : ''
     const alignRightClass = alignRight ? 'alignright' : ''
-    const aliasClass = (nif.alias && nif.alias !== "") ? `nif-alias-${nif.alias}` : ''
+    const aliasClass = displayAlias ? `nif-alias-${displayAlias}` : ''
 
     // In order to support the hover functionality in wiring views, where the
     // use can hover over any part of a wire and connected network interfaces

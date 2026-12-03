@@ -249,6 +249,10 @@
                     "id": "nif-9",
                     "index": 4,
                     "kind": "bridge",
+                    "labels": {
+                        "gostwire/network/name": "bridge",
+                        "gostwire/network/default-bridge": "true"
+                    },
                     "name": "docker0",
                     "operstate": "UP",
                     "physical": false,
@@ -521,8 +525,12 @@
                     },
                     "alias": "mock_default",
                     "id": "nif-21",
+                    "ifalias": "lost-in-space",
                     "index": 298,
                     "kind": "bridge",
+                    "labels": {
+                        "gostwire/network/name": "mock_default"
+                    },
                     "name": "br-da7d52599c0d",
                     "operstate": "UP",
                     "physical": false,
@@ -600,6 +608,9 @@
                     "id": "nif-29",
                     "index": 299,
                     "kind": "bridge",
+                    "labels": {
+                        "gostwire/network/name": "mock_othernetwork"
+                    },
                     "name": "br-0e0c550e79bb",
                     "operstate": "UP",
                     "physical": false,
@@ -1042,6 +1053,9 @@
                     "id": "nif-41",
                     "index": 325,
                     "kind": "bridge",
+                    "labels": {
+                        "gostwire/network/name": "kind"
+                    },
                     "name": "br-ec3a69b3c556",
                     "operstate": "UP",
                     "physical": false,
@@ -1170,6 +1184,9 @@
                     "id": "nif-13",
                     "index": 159,
                     "kind": "bridge",
+                    "labels": {
+                        "gostwire/network/name": "ghost-in-da-box"
+                    },
                     "name": "br-0cc0f64cb048",
                     "operstate": "UP",
                     "physical": false,
@@ -1222,6 +1239,9 @@
                     "id": "nif-16",
                     "index": 174,
                     "kind": "bridge",
+                    "labels": {
+                        "gostwire/network/name": "packetflix_default"
+                    },
                     "name": "br-a3726dd3d2cc",
                     "operstate": "UP",
                     "physical": false,
@@ -1269,6 +1289,9 @@
                     "id": "nif-8",
                     "index": 246,
                     "kind": "bridge",
+                    "labels": {
+                        "gostwire/network/name": "ghostwire_default"
+                    },
                     "name": "br-a24f1b7ad1f3",
                     "operstate": "UP",
                     "physical": false,

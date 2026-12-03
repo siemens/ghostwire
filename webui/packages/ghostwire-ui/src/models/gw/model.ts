@@ -191,10 +191,19 @@ export const fromjson = (jsondata: JSONObject) => {
             // namespace. Also add the network interfaces to the map, index by
             // their unique JSON document identifiers.
             newnetns.nifs = (jnetns['network-interfaces'] as JSONObject[]).map(jnif => {
+                const labels = jnif.labels as { [key: string]: string } || {}
+                const alias = jnif.alias as string || ''
                 const nif: NetworkInterface = {
                     netns: newnetns,
                     name: jnif.name as string,
-                    alias: jnif.alias as string || '',
+                    alias: alias,
+                    // Older Ghostwire services lack "ifalias" and instead
+                    // overwrite the kernel alias with any network name. As
+                    // "ifalias" is omitted when empty, newer services never
+                    // send an "alias" differing from the network name label
+                    // without also sending "ifalias".
+                    ifalias: jnif.ifalias as string
+                        || (alias !== labels[GHOSTWIRE_LABEL_ROOT + 'network/name'] ? alias : ''),
                     altnames: jnif.altnames as string[] || [],
                     index: jnif.index as number,
                     kind: jnif.kind as string,
@@ -205,7 +214,7 @@ export const fromjson = (jsondata: JSONObject) => {
                     isPromiscuous: jnif.promisc as boolean,
                     sriovrole: jnif['sr-iov-role'] as SRIOVRole || SRIOVRole.None,
                     addresses: [],
-                    labels: jnif.labels as { [key: string]: string } || {},
+                    labels: labels,
                 }
                 if (jnif.tuntap) {
                     nif.tuntapDetails = {

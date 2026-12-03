@@ -7,9 +7,9 @@ import { type ReactNode } from 'react'
 import { styled } from '@mui/material'
 import ClearIcon from '../../icons/ix/Clear'
 
-import { type NetworkInterface } from '../../models/gw'
+import { type NetworkInterface, nifContainerNetworkName } from '../../models/gw'
 import { Address } from '../address'
-import { nifAddressGroups, nifKind, nifUserAlias } from './nifinfotext'
+import { nifAddressGroups, nifKind } from './nifinfotext'
 
 // nif details are a grid (table) of key-value pairs; even if some values are
 // arrays consisting of multiple values themselves, but we won't notice at this
@@ -51,7 +51,7 @@ export interface NifInfoProps {
  */
 export const NifInfo = ({ nif, className }: NifInfoProps) => {
     const kind = nifKind(nif)
-    const alias = nifUserAlias(nif)
+    const containerNetworkName = nifContainerNetworkName(nif)
 
     // Render a single property with value row in the property grid.
     let row = 0
@@ -75,7 +75,8 @@ export const NifInfo = ({ nif, className }: NifInfoProps) => {
             <Details>
                 {prop('interface name', nif.name)}
                 {nif.altnames?.flatMap(altname => prop('alternate name', altname))}
-                {alias && prop('alias', alias)}
+                {nif.ifalias && prop('alias', nif.ifalias)}
+                {containerNetworkName && prop('container network', containerNetworkName)}
                 {prop('type/kind', kind)}
                 {prop('driver', nif.driverinfo.driver)}
                 {prop('driver version', nif.driverinfo.version)}

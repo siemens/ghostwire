@@ -2,6 +2,7 @@ import data from './mockdata.json'
 import { type Container, isContainer } from '../containee'
 import { fromjson, type JSONObject } from '../model'
 import type { NetworkNamespace } from '../netns'
+import { nifContainerNetworkName } from '../nif'
 
 export const discovery = fromjson(data as unknown as JSONObject)
 
@@ -20,7 +21,7 @@ export const nifMacvlanMaster = Object.values(initialNetns.nifs)
 export const nifMacvlan = nifMacvlanMaster.macvlans![0]
 
 export const nifBr = Object.values(initialNetns.nifs)
-    .find(nif => nif.kind === 'bridge' && nif.alias === 'mock_default')!
+    .find(nif => nif.kind === 'bridge' && nifContainerNetworkName(nif) === 'mock_default')!
 
 export const nifVeth1 = nifBr.slaves![0]
 

@@ -6,7 +6,7 @@ import React from 'react'
 
 import { Menu, MenuItem, styled } from '@mui/material'
 
-import { type AddressFamilySet, firstContainee, type NetworkInterface, nifId, orderNifByNameAndContainee } from '../../models/gw'
+import { type AddressFamilySet, firstContainee, type NetworkInterface, nifDisplayAlias, nifId, orderNifByNameAndContainee } from '../../models/gw'
 import { NifBadge } from '../nifbadge'
 import { ContaineeBadge } from '../containeebadge'
 
@@ -32,9 +32,9 @@ const relatedItem = (nif: NetworkInterface) => {
     // some incomprehensible interface name?
     if (nif.master && nif.master.kind === 'bridge') {
         nifname = ''
-        alias = nif.master.alias ? nif.master.alias : nif.master.name
+        alias = nifDisplayAlias(nif.master) || nif.master.name
     } else {
-        alias = nif.alias || ''
+        alias = nifDisplayAlias(nif) || ''
     }
 
     return <>

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { IpAddress } from './address'
+import { GHOSTWIRE_LABEL_ROOT } from './model'
 import { firstContainee, type NetworkNamespace } from './netns'
 import type { PortUser } from './ports'
 
@@ -18,7 +19,15 @@ export type NetworkInterfaces = { [key: number]: NetworkInterface }
 export interface NetworkInterface {
     netns: NetworkNamespace /** network namespace we belong to. */
     name: string /** name of network interface. */
-    alias?: string /** some user-space assigned name for this interface. */
+    /**
+     * either the Linux kernel network interface alias or, overriding it, the
+     * name of a container engine-managed network.
+     *
+     * @deprecated use ifalias for the Linux kernel network interface alias and
+     * nifContainerNetworkName() for the container engine network name instead.
+     */
+    alias?: string
+    ifalias?: string /** Linux kernel network interface alias, if any. */
     altnames?: string[] /** alternate names of this interface, if any. */
     index: number /** nif index within network namespace. */
     /**
@@ -212,3 +221,23 @@ export const orderNifByNameAndContainee = (nifA: NetworkInterface, nifB: Network
  */
 export const nifId = (nif: NetworkInterface) =>
     `nif-${nif && nif.netns && nif.netns.netnsid}-${nif && nif.name}`
+
+/**
+ * Returns the name of the container engine-managed network (such as a Docker,
+ * nerdctl, or podman network) a network interface belongs to, as labelled by
+ * Ghostwire's network decorators; otherwise, returns undefined.
+ *
+ * @param nif network interface object.
+ */
+export const nifContainerNetworkName = (nif: NetworkInterface): string | undefined =>
+    nif.labels?.[GHOSTWIRE_LABEL_ROOT + 'network/name'] || undefined
+
+/**
+ * Returns the alias name to display for a network interface: the name of its
+ * container engine-managed network, if any, otherwise its Linux kernel network
+ * interface alias, if any; otherwise, returns undefined.
+ *
+ * @param nif network interface object.
+ */
+export const nifDisplayAlias = (nif: NetworkInterface): string | undefined =>
+    nifContainerNetworkName(nif) || nif.ifalias || undefined

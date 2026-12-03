@@ -31,11 +31,13 @@ export const tap42 = { ...eth0, name: 'tap42', isPhysical: false, tuntapDetails:
 &#x200b;<Brand/> depicts network interfaces like this:
 
 <Example p={2} style={{ display: 'inline-block' }}>
-  <NifBadge nif={{...prometh0, alias: 'käschtle'}} />
+  <NifBadge nif={{...prometh0, ifalias: 'käschtle'}} />
 </Example>
 
 - network interface *name* as used by the Linux kernel,
-- optional (user-level) *~alias name*, such as a Docker network name,
+- optional *~alias name*: the name of a container engine-managed network, such
+  as a Docker network name, otherwise the (user-assigned) Linux kernel network
+  interface alias,
 - *type* of network interface (<HwNicIcon className="icon" />, <BridgeIcon className="icon" />, ...),
 - *operational state* (such as <UpStateIcon className="icon" />, ...),
 - when <HearingIcon className="icon" /> *promiscuous mode* is activated.

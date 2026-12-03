@@ -45,36 +45,56 @@ test.describe('network interface information', () => {
         expect(text).toMatch(/^driver: [^]*^MAC address: .+\n(IPv4 address: .+\/\d+\n)+(IPv6 address: .+\/\d+\n)+$/m)
     })
 
-    // Ghostwire sets the aliases of the network interfaces of Docker networks
-    // to the network names, labelling them with the network names; however,
-    // the mocked discovery lacks these labels.
-    const aliased = 'br-0cc0f64cb048'
-    const alias = 'ghost-in-da-box'
+    // Ghostwire labels the network interfaces of Docker networks with the
+    // network names, keeping the Linux kernel network interface aliases
+    // separately.
+    const networked = 'br-0cc0f64cb048'
+    const networkName = 'ghost-in-da-box'
+    const ifaliased = 'br-da7d52599c0d'
+    const ifalias = 'lost-in-space'
 
-    test('shows aliases', async ({ page }) => {
+    test('shows network names, but not as aliases', async ({ page }) => {
         await gotoAndDiscover(page, '/n')
-        const modal = await openNifInfoModal(page, aliased)
-        await expect(modal).toContainText(`alias${alias}`)
+        const modal = await openNifInfoModal(page, networked)
+        await expect(modal).toContainText(`container network${networkName}`)
+        await expect(modal).not.toContainText('alias')
     })
 
-    test.describe('with network name labels', () => {
+    test('shows kernel aliases alongside network names', async ({ page }) => {
+        await gotoAndDiscover(page, '/n')
+        const modal = await openNifInfoModal(page, ifaliased)
+        await expect(modal).toContainText(`alias${ifalias}`)
+        await expect(modal).toContainText('container networkmock_default')
+    })
 
-        const labeled = structuredClone(discovery)
-        for (const netns of labeled['network-namespaces']) {
+    test.describe('with legacy aliases', () => {
+
+        // Older Ghostwire services lack "ifalias", but overwrite the
+        // deprecated "alias" with network names.
+        const legacyAliased = 'wlx00005e005302'
+        const legacy = structuredClone(discovery)
+        for (const netns of legacy['network-namespaces']) {
             for (const nif of netns['network-interfaces']) {
-                if (nif.alias) {
-                    nif.labels = { ...nif.labels, 'gostwire/network/name': nif.alias }
+                delete nif.ifalias
+                if (nif.name === legacyAliased) {
+                    nif.alias = ifalias
                 }
             }
         }
 
-        test.use({ discoveryData: labeled })
+        test.use({ discoveryData: legacy })
 
         test('hides aliases synthesized from network names', async ({ page }) => {
             await gotoAndDiscover(page, '/n')
-            const modal = await openNifInfoModal(page, aliased)
-            await expect(modal).toContainText(aliased)
+            const modal = await openNifInfoModal(page, networked)
+            await expect(modal).toContainText(`container network${networkName}`)
             await expect(modal).not.toContainText('alias')
+        })
+
+        test('shows aliases not synthesized from network names', async ({ page }) => {
+            await gotoAndDiscover(page, '/n')
+            const modal = await openNifInfoModal(page, legacyAliased)
+            await expect(modal).toContainText(`alias${ifalias}`)
         })
 
     })
