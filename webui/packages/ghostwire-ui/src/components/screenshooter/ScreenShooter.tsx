@@ -19,7 +19,7 @@ import {
 import { snapshotDensityAtom } from '../../views/settings'
 import { ScreenshotIconUrl } from '../../icons/Screenshot'
 import { DensityIconUrl } from '../../icons/Density'
-import { toPng } from 'html-to-image'
+import { domToPng } from 'modern-screenshot'
 import { useSnackbar } from 'notistack'
 import { ScreenShooterModalContext } from './context'
 
@@ -54,6 +54,31 @@ const generateFilename = (basename: string) => {
     return `${basename}-${d}-${tod}.png`
 }
 
+// Returns the names of the standard CSS properties, without any custom
+// properties. Each element inherits the many custom properties of the iX theme,
+// so copying them onto every cloned element bloats the capture several times
+// over, slowing it down; as the computed values of the standard properties
+// already have the custom properties resolved, they aren't needed.
+const standardStyleProperties = () =>
+    [...getComputedStyle(document.documentElement)].filter(name => !name.startsWith('--'))
+
+const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+
+// Resolves after the browser has painted the spinner of the specified iX
+// button, so that the spinner already spins when work blocking the main thread
+// for a while starts. As the button renders its spinner element only in one
+// frame and the spinner renders itself only in a later frame, this waits for
+// the spinner to have rendered, yet only for a few frames at most.
+const spinnerPainted = async (button: HTMLElement | null) => {
+    for (let frame = 0; frame < 10; frame++) {
+        await nextFrame()
+        if (button?.shadowRoot?.querySelector('ix-spinner')?.shadowRoot?.firstElementChild) {
+            break
+        }
+    }
+    await new Promise(resolve => setTimeout(resolve))
+}
+
 export interface ScreenShooterProps {
     /** children to render. */
     children: React.ReactNode
@@ -70,6 +95,10 @@ export interface ScreenShooterProps {
  * density, et cetera. For "double density" the screenshot image size will be
  * twice the width and height of the original HTML element.
  *
+ * As capturing large HTML elements can take its time, the modal stays open
+ * with a spinning Download button until the image has been downloaded. Closing
+ * the modal in the meantime discards the image.
+ *
  * When an outer notistack SnackbarProvider is expected to be present, then
  * suckzess as well as errors will be reported accordingly to it.
  */
@@ -77,8 +106,13 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
     const theme = useTheme()
 
     const modalRef = useRef<HTMLIxModalElement>(null)
+    const downloadRef = useRef<HTMLIxButtonElement>(null)
     const [htmlElement, setHtmlElement] = useState<HTMLElement|null>(null)
     const [density, setDensity] = useAtom(snapshotDensityAtom)
+    const [capturing, setCapturing] = useState(false)
+    // identifies the current capture, so that closing the modal discards the
+    // result of an ongoing capture, as captures cannot be aborted.
+    const captureRef = useRef(0)
     const safeDensity = densities.find(({ value }) => Math.max(Math.floor(density), 1) <= value)?.value ?? 4
 
     const { enqueueSnackbar } = useSnackbar() || {}
@@ -99,18 +133,31 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
         }
     }
 
-    const handleDownload = () => {
-        void modalRef.current?.closeModal('download')
-        if (!htmlElement) {
+    const handleDownload = async () => {
+        if (!htmlElement || capturing) {
             return
         }
-        toPng(
-            htmlElement,
-            {
-                backgroundColor: theme.palette.background.default,
-                pixelRatio: safeDensity,
+        const capture = ++captureRef.current
+        const isCurrent = () => capture === captureRef.current
+        setCapturing(true)
+        try {
+            await spinnerPainted(downloadRef.current)
+            // Capture the full scroll size, so that content overflowing the
+            // element, such as long wires in the wiring view, doesn't get cut
+            // off.
+            const dataurl = isCurrent() && await domToPng(
+                htmlElement,
+                {
+                    backgroundColor: theme.palette.background.default,
+                    scale: safeDensity,
+                    width: htmlElement.scrollWidth,
+                    height: htmlElement.scrollHeight,
+                    includeStyleProperties: standardStyleProperties(),
+                }
+            )
+            if (!dataurl || !isCurrent()) {
+                return
             }
-        ).then(dataurl => {
             const link = document.createElement('a')
             link.download = generateFilename(basename)
             link.href = dataurl
@@ -120,16 +167,25 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
                 variant: 'success',
                 autoHideDuration: 2000,
             })
-        }).catch(err => {
-            if (enqueueSnackbar) {
-                enqueueSnackbar(err.toString(), { variant: 'error' })
-            } else {
-                console.error(err.toString())
+        } catch (err) {
+            if (!isCurrent()) {
+                return
             }
-        })
+            if (enqueueSnackbar) {
+                enqueueSnackbar(String(err), { variant: 'error' })
+            } else {
+                console.error(String(err))
+            }
+        } finally {
+            if (isCurrent()) {
+                void modalRef.current?.closeModal('download')
+            }
+        }
     }
 
     const handleClosed = () => {
+        captureRef.current++
+        setCapturing(false)
         setHtmlElement(null)
     }
 
@@ -153,6 +209,7 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
                         <IxSelect
                             label="Image density"
                             value={safeDensity.toString()}
+                            disabled={capturing}
                             hideListHeader
                             onValueChange={(event) => handleChange(event.detail)}
                         >
@@ -165,7 +222,12 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
                     <IxButton variant="secondary" onClick={() => void modalRef.current?.dismissModal()}>
                         Cancel
                     </IxButton>
-                    <IxButton auto-focus onClick={handleDownload}>
+                    <IxButton
+                        ref={downloadRef}
+                        auto-focus
+                        loading={capturing}
+                        onClick={() => void handleDownload()}
+                    >
                         Download
                     </IxButton>
                 </IxModalFooter>

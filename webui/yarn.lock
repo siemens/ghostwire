@@ -3609,11 +3609,11 @@ __metadata:
     clsx: "npm:^2.1.1"
     color-rgba: "npm:^3.1.1"
     github-slugger: "npm:^2.0.0"
-    html-to-image: "npm:^1.11.13"
     ipaddr.js: "npm:^2.5.0"
     jotai: "npm:^2.20.2"
     jsbi: "npm:^4.3.2"
     lodash: "npm:^4.18.1"
+    modern-screenshot: "npm:^4.7.0"
     notistack: "npm:^3.0.2"
     react: "npm:^19.2.8"
     react-dom: "npm:^19.2.8"
@@ -3879,13 +3879,6 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/57b3ea22f851fbd9a6a5772550981d4608053f018afbadf8a31484c90a1f333f8f5d0f371ccce0b3d396dc46095b1b67ba417ee6c4747135858222f7e7b34d53
-  languageName: node
-  linkType: hard
-
-"html-to-image@npm:^1.11.13":
-  version: 1.11.13
-  resolution: "html-to-image@npm:1.11.13"
-  checksum: 10c0/03bd7192d87b99499e37ff12a8e2b41ddce4cf8e33a93dfadff18df0f213434c7f1ba8328db2158f4805da07b7aec3c90aec3152908281153217e86784218b10
   languageName: node
   linkType: hard
 
@@ -5133,6 +5126,13 @@ __metadata:
   dependencies:
     minipass: "npm:^7.1.2"
   checksum: 10c0/5aad75ab0090b8266069c9aabe582c021ae53eb33c6c691054a13a45db3b4f91a7fb1bd79151e6b4e9e9a86727b522527c0a06ec7d45206b745d54cd3097bcec
+  languageName: node
+  linkType: hard
+
+"modern-screenshot@npm:^4.7.0":
+  version: 4.7.0
+  resolution: "modern-screenshot@npm:4.7.0"
+  checksum: 10c0/9c5fbe4f4c73d3dcf0ba7fb76c1671ad148fdedffc84700e0b8ca1c1640a6ab1930718ae1424b0a6517b98d8f18c898ea0e62ee0ca57a25bfce7b914df721a63
   languageName: node
   linkType: hard
 
