@@ -32,27 +32,27 @@ test.describe('non-default theme and branding', () => {
         await expect(page.getByRole('banner')).toContainText(brand)
     })
 
-    // The iX application shell, including the settings and the screenshot
-    // modal, follows the iX theme, while the theme options apply to the
-    // MUI-based views, such as the notes in help chapters. These notes use the
-    // dark (light theme) or light (dark theme) variants that MUI derives from
-    // the overridden primary main colors.
-    const helpNote = async (page: Page) => {
+    // The iX application shell, including the settings and the modals,
+    // follows the iX theme, while the theme options apply to the MUI-based
+    // views, such as the headings and links in help chapters.
+    const helpLink = async (page: Page) => {
         await page.goto('/help/navigator')
-        const note = main(page).locator('.MuiTypography-body2', { hasText: 'Ctrl+f' })
-        await expect(note).toBeVisible()
-        return note
+        const link = main(page).getByRole('link', { name: 'containees', exact: true }).first()
+        await expect(link).toBeVisible()
+        return link
     }
 
     test('applies the light theme options', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'light' })
-        await expect(await helpNote(page)).toHaveCSS('border-left-color', 'rgb(74, 18, 107)')
+        await expect(await helpLink(page)).toHaveCSS('color', 'rgb(106, 27, 154)')
+        await expect(main(page).getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(106, 27, 154)')
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(243, 229, 245)')
     })
 
     test('applies the dark theme options', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'dark' })
-        await expect(await helpNote(page)).toHaveCSS('border-left-color', 'rgb(215, 168, 223)')
+        await expect(await helpLink(page)).toHaveCSS('color', 'rgb(206, 147, 216)')
+        await expect(main(page).getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(206, 147, 216)')
         // The iX dark background stays, as it isn't overridden.
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 6, 9)')
     })

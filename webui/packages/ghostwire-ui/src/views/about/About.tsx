@@ -8,7 +8,7 @@ import { Box, Link } from '@mui/material'
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
 import { useBranding } from '../../components/branding'
-import { GwMarkdown } from '../../components/gwmarkdown'
+import { Markdown } from '../../components/markdown'
 import { useDiscovery } from "../../components/discovery"
 
 
@@ -54,7 +54,7 @@ export const About = ({ section }: AboutProps) => {
     return (
         <Box sx={{ m: 2, flex: 1, overflow: 'auto' }}>
             {section !== 'legal' &&
-                <GwMarkdown mdx={about ?? AboutMDX} shortcodes={{ Brand, BrandIcon, AppVersion, DiscoveryMetadata, CaptureMode }} />}
+                <Markdown mdx={about ?? AboutMDX} shortcodes={{ Brand, BrandIcon, AppVersion, DiscoveryMetadata, CaptureMode }} />}
             {section !== 'about' && links.length > 0 &&
                 <Box component="ul" aria-label="legal information" sx={{ typography: 'body1' }}>
                     {links.map(({ label, href }) =>

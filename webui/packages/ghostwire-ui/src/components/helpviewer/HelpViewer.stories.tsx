@@ -5,7 +5,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
 import { Box } from '@mui/material'
-import { MuiMarkdown, type MuiMarkdownProps } from '../muimarkdown'
 
 import type { HelpSection } from './chapters'
 import { HelpToc } from './HelpToc'
@@ -18,8 +17,6 @@ import { HelpSearchInput } from './HelpSearchInput'
 import { HelpSearchResults } from './HelpSearchResults'
 import { searchWords } from './search'
 import { useHelpSearch } from './useHelpSearch'
-
-const MyMarkdowner = (props: MuiMarkdownProps) => (<MuiMarkdown {...props} />);
 
 const chapters = [
     { title: "Intro", chapter: chintro, source: () => import('./01-intro.mdx?raw') },
@@ -45,7 +42,6 @@ export const Standard: Story = {
         chapters={chapters}
         baseroute='/help'
         style={{ height: '30ex', maxHeight: '30ex' }}
-        markdowner={MyMarkdowner}
     />
 }
 
@@ -65,7 +61,6 @@ const ViewerWithToc = () => {
             chapters={chapters}
             baseroute='/help'
             style={{ height: '30ex', maxHeight: '30ex', flex: 1 }}
-            markdowner={MyMarkdowner}
             onSections={setSections}
             highlight={query}
         />

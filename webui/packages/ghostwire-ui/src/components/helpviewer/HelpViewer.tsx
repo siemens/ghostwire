@@ -9,7 +9,7 @@ import { Box, Divider, GlobalStyles, styled } from '@mui/material'
 import { IxButton } from '@siemens/ix-react'
 import { iconChevronLeftSmall, iconChevronRightSmall } from '@siemens/ix-icons/icons'
 
-import { MuiMarkdown, type MuiMarkdownProps } from '../muimarkdown'
+import { Markdown } from '../markdown'
 import { ChapterSkeleton } from '../chapterskeleton'
 import type { MDXComponents, MDXContent } from 'mdx/types'
 
@@ -23,7 +23,7 @@ const HelpCanvas = styled('div')(() => ({
     overflow: 'auto', // let there be shcrollbarrs!
 }))
 
-const Markdowner = styled(MuiMarkdown)(({ theme }) => ({
+const ChapterMarkdown = styled(Markdown)(({ theme }) => ({
     '& .MuiSvgIcon-root.avatar': {
         verticalAlign: 'middle',
         fontSize: 'calc(175% + 2px)',
@@ -53,11 +53,18 @@ const ChapterNavigation = styled('nav')(({ theme }) => ({
 
 // Scrolls the heading with the specified id inside the container to the top,
 // returning true if the heading exists.
-const scrollToSection = (container: HTMLElement | null, id: string) => {
+const scrollToSection = (container: HTMLElement | null, id: string, behavior: ScrollBehavior = 'smooth') => {
     const heading = container?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`)
-    heading?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    heading?.scrollIntoView({ block: 'start', behavior })
     return !!heading
 }
+
+// How long a section navigated to stays scrolled to the top while the layout
+// of the chapter settles, unless users scroll themselves.
+const sectionSettleTime = 2000 // ms
+
+// Events signalling that users scroll or otherwise interact themselves.
+const userInteractionEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown']
 
 // Highlights all matches of the search words in the text inside the
 // container, if the browser supports CSS custom highlights.
@@ -92,12 +99,6 @@ export interface HelpViewerProps {
      * undefined.
      */
     baseroute?: string
-    /**
-     * The markdown renderer component type to use; defaults to
-     * [MuiMarkdown](#MuiMarkdown). And yes, I've worked for too long with Go
-     * interfaces...
-     */
-    markdowner?: (props: MuiMarkdownProps) => React.JSX.Element
     /** shortcodes, that is, available components. */
     shortcodes?: MDXComponents
     /**
@@ -123,14 +124,13 @@ export interface HelpViewerProps {
  * reading through the chapters, while `HelpToc` renders a table of contents
  * that can be placed next to the help viewer, such as in a pane.
  *
- * This help component defaults to using the
- * [MuiMarkdown](?path=/docs/universal-muimarkdown--description) MDX renderer,
- * which uses Material-UI typography.
+ * This help component renders the chapters using the
+ * [Markdown](?path=/docs/universal-markdown--description) MDX renderer.
  *
  * This component is licensed under the [Apache License, Version
  * 2.0](http://www.apache.org/licenses/LICENSE-2.0).
  */
-export const HelpViewer = ({ chapters, baseroute, markdowner, shortcodes, onSections, highlight, style }: HelpViewerProps) => {
+export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highlight, style }: HelpViewerProps) => {
     const currentChapterIndex = useCurrentChapterIndex(chapters, baseroute)
 
     const navigate = useNavigate()
@@ -162,15 +162,53 @@ export const HelpViewer = ({ chapters, baseroute, markdowner, shortcodes, onSect
     const canvas = useRef<HTMLDivElement | null>(null)
     const content = useRef<HTMLDivElement | null>(null)
     const pendingSection = useRef<string | null>(null)
+    // As the layout of a chapter might still change after scrolling to a
+    // section, such as when Siemens iX components render asynchronously, the
+    // section stays pinned to the top for a short time.
+    const pinnedSection = useRef<{ id: string, until: number } | null>(null)
+    const pinSection = (id: string) => {
+        pinnedSection.current = { id, until: performance.now() + sectionSettleTime }
+    }
     useEffect(() => {
         if (!location.hash) {
             pendingSection.current = null
+            pinnedSection.current = null
             canvas.current?.parentElement?.scrollTo({ top: 0, left: 0 })
             return
         }
         const id = decodeURIComponent(location.hash.slice(1))
-        pendingSection.current = scrollToSection(content.current, id) ? null : id
+        if (scrollToSection(content.current, id)) {
+            pendingSection.current = null
+            pinSection(id)
+        } else {
+            pendingSection.current = id
+        }
     }, [location])
+
+    useEffect(() => {
+        const node = content.current
+        if (!node) {
+            return
+        }
+        const unpin = () => { pinnedSection.current = null }
+        const observer = new ResizeObserver(() => {
+            const pinned = pinnedSection.current
+            if (!pinned) {
+                return
+            }
+            if (performance.now() > pinned.until) {
+                unpin()
+                return
+            }
+            scrollToSection(node, pinned.id, 'instant')
+        })
+        observer.observe(node)
+        userInteractionEvents.forEach(event => document.addEventListener(event, unpin, { capture: true, passive: true }))
+        return () => {
+            observer.disconnect()
+            userInteractionEvents.forEach(event => document.removeEventListener(event, unpin, { capture: true }))
+        }
+    }, [])
 
     // Report the sections of the chapter shown, which become available only
     // after the lazily loaded chapter has been rendered.
@@ -182,6 +220,7 @@ export const HelpViewer = ({ chapters, baseroute, markdowner, shortcodes, onSect
         let reported: string | undefined
         const update = () => {
             if (pendingSection.current && scrollToSection(node, pendingSection.current)) {
+                pinSection(pendingSection.current)
                 pendingSection.current = null
             }
             if (!onSections) {
@@ -228,8 +267,7 @@ export const HelpViewer = ({ chapters, baseroute, markdowner, shortcodes, onSect
         })} />
         <Padding>
             <div ref={content}>
-                <Markdowner
-                    as={markdowner || MuiMarkdown}
+                <ChapterMarkdown
                     mdx={chapters[currentChapterIndex].chapter as MDXContent}
                     fallback={
                         <Box sx={{ m: 1 }}>

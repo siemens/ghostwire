@@ -14,7 +14,7 @@ export const helpBaseroute = '/help'
  * Convenience wrapper for lazily importing a help chapter MDX module.
  * 
  * As `React.lazy()` caches a failed import forever, there's a separate lazy
- * component for each `attempt` as passed in by `MuiMarkdown`, so that retrying
+ * component for each `attempt` as passed in by `Markdown`, so that retrying
  * after an error boundary reset actually attempts to import again.
  *
  * @param load function importing a chapter .mdx file from the chapters/

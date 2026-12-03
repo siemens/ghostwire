@@ -12,16 +12,12 @@ import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
 import { useBrandName } from '../../components/branding'
 import { HelpViewer } from '../../components/helpviewer'
-import { GwMarkdown } from '../../components/gwmarkdown'
-import { type MuiMarkdownProps } from '../../components/muimarkdown'
 
 import { containeesCutoffAtom, filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, navigatorCollapsedSectionsAtom, nifsCutoffAtom, persistSettingsAtom, portsCutoffAtom, routesCutoffAtom, showEmptyNetnsAtom, showIpv4Atom, showIpv6Atom, showLoopbackAtom, showMACAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../settings'
 import { useHydrateAtoms } from 'jotai/utils'
 import { helpBaseroute, useHelpChapters } from './chapters'
 import { useHelpState } from './helpstate'
 
-
-const markdowner = (props: MuiMarkdownProps) => (<GwMarkdown {...props} />)
 
 interface ExampleProps {
     children: ReactNode
@@ -113,7 +109,6 @@ export const Help = () => {
             <HelpViewer
                 chapters={chapters}
                 baseroute={helpBaseroute}
-                markdowner={markdowner}
                 shortcodes={shortcodes as { [key: string]: React.ComponentType<unknown> }}
                 onSections={helpState?.setSections}
                 highlight={helpState?.search}
