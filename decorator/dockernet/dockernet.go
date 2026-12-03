@@ -62,10 +62,13 @@ type dockerNetworks struct {
 	engineNetns *network.NetworkNamespace // ...of the managing Docker engine.
 }
 
-// Decorate decorates bridge and macvlan master network interfaces with alias
-// names that are the names of their corresponding Docker “bridge” or “macvlan”
-// networks, where applicable (a copy is stored also in the labels in Gostwire's
-// key namespace). Additionally, it copies over any user-defined network labels.
+// Decorate decorates bridge and macvlan master network interfaces with the
+// names of their corresponding Docker “bridge” or “macvlan” networks, where
+// applicable, by labelling them in Gostwire's key namespace. For backwards
+// compatibility, it additionally overwrites the deprecated alias names of these
+// network interfaces, while leaving their Linux kernel network interface alias
+// names (IfAlias) untouched. Additionally, it copies over any user-defined
+// network labels.
 func Decorate(
 	ctx context.Context,
 	allnetns network.NetworkNamespaces,
@@ -88,8 +91,9 @@ func Decorate(
 	}
 
 	// Now that we know about the Docker networks, try to locate the matching
-	// Linux-kernel network interfaces so we can set/override the alias names of
-	// the interfaces, as well as additional tidbits of intelligence.
+	// Linux-kernel network interfaces so we can label them with the network
+	// names (and override their deprecated alias names), as well as additional
+	// tidbits of intelligence.
 	for _, dockernets := range engineDockerNetworks {
 		processDockernetInterfaces(dockernets)
 		processPassedThroughInterfaces(dockernets, allnetns)
@@ -100,7 +104,8 @@ func Decorate(
 // network interfaces in the same network namespace as the Docker engine to
 // their corresponding Docker custom networks.
 //
-//   - sets the interface's Alias detail to the name of the Docker network.
+//   - sets the interface's deprecated Alias detail to the name of the Docker
+//     network, leaving the IfAlias detail untouched.
 //   - adds labels for Docker custom network name and ID.
 //   - adds any Docker custom network labels to the interface details.
 //   - if the Docker network is configured as "internal", it adds dedicated
@@ -115,7 +120,8 @@ func processDockernetInterfaces(dockernets dockerNetworks) {
 			continue
 		}
 		nif := netif.Nif()
-		// Set the interface's alias to the name of the Docker network.
+		// Set the interface's deprecated alias to the name of the Docker
+		// network.
 		nif.Alias = dnet.Name
 		// We additionally also label the network interface with the Docker
 		// network name.
@@ -176,7 +182,8 @@ func processPassedThroughInterfaces(dockernets dockerNetworks, allnetns network.
 			if dnet == nil {
 				continue
 			}
-			// Set the interface's alias to the name of the Docker network.
+			// Set the interface's deprecated alias to the name of the Docker
+			// network.
 			slog.Warn("passed-through network interface",
 				slog.String("nifname", nif.Name),
 				slog.String("alias", dnet.Name),

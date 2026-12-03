@@ -42,22 +42,29 @@ type Interfaces []Interface
 // NifAttrs defines Gostwire's view on the common attributes of any network
 // interface. This also includes some relations between network interfaces.
 type NifAttrs struct {
-	Netns       *NetworkNamespace // network namespace this interface belongs to.
-	Kind        string            // kind of interface.
-	Name        string            // interface name.
-	Alias       string            // alias name.
-	AltNames    []string          // alternate names, if any.
-	Index       int               // interface index.
-	State       OperState         // operational state.
-	Physical    bool              // or more metaphorical: it has an associated driver.
-	Loopback    bool              // IFF_LOOPBACK flag set.
-	DriverInfo  NifDriverInfo     // ethtool-derived nif driver information.
-	Promiscuous bool              // does snoop all traffic?
-	Labels      model.Labels      // optional labels attached by Gostwire decorators.
-	L2Addr      net.HardwareAddr  // data-link layer (aka "hardware") address.
-	Addrsv4     Addresses         // assigned IPv4 network addresses.
-	Addrsv6     Addresses         // assigned IPv6 network addresses.
-	SRIOVRole   SRIOVRole         // ...when network interface is an SR-IOV PF or VF.
+	Netns *NetworkNamespace // network namespace this interface belongs to.
+	Kind  string            // kind of interface.
+	Name  string            // interface name.
+	// Alias is either the Linux kernel network interface alias, or the name of
+	// a container engine-managed network, as set by decorators that overwrite
+	// any kernel network interface alias.
+	//
+	// Deprecated: use IfAlias for the Linux kernel network interface alias and
+	// the "gostwire/network/name" label for container engine network names.
+	Alias       string
+	IfAlias     string           // Linux kernel network interface alias; never touched by decorators.
+	AltNames    []string         // alternate names, if any.
+	Index       int              // interface index.
+	State       OperState        // operational state.
+	Physical    bool             // or more metaphorical: it has an associated driver.
+	Loopback    bool             // IFF_LOOPBACK flag set.
+	DriverInfo  NifDriverInfo    // ethtool-derived nif driver information.
+	Promiscuous bool             // does snoop all traffic?
+	Labels      model.Labels     // optional labels attached by Gostwire decorators.
+	L2Addr      net.HardwareAddr // data-link layer (aka "hardware") address.
+	Addrsv4     Addresses        // assigned IPv4 network addresses.
+	Addrsv6     Addresses        // assigned IPv6 network addresses.
+	SRIOVRole   SRIOVRole        // ...when network interface is an SR-IOV PF or VF.
 
 	// Relations with other network interfaces
 	Bridge Interface  // when interface is a "port" of a bridge interface.
@@ -210,6 +217,7 @@ func (n *NifAttrs) Init(nlh *netlink.Handle, netns *NetworkNamespace, link netli
 		Kind:        kind,
 		Name:        attrs.Name,
 		Alias:       attrs.Alias,
+		IfAlias:     attrs.Alias,
 		AltNames:    attrs.AltNames,
 		Index:       attrs.Index,
 		State:       OperState(attrs.OperState),

@@ -45,9 +45,6 @@ used, with the concrete information attached:
 
 Ghostwire detects and surfaces details about passed-through NICs as follows:
 
-- the alias name of a Ghostwire network interface receives the name of the
-  Docker network that drives the pass-through. This is in line with using the
-  alias detail for surfacing the names of Docker networks.
 - the labels of a Ghostwire network interface carry additional labels:
   - `gostwire/interface/orig-name`: the "original" name of a network interface
     when in the host network namespace.
@@ -59,3 +56,8 @@ Ghostwire detects and surfaces details about passed-through NICs as follows:
     passed-through network interface belongs to; please note that this label is
     also present for network interfaces in the host network namespace that
     belong to Docker networks, like the bridge network interfaces.
+- for backwards compatibility, the deprecated alias name of a Ghostwire network
+  interface receives the name of the Docker network that drives the
+  pass-through, in line with the other network interfaces of Docker networks.
+  In contrast, the “ifalias” detail always reflects the Linux kernel network
+  interface alias, if any.

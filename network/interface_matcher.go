@@ -40,7 +40,8 @@ func ContainInterfaceWithName(name string) types.GomegaMatcher {
 }
 
 // HaveInterfaceAlias succeeds if ACTUAL is of type network.Interface and has
-// the specified alias (name).
+// the specified (deprecated) alias (name), which might be either a Linux kernel
+// network interface alias or a container engine network name.
 func HaveInterfaceAlias(alias string) types.GomegaMatcher {
 	return g.WithTransform(
 		func(actual Interface) string { return actual.Nif().Alias },
@@ -48,11 +49,29 @@ func HaveInterfaceAlias(alias string) types.GomegaMatcher {
 }
 
 // ContainInterfaceWithAlias succeeds if ACTUAL is an array or map of
-// network.Interface and contains a network interface with the specified alias
-// name.
+// network.Interface and contains a network interface with the specified
+// (deprecated) alias name.
 func ContainInterfaceWithAlias(name string) types.GomegaMatcher {
 	return g.ContainElement(
 		g.WithTransform(
 			func(actual Interface) string { return actual.Nif().Alias },
 			g.Equal(name)))
+}
+
+// HaveInterfaceIfAlias succeeds if ACTUAL is of type network.Interface and has
+// the specified Linux kernel network interface alias.
+func HaveInterfaceIfAlias(ifalias string) types.GomegaMatcher {
+	return g.WithTransform(
+		func(actual Interface) string { return actual.Nif().IfAlias },
+		g.Equal(ifalias))
+}
+
+// ContainInterfaceWithIfAlias succeeds if ACTUAL is an array or map of
+// network.Interface and contains a network interface with the specified Linux
+// kernel network interface alias.
+func ContainInterfaceWithIfAlias(ifalias string) types.GomegaMatcher {
+	return g.ContainElement(
+		g.WithTransform(
+			func(actual Interface) string { return actual.Nif().IfAlias },
+			g.Equal(ifalias)))
 }

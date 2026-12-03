@@ -18,6 +18,7 @@ import (
 	"github.com/thediveo/morbyd/v2/run"
 	"github.com/thediveo/morbyd/v2/session"
 
+	"github.com/siemens/ghostwire/v2/decorator/dockernet"
 	"github.com/siemens/ghostwire/v2/internal/discover"
 	"github.com/siemens/ghostwire/v2/network"
 
@@ -171,10 +172,14 @@ var _ = Describe("turtle finder", Ordered, Serial, func() {
 		}).Within(nifDiscoveryTimeout).ProbeEvery(nifDiscoveryPolling).Should(ContainElements(
 			HaveField("Nif()", And(
 				HaveField("Name", "eth0"),
-				HaveField("Alias", "mcwielahm"))),
+				HaveField("Alias", "mcwielahm"),
+				HaveField("Labels", And(
+					HaveKeyWithValue(GostwireNetworkNameKey, "mcwielahm"),
+					HaveKeyWithValue(dockernet.GostwireNetworkIDKey, Not(BeEmpty())))))),
 			HaveField("Nif()", And(
 				HaveField("Name", "podman0"),
-				HaveField("Alias", "podman"))),
+				HaveField("Alias", "podman"),
+				HaveField("Labels", HaveKeyWithValue(GostwireNetworkNameKey, "podman")))),
 		))
 
 	})

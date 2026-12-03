@@ -69,9 +69,11 @@ func makePodmanNetworks(ctx context.Context, engine *model.ContainerEngine, alln
 }
 
 // Decorate decorates bridge, macvlan, and ipvlan master network interfaces with
-// alias names that are the names of their corresponding podman “bridge”,
-// “macvlan”, or “ipvlan” networks, where applicable (a copy is stored also in
-// the labels in Gostwire's key namespace). Additionally, it copies over any
+// the names of their corresponding podman “bridge”, “macvlan”, or “ipvlan”
+// networks, where applicable, by labelling them in Gostwire's key namespace.
+// For backwards compatibility, it additionally overwrites the deprecated alias
+// names of these network interfaces, while leaving their Linux kernel network
+// interface alias names (IfAlias) untouched. Additionally, it copies over any
 // user-defined network labels.
 func Decorate(
 	ctx context.Context,
@@ -94,8 +96,8 @@ func Decorate(
 		podmanNets[engine.PID] = makePodmanNetworks(ctx, engine, allnetns)
 	}
 	// Now that we know about the podman networks, try to locate the matching
-	// Linux-kernel network interfaces so we can set/override the alias names of
-	// the interfaces.
+	// Linux-kernel network interfaces so we can label them with the network
+	// names (and override their deprecated alias names).
 	for _, podmannet := range podmanNets {
 		for _, netw := range podmannet.networks {
 			var nifname string
@@ -106,16 +108,15 @@ func Decorate(
 				continue
 			}
 			// Try to locate the Linux network interface related to this podman
-			// network, and if successful, set its alias name.
+			// network, and if successful, label it with the network name.
 			netif, ok := podmannet.engineNetns.NamedNifs[nifname]
 			if !ok {
 				continue
 			}
 			nif := netif.Nif()
 			nif.Alias = netw.Name
-			// We additionally also label the network interface with the Docker
-			// network name.
 			nif.Labels[GostwireNetworkNameKey] = netw.Name
+			nif.Labels[dockernet.GostwireNetworkIDKey] = netw.ID
 			nif.AddLabels(netw.Labels)
 			// In case this is an "internal" podman bridge network, then label
 			// it as being internal. While this only applies to "bridge"-driver

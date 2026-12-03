@@ -35,7 +35,7 @@ const NetworkConfigurationsGlob = "**/nerdctl-*.conflist"
 
 // GostwireNetworkNameKey defines the label key for storing the nerdctl "Docker"
 // network name of bridge networks.
-const GostwireNetworkNameKey = dockernet.BridgeNameOptionName
+const GostwireNetworkNameKey = dockernet.GostwireNetworkNameKey
 
 // Register this Decorator plugin.
 func init() {
@@ -153,10 +153,13 @@ func newNerdctlNetworks(_ context.Context, engine *model.ContainerEngine, allnet
 	return nerdynets
 }
 
-// Decorate decorates bridge network interfaces with alias names that are the
-// names of their corresponding nerdctl-managed CNI "bridge" networks, where
-// applicable (a copy is stored also in the labels in Gostwire's key namespace).
-// Additionally, it copies over any user-defined network labels.
+// Decorate decorates bridge network interfaces with the names of their
+// corresponding nerdctl-managed CNI "bridge" networks, where applicable, by
+// labelling them in Gostwire's key namespace. For backwards compatibility, it
+// additionally overwrites the deprecated alias names of these network
+// interfaces, while leaving their Linux kernel network interface alias names
+// (IfAlias) untouched. Additionally, it copies over any user-defined network
+// labels.
 func Decorate(
 	ctx context.Context,
 	allnetns network.NetworkNamespaces,
@@ -178,8 +181,8 @@ func Decorate(
 		nerdctlNets[engine.PID] = newNerdctlNetworks(ctx, engine, allnetns)
 	}
 	// Now that we know about the nerdctl-managed CNI networks, try to locate
-	// the matching Linux-kernel network interfaces so we can set/override the
-	// alias names of the interfaces.
+	// the matching Linux-kernel network interfaces so we can label them with
+	// the network names (and override their deprecated alias names).
 	for _, nerdynets := range nerdctlNets {
 		for _, netw := range nerdynets.networks {
 			nifname := netw.PluginField("bridge", "bridge")
@@ -202,6 +205,7 @@ func Decorate(
 			nif := netif.Nif()
 			nif.Alias = netw.Name
 			nif.Labels[GostwireNetworkNameKey] = netw.Name
+			nif.Labels[dockernet.GostwireNetworkIDKey] = netw.ID
 			nif.AddLabels(netw.Labels)
 			// TODO: support internal when --internal gets supported by nerdctl.
 		}
