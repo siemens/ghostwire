@@ -47,7 +47,7 @@ export const containerBox: Container = {
         etcHosts: [
             {name: 'moby', address: {
                 family: AddressFamily.IPv4,
-                address: '8.7.6.5',
+                address: '198.51.100.5',
                 prefixlen: 32,
             }} as HostAddressBinding,
         ],
@@ -146,7 +146,7 @@ export const veth1Nif: NetworkInterface = {
     sriovrole: SRIOVRole.None,
     addresses: [{
         family: AddressFamily.IPv4,
-        address: '1.2.3.4',
+        address: '203.0.113.4',
         prefixlen: 32,
     } as IpAddress],
     peer: undefined,
@@ -168,7 +168,7 @@ export const veth2Nif: NetworkInterface = {
     sriovrole: SRIOVRole.None,
     addresses: [{
         family: AddressFamily.IPv4,
-        address: '8.7.6.5',
+        address: '198.51.100.5',
         prefixlen: 32,
     } as IpAddress],
     peer: veth1Nif,
@@ -204,7 +204,7 @@ export const eth0: NetworkInterface = {
     sriovrole: SRIOVRole.None,
     addresses: [{
         family: AddressFamily.IPv4,
-        address: '1.2.3.4',
+        address: '203.0.113.4',
         prefixlen: 32,
     } as IpAddress],
     labels: {},
