@@ -61,7 +61,7 @@ import { ContaineePane } from '../components/containeepane'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
 import OpenHouse from '../views/openhouse/OpenHouse'
 import { createGhostwireTheme } from './themes'
-import { IX_DEFAULT_THEME } from '../styles/themes'
+import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
 import { resolveBranding, type GhostwireAppConfig } from './config'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
@@ -494,12 +494,18 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
         ? (prefersDarkMode ? 'dark' : 'light')
         : (theme === THEME_DARK ? 'dark' : 'light')
 
+    // Without the configured iX theme having been loaded, fall back to the
+    // default iX theme, for both the iX components and the MUI theme.
+    const activeIxTheme = useMemo(
+        () => loadedIxTheme(ixTheme, themeMode)?.name ?? ixTheme,
+        [ixTheme, themeMode])
+
     // Switch the iX theme and color schema of the document, which the iX
     // components and the iX foundation use, in sync with the MUI theme.
     useLayoutEffect(() => {
         const root = document.documentElement
         const { ixTheme: prevTheme, ixColorSchema: prevColorSchema } = root.dataset
-        root.dataset.ixTheme = ixTheme
+        root.dataset.ixTheme = activeIxTheme
         root.dataset.ixColorSchema = themeMode
         return () => {
             for (const [key, value] of [['ixTheme', prevTheme], ['ixColorSchema', prevColorSchema]] as const) {
@@ -510,11 +516,11 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
                 }
             }
         }
-    }, [ixTheme, themeMode])
+    }, [activeIxTheme, themeMode])
 
     const appTheme = useMemo(
-        () => createGhostwireTheme(themeMode, themes?.[themeMode], ixTheme),
-        [themeMode, themes, ixTheme])
+        () => createGhostwireTheme(themeMode, themes?.[themeMode], activeIxTheme),
+        [themeMode, themes, activeIxTheme])
 
     return (
         <StyledEngineProvider injectFirst>

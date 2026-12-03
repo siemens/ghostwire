@@ -9,8 +9,7 @@ import type { IxTokens, IxTypographyToken } from './tokens'
 /**
  * Returns the MUI theme options deriving the colors, shadows, and type scale
  * from the specified iX design tokens for the specified palette mode, keeping
- * the font families. They are meant to be deeply merged on top of the classic
- * Ghostwire theme options.
+ * MUI's font families, and using Roboto Mono as the monospace font family.
  */
 export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxTokens, mode: PaletteMode): ThemeOptions => {
     const color = (name: keyof typeof colors) => colors[name]
@@ -40,6 +39,7 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
         },
         shadows: Array.from({ length: 25 }, (_, level) => elevation(level)) as Shadows,
         typography: {
+            fontFamilyMono: "'Roboto Mono', monospace",
             h4: font('typography-h2'),
             h5: font('typography-h3'),
             h6: font('typography-h4'),

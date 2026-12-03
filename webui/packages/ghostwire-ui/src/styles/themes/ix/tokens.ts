@@ -117,6 +117,26 @@ export interface IxTokens {
 }
 
 /**
+ * Returns the name and the design tokens of the iX theme to use in the
+ * specified color schema: the specified iX theme if its CSS has been loaded,
+ * otherwise the default iX theme, the CSS of which the web UI always loads.
+ * Returns undefined if neither has been loaded, such as when there is no
+ * document.
+ */
+export const loadedIxTheme = (ixTheme: string, mode: PaletteMode): { name: string, tokens: IxTokens } | undefined => {
+    const tokens = readIxTokens(ixTheme, mode)
+    if (tokens) {
+        return { name: ixTheme, tokens }
+    }
+    const fallback = ixTheme !== IX_DEFAULT_THEME ? readIxTokens(IX_DEFAULT_THEME, mode) : undefined
+    if (!fallback) {
+        return undefined
+    }
+    console.warn(`Siemens iX theme "${ixTheme}" not loaded, falling back to "${IX_DEFAULT_THEME}"`)
+    return { name: IX_DEFAULT_THEME, tokens: fallback }
+}
+
+/**
  * Returns the resolved values of the iX design tokens of the specified iX
  * theme in the specified color schema, or undefined if the iX theme isn't
  * loaded, such as when its CSS is missing.

@@ -31,19 +31,28 @@ import { IdContext } from '../src/components/idcontext'
 import { ensure, themes, ThemeProvider as SbThemeProvider } from 'storybook/theming'
 
 // Same themes as the app. As these themes derive from the iX design tokens,
-// create them only when needed, and only cache them after the iX themes'
-// CSS has been loaded, as otherwise the themes would lack the iX tokens.
+// create them only when needed, after the iX themes' CSS has been loaded.
 const muiThemes = new Map<PaletteMode, Theme>()
 
 const ghostwireTheme = (mode: PaletteMode) => {
     let theme = muiThemes.get(mode)
     if (!theme) {
         theme = createGhostwireTheme(mode)
-        if (readIxTokens(IX_DEFAULT_THEME, mode)) {
-            muiThemes.set(mode, theme)
-        }
+        muiThemes.set(mode, theme)
     }
     return theme
+}
+
+// Waits for the iX themes' CSS to have been loaded, but only for a few
+// seconds at most.
+const ixThemesLoaded = async () => {
+    for (let frame = 0; frame < 300; frame++) {
+        if (readIxTokens(IX_DEFAULT_THEME, 'light') && readIxTokens(IX_DEFAULT_THEME, 'dark')) {
+            break
+        }
+        await new Promise(resolve => requestAnimationFrame(resolve))
+    }
+    return {}
 }
 
 export const parameters: Parameters = {
@@ -60,6 +69,7 @@ export const parameters: Parameters = {
 }
 
 const preview: Preview = {
+    loaders: [ixThemesLoaded],
     decorators: [
         (Story, context) => {
             // support theme changes; see also:

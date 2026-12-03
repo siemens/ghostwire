@@ -77,6 +77,33 @@ test.describe('non-default theme and branding', () => {
         })
     }
 
+    test('falls back to the community iX theme without the configured one', async ({ page }) => {
+        // drops the CSS of the example iX theme, which the configuration
+        // overlay injects.
+        await page.addInitScript(theme => {
+            const appendChild = Node.prototype.appendChild
+            Node.prototype.appendChild = function <T extends Node>(this: Node, node: T): T {
+                return node instanceof HTMLStyleElement && !!node.textContent?.includes(`data-ix-theme=${theme}`)
+                    ? node
+                    : appendChild.call(this, node) as T
+            }
+        }, exampleTheme)
+        const warnings: string[] = []
+        page.on('console', msg => {
+            if (msg.type() === 'warning') {
+                warnings.push(msg.text())
+            }
+        })
+        await page.emulateMedia({ colorScheme: 'dark' })
+        await page.goto('/help/navigator')
+        await expect(page.locator('html')).toHaveAttribute('data-ix-theme', 'community')
+        const header = page.locator('ix-application-header')
+        const background1 = await header.evaluate(el => getComputedStyle(el).backgroundColor)
+        expect(background1).not.toBe(rgb(exampleBackgrounds.dark[1]))
+        await expect(main(page).locator('.MuiCard-root').first()).toHaveCSS('background-color', background1)
+        expect(warnings).toContain(`Siemens iX theme "${exampleTheme}" not loaded, falling back to "community"`)
+    })
+
     test('shows the about content, version, and legal links', async ({ page }) => {
         await gotoAndDiscover(page, '/about')
         const about = aboutOverlay(page)

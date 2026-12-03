@@ -5,7 +5,7 @@
 import { createTheme, type CSSObject, type PaletteMode, type Theme, type ThemeOptions } from '@mui/material'
 import { mergeWith } from 'lodash'
 
-import { classicThemeOptions, IX_DEFAULT_THEME, ixThemeOptions, readIxTokens } from '../styles/themes'
+import { IX_DEFAULT_THEME, ixThemeOptions, loadedIxTheme } from '../styles/themes'
 
 // Deeply merges the sources into a new object, with arrays getting replaced
 // instead of merged element-wise, like MUI's own deepmerge.
@@ -14,18 +14,19 @@ const deepmerge = <T extends object>(...sources: object[]): T => mergeWith(
     (_: unknown, src: unknown) => Array.isArray(src) ? src : undefined)
 
 /**
- * Returns the default Ghostwire theme options for the specified palette mode:
- * the classic Ghostwire theme options, with the colors, shadows, and type
- * scale derived from the design tokens of the specified iX theme. Without the
- * iX theme being loaded, these are the classic Ghostwire theme options.
+ * Returns the default Ghostwire theme options for the specified palette mode,
+ * with the colors, shadows, and type scale derived from the design tokens of
+ * the specified iX theme. If the specified iX theme hasn't been loaded, the
+ * theme options derive from the default iX theme instead.
+ *
+ * @throws Error if neither iX theme has been loaded.
  */
 export const ghostwireThemeOptions = (mode: PaletteMode, ixTheme: string = IX_DEFAULT_THEME): ThemeOptions => {
-    const tokens = readIxTokens(ixTheme, mode)
-    return deepmerge<ThemeOptions>(
-        classicThemeOptions(mode),
-        tokens ? ixThemeOptions(tokens, mode) : {},
-        { palette: { mode } },
-    )
+    const loaded = loadedIxTheme(ixTheme, mode)
+    if (!loaded) {
+        throw new Error(`Siemens iX theme "${ixTheme}" not loaded`)
+    }
+    return deepmerge<ThemeOptions>(ixThemeOptions(loaded.tokens, mode), { palette: { mode } })
 }
 
 // Returns the CSS baseline styles of the body as configured by the specified

@@ -252,8 +252,8 @@ This directory is a yarn workspace with two packages:
       because it has the JSON textual references resolved into JS object
       references. Also contains the conversion from JSON into the final and
       easily navigatable object mess.
-    - `styles/` – the Ghostwire-specific theme palette elements, the classic
-      theme options, and the theme options derived from the iX design tokens.
+    - `styles/` – the Ghostwire-specific theme palette elements, and the theme
+      options derived from the iX design tokens.
     - `utils/` – misc. non-component things.
     - `views/` – the individual views/routes of the Ghostwire UI.
     - `index.ts` – the public API of the library.

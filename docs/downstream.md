@@ -320,15 +320,14 @@ so that they use the text color instead.
 
 The default theme options derive their colors, shadows, and type scale from the
 design tokens of the [Siemens iX](https://ix.siemens.io) theme named by
-`ixTheme`, which defaults to the open source "community" theme, on top of the
-classic Ghostwire theme options in
-`packages/ghostwire-ui/src/styles/themes/classic/`. The font families stay those
-of the MUI theme, and the iX components use them too. The web UI keeps the
-`data-ix-theme` and `data-ix-color-schema` attributes of the document in sync
-with the selected theme and light or dark mode. Downstream builds can switch to
-a different iX theme, such as a brand theme, by loading the iX theme's CSS and
-setting `ixTheme` to its name. Without the iX theme's CSS, the default theme
-options fall back to the classic Ghostwire look.
+`ixTheme`, which defaults to the open source "community" theme. The font
+families stay those of the MUI theme, and the iX components use them too. The
+web UI keeps the `data-ix-theme` and `data-ix-color-schema` attributes of the
+document in sync with the selected theme and light or dark mode. Downstream
+builds can switch to a different iX theme, such as a brand theme, by loading the
+iX theme's CSS and setting `ixTheme` to its name. Without the iX theme's CSS,
+the web UI falls back to the "community" theme, which it always loads, and logs
+a warning to the console.
 
 The iX components of the application shell get their colors only from the iX
 theme, so color overrides in the MUI theme options, such as `palette.primary`,
@@ -443,9 +442,9 @@ tokens; the e2e test overlay `webui/e2e/branded/overlay/config.tsx` derives its
 The default theme options get derived from the following iX system design
 tokens, given here without their `--si-sys-` prefix. If the iX theme lacks any
 of them in a color schema, or if a shadow token doesn't resolve to a box shadow,
-then the web UI silently uses the classic Ghostwire theme options for that color
-schema instead; the list in
-`packages/ghostwire-ui/src/styles/themes/ix/tokens.ts` is authoritative.
+then the web UI falls back to the "community" theme for that color schema; the
+list in `packages/ghostwire-ui/src/styles/themes/ix/tokens.ts` is
+authoritative.
 
 - background colors: `color-background-0`, `color-background-1`,
   `color-background-3`, `color-background-accent`,
