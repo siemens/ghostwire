@@ -2,14 +2,13 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
     BrowserRouter as Router, type Location, matchPath, Navigate, Outlet, Route, Routes,
     useHref, useLocation, useNavigate,
 } from 'react-router-dom'
 
 import { ErrorBoundary } from 'react-error-boundary'
-import { useHotkeys } from 'react-hotkeys-hook'
 
 import { basename } from '../utils/basename'
 
@@ -18,56 +17,49 @@ import { SnackbarProvider } from 'notistack'
 import { Provider as StateProvider, useAtom } from 'jotai'
 
 import {
-    Box,
     CssBaseline,
     styled,
     ThemeProvider,
     StyledEngineProvider,
-    Typography,
     useMediaQuery,
 } from '@mui/material'
 
 import {
-    IxApplication, IxApplicationHeader, IxBadge, IxIconButton, IxMenu, IxMenuAbout, IxMenuItem,
-    IxMenuSettings, IxPane, IxPaneLayout, IxTabItem, IxTabs, IxTooltip,
+    IxApplication, IxApplicationHeader, IxMenu, IxMenuAbout, IxMenuItem,
+    IxMenuSettings, IxPaneLayout, IxTabItem, IxTabs,
 } from '@siemens/ix-react'
 import { iconQuestion } from '@siemens/ix-icons/icons'
 
 import { Discovery, useDiscovery } from '../components/discovery'
 import Refresher from '../components/refresher'
 
-import { ScreenshotIconUrl } from '../icons/Screenshot'
 import { WiringIconUrl } from '../icons/views/Wiring'
 import { DetailsIconUrl } from '../icons/views/Details'
 import { OpenHouseIconUrl } from '../icons/views/OpenHouse'
-import { NetnsIconUrl } from '../icons/containees/Netns'
-import { ContainerIconUrl } from '../icons/containees/Container'
 
 import { About as AboutView } from '../views/about'
 import { Help as HelpView, HelpPane, HelpStateProvider } from '../views/help'
 import {
     Settings as SettingsView, type SettingsSection, settingsSections,
     showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF,
-    filterPatternAtom, filterCaseSensitiveAtom, filterRegexpAtom,
-    menuExpandedAtom, navigatorExpandedAtom,
+    menuExpandedAtom,
 } from '../views/settings'
 import { Everything as EverythingView } from '../views/everything'
 import { NetnsWiring } from '../views/netnswiring'
 import { NetnsDetails as NetnsDetailsView } from '../views/netnsdetails'
-import { ContaineeNavigator, containeeNavigatorSections, countNavigatorContainees } from '../components/containeenavigator'
 import { useScrollToHash } from '../hooks/scrolltohash'
 import { ixBreakpoint } from '../hooks/ixbreakpoint'
-import { usePaneExpanded } from '../hooks/paneexpanded'
 import { useMenuThemeToggle } from '../hooks/menuthemetoggle'
-import { focusWhenVisible, scrollIdIntoView } from '../utils'
+import { scrollIdIntoView } from '../utils'
 import { emptyNonContainerNetns, type NetworkNamespace } from '../models/gw'
 import { BrandIcon } from '../components/brandicon'
 
 import { BrandingProvider, useBranding, useBrandName } from '../components/branding'
-import { ScreenShooter, useScreenShooterModal } from '../components/screenshooter'
+import { ScreenShooter, ScreenshotButton } from '../components/screenshooter'
+import { NetnsCountBadge } from '../components/netnscountbadge'
+import { ContaineePane } from '../components/containeepane'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
 import OpenHouse from '../views/openhouse/OpenHouse'
-import { FilterInput, type FilterPattern } from '../components/filterinput'
 import { createGhostwireTheme } from './themes'
 import { IX_DEFAULT_THEME } from '../styles/themes'
 import { resolveBranding, type GhostwireAppConfig } from './config'
@@ -351,126 +343,6 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
     </IxMenu>
 }
 
-const PaneCount = styled('span')(({ theme }) => ({
-    ...theme.typography.caption,
-    color: theme.palette.text.secondary,
-    marginLeft: 'auto',
-    whiteSpace: 'nowrap',
-}))
-
-// Fills the content area of the pane: the containee filter keeps its natural
-// height, while only the containee list below it scrolls, so that containees
-// never end up hidden behind the filter.
-const PaneContent = styled('div')(() => ({
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-}))
-
-const PaneFilter = styled(Box)(({ theme }) => ({
-    flex: 'none',
-    padding: theme.spacing(0, 1, 1, 2),
-}))
-
-const PaneList = styled('div')(() => ({
-    flex: 1,
-    minHeight: 0,
-    overflow: 'auto',
-}))
-
-/**
- * The pane with the containee navigator and, in the overviews, the containee
- * filter. On medium and large screens, the expanded state of the pane is
- * remembered, while on small screens the pane always starts collapsed and
- * collapses after navigating to a containee.
- */
-const ContaineePane = ({ canFilter }: { canFilter: boolean }) => {
-    const discovery = useDiscovery()
-    const {
-        expanded: paneExpanded,
-        setExpanded: setPaneExpanded,
-        small,
-    } = usePaneExpanded(navigatorExpandedAtom)
-
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
-    const [filterPattern, setFilterPattern] = useAtom(filterPatternAtom)
-    const [filterCase, setFilterCase] = useAtom(filterCaseSensitiveAtom)
-    const [filterRegexp, setFilterRegexp] = useAtom(filterRegexpAtom)
-    const filter = useMemo<FilterPattern>(() => ({
-        pattern: filterPattern,
-        isCaseSensitive: filterCase,
-        isRegexp: filterRegexp,
-    }), [filterPattern, filterCase, filterRegexp])
-
-    const onFilterChangeHandler = useCallback((fp: FilterPattern) => {
-        setFilterPattern(fp.pattern)
-        setFilterCase(fp.isCaseSensitive)
-        setFilterRegexp(fp.isRegexp)
-    }, [setFilterPattern, setFilterCase, setFilterRegexp])
-
-    const total = useMemo(
-        () => countNavigatorContainees(containeeNavigatorSections(discovery.networkNamespaces, !showEmptyNetns)),
-        [discovery.networkNamespaces, showEmptyNetns])
-    const shown = useMemo(
-        () => canFilter && filter.pattern
-            ? countNavigatorContainees(containeeNavigatorSections(discovery.networkNamespaces, !showEmptyNetns, filter))
-            : total,
-        [canFilter, filter, discovery.networkNamespaces, showEmptyNetns, total])
-
-    const filterRef = useRef<HTMLDivElement | null>(null)
-    const listRef = useRef<HTMLDivElement | null>(null)
-
-    useHotkeys(['/', 'ctrl+f'], (event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        setPaneExpanded(true)
-        focusWhenVisible(filterRef.current)
-    }, { useKey: true, enabled: canFilter }, [canFilter, setPaneExpanded])
-
-    return <IxPane
-        slot="left"
-        heading="Containees"
-        icon={ContainerIconUrl}
-        size="360px"
-        noPadding
-        expanded={paneExpanded}
-        onExpandedChanged={(event) => setPaneExpanded(event.detail.expanded)}
-    >
-        <PaneCount slot="header" aria-label="number of containees">
-            {canFilter && filter.pattern ? `${shown} of ${total}` : total}
-        </PaneCount>
-        <PaneContent>
-            {canFilter &&
-                <PaneFilter>
-                    <FilterInput
-                        focusRef={filterRef}
-                        filterPattern={filter}
-                        onChange={onFilterChangeHandler}
-                        onEnter={() => (listRef.current?.querySelector('a') as HTMLElement | null)?.focus()}
-                    />
-                </PaneFilter>}
-            <PaneList ref={listRef}>
-                <ErrorBoundary
-                    resetKeys={[discovery.networkNamespaces]}
-                    fallbackRender={({ error }) =>
-                        <ErrorNotice sx={{ m: 1 }} title="containee list unavailable" error={error} />}
-                >
-                    <ContaineeNavigator
-                        allnetns={discovery.networkNamespaces}
-                        filterEmpty={!showEmptyNetns}
-                        filter={canFilter ? filter : undefined}
-                        onNavigate={() => small && setPaneExpanded(false)}
-                    />
-                    {canFilter && filter.pattern && shown === 0 &&
-                        <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1 }}>
-                            no containees match the filter
-                        </Typography>}
-                </ErrorBoundary>
-            </PaneList>
-        </PaneContent>
-    </IxPane>
-}
-
 const ContentArea = styled('div')(() => ({
     height: '100%',
     overflow: 'auto',
@@ -501,7 +373,10 @@ const ContentLayout = () => {
     const showHelpToc = matchesAny(helpViews, pathname)
     return <HelpStateProvider>
         <IxPaneLayout style={{ height: '100%' }}>
-            {showNavigator && <ContaineePane canFilter={matchesAny(overviews, pathname)} />}
+            {showNavigator && <ContaineePane
+                allnetns={discovery.networkNamespaces}
+                canFilter={matchesAny(overviews, pathname)}
+            />}
             {showHelpToc && <HelpPane />}
             <ContentArea slot="content">
                 {/* a crashing view must not take down the app shell; retry
@@ -547,8 +422,6 @@ const GhostwireApp = () => {
     const visibleIpStackCount = allnetns
         .filter(netns => !emptyNonContainerNetns(netns as NetworkNamespace) || showEmptyNetns)
         .length
-    const badgeContent = visibleIpStackCount.toString()
-        + (visibleIpStackCount !== IpStackCount ? '+' : '')
 
     const { location: primary, overlay } = usePrimaryLocation()
 
@@ -558,8 +431,6 @@ const GhostwireApp = () => {
     // What to capture, if any.
     const snapshotRef = useRef<HTMLDivElement | null>(null)
 
-    const setModal = useScreenShooterModal()
-
     useScrollToHash(scrollIdIntoView)
 
     return (
@@ -567,31 +438,10 @@ const GhostwireApp = () => {
             <IxApplicationHeader name={brandName}>
                 <BrandIcon slot="logo" fontSize="large" />
                 <HeaderItems>
-                    {IpStackCount > 0 && <>
-                        <IxBadge
-                            id="netns-count"
-                            type="label"
-                            variant="neutral"
-                            icon={NetnsIconUrl}
-                            label={badgeContent}
-                            aria-label={`${badgeContent} network namespaces`}
-                        />
-                        <IxTooltip for="#netns-count">
-                            {visibleIpStackCount !== IpStackCount
-                                ? `${visibleIpStackCount} of ${IpStackCount} network namespaces shown`
-                                : `${IpStackCount} network namespaces`}
-                        </IxTooltip>
-                    </>}
-                    {enableSnapshot && IpStackCount > 0 && <>
-                        <IxIconButton
-                            id="screenshot"
-                            variant="subtle-tertiary"
-                            icon={ScreenshotIconUrl}
-                            aria-label="download PNG screenshot"
-                            onClick={() => setModal && setModal(snapshotRef.current)}
-                        />
-                        <IxTooltip for="#screenshot">download PNG screenshot</IxTooltip>
-                    </>}
+                    {IpStackCount > 0 &&
+                        <NetnsCountBadge shown={visibleIpStackCount} total={IpStackCount} />}
+                    {enableSnapshot && IpStackCount > 0 &&
+                        <ScreenshotButton target={snapshotRef} />}
                     <Refresher intervals={refresherIntervals} />
                 </HeaderItems>
             </IxApplicationHeader>
