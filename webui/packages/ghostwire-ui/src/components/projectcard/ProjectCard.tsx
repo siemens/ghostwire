@@ -1,11 +1,11 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import React from 'react'
 import clsx from 'clsx'
 
-import { alpha, Avatar, Card, CardContent, CardHeader, getLuminance, getOverlayAlpha, styled, type Theme, Tooltip, useTheme } from '@mui/material'
+import { Avatar, Card, CardContent, CardHeader, getLuminance, styled, type Theme, Tooltip, useTheme } from '@mui/material'
 
 import AppProjectIcon from '../../icons/groups/AppProject'
 import ComposerProjectIcon from '../../icons/groups/ComposerProject'
@@ -21,11 +21,11 @@ import { ProjectContext } from './context'
 const MIN_ICON_CONTRAST = 3
 
 /**
- * Returns true in dark mode if the specified icon luminance doesn't
- * sufficiently contrast with the theme's default background.
+ * Returns true if the specified icon luminance doesn't sufficiently contrast
+ * with the theme's default background.
  */
-const needsLighterIconBackground = (theme: Theme, iconLuminance: number | undefined) => {
-    if (theme.palette.mode !== 'dark' || iconLuminance === undefined) {
+const hasLowIconContrast = (theme: Theme, iconLuminance: number | undefined) => {
+    if (iconLuminance === undefined) {
         return false
     }
     const bgLuminance = getLuminance(theme.palette.background.default)
@@ -33,9 +33,6 @@ const needsLighterIconBackground = (theme: Theme, iconLuminance: number | undefi
         / (Math.min(iconLuminance, bgLuminance) + 0.05)
     return contrast < MIN_ICON_CONTRAST
 }
-
-// Background overlay of an elevation 1 Paper in dark mode.
-const paperOverlay = `linear-gradient(${alpha('#fff', getOverlayAlpha(1))}, ${alpha('#fff', getOverlayAlpha(1))})`
 
 
 const ProjCard = styled(Card)(({ theme }) => ({
@@ -57,9 +54,13 @@ const ProjCard = styled(Card)(({ theme }) => ({
         borderStyle: "solid",
         backgroundColor: theme.palette.background.default,
     },
+    // App icons too dark for the dark background get a light background
+    // instead, and app icons too light for the light background a dark one,
+    // sufficiently contrasting with these icons.
     '&.flavor-ie-app .MuiAvatar-root.ieapp-icon.low-contrast': {
-        backgroundColor: theme.palette.background.paper,
-        backgroundImage: paperOverlay,
+        backgroundColor: theme.palette.mode === 'dark'
+            ? theme.palette.grey[300]
+            : theme.palette.grey[900],
     },
     '& > .MuiCardContent-root': {
         paddingTop: 0,
@@ -105,7 +106,7 @@ const ProjectCard = ({ project, children }: ProjectCardProps) => {
     const iconData = (isIEApp && project.containers[0].labels[GHOSTWIRE_LABEL_ROOT+'icon']) || null
     const appTitle = project.containers[0].labels[GHOSTWIRE_LABEL_ROOT+'ieapp/title']
     const theme = useTheme()
-    const lowContrast = needsLighterIconBackground(theme, useImageLuminance(iconData))
+    const lowContrast = hasLowIconContrast(theme, useImageLuminance(iconData))
 
     return (
         <ProjCard

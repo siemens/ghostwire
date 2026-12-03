@@ -74,3 +74,21 @@ export const IEAppProjectWithDarkIcon: Story = {
         },
     },
 }
+
+// A light app icon that gets a dark avatar background in light mode.
+const lightIcon = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">'
+    + '<path d="M12 8h24l-4 20h-16z" fill="#f4f6f6"/><rect x="18" y="30" width="12" height="10" fill="#f4f6f6"/>'
+    + '</svg>')
+
+export const IEAppProjectWithLightIcon: Story = {
+    args: {
+        project: {
+            ...ieappProject,
+            containers: ieappProject.containers.map(cntr => ({
+                ...cntr,
+                labels: { ...cntr.labels, [GHOSTWIRE_LABEL_ROOT + 'icon']: lightIcon },
+            })),
+        },
+    },
+}
