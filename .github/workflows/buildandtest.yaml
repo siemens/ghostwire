@@ -140,5 +140,7 @@ jobs:
           name: webui-e2e-report
           path: |
             webui/playwright-report/
+            webui/playwright-report-live/
             webui/test-results/
+            webui/test-results-live/
           retention-days: 7

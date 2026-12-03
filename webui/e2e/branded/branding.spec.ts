@@ -2,11 +2,15 @@ import type { Page } from '@playwright/test'
 
 import { aboutOverlay, gotoAndDiscover, main, tocTitles } from '../fixtures'
 import { expect, test } from '../mocked/discovery'
+import { exampleBackgrounds, exampleTheme } from './overlay/exampletheme'
 
 // Tests the production build with the e2e/branded/overlay/config.tsx app
 // configuration, see playwright.config.ts.
 
 const brand = 'Example Netview'
+
+// Returns the rgb() CSS color of the specified "#rrggbb" color.
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
 
 test.describe('non-default theme and branding', () => {
 
@@ -55,9 +59,23 @@ test.describe('non-default theme and branding', () => {
         // the dark theme options switch off colored headings.
         const textColor = await page.locator('body').evaluate(body => getComputedStyle(body).color)
         await expect(main(page).getByRole('heading', { level: 1 })).toHaveCSS('color', textColor)
-        // The iX dark background stays, as it isn't overridden.
-        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 6, 9)')
+        // The dark background of the iX theme stays, as it isn't overridden.
+        await expect(page.locator('body')).toHaveCSS('background-color', rgb(exampleBackgrounds.dark[0]))
     })
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+        test(`follows the configured iX theme in ${colorScheme} mode`, async ({ page }) => {
+            await page.emulateMedia({ colorScheme })
+            await page.goto('/help/navigator')
+            await expect(page.locator('html')).toHaveAttribute('data-ix-theme', exampleTheme)
+            const background1 = rgb(exampleBackgrounds[colorScheme][1])
+            // The iX application shell gets its colors from the iX theme...
+            await expect(page.locator('ix-application-header')).toHaveCSS('background-color', background1)
+            // ...while the MUI theme derives its colors from the iX theme's
+            // design tokens, such as the paper background of cards.
+            await expect(main(page).locator('.MuiCard-root').first()).toHaveCSS('background-color', background1)
+        })
+    }
 
     test('shows the about content, version, and legal links', async ({ page }) => {
         await gotoAndDiscover(page, '/about')

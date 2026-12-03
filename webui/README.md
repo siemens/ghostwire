@@ -196,7 +196,13 @@ The solution deployed by our Ghostwire UI is thus as follows:
 
 - to lint and type-check: `yarn lint` and `yarn typecheck`.
 
-- to run the end-to-end tests: `yarn e2e` and `yarn e2e:live`.
+- to run the end-to-end tests: `yarn e2e` against a mocked discovery service,
+  and `yarn e2e:live` against a real Ghostwire service. The latter needs
+  Docker: it builds the service image with the current web UI and starts it
+  together with some test containers; set `GW_E2E_IMAGE` to an already built
+  image to skip building. Don't run both at the same time, as Chromium aborts
+  loading resources when the live tests create or remove their Docker networks;
+  the live tests keep their results in `test-results-live/`.
 
 ## Ghostwire Discovery Information Model
 

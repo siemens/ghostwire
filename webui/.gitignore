@@ -8,7 +8,9 @@ node_modules/
 # testing
 /coverage
 /test-results
+/test-results-live
 /playwright-report
+/playwright-report-live
 
 # production
 /build

@@ -120,7 +120,7 @@ test.describe('live Ghostwire service', () => {
             await expect(page).toHaveURL(new RegExp(`${prefix}/n$`))
             await menuItem(page, 'Settings').click()
             await expect(page).toHaveURL(new RegExp(`${prefix}/settings$`))
-            await expect(settingsOverlay(page).getByRole('radiogroup', { name: 'Theme' })).toBeVisible()
+            await expect(settingsOverlay(page).getByRole('radiogroup', { name: 'IP address families' })).toBeVisible()
             await settingsOverlay(page).getByRole('tab', { name: 'Data Link Layer' }).click()
             await expect(page).toHaveURL(new RegExp(`${prefix}/settings/datalink$`))
             await page.goBack()
