@@ -1,9 +1,8 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-
-import { useNavigate, useLocation, useMatch } from 'react-router-dom'
+import { memo, useCallback, useMemo } from 'react'
 
 import { styled } from '@mui/material'
 
@@ -15,6 +14,7 @@ import { useContextualId } from '../idcontext'
 import { scrollIdIntoView } from '../../utils'
 import { createMuiShadow } from '../../utils/shadow'
 import ProjectCard from '../projectcard/ProjectCard'
+import { usePrimaryRoute } from '../primaryroute'
 
 const AccentableNetnsCard = styled(NetnsPlainCard)(({ theme }) => ({
     '&.normal': {
@@ -49,6 +49,16 @@ export interface NetnsBreadboardProps {
      * IPv4 and IPv6.
      */
     families?: AddressFamilySet
+    /**
+     * identifier of the network namespace to highlight, such as the one the
+     * user navigated to.
+     *
+     * The view passes the highlighted network namespace in, instead of the
+     * breadboard taking it from the hash of the current location itself: with
+     * React Router's hooks, the whole breadboard would re-render upon every
+     * location change, such as when opening an overlay, see `PrimaryRoute`.
+     */
+    highlight?: number
 }
 
 /**
@@ -64,58 +74,71 @@ export interface NetnsBreadboardProps {
  *
  * This breadboard also implements navigation ("zooming in") to a particular
  * network namespace or a specific containee.
+ *
+ * The breadboard is memoized, so that it re-renders only when its properties
+ * change, but not whenever its view re-renders.
  */
-export const NetnsBreadboard = ({ netns, filterLo, filterEmpty, families }: NetnsBreadboardProps) => {
-    const navigate = useNavigate()
-    const match = useMatch('/:base')
+export const NetnsBreadboard = memo(({ netns, filterLo, filterEmpty, families, highlight: netnsid }: NetnsBreadboardProps) => {
+    // Reads the route only when navigating, see PrimaryRoute.
+    const route = usePrimaryRoute()
 
     const domIdBase = useContextualId('')
 
-    // Did the user navigate to a specific network namespace...?
-    const location = useLocation()
-    const locmatch = location && location.hash.match(/^#.*-netns-(\d+)$/)
-    const netnsid = (locmatch && parseInt(locmatch[1])) || 0
-
-    // To start with, bring the specified network namespace(s) into our
-    // canonical form of an array of network namespaces.
-    let netnses: NetworkNamespace[] = []
-    if (Array.isArray(netns)) {
-        netnses = [...netns] // ...because we might modify the array lateron.
-    } else if (netns && 'netnsid' in netns) {
-        netnses = [netns]
-    } else if (netns) {
-        netnses = Object.values(netns)
-    }
-    // Drop all non-container namespaces with only a lonely loopback network
-    // interface, to reduce noise. And yes, we even accept a network namespace
-    // without a loopback network interface, but a different network interface.
-    if (filterEmpty) {
-        netnses = netnses.filter(netnsOrProj => isProject(netnsOrProj) || !emptyNonContainerNetns(netnsOrProj as NetworkNamespace))
-    }
+    // The network namespaces, their project groups, the network namespaces
+    // without loopback interfaces, and the handlers below stay the same as
+    // long as the properties stay the same. Then, when only the highlighted
+    // network namespace changes, only the cards whose highlighting changes
+    // re-render, but not the whole breadboard with all its memoized cards.
+    const { netnses, netnsesAndProjs, shownNetns } = useMemo(() => {
+        // To start with, bring the specified network namespace(s) into our
+        // canonical form of an array of network namespaces.
+        let netnses: NetworkNamespace[] = []
+        if (Array.isArray(netns)) {
+            netnses = [...netns] // ...because we might modify the array lateron.
+        } else if (netns && 'netnsid' in netns) {
+            netnses = [netns]
+        } else if (netns) {
+            netnses = Object.values(netns)
+        }
+        // Drop all non-container namespaces with only a lonely loopback network
+        // interface, to reduce noise. And yes, we even accept a network namespace
+        // without a loopback network interface, but a different network interface.
+        if (filterEmpty) {
+            netnses = netnses.filter(netnsOrProj => isProject(netnsOrProj) || !emptyNonContainerNetns(netnsOrProj as NetworkNamespace))
+        }
+        const shownNetns = new Map(netnses.map(netns => [netns, loFiNetns(netns, filterLo || false)]))
+        return { netnses, netnsesAndProjs: sortedNetnsProjects(netnses), shownNetns }
+    }, [netns, filterEmpty, filterLo])
 
     // Navigate to another (related) network interface within the same
     // breadbord. Hmm, virtual world follows physical world, and we even have
     // different wire colors! :D
-    const handleNavigation = (nif: NetworkInterface) => {
+    const handleNavigation = useCallback((nif: NetworkInterface) => {
         scrollIdIntoView(domIdBase + nifId(nif))
-    }
+    }, [domIdBase])
 
-    const handleNetnsZoom = (netns: NetworkNamespace, fragment?: string) => {
-        let base = `/${match?.params['base']}/${netns.netnsid}`
-        if (fragment) {
-            base += `#${domIdBase}${netnsId(netns)}-${fragment}`
+    const handleNetnsZoom = useCallback((netns: NetworkNamespace, fragment?: string) => {
+        const { base } = route.view()
+        if (!base) {
+            return
         }
-        navigate(base)
-    }
+        let path = `/${base}/${netns.netnsid}`
+        if (fragment) {
+            path += `#${domIdBase}${netnsId(netns)}-${fragment}`
+        }
+        route.navigate(path)
+    }, [route, domIdBase])
 
     // When the user clicks on the zoom button of a containee badge, we switch
     // to a detail view of exactly only the network namespace of this
     // containee, yet within the same URL base.
-    const handleContaineeZoom = (containee: PrimitiveContainee) => {
-        navigate(`/${match?.params['base']}/${encodeURIComponent(containee.name)}`)
-    }
-
-    const netnsesAndProjs = sortedNetnsProjects(netnses)
+    const handleContaineeZoom = useCallback((containee: PrimitiveContainee) => {
+        const { base } = route.view()
+        if (!base) {
+            return
+        }
+        route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
+    }, [route])
 
     // With many things prepared before, it's now a piece of cake we can have
     // and also eat to render the breadboard with the network namespaces with
@@ -135,7 +158,7 @@ export const NetnsBreadboard = ({ netns, filterLo, filterEmpty, families }: Netn
                                     <AccentableNetnsCard
                                         key={netns.netnsid}
                                         className={netns.netnsid === netnsid ? 'highlight' : 'normal'}
-                                        netns={loFiNetns(netns, filterLo || false)}
+                                        netns={shownNetns.get(netns) ?? loFiNetns(netns, filterLo || false)}
                                         families={families}
                                         onNavigation={handleNavigation}
                                         onNetnsZoom={handleNetnsZoom}
@@ -147,7 +170,7 @@ export const NetnsBreadboard = ({ netns, filterLo, filterEmpty, families }: Netn
                         return <AccentableNetnsCard
                             key={netnsOrProj.netnsid}
                             className={netnsOrProj.netnsid === netnsid ? 'highlight' : 'normal'}
-                            netns={loFiNetns(netnsOrProj, filterLo || false)}
+                            netns={shownNetns.get(netnsOrProj) ?? loFiNetns(netnsOrProj, filterLo || false)}
                             families={families}
                             onNavigation={handleNavigation}
                             onNetnsZoom={handleNetnsZoom}
@@ -158,4 +181,5 @@ export const NetnsBreadboard = ({ netns, filterLo, filterEmpty, families }: Netn
             </CardTray>
         </Breadboard>
     )
-}
+})
+NetnsBreadboard.displayName = 'NetnsBreadboard'

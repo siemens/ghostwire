@@ -25,6 +25,26 @@ Additionally, the App also provides the infrastructure in form of...
 
 That's it.
 
+## Routing and Re-Rendering
+
+The settings and about overlays have their own routes, while the views below
+them keep showing the location of the primary view. React Router re-renders
+all components using its hooks, such as `useMatch` and `useNavigate`, upon
+every location change, also when only opening an overlay or navigating to a
+hash. As re-rendering the busy views took seconds on slow systems, the
+components of the views don't use React Router's hooks:
+
+- in their event handlers, they read the route of the primary view and
+  navigate using `usePrimaryRoute()` from `components/primaryroute/`, which
+  doesn't cause re-renders,
+- anything route-dependent they need for rendering, their views pass in as
+  properties, such as the `view` of `NetnsDetailCard`, the `highlight` of
+  `NetnsBreadboard`, and the `pathname` of `ContaineePane`.
+
+The route elements, the cards, and the containee pane are memoized, so that
+opening an overlay doesn't re-render the view below it, and navigating to a
+hash re-renders only the cards whose highlighting changes.
+
 ## Themes and Branding
 
 `createGhostwireApp(config)` returns the App component configured with

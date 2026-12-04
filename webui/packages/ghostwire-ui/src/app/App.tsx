@@ -4,8 +4,8 @@
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-    BrowserRouter as Router, type Location, matchPath, Navigate, NavigationType, Outlet, Route, Routes,
-    UNSAFE_LocationContext as LocationContext, useHref, useLocation, useNavigate,
+    BrowserRouter as Router, type Location, matchPath, Navigate, Outlet, Route, Routes,
+    useHref, useLocation, useNavigate,
 } from 'react-router-dom'
 
 import { ErrorBoundary } from 'react-error-boundary'
@@ -58,6 +58,7 @@ import { BrandingProvider, useBranding, useBrandName } from '../components/brand
 import { ScreenShooter, ScreenshotButton } from '../components/screenshooter'
 import { NetnsCountBadge } from '../components/netnscountbadge'
 import { ContaineePane } from '../components/containeepane'
+import { PrimaryRouteProvider } from '../components/primaryroute'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
 import OpenHouse from '../views/openhouse/OpenHouse'
 import { createGhostwireTheme } from './themes'
@@ -373,6 +374,7 @@ const ContentLayout = () => {
             {showNavigator && <ContaineePane
                 allnetns={discovery.networkNamespaces}
                 canFilter={matchesAny(overviews, pathname)}
+                pathname={pathname}
             />}
             {showHelpToc && <HelpPane />}
             <ContentArea slot="content">
@@ -422,32 +424,25 @@ const GhostwireApp = () => {
 
     const { location: primary, overlay } = usePrimaryLocation()
 
-    // The primary views get the primary location as their location, which
-    // stays the same while an overlay is open. Unlike <Routes
-    // location={primary}>, which provides its location afresh whenever the
-    // browser location changes, this keeps the views from re-rendering when
-    // only an overlay opens or switches tabs: re-rendering a busy view, such as
-    // the details of all network namespaces, would otherwise delay the overlay
-    // by several seconds on slow systems.
-    const primaryLocation = useMemo(
-        () => ({ location: primary, navigationType: NavigationType.Pop }),
-        [primary])
-
     // What to capture, if any.
     const snapshotRef = useRef<HTMLDivElement | null>(null)
 
-    const views = useMemo(() =>
-        <Routes>
-            <Route element={<ContentLayout />}>
-                <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-                <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
-                <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-                <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
-                <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
-                <Route path="/help/*" element={<HelpView />} />
-                <Route path="*" element={<Navigate replace to="/w" />} />
-            </Route>
-        </Routes>, [])
+    // The route elements stay the same, so that the views re-render only upon
+    // changes of what they use themselves, but not whenever this app component
+    // re-renders, such as upon each change of the browser location: opening
+    // an overlay must not re-render the busy view below it. For the same
+    // reason, the components in the views don't use React Router's hooks, but
+    // read the route in their event handlers only, see usePrimaryRoute.
+    const routes = useMemo(() =>
+        <Route element={<ContentLayout />}>
+            <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+            <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
+            <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+            <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
+            <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
+            <Route path="/help/*" element={<HelpView />} />
+            <Route path="*" element={<Navigate replace to="/w" />} />
+        </Route>, [])
 
     // When to show the integrated snapshot functionality?
     const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
@@ -455,22 +450,24 @@ const GhostwireApp = () => {
     useScrollToHash(scrollIdIntoView)
 
     return (
-        <IxApplication>
-            <IxApplicationHeader name={brandName}>
-                <BrandIcon slot="logo" fontSize="large" />
-                <HeaderItems>
-                    {IpStackCount > 0 &&
-                        <NetnsCountBadge shown={visibleIpStackCount} total={IpStackCount} />}
-                    {enableSnapshot && IpStackCount > 0 &&
-                        <ScreenshotButton target={snapshotRef} />}
-                    <Refresher intervals={refresherIntervals} />
-                </HeaderItems>
-            </IxApplicationHeader>
+        <PrimaryRouteProvider location={primary}>
+            <IxApplication>
+                <IxApplicationHeader name={brandName}>
+                    <BrandIcon slot="logo" fontSize="large" />
+                    <HeaderItems>
+                        {IpStackCount > 0 &&
+                            <NetnsCountBadge shown={visibleIpStackCount} total={IpStackCount} />}
+                        {enableSnapshot && IpStackCount > 0 &&
+                            <ScreenshotButton target={snapshotRef} />}
+                        <Refresher intervals={refresherIntervals} />
+                    </HeaderItems>
+                </IxApplicationHeader>
 
-            <GwMenu primary={primary} overlay={overlay} />
+                <GwMenu primary={primary} overlay={overlay} />
 
-            <LocationContext.Provider value={primaryLocation}>{views}</LocationContext.Provider>
-        </IxApplication>
+                <Routes location={primary}>{routes}</Routes>
+            </IxApplication>
+        </PrimaryRouteProvider>
     )
 }
 

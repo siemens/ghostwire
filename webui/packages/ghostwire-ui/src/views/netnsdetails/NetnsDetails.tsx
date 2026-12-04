@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -119,6 +119,9 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
                         filterMAC={!showMAC}
                         families={families}
                         canMinimize
+                        // for the minimize button, as the card doesn't use
+                        // React Router's hooks, see PrimaryRoute.
+                        view={(match?.params as { [key: string]: string })['view']}
                     />
                 </Box>
             </div>

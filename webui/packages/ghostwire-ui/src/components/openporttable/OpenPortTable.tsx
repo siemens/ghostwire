@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -19,7 +19,7 @@ import {
 import { AddressFamily, type AddressFamilySet, type Containee, containeeDisplayName, isContainer, isPod, netnsId, type NetworkNamespace, orderAddresses, type PortUser, type PrimitiveContainee } from '../../models/gw'
 import { ContaineeBadge } from '../containeebadge'
 import { scrollIdIntoView } from '../../utils'
-import { useNavigate, useMatch } from 'react-router-dom'
+import { usePrimaryRoute } from '../primaryroute'
 import { useContextualId } from '../idcontext'
 import { Process } from '../process'
 
@@ -347,11 +347,9 @@ export interface PortsTableProps {
  * row sorting via the table column headers.
  */
 const PortsTable = ({ initialRows }: PortsTableProps) => {
-    const navigate = useNavigate()
-
-    const match1 = useMatch('/:base')
-    const match2 = useMatch('/:base/:detail')
-    const match = (match1 || match2) ? { ...match1, ...match2 } : null
+    // Reads the route only when navigating, so that this table doesn't
+    // re-render upon each location change, see PrimaryRoute.
+    const route = usePrimaryRoute()
 
     const domIdBase = useContextualId('')
 
@@ -393,12 +391,13 @@ const PortsTable = ({ initialRows }: PortsTableProps) => {
     // scrollinge into view, and navigating from one detail view to another
     // detail view, where we change the route.
     const handleContaineeNavigation = (containee: Containee) => {
-        if (!match) {
+        const { base, detail } = route.view()
+        if (!base) {
             return
         }
-        if ((match.params as { [key: string]: string })['detail']) {
+        if (detail) {
             // change route from existing detail view to new detail view.
-            navigate(`/${(match.params as { [key: string]: string })['base']}/${encodeURIComponent(containee.name)}`)
+            route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
         }
         // scroll within the overall view.
         scrollIdIntoView(domIdBase + netnsId(

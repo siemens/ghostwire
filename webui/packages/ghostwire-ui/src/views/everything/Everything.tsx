@@ -1,8 +1,8 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import React from 'react'
+import React, { memo, useMemo } from 'react'
 
 import { useLocation } from 'react-router-dom'
 
@@ -29,6 +29,7 @@ import Metadata from '../../components/metadata'
 import { getFilterFn } from '../../components/filterinput'
 import { StripedNotice } from '../../components/stripednotice'
 import { ErrorNotice } from '../../components/errorfallback'
+import { viewSegments } from '../../components/primaryroute'
 
 
 const MarkableNetnsDetailCard = styled(NetnsDetailCard)(({ theme }) => ({
@@ -46,8 +47,12 @@ const MarkableNetnsDetailCard = styled(NetnsDetailCard)(({ theme }) => ({
  * renders an error notice in its place instead, so that only the details of
  * this particular network namespace go missing. Retries when the network
  * namespace data has changed.
+ *
+ * Memoized like the card itself, so that re-rendering this view, such as upon
+ * location changes, re-renders only those cards whose properties change, such
+ * as their highlighting.
  */
-const GuardedNetnsDetailCard = (props: React.ComponentProps<typeof MarkableNetnsDetailCard>) => (
+const GuardedNetnsDetailCard = memo((props: React.ComponentProps<typeof MarkableNetnsDetailCard>) => (
     <ErrorBoundary
         resetKeys={[props.netns]}
         fallbackRender={({ error, resetErrorBoundary }) =>
@@ -59,7 +64,8 @@ const GuardedNetnsDetailCard = (props: React.ComponentProps<typeof MarkableNetns
     >
         <MarkableNetnsDetailCard {...props} />
     </ErrorBoundary>
-)
+))
+GuardedNetnsDetailCard.displayName = 'GuardedNetnsDetailCard'
 
 
 /**
@@ -75,16 +81,14 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
     const [filterPattern] = useAtom(filterPatternAtom)
     const [filterCase] = useAtom(filterCaseSensitiveAtom)
     const [filterRegexp] = useAtom(filterRegexpAtom)
-    const filterfn = getFilterFn({
-        pattern: filterPattern,
-        isCaseSensitive: filterCase,
-        isRegexp: filterRegexp,
-    })
 
     // Did the user navigate to a specific network namespace...?
     const location = useLocation()
     const locmatch = location && location.hash.match(/^#.*-netns-(\d+)$/)
     const netnsid = (locmatch && parseInt(locmatch[1])) || 0
+    // The cards get the route segment of this view for their maximize
+    // buttons, as they don't use React Router's hooks, see PrimaryRoute.
+    const view = viewSegments(location.pathname).base
 
     const discovery = useDiscovery()
     // The candidate network namespaces for containee filter pattern matching:
@@ -92,16 +96,27 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
     // into account here. These candidates also are the baseline deciding
     // whether an empty result is due to the filter pattern ("no matches") or
     // due to nothing having been discovered yet ("please refresh").
-    const candidateNetnses = Object.values(discovery.networkNamespaces)
-        .filter(netns => showEmptyNetns || !emptyNonContainerNetns(netns))
-    // The network namespaces to actually render, additionally narrowed down by
-    // the containee filter pattern; the project groups derived next cover only
-    // these matching network namespaces, without any further dropping
-    // downstream.
-    const netnses = candidateNetnses
-        .filter(ns => netnsMatchesFilter(ns, filterfn))
-        .sort(orderNetnsByContainees)
-    const netnsesAndProjs = sortedNetnsProjects(netnses)
+    //
+    // The network namespaces to actually render get additionally narrowed down
+    // by the containee filter pattern; the project groups derived next cover
+    // only these matching network namespaces, without any further dropping
+    // downstream. The project groups stay the same as long as the discovery
+    // and the settings stay the same, as the project cards provide their
+    // projects to their descendants, which otherwise would all re-render when
+    // this view re-renders upon a location change.
+    const { candidateNetnses, netnses, netnsesAndProjs } = useMemo(() => {
+        const filterfn = getFilterFn({
+            pattern: filterPattern,
+            isCaseSensitive: filterCase,
+            isRegexp: filterRegexp,
+        })
+        const candidateNetnses = Object.values(discovery.networkNamespaces)
+            .filter(netns => showEmptyNetns || !emptyNonContainerNetns(netns))
+        const netnses = candidateNetnses
+            .filter(ns => netnsMatchesFilter(ns, filterfn))
+            .sort(orderNetnsByContainees)
+        return { candidateNetnses, netnses, netnsesAndProjs: sortedNetnsProjects(netnses) }
+    }, [discovery.networkNamespaces, showEmptyNetns, filterPattern, filterCase, filterRegexp])
 
     return (
         <Box sx={{ m: 0, flex: 1, overflow: 'auto' }}>
@@ -128,6 +143,7 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
                                                 className={netns.netnsid === netnsid ? 'highlight' : 'normal'}
                                                 netns={netns}
                                                 canMaximize
+                                                view={view}
                                                 filterLo={!showLoopbacks}
                                                 filterMAC={!showMAC}
                                                 families={families}
@@ -140,6 +156,7 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
                                     className={netnsOrProj.netnsid === netnsid ? 'highlight' : 'normal'}
                                     netns={netnsOrProj}
                                     canMaximize
+                                    view={view}
                                     filterLo={!showLoopbacks}
                                     filterMAC={!showMAC}
                                     families={families}
