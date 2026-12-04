@@ -432,12 +432,15 @@ schemas. iX themes define their design tokens as CSS custom properties on
 `[data-ix-theme=<name>][data-ix-color-schema=light]` and
 `[data-ix-theme=<name>][data-ix-color-schema=dark]`, so an iX theme for
 Ghostwire must define its tokens for both color schemas, using the name set in
-`ixTheme`. As the iX components of the application shell use the full set of iX
-system design tokens, a downstream iX theme should be a complete iX theme, such
-as a brand theme package. A quick way to get a different iX theme is to derive
-it from the community theme by renaming its selectors and overriding some
-tokens; the e2e test overlay `webui/e2e/branded/overlay/config.tsx` derives its
-"example" theme this way, with different background colors.
+`ixTheme`. The tokens can also define both color schemas at once using
+`light-dark()`, such as the Siemens Design Language tokens do, as the web UI
+resolves the tokens of each color schema in its color scheme. As the iX
+components of the application shell use the full set of iX system design
+tokens, a downstream iX theme should be a complete iX theme, such as a brand
+theme package. A quick way to get a different iX theme is to derive it from the
+community theme by renaming its selectors and overriding some tokens; the e2e
+test overlay `webui/e2e/branded/overlay/config.tsx` derives its "example" theme
+this way, with different background colors using `light-dark()`.
 
 The default theme options get derived from the following iX system design
 tokens, given here without their `--si-sys-` prefix. If the iX theme lacks any
