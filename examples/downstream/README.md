@@ -12,3 +12,13 @@ from the upstream [`cmd/gostwire/app`](../../cmd/gostwire/app) package, adding:
 CI builds the module with the upstream `Dockerfile` and smoke-tests the
 resulting image, and also builds the web app; please see [Downstream
 Distributions](../../docs/downstream.md) for how to build them.
+
+The web app's `yarn.lock` pins all its dependencies with their checksums,
+including the dependencies of the `ghostwire-ui` library linked via `portal:`,
+and CI installs them using `yarn install --immutable`. So after changing the
+dependencies of the web app or of the library, update the web app's lockfile:
+run `yarn install` in `webui/` here and commit the updated `yarn.lock`. To
+keep the versions in sync with the upstream web UI instead of resolving the
+latest ones, first copy `../../webui/yarn.lock` over the web app's `yarn.lock`;
+`yarn install` then keeps the upstream versions and drops what the web app
+doesn't need.
