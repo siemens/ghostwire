@@ -11,9 +11,7 @@ import '@fontsource/roboto/700.css'
 import '@fontsource/roboto-mono/400.css'
 
 // Same iX foundation and themes as the app, for the iX components.
-import '@siemens/ix/css/foundation.css'
-import '@siemens/ix/css/theme/community-light.css'
-import '@siemens/ix/css/theme/community-dark.css'
+import '../src/styles/ix.css'
 
 import { MemoryRouter } from "react-router-dom"
 import { createGhostwireTheme } from '../src/app/themes'

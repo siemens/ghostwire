@@ -1,13 +1,22 @@
-body {
-  margin: 0;
-  font-family: 'Roboto', 'Droid Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+/*
+ * The app's global styles go into the "app" cascade layer after the "ix" layer
+ * of the iX styles, so that they take precedence over the iX styles, but not
+ * over the unlayered global styles of the MUI theme, such as its body font.
+ */
+@layer ix, app;
 
-code {
-  font-family: 'Roboto Mono', source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@layer app {
+  body {
+    margin: 0;
+    font-family: 'Roboto', 'Droid Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Helvetica Neue',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code {
+    font-family: 'Roboto Mono', source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+      monospace;
+  }
 }

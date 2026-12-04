@@ -66,11 +66,8 @@ import { resolveBranding, type GhostwireAppConfig } from './config'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
 
-// The iX foundation and themes, without iX's global typography and link
-// styles that would otherwise interfere with the MUI components.
-import '@siemens/ix/css/foundation.css'
-import '@siemens/ix/css/theme/community-light.css'
-import '@siemens/ix/css/theme/community-dark.css'
+// The iX foundation and themes, in the "ix" cascade layer.
+import '../styles/ix.css'
 
 
 const refresherIntervals = [
