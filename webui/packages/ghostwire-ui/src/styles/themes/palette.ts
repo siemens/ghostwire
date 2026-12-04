@@ -24,6 +24,10 @@ declare module '@mui/material/styles' {
         },
         bridgepaper: string,
         capture: string,
+        logo: {
+            body: string, // body of the Ghostwire mascot
+            face: string, // eyes, mouth, and further details of the mascot
+        },
         containee: {
             exited: string,
             running: string,
@@ -94,6 +98,10 @@ declare module '@mui/material/styles' {
         },
         bridgepaper?: string,
         capture?: string,
+        logo?: {
+            body?: string,
+            face?: string,
+        },
         containee?: {
             exited?: string,
             running?: string,

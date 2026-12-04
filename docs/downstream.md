@@ -308,7 +308,8 @@ export default config
 ```
 
 The Ghostwire-specific palette elements (such as `palette.wire`, `palette.containee`,
-et cetera) are always present, so theme overrides only need to specify what they
+`palette.logo` for the Ghostwire mascot shown while refreshing, et cetera) are
+always present, so theme overrides only need to specify what they
 want to change, but they can also change the Ghostwire-specific elements. The
 same goes for `typography.fontFamilyMono`, the monospace font family for network
 interface names, addresses, ports, and code.
