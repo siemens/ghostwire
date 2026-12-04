@@ -52,13 +52,14 @@ export const CutoffSelector = ({ atom, element, elements: elems, em: ems, label,
         }
     }
 
+    // No enableTopLayer: as of iX 6.0.0, the select then grows while its list
+    // is open, pushing the fields below it down (siemens/ix#3037).
     return (
         <IxSelect
             label={label}
             helperText={helperText}
             value={cutoff.toString()}
             hideListHeader
-            enableTopLayer
             onValueChange={(event) => handleChange(event.detail)}
             style={{ minWidth: `${em}em` }}
         >
