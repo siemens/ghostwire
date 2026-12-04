@@ -61,4 +61,23 @@ test.describe('settings', () => {
         await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
     })
 
+    test('keeps the fields in place while a cutoff selector list is open', async ({ page }) => {
+        await page.goto('/settings/expansion')
+        const containees = settingsOverlay(page).getByRole('combobox', { name: 'Containees' })
+        const below = settingsOverlay(page).getByRole('combobox', { name: 'Forwarded transport ports' })
+        await expect(below).toBeVisible()
+        // relative to the opened selector, so the overlay's slide-in doesn't matter.
+        const offset = async () => (await below.boundingBox())!.y - (await containees.boundingBox())!.y
+        const closedOffset = await offset()
+
+        await containees.click()
+        const option = page.getByRole('option', { name: 'up to 5 containees' })
+        await expect(option).toBeVisible()
+        expect(await offset()).toBe(closedOffset)
+
+        await option.click()
+        await expect(settingsOverlay(page).locator('ix-select').first()).toHaveJSProperty('value', '5')
+        expect(await offset()).toBe(closedOffset)
+    })
+
 })
