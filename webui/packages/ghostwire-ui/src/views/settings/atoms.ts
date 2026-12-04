@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -72,6 +72,8 @@ const settingAtom = <T>(key: string, initialValue: T): PrimitiveAtom<T> => {
     return setting
 }
 
+// The values of the theme setting. The index.html page shell reads the stored
+// theme setting before the app has loaded, so keep its key and values in sync.
 export const THEME_USERPREF = 0
 export const THEME_LIGHT = 1
 export const THEME_DARK = -1

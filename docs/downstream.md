@@ -425,6 +425,11 @@ Optionally, `<script>if (!!window.dynvars.brand) { document.title =
 window.dynvars.brand }</script>` sets the brand name passed by the service as
 the title right away, instead of only after the app has loaded.
 
+Optionally, `<meta name="color-scheme" content="light dark" />` together with
+the script following it in `packages/app/index.html`, which narrows it to the
+stored theme setting, applies the light or dark color scheme already before the
+app has loaded, so that the page doesn't flash light in dark mode.
+
 ### iX Themes
 
 The web UI loads the iX "community" theme's CSS for its light and dark color
