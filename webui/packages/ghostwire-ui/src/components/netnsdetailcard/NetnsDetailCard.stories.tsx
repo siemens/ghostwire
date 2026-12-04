@@ -57,7 +57,10 @@ export const LoOnlyContainer: Story = {
     },
 }
 
-/** The maximize and minimize buttons only work inside a view route. */
+/**
+ * The maximize and minimize buttons need the route segment of the view showing
+ * the card, and only work inside a view route.
+ */
 export const MaximizeMinimize: Story = {
     parameters: {
         routerProps: { initialEntries: ['/details'] },
@@ -66,5 +69,6 @@ export const MaximizeMinimize: Story = {
         netns: crowdedNetns!,
         canMaximize: true,
         canMinimize: true,
+        view: 'details',
     },
 }

@@ -1,0 +1,16 @@
+/*
+ * (c) Siemens AG 2026
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+/*
+ * The iX foundation and themes, without iX's global typography and link
+ * styles that would otherwise interfere with the MUI components. As they go
+ * into the "ix" cascade layer, unlayered styles, such as the global styles of
+ * the MUI theme and the MUI components, take precedence over them, regardless
+ * of specificity and order.
+ */
+@import '@siemens/ix/css/foundation.css' layer(ix);
+@import '@siemens/ix/css/theme/community-light.css' layer(ix);
+@import '@siemens/ix/css/theme/community-dark.css' layer(ix);

@@ -84,14 +84,15 @@ jobs:
           package-manager-cache: false
 
       # Exercises consuming the ghostwire-ui library from a web app with its
-      # own package.json, themes, and branding.
+      # own package.json, themes, and branding. The example's yarn.lock pins
+      # all dependencies, including those of the library linked via portal:,
+      # with their checksums, so that the build doesn't pick up whatever
+      # versions are latest at the time.
       - name: Build example downstream web app
         working-directory: examples/downstream/webui
-        env:
-          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
         run: |
           corepack enable
-          yarn install
+          yarn install --immutable
           yarn build
           # Bundlers don't resolve dynamic imports with variable paths in
           # libraries installed as packages, so ensure that the lazily loaded

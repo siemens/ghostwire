@@ -6,12 +6,13 @@ import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from 
 import clsx from 'clsx'
 import { useAtom } from 'jotai'
 
-import { Link as RouterLink, type LinkProps as RouterLinkProps, useMatch } from 'react-router-dom'
+import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
 import { Avatar, Collapse, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps, Tooltip, Typography } from '@mui/material'
 
 import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeIcon } from '../../utils/containeeicon'
 import { useContextualId } from '../idcontext'
+import { viewSegments } from '../primaryroute'
 import { ProcessGroupList } from '../containeebadge'
 import PrivilegedIcon from '../../icons/containeestates/Privileged'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
@@ -185,6 +186,18 @@ export interface ContaineeNavigatorProps {
     nolink?: boolean
     /** optional callback after the user navigated to a containee. */
     onNavigate?: () => void
+    /**
+     * pathname of the route of the current view, such as "/n" or
+     * "/n/mock_bar_1": the navigator links to the containees within the same
+     * view, and in a single network namespace view highlights its containee.
+     * Without a pathname, the navigator links to the current route.
+     *
+     * The pane passes the pathname in, instead of the navigator taking it
+     * from the current route itself: with React Router's hooks, the navigator
+     * with all its entries would re-render upon every location change, such
+     * as when opening an overlay or navigating to a hash, see `PrimaryRoute`.
+     */
+    pathname?: string
 }
 
 /**
@@ -206,15 +219,11 @@ export interface ContaineeNavigatorProps {
  * When filtering out empty network namespaces is specified, then the navigator
  * will not show any containees of such empty network namespaces.
  */
-export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNavigate }: ContaineeNavigatorProps) => {
+export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNavigate, pathname }: ContaineeNavigatorProps) => {
 
     const domIdBase = useContextualId('')
 
-    const match1 = useMatch('/:view')
-    const match2 = useMatch('/:view/:details')
-    const match = (match1 || match2) ? { ...match1, ...match2 } : null
-    const params = (match?.params ?? {}) as { [key: string]: string }
-    const current = params['details']
+    const { base: view, detail: current } = viewSegments(pathname ?? '')
     const inDetails = !!current
 
     const sections = useMemo(
@@ -259,8 +268,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
         const processes = isProcessGroup(members) ? members : undefined
         const CeeIcon = ContaineeIcon(containee)
         const netns = isPod(containee) ? containee.containers[0].netns : containee.netns
-        const view = params['view'] || ''
-        const path = match && !nolink ? (inDetails ?
+        const path = view && !nolink ? (inDetails ?
             `/${view}/${encodeURIComponent(containee.name)}` :
             `/${view}#${domIdBase + netnsId(netns)}`)
             : (nolink ? undefined : '.')

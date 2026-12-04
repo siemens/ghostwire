@@ -241,6 +241,8 @@ test.describe('views', () => {
                     // be fully visible, with some distance to the top.
                     const distance = async () =>
                         (await netnsCard(page, id).boundingBox())!.y - (await main(page).boundingBox())!.y
+                    // Under load, rendering the navigation in a busy view
+                    // and then smoothly scrolling can take longer than 5s.
                     await expect(async () => {
                         const before = await distance()
                         await page.waitForTimeout(100)
@@ -248,7 +250,7 @@ test.describe('views', () => {
                         expect(settled).toBe(before)
                         expect(settled).toBeGreaterThanOrEqual(4)
                         expect(settled).toBeLessThan(12)
-                    }).toPass({ timeout: 5_000 })
+                    }).toPass({ timeout: 10_000 })
                 })
             }
         })

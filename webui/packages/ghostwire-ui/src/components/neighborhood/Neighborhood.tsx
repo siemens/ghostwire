@@ -1,10 +1,9 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import { useState } from 'react'
 
-import { useNavigate, useMatch } from 'react-router-dom'
 import clsx from 'clsx'
 import { useSnackbar } from 'notistack'
 
@@ -24,6 +23,7 @@ import { rgba } from '../../utils/rgba'
 import { AddressFamily, type Containee, type Container, type IpAddress, isContainer, type JSONObject, orderAddresses } from '../../models/gw'
 import { basename } from '../../utils/basename'
 import { Address } from '../address'
+import { usePrimaryRoute } from '../primaryroute'
 
 
 const ServiceTable = styled(TableContainer)(({ theme }) => ({
@@ -155,11 +155,9 @@ export interface NeighboorhoodProps {
 export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps) => {
     const seenby = (rawseenby || []).filter(cntr => isContainer(cntr))
 
-    const navigate = useNavigate()
-
-    const match1 = useMatch('/:base')
-    const match2 = useMatch('/:base/:detail')
-    const match = (match1 || match2) ? { ...match1, ...match2 } : null
+    // Reads the route only when navigating, so that this component doesn't
+    // re-render upon each location change, see PrimaryRoute.
+    const route = usePrimaryRoute()
 
     const url = (window.location.protocol === "https:" ? "wss://" : "ws://")
         + window.location.host + basename + "/mobydig"
@@ -219,11 +217,12 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
     }
 
     const handleContaineeNavigation = (containee: Containee) => {
-        if (!match || !(match.params as { [key: string]: string })['detail']) {
+        const { base, detail } = route.view()
+        if (!base || !detail) {
             return
         }
         // change route from existing detail view to new detail view.
-        navigate(`/${(match.params as { [key: string]: string })['base']}/${encodeURIComponent(containee.name)}`)
+        route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
     }
 
     return (services && services.length) ?

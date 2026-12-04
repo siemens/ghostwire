@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { useCallback, useMemo, useRef } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
 import { useAtom } from 'jotai'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -58,6 +58,13 @@ export interface ContaineePaneProps {
      * namespaces using the same filter.
      */
     canFilter?: boolean
+    /**
+     * pathname of the route of the current view, which the containee
+     * navigator needs for linking to the containees within the same view. The
+     * view passes it in, as the navigator doesn't use React Router's hooks in
+     * order to not re-render upon every location change, see `PrimaryRoute`.
+     */
+    pathname?: string
 }
 
 /**
@@ -67,8 +74,12 @@ export interface ContaineePaneProps {
  * is remembered, while on small screens the pane always starts collapsed and
  * collapses after navigating to a containee. "/" or Ctrl+F expand the pane and
  * move into the containee filter.
+ *
+ * The pane is memoized, so that it re-renders only when its properties
+ * change, but not whenever the view layout re-renders, such as when opening an
+ * overlay.
  */
-export const ContaineePane = ({ allnetns, canFilter = false }: ContaineePaneProps) => {
+export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: ContaineePaneProps) => {
     const {
         expanded: paneExpanded,
         setExpanded: setPaneExpanded,
@@ -143,6 +154,7 @@ export const ContaineePane = ({ allnetns, canFilter = false }: ContaineePaneProp
                         filterEmpty={!showEmptyNetns}
                         filter={canFilter ? filter : undefined}
                         onNavigate={() => small && setPaneExpanded(false)}
+                        pathname={pathname}
                     />
                     {canFilter && filter.pattern && shown === 0 &&
                         <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1 }}>
@@ -152,6 +164,7 @@ export const ContaineePane = ({ allnetns, canFilter = false }: ContaineePaneProp
             </PaneList>
         </PaneContent>
     </IxPane>
-}
+})
+ContaineePane.displayName = 'ContaineePane'
 
 export default ContaineePane

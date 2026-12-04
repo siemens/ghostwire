@@ -1,8 +1,10 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import React from 'react'
+import React, { useMemo } from 'react'
+
+import { useLocation } from 'react-router-dom'
 
 import { useAtom } from 'jotai'
 
@@ -36,11 +38,6 @@ export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttrib
     const [filterPattern] = useAtom(filterPatternAtom)
     const [filterCase] = useAtom(filterCaseSensitiveAtom)
     const [filterRegexp] = useAtom(filterRegexpAtom)
-    const filterfn = getFilterFn({
-        pattern: filterPattern,
-        isCaseSensitive: filterCase,
-        isRegexp: filterRegexp,
-    })
 
     const discovery = useDiscovery()
     // The candidate network namespaces for containee filter pattern matching:
@@ -48,14 +45,32 @@ export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttrib
     // into account here. These candidates also are the baseline deciding
     // whether an empty result is due to the filter pattern ("no matches") or
     // due to nothing having been discovered yet ("please refresh").
-    const candidateNetnses = Object.values(discovery.networkNamespaces)
-        .filter(netns => showEmptyNetns || !emptyNonContainerNetns(netns))
-    // The network namespaces to actually render, additionally narrowed down by
-    // the containee filter pattern; this is exactly what the breadboard will
-    // show, without any further dropping downstream.
-    const netnses = candidateNetnses
-        .filter(ns => netnsMatchesFilter(ns, filterfn))
-        .sort(orderNetnsByContainees)
+    //
+    // The network namespaces to actually render get additionally narrowed down
+    // by the containee filter pattern; this is exactly what the breadboard will
+    // show, without any further dropping downstream. They stay the same as
+    // long as the discovery and the settings stay the same, so that the
+    // memoized breadboard doesn't re-render when this view re-renders upon a
+    // location change, such as when opening an overlay.
+    const { candidateNetnses, netnses } = useMemo(() => {
+        const filterfn = getFilterFn({
+            pattern: filterPattern,
+            isCaseSensitive: filterCase,
+            isRegexp: filterRegexp,
+        })
+        const candidateNetnses = Object.values(discovery.networkNamespaces)
+            .filter(netns => showEmptyNetns || !emptyNonContainerNetns(netns))
+        const netnses = candidateNetnses
+            .filter(ns => netnsMatchesFilter(ns, filterfn))
+            .sort(orderNetnsByContainees)
+        return { candidateNetnses, netnses }
+    }, [discovery.networkNamespaces, showEmptyNetns, filterPattern, filterCase, filterRegexp])
+
+    // Did the user navigate to a specific network namespace...? This view
+    // reads the location for the breadboard, so that the breadboard doesn't
+    // re-render upon every location change, see PrimaryRoute.
+    const location = useLocation()
+    const highlight = parseInt(location.hash.match(/^#.*-netns-(\d+)$/)?.[1] ?? '') || undefined
 
     return (
         <Box sx={{ m: 0, flex: 1, overflow: 'auto' }}>
@@ -71,6 +86,7 @@ export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttrib
                         netns={netnses}
                         filterLo={!showLoopbacks}
                         families={showIpFamilies}
+                        highlight={highlight}
                     />
                 </div>)
                 || (candidateNetnses.length &&

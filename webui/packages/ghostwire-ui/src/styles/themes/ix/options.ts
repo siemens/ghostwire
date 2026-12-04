@@ -4,6 +4,7 @@
 
 import { alpha, type PaletteMode, type Shadows, type ThemeOptions } from '@mui/material/styles'
 
+import { ghostwireColors } from '../colors'
 import type { IxTokens, IxTypographyToken } from './tokens'
 
 /**
@@ -32,6 +33,7 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
     // In light mode, the iX success green is too dark for the thin state
     // indicators next to dark icons, so these use the next lighter green.
     const running = (mode === 'light' && refColors['color-main-green-600']) || success
+    const own = ghostwireColors(mode)
 
     return {
         shape: {
@@ -86,6 +88,7 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
             },
             bridgepaper: alpha(information, 0.04),
             capture: color('color-text-information'),
+            logo: { ...own.logo },
             containee: {
                 exited: danger,
                 running,
@@ -139,10 +142,7 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
                 netkitband: color('color-text-on-caution'),
                 veth: color('color-data-categorical-3'),
                 vlan: color('color-data-categorical-12'),
-                // fixed browns, as in dark mode the remaining iX categorical
-                // colors are either too close to other wire colors or the same
-                // yellow as the caution color of netkit wires.
-                vxlan: mode === 'dark' ? '#c8915b' : '#8c6640',
+                vxlan: own.vxlan,
             },
             sched: {
                 nice: color('color-text-success'),

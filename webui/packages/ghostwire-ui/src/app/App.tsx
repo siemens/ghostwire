@@ -58,6 +58,7 @@ import { BrandingProvider, useBranding, useBrandName } from '../components/brand
 import { ScreenShooter, ScreenshotButton } from '../components/screenshooter'
 import { NetnsCountBadge } from '../components/netnscountbadge'
 import { ContaineePane } from '../components/containeepane'
+import { PrimaryRouteProvider } from '../components/primaryroute'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
 import OpenHouse from '../views/openhouse/OpenHouse'
 import { createGhostwireTheme } from './themes'
@@ -66,11 +67,8 @@ import { resolveBranding, type GhostwireAppConfig } from './config'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
 
-// The iX foundation and themes, without iX's global typography and link
-// styles that would otherwise interfere with the MUI components.
-import '@siemens/ix/css/foundation.css'
-import '@siemens/ix/css/theme/community-light.css'
-import '@siemens/ix/css/theme/community-dark.css'
+// The iX foundation and themes, in the "ix" cascade layer.
+import '../styles/ix.css'
 
 
 const refresherIntervals = [
@@ -376,6 +374,7 @@ const ContentLayout = () => {
             {showNavigator && <ContaineePane
                 allnetns={discovery.networkNamespaces}
                 canFilter={matchesAny(overviews, pathname)}
+                pathname={pathname}
             />}
             {showHelpToc && <HelpPane />}
             <ContentArea slot="content">
@@ -425,41 +424,50 @@ const GhostwireApp = () => {
 
     const { location: primary, overlay } = usePrimaryLocation()
 
-    // When to show the integrated snapshot functionality?
-    const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
-
     // What to capture, if any.
     const snapshotRef = useRef<HTMLDivElement | null>(null)
+
+    // The route elements stay the same, so that the views re-render only upon
+    // changes of what they use themselves, but not whenever this app component
+    // re-renders, such as upon each change of the browser location: opening
+    // an overlay must not re-render the busy view below it. For the same
+    // reason, the components in the views don't use React Router's hooks, but
+    // read the route in their event handlers only, see usePrimaryRoute.
+    const routes = useMemo(() =>
+        <Route element={<ContentLayout />}>
+            <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+            <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
+            <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+            <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
+            <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
+            <Route path="/help/*" element={<HelpView />} />
+            <Route path="*" element={<Navigate replace to="/w" />} />
+        </Route>, [])
+
+    // When to show the integrated snapshot functionality?
+    const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
 
     useScrollToHash(scrollIdIntoView)
 
     return (
-        <IxApplication>
-            <IxApplicationHeader name={brandName}>
-                <BrandIcon slot="logo" fontSize="large" />
-                <HeaderItems>
-                    {IpStackCount > 0 &&
-                        <NetnsCountBadge shown={visibleIpStackCount} total={IpStackCount} />}
-                    {enableSnapshot && IpStackCount > 0 &&
-                        <ScreenshotButton target={snapshotRef} />}
-                    <Refresher intervals={refresherIntervals} />
-                </HeaderItems>
-            </IxApplicationHeader>
+        <PrimaryRouteProvider location={primary}>
+            <IxApplication>
+                <IxApplicationHeader name={brandName}>
+                    <BrandIcon slot="logo" fontSize="large" />
+                    <HeaderItems>
+                        {IpStackCount > 0 &&
+                            <NetnsCountBadge shown={visibleIpStackCount} total={IpStackCount} />}
+                        {enableSnapshot && IpStackCount > 0 &&
+                            <ScreenshotButton target={snapshotRef} />}
+                        <Refresher intervals={refresherIntervals} />
+                    </HeaderItems>
+                </IxApplicationHeader>
 
-            <GwMenu primary={primary} overlay={overlay} />
+                <GwMenu primary={primary} overlay={overlay} />
 
-            <Routes location={primary}>
-                <Route element={<ContentLayout />}>
-                    <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-                    <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
-                    <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-                    <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
-                    <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
-                    <Route path="/help/*" element={<HelpView />} />
-                    <Route path="*" element={<Navigate replace to="/w" />} />
-                </Route>
-            </Routes>
-        </IxApplication>
+                <Routes location={primary}>{routes}</Routes>
+            </IxApplication>
+        </PrimaryRouteProvider>
     )
 }
 

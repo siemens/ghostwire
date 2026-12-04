@@ -18,13 +18,17 @@ import { exampleBackgrounds, exampleTheme } from './exampletheme'
 import favicon from './favicon.svg?url'
 
 // Loads the example iX theme, derived from the iX community theme by renaming
-// it and overriding its background tokens.
+// it and overriding its background tokens. Like the Siemens Design Language
+// tokens, the background tokens define both color schemas at once using
+// light-dark(), so they resolve according to the color scheme of the element
+// using them.
+const { light, dark } = exampleBackgrounds
 const exampleThemeStyle = document.createElement('style')
 exampleThemeStyle.textContent = [communityLight, communityDark]
     .map(css => css.replaceAll('data-ix-theme=community', `data-ix-theme=${exampleTheme}`))
-    .concat(Object.entries(exampleBackgrounds).map(([schema, [bg0, bg1]]) =>
-        `[data-ix-theme=${exampleTheme}][data-ix-color-schema=${schema}]{`
-        + `--si-sys-color-background-0:${bg0};--si-sys-color-background-1:${bg1}}`))
+    .concat(`[data-ix-theme=${exampleTheme}][data-ix-color-schema]{`
+        + `--si-sys-color-background-0:light-dark(${light[0]},${dark[0]});`
+        + `--si-sys-color-background-1:light-dark(${light[1]},${dark[1]})}`)
     .join('\n')
 document.head.appendChild(exampleThemeStyle)
 

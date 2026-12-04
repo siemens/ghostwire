@@ -247,9 +247,11 @@ ENV YARN_NODE_LINKER=node-modules YARN_YARN_PATH=/opt/yarn/yarn.cjs
 WORKDIR /webui
 ENV PATH=/webui/node_modules/.bin:$PATH
 # stage 2.1 :) install a full-blown node_modules dependency hell; we need to
-# tell yarn to be more patient. This gives us a nice cached layer.
+# tell yarn to be more patient. This gives us a nice cached layer. Only
+# install the dependencies exactly as pinned by the yarn.lock, with their
+# checksums, instead of resolving whatever versions are latest at the time.
 COPY --from=webuimanifests /manifests/ ./
-RUN yarn install
+RUN yarn install --immutable
 
 # stage 2.2 only now copy in the web ui completely and build the optimized
 # static artefacts, optionally with an app configuration overlay.

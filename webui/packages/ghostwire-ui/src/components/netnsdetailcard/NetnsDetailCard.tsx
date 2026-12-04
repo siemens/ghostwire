@@ -1,9 +1,10 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
+import { memo } from 'react'
 
-import { Link, type LinkProps, useNavigate, useMatch } from 'react-router-dom'
+import { Link, type LinkProps } from 'react-router-dom'
 
 import { IconButton, Paper, styled, Tooltip } from '@mui/material'
 import FullScreenExitIcon from '../../icons/ix/FullScreenExit'
@@ -23,6 +24,7 @@ import { containeesCutoffAtom, forwardedPortsCutoffAtom, neighborhoodCutoffAtom,
 import { Neighborhood } from '../neighborhood'
 import { neighborhoodServiceContainerCount, neighborhoodServices } from '../../utils/neighborhood'
 import { ForwardPortTable } from '../forwardporttable/ForwardPortTable'
+import { usePrimaryRoute } from '../primaryroute'
 
 
 const NetnsPaper = styled(Paper)(({ theme }) => ({
@@ -126,13 +128,24 @@ export interface NetnsDetailCardProps {
     families?: AddressFamilySet
     /** 
      * shows a maximize button which navigates/links to a single namespace
-     * view (within the current route).
+     * view (within the current route), if `view` is set, too.
      */
     canMaximize?: boolean
     /**
-     * shows a minimize button.
+     * shows a minimize button, if `view` is set, too.
      */
     canMinimize?: boolean
+    /**
+     * the base path segment of the route of the view showing this card, such
+     * as "n" for "/n" and "/n/:slug"; the maximize and minimize buttons link
+     * to the single and overall network namespace views of this base.
+     *
+     * The view passes its route segment in, instead of the card taking it
+     * from the current route itself: with React Router's hooks, all cards
+     * would re-render upon every location change, such as when opening an
+     * overlay, see `PrimaryRoute`.
+     */
+    view?: string
     /** CSS class name(s). */
     className?: string
 }
@@ -156,12 +169,13 @@ export interface NetnsDetailCardProps {
  * having to scroll over tall sections in which they might not be interested. A
  * typical example is a busy transport port section of the initial network
  * namespace.
+ *
+ * The card is memoized, so that it re-renders only when its properties
+ * change, but not whenever its view re-renders, such as when the view
+ * highlights a different card.
  */
-export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, canMaximize, canMinimize, className }: NetnsDetailCardProps) => {
-    const navigate = useNavigate()
-    const match1 = useMatch('/:base')
-    const match2 = useMatch('/:base/:detail')
-    const match = (match1 || match2) ? { ...match1, ...match2 } : null // groan, react router dom v6 still broken.
+export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam, canMaximize, canMinimize, view, className }: NetnsDetailCardProps) => {
+    const route = usePrimaryRoute()
 
     const domIdBase = useContextualId('')
     const netnsid = domIdBase + netnsId(netns)
@@ -228,12 +242,13 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
     // view (in all/total view) or by switching the route to the detail which
     // contains the related network interface.
     const handleNifNavigation = (nif: NetworkInterface) => {
-        if (!match) {
+        const { base, detail } = route.view()
+        if (!base) {
             return
         }
-        if ((match.params as { [key: string]: string })['detail']) {
+        if (detail) {
             // change route from existing detail view to new detail view.
-            navigate(`/${(match.params as { [key: string]: string })['base']}/${nif.netns.netnsid}`)
+            route.navigate(`/${base}/${nif.netns.netnsid}`)
         }
         // scroll within the overall view.
         scrollIdIntoView(domIdBase + nifId(nif))
@@ -251,12 +266,13 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
     // scrollinge into view, and navigating from one detail view to another
     // detail view, where we change the route.
     const handleContaineeNavigation = (containee: Containee) => {
-        if (!match) {
+        const { base, detail } = route.view()
+        if (!base) {
             return
         }
-        if ((match.params as { [key: string]: string })['detail']) {
+        if (detail) {
             // change route from existing detail view to new detail view.
-            navigate(`/${(match.params as { [key: string]: string })['base']}/${encodeURIComponent(containee.name)}`)
+            route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
         }
         // scroll within the overall view.
         scrollIdIntoView(domIdBase + netnsId(
@@ -269,30 +285,31 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
     // the corresponding detail view. This is never triggered while in a single
     // detail view.
     const handleMaximize = (containee: Containee) => {
-        if (!match) {
+        const { base } = route.view()
+        if (!base) {
             return
         }
-        navigate(`/${(match.params as { [key: string]: string })['base']}/${encodeURIComponent(containee.name)}`)
+        route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
     }
 
     return (
         <NetnsPaper id={netnsid} className={className}>
 
             {/* if needed, show a maximize (zoom in) button or a minimize (zoom out) button */}
-            {canMaximize && (match?.params as { [key: string]: string })['base'] &&
+            {canMaximize && view &&
                 <Tooltip title="show only this network namespace">
                     <MaxMinIconButton
                         component={Link}
-                        to={`/${(match?.params as { [key: string]: string })['base']}/${netns.netnsid}`}
+                        to={`/${view}/${netns.netnsid}`}
                         size="large">
                         <FullScreenIcon />
                     </MaxMinIconButton>
                 </Tooltip>}
-            {canMinimize && (match?.params as { [key: string]: string })['base'] &&
+            {canMinimize && view &&
                 <Tooltip title="back to overall view">
                     <MaxMinIconButton
                         component={Link}
-                        to={`/${(match?.params as { [key: string]: string })['base']}`}
+                        to={`/${view}`}
                         size="large">
                         <FullScreenExitIcon />
                     </MaxMinIconButton>
@@ -406,6 +423,7 @@ export const NetnsDetailCard = ({ netns, filterLo, filterMAC, families: fam, can
             </CardSection>
         </NetnsPaper>
     )
-}
+})
+NetnsDetailCard.displayName = 'NetnsDetailCard'
 
 export default NetnsDetailCard

@@ -1,8 +1,19 @@
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { iconLightDark, iconMoon, iconSun } from '@siemens/ix-icons/icons'
 
 import { discover, gotoAndDiscover, menuItem, settingsOverlay } from '../fixtures'
 import { expect, hiddenNetnsIds, netnsCard, shownNetnsIds, test } from './discovery'
+
+// Returns the color scheme the document's elements use, as light-dark()
+// resolves it.
+const usedColorScheme = (page: Page) => page.evaluate(() => {
+    const probe = document.createElement('div')
+    probe.style.color = 'light-dark(rgb(255, 255, 255), rgb(0, 0, 0))'
+    document.body.appendChild(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color === 'rgb(0, 0, 0)' ? 'dark' : 'light'
+})
 
 test.describe('settings', () => {
 
@@ -34,6 +45,9 @@ test.describe('settings', () => {
             await expect(toggle).toHaveAccessibleName(`Toggle theme (${name})`)
             await expect(page.locator('ix-menu #toggleTheme')).toHaveJSProperty('icon', icon)
             await expect(html).toHaveAttribute('data-ix-color-schema', colorSchema)
+            // the app's theme takes precedence over the color scheme the page
+            // shell applied from the stored theme setting.
+            await expect.poll(() => usedColorScheme(page)).toBe(colorSchema)
         }
 
         // following the iX application menu guide, the theme toggle sits
@@ -59,6 +73,29 @@ test.describe('settings', () => {
         await expectTheme('system', iconLightDark, 'light')
         await page.emulateMedia({ colorScheme: 'dark' })
         await expect(html).toHaveAttribute('data-ix-color-schema', 'dark')
+    })
+
+    test.describe('before the app has loaded', () => {
+        // the blocked app script fails to load.
+        test.use({ allowedConsoleErrors: [/Failed to load resource/] })
+
+        const cases = [
+            { name: 'system', stored: null, prefers: 'dark', expected: 'dark' },
+            { name: 'light', stored: '1', prefers: 'dark', expected: 'light' },
+            { name: 'dark', stored: '-1', prefers: 'light', expected: 'dark' },
+        ] as const
+        for (const { name, stored, prefers, expected } of cases) {
+            test(`applies the stored ${name} theme`, async ({ page }) => {
+                await page.route(/\/assets\/index-[^/]+\.js$/, route => route.abort())
+                if (stored !== null) {
+                    await page.addInitScript(theme => localStorage.setItem('ghostwire.theme', theme), stored)
+                }
+                await page.emulateMedia({ colorScheme: prefers })
+                await page.goto('/w')
+                await expect(page.locator('.spinner')).toBeVisible()
+                expect(await usedColorScheme(page)).toBe(expected)
+            })
+        }
     })
 
     test('keeps the fields in place while a cutoff selector list is open', async ({ page }) => {

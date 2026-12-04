@@ -308,7 +308,8 @@ export default config
 ```
 
 The Ghostwire-specific palette elements (such as `palette.wire`, `palette.containee`,
-et cetera) are always present, so theme overrides only need to specify what they
+`palette.logo` for the Ghostwire mascot shown while refreshing, et cetera) are
+always present, so theme overrides only need to specify what they
 want to change, but they can also change the Ghostwire-specific elements. The
 same goes for `typography.fontFamilyMono`, the monospace font family for network
 interface names, addresses, ports, and code.
@@ -425,6 +426,11 @@ Optionally, `<script>if (!!window.dynvars.brand) { document.title =
 window.dynvars.brand }</script>` sets the brand name passed by the service as
 the title right away, instead of only after the app has loaded.
 
+Optionally, `<meta name="color-scheme" content="light dark" />` together with
+the script following it in `packages/app/index.html`, which narrows it to the
+stored theme setting, applies the light or dark color scheme already before the
+app has loaded, so that the page doesn't flash light in dark mode.
+
 ### iX Themes
 
 The web UI loads the iX "community" theme's CSS for its light and dark color
@@ -432,12 +438,15 @@ schemas. iX themes define their design tokens as CSS custom properties on
 `[data-ix-theme=<name>][data-ix-color-schema=light]` and
 `[data-ix-theme=<name>][data-ix-color-schema=dark]`, so an iX theme for
 Ghostwire must define its tokens for both color schemas, using the name set in
-`ixTheme`. As the iX components of the application shell use the full set of iX
-system design tokens, a downstream iX theme should be a complete iX theme, such
-as a brand theme package. A quick way to get a different iX theme is to derive
-it from the community theme by renaming its selectors and overriding some
-tokens; the e2e test overlay `webui/e2e/branded/overlay/config.tsx` derives its
-"example" theme this way, with different background colors.
+`ixTheme`. The tokens can also define both color schemas at once using
+`light-dark()`, such as the Siemens Design Language tokens do, as the web UI
+resolves the tokens of each color schema in its color scheme. As the iX
+components of the application shell use the full set of iX system design
+tokens, a downstream iX theme should be a complete iX theme, such as a brand
+theme package. A quick way to get a different iX theme is to derive it from the
+community theme by renaming its selectors and overriding some tokens; the e2e
+test overlay `webui/e2e/branded/overlay/config.tsx` derives its "example" theme
+this way, with different background colors using `light-dark()`.
 
 The default theme options get derived from the following iX system design
 tokens, given here without their `--si-sys-` prefix. If the iX theme lacks any
@@ -493,7 +502,11 @@ app then needs:
 - fonts and global CSS as needed; the OSS web app uses the Roboto (including
   the semibold weight 600 of the iX type scale) and Roboto Mono fonts from
   `@fontsource`. The library loads the iX foundation and community theme CSS
-  itself.
+  itself, into the `ix` cascade layer, so that the unlayered MUI styles take
+  precedence over them. Global CSS of the app should go into a cascade layer
+  after it, such as `app` in the OSS web app's `packages/app/src/index.css`
+  using `@layer ix, app;`, so that the global styles of the MUI theme, such as
+  its body font, take precedence over it, too.
 
 ```ts
 // vite.config.ts
@@ -583,11 +596,14 @@ scripts/docker-build.sh deployments/gostwire/Dockerfile \
 ```
 
 The build uses yarn 4 with the `node-modules` linker, regardless of the
-project's yarn configuration. Dependency installation is cached as long as the
-`package.json`, `yarn.lock`, `.yarnrc.yml`, and package tarball (`*.tgz`)
-files don't change; git dependencies are supported. Dependencies outside the
-`webappsrc` directory are not available, so `portal:` dependencies need to point
-inside it.
+project's yarn configuration. It installs the dependencies using `yarn install
+--immutable`, so the `yarn.lock` must be up to date: the build only installs
+the dependencies exactly as pinned by the `yarn.lock`, with their checksums,
+instead of resolving whatever versions are latest at build time. Dependency
+installation is cached as long as the `package.json`, `yarn.lock`,
+`.yarnrc.yml`, and package tarball (`*.tgz`) files don't change; git
+dependencies are supported. Dependencies outside the `webappsrc` directory are
+not available, so `portal:` dependencies need to point inside it.
 
 > [!NOTE] The service binary built by the upstream `cmd/gostwire` passes the
 > brand name "Ghostwire" to the web UI unless started with `--brand`; downstream

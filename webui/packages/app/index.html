@@ -6,6 +6,19 @@
 	<base href="/" />
 	<link rel="shortcut icon" type="image/ico" href="favicon.ico" />
 	<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1" />
+	<meta name="color-scheme" content="light dark" />
+	<script>
+		// Applies the stored theme setting (see themeAtom of the ghostwire-ui
+		// library) before the app has loaded, so that the page doesn't flash
+		// light in dark mode. Once loaded, the app's theme sets the color scheme
+		// of the document, which takes precedence.
+		try {
+			const theme = JSON.parse(localStorage.getItem('ghostwire.theme'))
+			if (theme === 1 || theme === -1) {
+				document.querySelector('meta[name="color-scheme"]').content = theme === 1 ? 'light' : 'dark'
+			}
+		} catch { }
+	</script>
 	<meta name="theme-color" content="#000000" />
 	<meta name="description" content="Ghostwire virtual container network discovery" />
 	<link rel="apple-touch-icon" href="ghostwire192.png" />

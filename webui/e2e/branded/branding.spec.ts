@@ -68,12 +68,18 @@ test.describe('non-default theme and branding', () => {
             await page.emulateMedia({ colorScheme })
             await page.goto('/help/navigator')
             await expect(page.locator('html')).toHaveAttribute('data-ix-theme', exampleTheme)
-            const background1 = rgb(exampleBackgrounds[colorScheme][1])
-            // The iX application shell gets its colors from the iX theme...
-            await expect(page.locator('ix-application-header')).toHaveCSS('background-color', background1)
-            // ...while the MUI theme derives its colors from the iX theme's
-            // design tokens, such as the paper background of cards.
-            await expect(main(page).locator('.MuiCard-root').first()).toHaveCSS('background-color', background1)
+            // The background tokens of the example theme use light-dark(), so
+            // they need to resolve for the color schema switched to, too.
+            const switched = colorScheme === 'light' ? 'dark' : 'light'
+            for (const schema of [colorScheme, switched]) {
+                await page.emulateMedia({ colorScheme: schema })
+                const background1 = rgb(exampleBackgrounds[schema][1])
+                // The iX application shell gets its colors from the iX theme...
+                await expect(page.locator('ix-application-header')).toHaveCSS('background-color', background1)
+                // ...while the MUI theme derives its colors from the iX
+                // theme's design tokens, such as the paper background of cards.
+                await expect(main(page).locator('.MuiCard-root').first()).toHaveCSS('background-color', background1)
+            }
         })
     }
 

@@ -1,8 +1,8 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import React, { type ChangeEvent, useState } from 'react'
+import React, { type ChangeEvent, memo, useState } from 'react'
 
 import { Box, Checkbox, Fade, IconButton, styled, Tooltip } from '@mui/material'
 import { Paper } from '@mui/material'
@@ -248,8 +248,12 @@ export interface NetnsPlainCardProps {
  *
  * This component does neither do zooming in nor navigation, but leaves that
  * up to its parent. Use the callbacks, Luke!
+ *
+ * The card is memoized, so that it re-renders only when its properties
+ * change, but not whenever its breadboard re-renders, such as when the
+ * breadboard highlights a different card.
  */
-export const NetnsPlainCard = ({ netns, onNavigation, onNetnsZoom, onContaineeZoom, families, className }: NetnsPlainCardProps) => {
+export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContaineeZoom, families, className }: NetnsPlainCardProps) => {
 
     const netnsid = useContextualId(netnsId(netns))
 
@@ -456,6 +460,7 @@ export const NetnsPlainCard = ({ netns, onNavigation, onNetnsZoom, onContaineeZo
             </Box>
         </NetnsPaper >
     );
-}
+})
+NetnsPlainCard.displayName = 'NetnsPlainCard'
 
 export default NetnsPlainCard

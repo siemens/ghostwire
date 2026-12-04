@@ -11,9 +11,7 @@ import '@fontsource/roboto/700.css'
 import '@fontsource/roboto-mono/400.css'
 
 // Same iX foundation and themes as the app, for the iX components.
-import '@siemens/ix/css/foundation.css'
-import '@siemens/ix/css/theme/community-light.css'
-import '@siemens/ix/css/theme/community-dark.css'
+import '../src/styles/ix.css'
 
 import { MemoryRouter } from "react-router-dom"
 import { createGhostwireTheme } from '../src/app/themes'
@@ -23,6 +21,7 @@ import Box from '@mui/material/Box'
 import CssBaseline from '@mui/material/CssBaseline'
 import { Markdown } from '@storybook/addon-docs/blocks'
 import { IdContext } from '../src/components/idcontext'
+import { PrimaryRouteProvider } from '../src/components/primaryroute'
 
 // For themes:Themes exported constant, see:
 // https://github.com/storybookjs/storybook/blob/514890e4cdd4e344c43f3dd03e03e9aaa626b7d9/code/core/src/theming/create.ts#L20
@@ -116,7 +115,10 @@ const preview: Preview = {
                             <div style={{background: theme.palette.background.paper}}>
                                 {/* separate DOM element ids of stories sharing the same docs page */}
                                 <IdContext>
-                                    <Story />
+                                    {/* as in the app, for the components reading the route in their event handlers */}
+                                    <PrimaryRouteProvider>
+                                        <Story />
+                                    </PrimaryRouteProvider>
                                 </IdContext>
                             </div>
                         </MemoryRouter>

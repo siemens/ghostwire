@@ -144,9 +144,12 @@ export const loadedIxTheme = (ixTheme: string, mode: PaletteMode): { name: strin
  * As the iX themes define their tokens on elements with data-ix-theme and
  * data-ix-color-schema attributes, the tokens get resolved using a hidden probe
  * element with these attributes, independent of the current theme of the
- * document. Resolving the token values through CSS properties of the probe
- * turns any iX color notation, such as relative colors, into plain rgb()
- * colors that MUI's color manipulation functions understand.
+ * document. As tokens might use light-dark(), such as the Siemens Design
+ * Language tokens do, the probe also gets the color scheme of the color schema,
+ * independent of the document's current color scheme. Resolving the token
+ * values through CSS properties of the probe turns any iX color notation, such
+ * as relative colors, into plain rgb() colors that MUI's color manipulation
+ * functions understand.
  */
 export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | undefined => {
     if (typeof document === 'undefined' || !document.body) {
@@ -157,6 +160,7 @@ export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | und
     probe.dataset.ixColorSchema = mode
     probe.setAttribute('aria-hidden', 'true')
     Object.assign(probe.style, {
+        colorScheme: mode,
         position: 'absolute',
         visibility: 'hidden',
         pointerEvents: 'none',
