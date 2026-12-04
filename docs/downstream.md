@@ -596,11 +596,14 @@ scripts/docker-build.sh deployments/gostwire/Dockerfile \
 ```
 
 The build uses yarn 4 with the `node-modules` linker, regardless of the
-project's yarn configuration. Dependency installation is cached as long as the
-`package.json`, `yarn.lock`, `.yarnrc.yml`, and package tarball (`*.tgz`)
-files don't change; git dependencies are supported. Dependencies outside the
-`webappsrc` directory are not available, so `portal:` dependencies need to point
-inside it.
+project's yarn configuration. It installs the dependencies using `yarn install
+--immutable`, so the `yarn.lock` must be up to date: the build only installs
+the dependencies exactly as pinned by the `yarn.lock`, with their checksums,
+instead of resolving whatever versions are latest at build time. Dependency
+installation is cached as long as the `package.json`, `yarn.lock`,
+`.yarnrc.yml`, and package tarball (`*.tgz`) files don't change; git
+dependencies are supported. Dependencies outside the `webappsrc` directory are
+not available, so `portal:` dependencies need to point inside it.
 
 > [!NOTE] The service binary built by the upstream `cmd/gostwire` passes the
 > brand name "Ghostwire" to the web UI unless started with `--brand`; downstream
