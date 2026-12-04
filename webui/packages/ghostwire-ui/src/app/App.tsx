@@ -4,8 +4,8 @@
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-    BrowserRouter as Router, type Location, matchPath, Navigate, Outlet, Route, Routes,
-    useHref, useLocation, useNavigate,
+    BrowserRouter as Router, type Location, matchPath, Navigate, NavigationType, Outlet, Route, Routes,
+    UNSAFE_LocationContext as LocationContext, useHref, useLocation, useNavigate,
 } from 'react-router-dom'
 
 import { ErrorBoundary } from 'react-error-boundary'
@@ -422,11 +422,35 @@ const GhostwireApp = () => {
 
     const { location: primary, overlay } = usePrimaryLocation()
 
-    // When to show the integrated snapshot functionality?
-    const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
+    // The primary views get the primary location as their location, which
+    // stays the same while an overlay is open. Unlike <Routes
+    // location={primary}>, which provides its location afresh whenever the
+    // browser location changes, this keeps the views from re-rendering when
+    // only an overlay opens or switches tabs: re-rendering a busy view, such as
+    // the details of all network namespaces, would otherwise delay the overlay
+    // by several seconds on slow systems.
+    const primaryLocation = useMemo(
+        () => ({ location: primary, navigationType: NavigationType.Pop }),
+        [primary])
 
     // What to capture, if any.
     const snapshotRef = useRef<HTMLDivElement | null>(null)
+
+    const views = useMemo(() =>
+        <Routes>
+            <Route element={<ContentLayout />}>
+                <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+                <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
+                <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+                <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
+                <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
+                <Route path="/help/*" element={<HelpView />} />
+                <Route path="*" element={<Navigate replace to="/w" />} />
+            </Route>
+        </Routes>, [])
+
+    // When to show the integrated snapshot functionality?
+    const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
 
     useScrollToHash(scrollIdIntoView)
 
@@ -445,17 +469,7 @@ const GhostwireApp = () => {
 
             <GwMenu primary={primary} overlay={overlay} />
 
-            <Routes location={primary}>
-                <Route element={<ContentLayout />}>
-                    <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-                    <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
-                    <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-                    <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
-                    <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
-                    <Route path="/help/*" element={<HelpView />} />
-                    <Route path="*" element={<Navigate replace to="/w" />} />
-                </Route>
-            </Routes>
+            <LocationContext.Provider value={primaryLocation}>{views}</LocationContext.Provider>
         </IxApplication>
     )
 }
