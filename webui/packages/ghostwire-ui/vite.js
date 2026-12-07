@@ -81,7 +81,6 @@ const singletons = [
     'react-router-dom',
     '@mui/material',
     '@mui/system',
-    '@mui/icons-material',
     '@emotion/react',
     '@emotion/styled',
     '@siemens/ix',

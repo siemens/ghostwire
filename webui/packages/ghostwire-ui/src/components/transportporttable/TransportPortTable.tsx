@@ -15,7 +15,7 @@ import {
     TableSortLabel,
 } from '@mui/material'
 
-import HearingIcon from '@mui/icons-material/Hearing'
+import { ListeningIcon } from '../../icons/Listening'
 import ConnectedIcon from '../../icons/portstates/Connected'
 
 import { AddressFamily, type AddressFamilySet, containeeDisplayName, isContainer, type NetworkNamespace, orderAddresses, orderByState, type PortUser, type TransportPort } from '../../models/gw'
@@ -346,7 +346,7 @@ const PortsTable = ({ initialRows }: PortsTableProps) => {
                 <TableBody>
                     {tableRows.map(row =>
                         <TableRow key={row.key}>
-                            <TableCell>{row.port.macroState === 'connected' ? <ConnectedIcon fontSize="inherit" /> : <HearingIcon fontSize="inherit" />}</TableCell>
+                            <TableCell>{row.port.macroState === 'connected' ? <ConnectedIcon fontSize="inherit" /> : <ListeningIcon fontSize="inherit" />}</TableCell>
                             <TableCell>{row.port.protocol.toUpperCase()}</TableCell>
                             <TableCell>{row.port.v4mapped ? 'IPv6' : ''}</TableCell>
                             <AddressCell>{row.port.localAddress.address}</AddressCell>

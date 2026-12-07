@@ -482,22 +482,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mui/icons-material@npm:^9.2.0":
-  version: 9.4.0
-  resolution: "@mui/icons-material@npm:9.4.0"
-  dependencies:
-    "@babel/runtime": "npm:^7.29.7"
-  peerDependencies:
-    "@mui/material": ^9.4.0
-    "@types/react": ^17.0.0 || ^18.0.0 || ^19.0.0
-    react: ^17.0.0 || ^18.0.0 || ^19.0.0
-  peerDependenciesMeta:
-    "@types/react":
-      optional: true
-  checksum: 10c0/929f818e1d514a9478776eac33063956732f353a24cb061221e889c9ee1f69b9b1a16d78157d5c01ab9647a9ba33af37dacd255a3c5f4dff2e1bd3fc4386a55c
-  languageName: node
-  linkType: hard
-
 "@mui/material@npm:^9.2.0":
   version: 9.4.0
   resolution: "@mui/material@npm:9.4.0"
@@ -1885,7 +1869,6 @@ __metadata:
     "@emotion/styled": "npm:^11.14.1"
     "@fontsource/roboto": "npm:^5.3.0"
     "@fontsource/roboto-mono": "npm:^5.3.0"
-    "@mui/icons-material": "npm:^9.2.0"
     "@mui/material": "npm:^9.2.0"
     "@mui/system": "npm:^9.2.0"
     "@siemens/ix": "npm:~6.0.0"
@@ -1946,7 +1929,6 @@ __metadata:
   peerDependencies:
     "@emotion/react": ^11.14.0
     "@emotion/styled": ^11.14.1
-    "@mui/icons-material": ^9.2.0
     "@mui/material": ^9.2.0
     "@mui/system": ^9.2.0
     "@siemens/ix": ~6.0.0

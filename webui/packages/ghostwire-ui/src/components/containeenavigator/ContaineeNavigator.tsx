@@ -16,7 +16,7 @@ import { useContextualId } from '../idcontext'
 import { viewSegments } from '../primaryroute'
 import { ProcessGroupList } from '../containeebadge'
 import PrivilegedIcon from '../../icons/containeestates/Privileged'
-import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
+import { ElevatedIcon } from '../../icons/containeestates/Elevated'
 import AppProjectIcon from '../../icons/groups/AppProject'
 import ComposerProjectIcon from '../../icons/groups/ComposerProject'
 import K8sPodIcon from '../../icons/containees/K8sPod'
@@ -280,7 +280,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                         : containee.name
         const privileged = isPrivilegedContainer(containee)
             ? <PrivilegedIcon />
-            : isElevatedContainer(containee) ? <AutoFixHighIcon /> : ''
+            : isElevatedContainer(containee) ? <ElevatedIcon /> : ''
         const isCurrent = inDetails && members.some(member => member.name === current)
 
         return <ListItem key={`${netns.netnsid}${containee.name}`} disablePadding>

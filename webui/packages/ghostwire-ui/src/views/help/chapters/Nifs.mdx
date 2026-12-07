@@ -1,4 +1,4 @@
-import HearingIcon from '@mui/icons-material/Hearing'
+import PromiscuousIcon from '../../../icons/Promiscuous'
 import HwNicIcon from '../../../icons/nifs/HardwareNic'
 import VFNicIcon from '../../../icons/nifs/HardwareNicVF'
 import NicIcon from '../../../icons/nifs/Nic'
@@ -40,7 +40,7 @@ export const tap42 = { ...eth0, name: 'tap42', isPhysical: false, tuntapDetails:
   interface alias,
 - *type* of network interface (<HwNicIcon className="icon" />, <BridgeIcon className="icon" />, ...),
 - *operational state* (such as <UpStateIcon className="icon" />, ...),
-- when <HearingIcon className="icon" /> *promiscuous mode* is activated.
+- when <PromiscuousIcon className="icon" /> *promiscuous mode* is activated.
 
 ## <NicIcon className="icon" /> Types
 
@@ -126,7 +126,7 @@ depicts the operational state, as this is "where the rubber meets the road".
 | <NifBadge nif={{...eth0, operstate: OperationalState.Down}} style={{whiteSpace: "nowrap"}} /> | **down** | this network interface is unable to transfer any data. |
 | <NifBadge nif={{...eth0, operstate: OperationalState.LowerLayerDown}} style={{whiteSpace: "nowrap"}} /> | **lower&nbsp;layer down** | this network interface is stacked onto another network interface, and the underlying network interface currently is "down". |
 
-## <HearingIcon className="icon" /> Promiscuous Mode
+## <PromiscuousIcon className="icon" /> Promiscuous Mode
 
 A network interface operating in "promiscuous mode" passes all network traffic
 it receives to the network stack (virtual IP stack), instead of only the traffic
@@ -146,7 +146,7 @@ normally switched off on network interfaces, unless it is needed:
 <p/>
 
 &#x200b;<Brand/> marks network interfaces in promiscuous mode with
-&#32;<HearingIcon className="icon" />.
+&#32;<PromiscuousIcon className="icon" />.
 
 <Example p={2} style={{ display: 'inline-block' }}>
   <NifBadge nif={prometh0} />

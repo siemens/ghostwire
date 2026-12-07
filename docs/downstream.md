@@ -493,10 +493,10 @@ library at a pinned upstream version. The library gets consumed as TypeScript,
 TSX, and MDX sources, so there is no build step and no registry involved. The
 app then needs:
 
-- the peer dependencies `react`, `react-dom`, `@mui/material`,
-  `@mui/icons-material`, `@mui/system`, `@emotion/react`, `@emotion/styled`,
-  `@siemens/ix`, `@siemens/ix-react`, `@siemens/ix-icons`, and `vite` (please see
-  the library's `package.json` for the version ranges),
+- the peer dependencies `react`, `react-dom`, `@mui/material`, `@mui/system`,
+  `@emotion/react`, `@emotion/styled`, `@siemens/ix`, `@siemens/ix-react`,
+  `@siemens/ix-icons`, and `vite` (please see the library's `package.json` for
+  the version ranges),
 - the `ghostwireUI()` Vite plugin preset from `ghostwire-ui/vite` (compiling
   the help and about MDX contents, SVG React components, and deduplicating
   singletons such as React and MUI), together with `@vitejs/plugin-react`,

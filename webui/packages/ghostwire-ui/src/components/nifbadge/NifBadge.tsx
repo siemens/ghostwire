@@ -6,9 +6,9 @@ import React, { type JSX } from 'react'
 import clsx from 'clsx'
 
 import { type CSSObject, styled, type SvgIconProps, type Theme } from '@mui/material'
-import HearingIcon from '@mui/icons-material/Hearing'
 
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
+import { PromiscuousIcon } from '../../icons/Promiscuous'
 
 import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, orderAddresses, SRIOVRole } from '../../models/gw'
 import { OperationalState } from '../../models/gw'
@@ -483,7 +483,7 @@ export const NifBadge = ({
             }
             {nif.isPromiscuous &&
                 <Promiscuous className="nifbagdeicon">
-                    <HearingIcon />
+                    <PromiscuousIcon />
                 </Promiscuous>
             }
             {(button &&

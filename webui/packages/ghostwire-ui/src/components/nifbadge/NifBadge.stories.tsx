@@ -71,7 +71,7 @@ type Story = StoryObj<typeof NifBadge>
 export const Physical: Story = {}
 
 /**
- * A network interface put into promiscuous mode displays a lughole
+ * A network interface put into promiscuous mode displays a headset
  * (eavesdropper) icon.
  */
 export const Promiscuous: Story = {

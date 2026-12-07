@@ -13,7 +13,7 @@ import { TargetCapture } from '../targetcapture'
 import { Tooltip } from '../tooltip'
 import { PrivilegedIcon } from '../../icons/containeestates/Privileged'
 import { IEAppDebuggableStateIcon } from '../../icons/containeestates/IEAppDebuggableState'
-import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
+import { ElevatedIcon } from '../../icons/containeestates/Elevated'
 
 
 // Obviously, there is quite some styling going on here in order to render
@@ -268,7 +268,7 @@ export const ContaineeBadge = ({
 
     const kingOfBoxIcon = privileged
         ? <PrivilegedIcon className="kinginthebox" />
-        : elevated ? <AutoFixHighIcon className="kinginthebox" /> : ''
+        : elevated ? <ElevatedIcon className="kinginthebox" /> : ''
 
     const bugMeIcon = appdebuggable
         ? <IEAppDebuggableStateIcon className="iebugme" />
