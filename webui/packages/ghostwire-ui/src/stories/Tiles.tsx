@@ -13,7 +13,7 @@ export const Tiles = styled('div')(({ theme }) => ({
     background: theme.palette.background.default,
 }))
 
-/** Outlined tile, typically a `Typography` caption followed by the showcased item. */
+/** Outlined tile, typically an `IxTypography` caption followed by the showcased item. */
 export const Tile = styled('div')(({ theme }) => ({
     padding: theme.spacing(1),
     border: `1px solid ${theme.palette.divider}`,
