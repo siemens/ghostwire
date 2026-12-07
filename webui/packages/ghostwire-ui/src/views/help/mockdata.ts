@@ -1,5 +1,5 @@
 import JSBI from 'jsbi'
-import { AddressFamily, type Busybox, type Container, ContainerState, type DNSSettings, type HostAddressBinding, type IpAddress, type NetworkInterface, type NetworkNamespace, OperationalState, type Pod, type PortUser, type Process, type Sandbox, SRIOVRole, type TransportPort } from '../../models/gw'
+import { AddressFamily, type Busybox, type Container, ContainerState, type DNSSettings, type HostAddressBinding, type IpAddress, type IpRoute, type NetworkInterface, type NetworkNamespace, OperationalState, type Pod, type PortUser, type Process, RouteType, type Sandbox, SRIOVRole, type TransportPort } from '../../models/gw'
 import type { ForwardedPort } from '../../models/gw/forwardedports'
 
 // Mock data needed here solely for illustrational purposes, to explain
@@ -263,3 +263,132 @@ export const hostPortsNetns: NetworkNamespace = {
         forwarded('::', 8080),
     ],
 }
+
+const gostwireProcess: Process = {
+    ...containerBoxProcess,
+    name: 'gostwire',
+    pid: 2903,
+    cmdline: ['/gostwire', '--http', '[::]:5000'],
+}
+
+/** the container of a Ghostwire service, attached to a custom Docker network. */
+export const ghostwireBox: Container = {
+    ...containerBox,
+    name: 'ghostwire-gostwire-1',
+    id: '5c0ffee5ca7',
+    ealdorman: gostwireProcess,
+    leaders: [gostwireProcess],
+    labels: {},
+    netns: null as unknown as NetworkNamespace, // set below
+}
+
+const gostwire: PortUser = { pid: gostwireProcess.pid, cmdline: gostwireProcess.cmdline, containee: ghostwireBox }
+
+// Docker's embedded DNS server, which is part of the Docker daemon process
+// running in the host, opens its ports in the IP stacks of containers attached
+// to custom Docker networks.
+const dockerd: PortUser = {
+    pid: 1480,
+    cmdline: ['/usr/bin/dockerd', '-H', 'fd://', '--containerd=/run/containerd/containerd.sock'],
+    containee: standaloneBox,
+}
+const dnsTCPPort = 44155
+const dnsUDPPort = 35147
+
+// Returns a transport port in the specified (macro) state, local and remote
+// address and port, used by the specified process.
+const transportPort = (
+    protocol: string, state: string,
+    [localAddress, localPort]: [string, number], [remoteAddress, remotePort]: [string, number],
+    user: PortUser, v4mapped = false,
+): TransportPort => ({
+    state,
+    macroState: state,
+    protocol,
+    localAddress: ip(localAddress),
+    localPort,
+    remoteAddress: ip(remoteAddress),
+    remotePort,
+    v4mapped,
+    users: [user],
+})
+
+/**
+ * The IP stack of a Ghostwire service container: the service listens on its
+ * IPv6 socket, which also handles IPv4, serving a browser connection, and the
+ * Docker daemon serves DNS to the container, forwarding DNS port 53 to its own
+ * ports. The container is attached to a custom Docker network, with the usual
+ * routes.
+ */
+export const ghostwireNetns: NetworkNamespace = {
+    ...initNetns,
+    containers: [ghostwireBox],
+    isInitial: false,
+    netnsid: 4026532990,
+    nifs: {}, // set below
+    transportPorts: [
+        transportPort('tcp', 'listening', ['::', 5000], ['::', 0], gostwire),
+        transportPort('tcp', 'listening', ['0.0.0.0', 5000], ['0.0.0.0', 0], gostwire, true),
+        transportPort('tcp', 'connected', ['172.18.0.2', 5000], ['172.18.0.1', 52642], gostwire, true),
+        transportPort('tcp', 'listening', ['127.0.0.11', dnsTCPPort], ['0.0.0.0', 0], dockerd),
+        transportPort('udp', 'listening', ['127.0.0.11', dnsUDPPort], ['0.0.0.0', 0], dockerd),
+    ],
+}
+
+// Returns Docker's forwarding of DNS port 53 in the Ghostwire service container
+// to the specified port of Docker's embedded DNS server.
+const dnsForwarded = (protocol: string, port: number): ForwardedPort => ({
+    protocol,
+    address: ip('127.0.0.11'),
+    port: 53,
+    servicename: 'domain',
+    forwardedAddress: ip('127.0.0.11'),
+    forwardedPort: port,
+    netns: ghostwireNetns,
+    users: [dockerd],
+})
+
+ghostwireNetns.forwardedPorts = [
+    dnsForwarded('tcp', dnsTCPPort),
+    dnsForwarded('udp', dnsUDPPort),
+]
+ghostwireBox.netns = ghostwireNetns
+
+// The container end of the veth pair connecting the Ghostwire service container
+// to its custom Docker network.
+const ghostwireEth0: NetworkInterface = {
+    name: 'eth0',
+    netns: ghostwireNetns,
+    index: 2,
+    kind: 'veth',
+    operstate: OperationalState.Up,
+    isPhysical: false,
+    isLoopback: false,
+    isPromiscuous: false,
+    sriovrole: SRIOVRole.None,
+    addresses: [{ ...ip('172.18.0.2'), prefixlen: 16 }],
+    labels: {},
+    driverinfo: { driver: 'veth' },
+}
+
+ghostwireNetns.nifs[ghostwireEth0.index] = ghostwireEth0
+
+// Returns an IPv4 route of the Ghostwire service container, going out via its
+// eth0 network interface, optionally via the specified next hop (gateway).
+const ghostwireRoute = (destination: string, prefixlen: number, nexthop?: string): IpRoute => ({
+    type: RouteType.Unicast,
+    family: AddressFamily.IPv4,
+    destination,
+    prefixlen,
+    index: ghostwireEth0.index,
+    nif: ghostwireEth0,
+    ...(nexthop && { nexthop }),
+    preference: '00',
+    priority: 0,
+    table: 254, // main
+})
+
+ghostwireNetns.routes = [
+    ghostwireRoute('0.0.0.0', 0, '172.18.0.1'),
+    ghostwireRoute('172.18.0.0', 16),
+]
