@@ -94,7 +94,7 @@ const KitchenTable = styled('div')(({ theme }) => ({
         borderColor: theme.palette.wire.hot,
         backgroundColor: rgba(theme.palette.wire.hot, .05),
     },
-    '& .hot > button.MuiButtonBase-root': {
+    '& .hot > button': {
         borderColor: theme.palette.wire.hot,
         backgroundColor: rgba(theme.palette.wire.hot, .05),
     },

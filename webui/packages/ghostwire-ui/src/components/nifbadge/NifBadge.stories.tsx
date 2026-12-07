@@ -216,7 +216,7 @@ export const CaptureAlignedRight: Story = {
 /**
  * A plain network interface badge side-by-side to a button badge. The button
  * variant has rounded edges and reacts to hovering the mouse over it or
- * clicking it, not least with a ripple animation.
+ * clicking it.
  */
 export const PlainVersusButton: Story = {
     render: () => (

@@ -5,7 +5,7 @@
 import React, { type JSX } from 'react'
 import clsx from 'clsx'
 
-import { Button, styled, type SvgIconProps } from '@mui/material'
+import { type CSSObject, styled, type SvgIconProps, type Theme } from '@mui/material'
 import HearingIcon from '@mui/icons-material/Hearing'
 
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
@@ -80,7 +80,9 @@ const FinCheckbox = styled(NifCheckbox)(() => ({
     }
 }))
 
-const Nif = styled(Button)(({ theme }) => ({
+// Styling common to passive network interface badges and to badges acting as
+// buttons.
+const nifBadgeStyles = (theme: Theme): CSSObject => ({
     // General+basis badge styling...
     display: 'inline-block',
     paddingTop: '0.1ex',
@@ -91,11 +93,10 @@ const Nif = styled(Button)(({ theme }) => ({
     borderWidth: '1px',
     borderStyle: 'solid',
 
-    // same alignment as a MUI button in case we render NifBadges as
-    // non-references as well as references in the same block.
+    // same alignment as buttons in case we render NifBadges as non-references
+    // as well as references in the same block.
     verticalAlign: 'middle',
 
-    // line height of Material UI buttons...
     lineHeight: '1.75',
 
     // Nothing more annoying than a bunch of veths with their proportional
@@ -106,15 +107,6 @@ const Nif = styled(Button)(({ theme }) => ({
     // differentiation...
     '& .name': { fontWeight: 600 },
     '& .alias': { fontStyle: 'italic' },
-
-    // Ensure to use the proper button appearance when linking to a
-    // network interface.
-    '&.reference': {
-        borderRadius: theme.shape.borderRadius,
-        fontWeight: 'normal',
-        textTransform: 'none',
-        color: theme.palette.text.primary, // ensure to keep the primary text color, instead of button color.
-    },
 
     '&.stretch': {
         width: '100%',
@@ -154,6 +146,35 @@ const Nif = styled(Button)(({ theme }) => ({
 
     '& .nif-alias-proxy-redirect': {
         // TODO: highlight
+    },
+})
+
+const Nif = styled('span')(({ theme }) => nifBadgeStyles(theme))
+
+// Badges of network interfaces with related interfaces act as buttons. Instead
+// of Siemens iX buttons, these are plain buttons that keep the badge look, so
+// that they align with passive badges, yet use the iX design tokens for their
+// corner radius, hover and pressed backgrounds, as well as the keyboard focus
+// ring, like iX buttons do.
+const NifButton = styled('button')(({ theme }) => ({
+    // Unlike other elements, buttons don't inherit the font.
+    font: 'inherit',
+    ...nifBadgeStyles(theme),
+    margin: 0,
+    borderRadius: 'var(--si-sys-sizing-border-radius-sm)',
+    color: 'var(--si-sys-color-text-primary)',
+    backgroundColor: 'transparent',
+    cursor: 'pointer',
+    userSelect: 'none',
+    '&:hover': {
+        backgroundColor: 'var(--si-sys-color-background-hover)',
+    },
+    '&:active': {
+        backgroundColor: 'var(--si-sys-color-background-active)',
+    },
+    '&:focus-visible': {
+        outline: 'var(--si-sys-sizing-focus-ring-width) solid var(--si-sys-color-effects-focus)',
+        outlineOffset: 'var(--si-sys-sizing-focus-ring-offset)',
     },
 }))
 
@@ -457,14 +478,13 @@ export const NifBadge = ({
                 </Promiscuous>
             }
             {(button &&
-                <Nif
-                    variant="outlined"
+                <NifButton
+                    type="button"
                     className={clsx('reference', stretchBadgeClass, alignRightClass)}
                     onClick={handleBadgeClick}
-                >{content}{endIcon}</Nif>
+                >{content}{endIcon}</NifButton>
             ) ||
                 <Nif
-                    as="span"
                     className={clsx(nif.operstate.toLowerCase(), stretchBadgeClass, alignRightClass)}
                 >{content}{endIcon}</Nif>
             }
