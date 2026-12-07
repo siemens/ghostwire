@@ -59,14 +59,14 @@ export const HelpPane = () => {
     const { results, loading } = useHelpSearch(chapters, search, shortcodeText)
     const searching = searchWords(search).length > 0
 
-    const searchRef = useRef<HTMLInputElement | null>(null)
+    const searchRef = useRef<HTMLIxInputElement | null>(null)
     const listRef = useRef<HTMLDivElement | null>(null)
 
     useHotkeys(['/', 'ctrl+f'], (event) => {
         event.preventDefault()
         event.stopPropagation()
         setExpanded(true)
-        focusWhenVisible(searchRef.current)
+        focusWhenVisible(searchRef.current, input => void input.focusInput())
     }, { useKey: true }, [setExpanded])
 
     const handleNavigate = () => small && setExpanded(false)

@@ -75,7 +75,7 @@ export const navigatorSection = (page: Page, label: string) =>
     navigator(page).getByRole('button', { name: label })
 
 /** Returns the containee filter input in the navigator pane. */
-export const containeeFilter = (page: Page) => page.getByPlaceholder('filter')
+export const containeeFilter = (page: Page) => page.getByRole('textbox', { name: 'filter' })
 
 /**
  * Refreshes the discovery via the application header button and waits for the

@@ -279,9 +279,15 @@ test.describe('views', () => {
             await expect(netnsCard(page, netnsIdOf('mock_foo_1'))).toHaveCount(0)
 
             await page.getByRole('button', { name: 'regular expression' }).click()
+            await expect(page.getByRole('button', { name: 'regular expression' })).toHaveAttribute('aria-pressed', 'true')
             await expect(links).toHaveCount(0)
             await containeeFilter(page).fill('nostalgic|mock_bar')
             await expect(links).toHaveText([/mock_bar_1/, /nostalgic_shannon/])
+
+            // invalid regular expressions get indicated.
+            await containeeFilter(page).fill('mock[')
+            await expect(containeeFilter(page)).toHaveAttribute('aria-invalid', 'true')
+            await expect(page.getByText('invalid regular expression').filter({ visible: true })).toBeVisible()
         })
 
         test('filters by composer project name', async ({ page }) => {

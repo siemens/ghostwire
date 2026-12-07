@@ -111,14 +111,14 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: Co
             : total,
         [canFilter, filter, allnetns, showEmptyNetns, total])
 
-    const filterRef = useRef<HTMLDivElement | null>(null)
+    const filterRef = useRef<HTMLIxInputElement | null>(null)
     const listRef = useRef<HTMLDivElement | null>(null)
 
     useHotkeys(['/', 'ctrl+f'], (event) => {
         event.preventDefault()
         event.stopPropagation()
         setPaneExpanded(true)
-        focusWhenVisible(filterRef.current)
+        focusWhenVisible(filterRef.current, input => void input.focusInput())
     }, { useKey: true, enabled: canFilter }, [canFilter, setPaneExpanded])
 
     return <IxPane
