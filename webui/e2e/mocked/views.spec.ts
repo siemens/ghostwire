@@ -65,6 +65,21 @@ test.describe('views', () => {
             await expect(page).toHaveURL(/\/n$/)
         })
 
+        test('collapses and expands card sections', async ({ page }) => {
+            await gotoAndDiscover(page, '/n')
+            const card = netnsCard(page, netnsIdOf('init (1)'))
+            const toggle = card.getByRole('button', { name: 'containees', exact: true })
+            const caps = card.getByText('bounding caps')
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+            await expect(caps).toBeVisible()
+            await toggle.click()
+            await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+            await expect(caps).toBeHidden()
+            await toggle.click()
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+            await expect(caps).toBeVisible()
+        })
+
         test('deep-links to the network namespace of a containee name', async ({ page }) => {
             await gotoAndDiscover(page, '/n/mock_foo_1')
             await expect(netnsCard(page, netnsIdOf('mock_foo_1'))).toBeAttached()

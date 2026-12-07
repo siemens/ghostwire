@@ -1,12 +1,12 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import React from 'react'
 import { TransitionGroup } from 'react-transition-group'
 
-import { Collapse, IconButton, Tooltip, styled } from '@mui/material'
-import InfoIcon from '../../icons/ix/Info'
+import { Collapse, styled } from '@mui/material'
+import { IxIconButton, IxTooltip } from '@siemens/ix-react'
+import { iconInfo } from '@siemens/ix-icons/icons'
 
 import { AddressFamily, type AddressFamilySet, emptyContainerNetns, type PrimitiveContainee, type NetworkInterface, type NetworkNamespace, orderNifByName } from '../../models/gw'
 import { NifBadge } from '../nifbadge'
@@ -16,6 +16,7 @@ import { VxlanDetails } from '../vxlandetails'
 import { NamespaceContainees } from '../namespacecontainees'
 import { TunTapDetails } from '../tuntapdetails'
 import { useNifInfoModal } from '../nifinfomodal'
+import useId from '../../hooks/id/id'
 
 
 // Indent of (1) nif properties, addresses, etc.; (2) sub-level nifs.
@@ -74,14 +75,38 @@ const VxlanInfo = styled(VxlanDetails)(() => ({
     marginLeft: nifPropsIndent,
 }))
 
-const InfoButton = styled(IconButton)(() => ({
+const InfoButton = styled(IxIconButton)(() => ({
     marginLeft: '0.25em',
 }))
+
+/**
+ * Renders a button opening the information modal of the specified network
+ * interface. All info buttons of the same network interface tree have the
+ * same class, so that a single tooltip serves them all: each iX tooltip
+ * watches the whole document for changes, and there can be many network
+ * interfaces.
+ */
+const NifInfoButton = ({ nif, tooltipClass }: { nif: NetworkInterface, tooltipClass: string }) => {
+    const setNifInfo = useNifInfoModal()
+    return <InfoButton
+        className={tooltipClass}
+        variant="subtle-tertiary"
+        size="16"
+        icon={iconInfo}
+        aria-label="network interface information"
+        onClick={(event) => {
+            event.stopPropagation()
+            setNifInfo?.(nif)
+        }}
+    />
+}
 
 
 interface SubordinateNifsProps {
     /** network interface object to render the subordinate interfaces for. */
     nif: NetworkInterface
+    /** class of the info buttons, which share a single tooltip. */
+    infoClass: string
     /** if `true`, then hides MAC layer addresses. */
     filterMAC?: boolean
     /** 
@@ -114,13 +139,12 @@ interface SubordinateNifsProps {
  */
 const SubordinateNifs = ({
     nif,
+    infoClass,
     filterMAC,
     families,
     onNavigation,
     onContaineeNavigation,
 }: SubordinateNifsProps) => {
-    const setNifInfo = useNifInfoModal()
-
     const subnifs = (nif.slaves || [])
         .concat(nif.macvlans || [])
         .concat(nif.ipvlans || [])
@@ -154,14 +178,7 @@ const SubordinateNifs = ({
                                 onClick={() => handleNavigation(subnif)}
                                 families={families}
                             />
-                            <Tooltip title="network interface information">
-                                <InfoButton
-                                    size="small"
-                                    onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-                                        event.stopPropagation()
-                                        if (setNifInfo) setNifInfo(subnif)
-                                    }}><InfoIcon /></InfoButton>
-                            </Tooltip>
+                            <NifInfoButton nif={subnif} tooltipClass={infoClass} />
                             {subnif.master &&
                                 <RelatedNif
                                     nif={subnif}
@@ -254,7 +271,7 @@ export interface NifTreeProps {
  * names, as well as network tools, such as the set "ip" (sub)commands.
  */
 export const NifTree = ({ netns, filterLo, filterMAC, families: fam, onNavigation, onContaineeNavigation }: NifTreeProps) => {
-    const setNifInfo = useNifInfoModal()
+    const infoClass = useId('nifinfo-')
 
     const families = fam || [AddressFamily.IPv4, AddressFamily.IPv6]
 
@@ -285,14 +302,7 @@ export const NifTree = ({ netns, filterLo, filterMAC, families: fam, onNavigatio
                                     families={families}
                                     capture
                                 />
-                                <Tooltip title="network interface information">
-                                    <InfoButton
-                                        size="small"
-                                        onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-                                            event.stopPropagation()
-                                            if (setNifInfo) setNifInfo(nif)
-                                        }}><InfoIcon /></InfoButton>
-                                </Tooltip>
+                                <NifInfoButton nif={nif} tooltipClass={infoClass} />
                                 <RelatedNif
                                     nif={nif}
                                     onNavigation={onNavigation}
@@ -322,6 +332,7 @@ export const NifTree = ({ netns, filterLo, filterMAC, families: fam, onNavigatio
                               */}
                             <SubordinateNifs
                                 nif={nif}
+                                infoClass={infoClass}
                                 filterMAC={filterMAC}
                                 families={families}
                                 onNavigation={onNavigation}
@@ -330,6 +341,7 @@ export const NifTree = ({ netns, filterLo, filterMAC, families: fam, onNavigatio
                         </Collapse>
                     </TransitionGroup>
                 ))}
+            <IxTooltip for={`.${infoClass}`}>network interface information</IxTooltip>
         </NifList>
     )
 }

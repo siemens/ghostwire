@@ -4,14 +4,13 @@
 
 import { memo } from 'react'
 
-import { Link, type LinkProps } from 'react-router-dom'
-
-import { IconButton, Paper, styled, Tooltip } from '@mui/material'
-import FullScreenExitIcon from '../../icons/ix/FullScreenExit'
+import { Paper, styled } from '@mui/material'
+import { iconFullScreen, iconFullScreenExit } from '@siemens/ix-icons/icons'
 import FullScreenIcon from '../../icons/ix/FullScreen'
 
 import { CardSection } from '../cardsection'
 import { ContaineeBadge } from '../containeebadge'
+import { IconLink } from '../iconlink'
 import { AddressFamily, type AddressFamilySet, containeeKey, isPod, netnsId, type NetworkInterface, type NetworkNamespace, nifId, orderRoutes, routeKey, containeesOfNetns, RouteTableLocal, isContainer, isSandbox, sortContaineesByName, type Containee, type Container, groupContainees } from '../../models/gw'
 import { NifTree } from '../niftree'
 import { Route } from '../route'
@@ -86,16 +85,19 @@ const SingleRoute = styled('div')(({ theme }) => ({
 }))
 
 
-const MaxMinIconButton = (styled(IconButton)<LinkProps>(({ theme }) => ({
+// The maximize and minimize buttons stay links styled as iX icon buttons, so
+// that users can open the single network namespace view in a new tab, et
+// cetera.
+const MaxMinLink = styled(IconLink)(({ theme }) => ({
     float: 'right',
     // Move the right-floated button partly back into the padding, as the
-    // button has a large "corona" and we thus get a more pleasing visual
+    // button has a "corona" and we thus get a more pleasing visual
     // alignment, especially with the tentant (boxed entity) badges along
     // the top of the network namespace card.
     position: 'relative',
-    top: -theme.spacing(1),
-    left: theme.spacing(1),
-})) as unknown) as typeof IconButton
+    top: -theme.spacing(0.5),
+    left: theme.spacing(0.5),
+}))
 
 // Returns true as soon as the summed up row counts exceed the cutoff.
 const rowsExceed = <T,>(items: T[], rows: (item: T) => number, cutoff: number) => {
@@ -297,23 +299,17 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
 
             {/* if needed, show a maximize (zoom in) button or a minimize (zoom out) button */}
             {canMaximize && view &&
-                <Tooltip title="show only this network namespace">
-                    <MaxMinIconButton
-                        component={Link}
-                        to={`/${view}/${netns.netnsid}`}
-                        size="large">
-                        <FullScreenIcon />
-                    </MaxMinIconButton>
-                </Tooltip>}
+                <MaxMinLink
+                    to={`/${view}/${netns.netnsid}`}
+                    icon={iconFullScreen}
+                    label="show only this network namespace"
+                />}
             {canMinimize && view &&
-                <Tooltip title="back to overall view">
-                    <MaxMinIconButton
-                        component={Link}
-                        to={`/${view}`}
-                        size="large">
-                        <FullScreenExitIcon />
-                    </MaxMinIconButton>
-                </Tooltip>}
+                <MaxMinLink
+                    to={`/${view}`}
+                    icon={iconFullScreenExit}
+                    label="back to overall view"
+                />}
 
             {/*
               * render (a series of) containee badge(s); please note that this

@@ -1,13 +1,13 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import React, { useState } from 'react'
 import clsx from 'clsx'
 
-import { IconButton, Collapse, Divider, Typography, styled } from '@mui/material'
-import ChevronDownIcon from '../../icons/ix/ChevronDown'
-import ChevronUpIcon from '../../icons/ix/ChevronUp'
+import { Collapse, Divider, Typography, styled } from '@mui/material'
+import { IxIconButton } from '@siemens/ix-react'
+import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
 
 
 const CardSect = styled('div')(({ theme }) => ({
@@ -53,13 +53,16 @@ export const CardSection = ({ caption, collapsible, className, children, fragmen
         <CardSect id={fragment}>
             <Divider />
             {(collapsible !== 'never') &&
-                <IconButton
-                    edge="start"
-                    size="small"
+                <IxIconButton
+                    variant="subtle-tertiary"
+                    size="16"
+                    icon={expanded ? iconChevronUp : iconChevronDown}
+                    aria-label={caption}
+                    // React renders true as an empty attribute on custom
+                    // elements, so pass the ARIA state as a string.
+                    aria-expanded={expanded ? 'true' : 'false'}
                     onClick={handleExpandClick}
-                >
-                    {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
-                </IconButton>
+                />
             }
             <Typography variant="caption" color="textSecondary">{caption}</Typography>
             {(collapsible === 'never'

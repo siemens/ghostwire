@@ -4,10 +4,11 @@
 
 import React, { type ChangeEvent, memo, useState } from 'react'
 
-import { Box, Checkbox, Fade, IconButton, styled, Tooltip } from '@mui/material'
+import { Box, Checkbox, Fade, styled, Tooltip } from '@mui/material'
 import { Paper } from '@mui/material'
+import { IxIconButton, IxTooltip } from '@siemens/ix-react'
+import { iconFullScreen, iconRoute } from '@siemens/ix-icons/icons'
 import FullScreenIcon from '../../icons/ix/FullScreen'
-import RouteIcon from '../../icons/ix/Route'
 
 import { ContaineeBadge } from '../containeebadge'
 import { type PrimitiveContainee, containeeKey, netnsId, type NetworkNamespace, orderNifByName, type NetworkInterface, type AddressFamilySet, containeesOfNetns, sortContaineesByName, type Containee, groupContainees } from '../../models/gw'
@@ -18,6 +19,7 @@ import CaptureMultiIcon from '../../icons/CaptureMulti'
 import CaptureMultiOnIcon from '../../icons/CaptureMultiOn'
 import { TargetCapture } from '../targetcapture'
 import { useDynVars } from '../dynvars'
+import useId from '../../hooks/id/id'
 
 
 // During development The (Capturing) Monolith can be enabled using
@@ -189,13 +191,16 @@ const StretchedNif = styled(NifNavigator)(() => ({
 
 const CardButtonBox = styled(Box)(({ theme }) => ({
     float: 'right',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--si-sys-sizing-spacing-x-20, 4px)',
     // Move the right-floated button partly back into the padding, as the
-    // button has a large "corona" and we thus get a more pleasing visual
+    // button has a "corona" and we thus get a more pleasing visual
     // alignment, especially with the tentant (boxed entity) badges along
     // the top of the network namespace card.
     position: 'relative',
-    top: theme.spacing(-1),
-    right: theme.spacing(-1),
+    top: theme.spacing(-0.5),
+    right: theme.spacing(-0.5),
 }))
 
 export interface NetnsPlainCardProps {
@@ -256,6 +261,8 @@ export interface NetnsPlainCardProps {
 export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContaineeZoom, families, className }: NetnsPlainCardProps) => {
 
     const netnsid = useContextualId(netnsId(netns))
+    const routingId = useId('netnsrouting-')
+    const zoomId = useId('netnszoom-')
 
     // Is capturing enabled in the UI?
     const { enableMonolith } = useDynVars()
@@ -379,11 +386,14 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
         }).flat()
         nifs.push(
             <RoutingEtc key="routing" style={{ gridRow: `1/${row + 1}` }}>
-                <Tooltip title="show routing">
-                    <IconButton onClick={handleRouting} size="large">
-                        <RouteIcon />
-                    </IconButton>
-                </Tooltip>
+                <IxIconButton
+                    id={routingId}
+                    variant="subtle-tertiary"
+                    icon={iconRoute}
+                    aria-label="show routing"
+                    onClick={handleRouting}
+                />
+                <IxTooltip for={`#${routingId}`}>show routing</IxTooltip>
             </RoutingEtc>)
         return nifs
     }
@@ -429,12 +439,16 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
                         </Tooltip>
                     </Box>
                     {/* only render the zoom button when there's a callback for it ;) */}
-                    {onNetnsZoom &&
-                        <Tooltip title="show only this network namespace">
-                            <IconButton onClick={handleZoom} size="small">
-                                <FullScreenIcon />
-                            </IconButton>
-                        </Tooltip>}
+                    {onNetnsZoom && <>
+                        <IxIconButton
+                            id={zoomId}
+                            variant="subtle-tertiary"
+                            icon={iconFullScreen}
+                            aria-label="show only this network namespace"
+                            onClick={handleZoom}
+                        />
+                        <IxTooltip for={`#${zoomId}`}>show only this network namespace</IxTooltip>
+                    </>}
                 </CardButtonBox>
 
                 {/* render the containees of this network namespace, with
