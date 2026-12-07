@@ -13,8 +13,8 @@ const discoveryResultAtom = atom({
 } as DiscoveryResult)
 
 /**
- * Internal discovery error state; internally used to display a snackbar
- * message via the Discovery component. 
+ * Internal discovery error state; internally used to post a notification via
+ * the Discovery component. 
  */
 export const discoveryErrorAtom = atom("")
 
@@ -99,9 +99,9 @@ const fetchDiscoveryData = (set: Setter, query: string) => {
         })
         .catch((error) => {
             // Don't forget to reset the refreshing indication and then set the
-            // error result, so someone else can pick it up and send a toast to the
-            // snackbar. Before 10pm. And only less than six toasts. Just for
-            // testing eyesight.
+            // error result, so someone else can pick it up and send a toast.
+            // Before 10pm. And only less than six toasts. Just for testing
+            // eyesight.
             set(discoveryRefreshingAtom, false)
             // Ugly hack to ensure that another error with exactly the same
             // error message as the previous one will be shown and not optimized

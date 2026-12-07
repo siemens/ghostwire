@@ -6,9 +6,8 @@ import { useEffect } from 'react'
 
 import { useAtom } from 'jotai'
 
-import { useSnackbar } from 'notistack'
-
 import useInterval from '../../hooks/interval'
+import { notify } from '../../utils/notify'
 
 import { 
     discoveryRefreshingAtom, discoveryRefreshIntervalAtom, discoveryErrorAtom, 
@@ -21,10 +20,8 @@ import {
  * also be `null` as opposed to `0`). On creation of this component it will
  * start an update automatically, unless the refresh interval is `null`.
  *
- * This component also handles posting discovery and update errors to a
- * snackbar. For this, it requires a
- * [notistack](https://github.com/iamhosseindhv/notistack) `SnackbarProvider` to
- * be present in the application.
+ * This component also handles posting discovery and update errors as
+ * notifications.
  *
  * Please note that this component doesn't accept any children. Instead, just
  * place it somewhere where it can post notifications.
@@ -33,9 +30,6 @@ import {
  * project and has been licensed under the MIT License to this project.
  */
 export const Discovery = () => {
-    // In order to report discovery REST API failures... 
-    const { enqueueSnackbar } = useSnackbar()
-
     // Discovery status and control...
     const [discoveryError] = useAtom(discoveryErrorAtom)
     const [interval] = useAtom(discoveryRefreshIntervalAtom)
@@ -56,10 +50,10 @@ export const Discovery = () => {
     useEffect(
         () => {
             if (discoveryError) {
-                enqueueSnackbar(discoveryError, { variant: 'error' })
+                notify(discoveryError, { type: 'error' })
             }
         },
-        [discoveryError, enqueueSnackbar])
+        [discoveryError])
 
     // Do not render anything.
     return null

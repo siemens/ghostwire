@@ -5,7 +5,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Provider } from 'jotai'
-import { SnackbarProvider } from 'notistack'
 
 import { Stack, Typography } from '@mui/material'
 
@@ -37,10 +36,8 @@ const meta: Meta<typeof Discovery> = {
     component: Discovery,
     decorators: [
         (Story) => <Provider>
-            <SnackbarProvider>
-                <Story />
-                <Status />
-            </SnackbarProvider>
+            <Story />
+            <Status />
         </Provider>,
     ],
     tags: ['autodocs'],

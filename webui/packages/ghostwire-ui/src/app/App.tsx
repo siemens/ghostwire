@@ -12,8 +12,6 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { basename } from '../utils/basename'
 
-import { SnackbarProvider } from 'notistack'
-
 import { Provider as StateProvider, useAtom } from 'jotai'
 
 import {
@@ -534,17 +532,15 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
         <StyledEngineProvider injectFirst>
             <ThemeProvider theme={appTheme}>
                 <CssBaseline />
-                <SnackbarProvider maxSnack={3}>
-                    <UnhandledErrors />
-                    <ErrorBoundary FallbackComponent={AppErrorFallback}>
-                        <Discovery />
-                        <ScreenShooter basename={snapshotbasename}>
-                            <NifInfoModalProvider>
-                                <GhostwireApp />
-                            </NifInfoModalProvider>
-                        </ScreenShooter>
-                    </ErrorBoundary>
-                </SnackbarProvider>
+                <UnhandledErrors />
+                <ErrorBoundary FallbackComponent={AppErrorFallback}>
+                    <Discovery />
+                    <ScreenShooter basename={snapshotbasename}>
+                        <NifInfoModalProvider>
+                            <GhostwireApp />
+                        </NifInfoModalProvider>
+                    </ScreenShooter>
+                </ErrorBoundary>
             </ThemeProvider>
         </StyledEngineProvider>
     )

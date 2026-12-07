@@ -6,7 +6,6 @@ import { useRef } from 'react'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { SnackbarProvider } from 'notistack'
 
 import { Box, Card } from '@mui/material'
 import { IxApplicationHeader } from '@siemens/ix-react'
@@ -37,11 +36,9 @@ const meta: Meta<typeof ScreenshotButton> = {
         target: { control: false },
     },
     decorators: [
-        (Story) => <SnackbarProvider maxSnack={3}>
-            <ScreenShooter>
-                <Story />
-            </ScreenShooter>
-        </SnackbarProvider>,
+        (Story) => <ScreenShooter>
+            <Story />
+        </ScreenShooter>,
     ],
     tags: ['autodocs'],
 }
