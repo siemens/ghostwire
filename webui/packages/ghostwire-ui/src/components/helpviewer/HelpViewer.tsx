@@ -5,8 +5,8 @@
 import React, { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import { Box, Divider, GlobalStyles, styled } from '@mui/material'
-import { IxButton } from '@siemens/ix-react'
+import { Box, GlobalStyles, styled } from '@mui/material'
+import { IxButton, IxDivider } from '@siemens/ix-react'
 import { iconChevronLeftSmall, iconChevronRightSmall } from '@siemens/ix-icons/icons'
 
 import { Markdown } from '../markdown'
@@ -37,7 +37,7 @@ const Padding = styled('div')(({ theme }) => ({
     marginLeft: theme.spacing(2),
     marginRight: theme.spacing(2),
 
-    '& > hr': {
+    '& > ix-divider': {
         marginTop: theme.spacing(3),
         marginBottom: theme.spacing(1),
     },
@@ -277,7 +277,7 @@ export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highli
                     shortcodes={shortcodes}
                 />
             </div>
-            <Divider />
+            <IxDivider />
             <ChapterNavigation aria-label="chapters">
                 {chapterButton(currentChapterIndex - 1)}
                 {chapterButton(currentChapterIndex + 1)}

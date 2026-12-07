@@ -5,8 +5,8 @@
 import React, { useState } from 'react'
 import clsx from 'clsx'
 
-import { Collapse, Divider, styled } from '@mui/material'
-import { IxIconButton, IxTypography } from '@siemens/ix-react'
+import { Collapse, styled } from '@mui/material'
+import { IxDivider, IxIconButton, IxTypography } from '@siemens/ix-react'
 import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
 
 
@@ -14,6 +14,11 @@ const CardSect = styled('div')(({ theme }) => ({
     // keep the divider fully width'ed under any right-floating zoom button,
     // et cetera.
     clear: 'both',
+
+    // keep the sections as compact as before, without the iX divider margins.
+    '& > ix-divider': {
+        margin: 0,
+    },
 
     // keep the caption next to the expand/collapse button.
     '& > .caption': {
@@ -56,7 +61,7 @@ export const CardSection = ({ caption, collapsible, className, children, fragmen
 
     return (
         <CardSect id={fragment}>
-            <Divider />
+            <IxDivider />
             {(collapsible !== 'never') &&
                 <IxIconButton
                     variant="subtle-tertiary"
