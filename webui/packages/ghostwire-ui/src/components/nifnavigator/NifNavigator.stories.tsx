@@ -7,7 +7,8 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box, Paper, Typography } from '@mui/material'
+import { Box, Paper } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import { DynVarsProvider } from '../dynvars'
 import { firstContainee, orderNifByName } from '../../models/gw'
@@ -100,7 +101,7 @@ export const SeveralVeths: Story = {
 const NavigatedToDemo = (args: NifNavigatorProps) => {
     const [navigatedTo, setNavigatedTo] = useState('')
     return <>
-        <Typography>NAVIGATED TO: {navigatedTo}</Typography>
+        <IxTypography format="body-paragraph">NAVIGATED TO: {navigatedTo}</IxTypography>
         {[nifHw, ...veths].map(nif => (
             <Paper variant="outlined" sx={{ p: 1, my: 1 }} key={`${nif.netns.netnsid}-${nif.name}`}>
                 <NifNavigator

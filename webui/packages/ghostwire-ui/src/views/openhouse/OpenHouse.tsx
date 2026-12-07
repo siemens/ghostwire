@@ -7,7 +7,8 @@ import React from 'react'
 import { useAtom } from 'jotai'
 
 import InfoIcon from '../../icons/ix/Info'
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import { useDiscovery } from '../../components/discovery'
 import { Ghost } from '../../components/ghost'
@@ -35,19 +36,21 @@ export const OpenHouse = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribut
             {(netnses.length !== 0 &&
                 <div ref={ref} /* so we can take a snapshot */>
                     <Metadata />
-                    <Typography variant="body1" color="textSecondary">
+                    <IxTypography format="body-paragraph" textColor="secondary">
                         <OpenHouseIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                         Open & Forwarding Host Ports
-                    </Typography>
+                    </IxTypography>
                     {netns &&
                         <OpenPortTable netns={netns} families={showIpFamilies} />
                     }
                 </div>)
                 || (<Ghost m={1}>
-                    <Typography variant="body1" color="textSecondary" ref={ref}>
-                        <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                        nothing discovered yet, please refresh <RefreshButton />
-                    </Typography>
+                    <div ref={ref}>
+                        <IxTypography format="body-paragraph" textColor="secondary">
+                            <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                            nothing discovered yet, please refresh <RefreshButton />
+                        </IxTypography>
+                    </div>
                 </Ghost>)}
         </Box>
     )

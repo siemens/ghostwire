@@ -10,7 +10,8 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { useAtom } from 'jotai'
 
-import { Box, styled, Typography } from '@mui/material'
+import { Box, styled } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 import FilterIcon from '../../icons/ix/Filter'
 import InfoIcon from '../../icons/ix/Info'
 
@@ -166,15 +167,19 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
                     </CardTray>
                 </div>)
                 || (candidateNetnses.length &&
-                    <Typography sx={{ m: 1 }} variant="body1" color="textSecondary" ref={ref}>
-                        <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                        no matches, please check the filter settings in the sidebar.
-                    </Typography>)
+                    <div ref={ref}>
+                        <IxTypography format="body-paragraph" textColor="secondary" style={{ margin: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-40, 8px)' }}>
+                            <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                            no matches, please check the filter settings in the sidebar.
+                        </IxTypography>
+                    </div>)
                 || (<Ghost m={1}>
-                    <Typography variant="body1" color="textSecondary" ref={ref}>
-                        <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                        nothing discovered yet, please refresh <RefreshButton />
-                    </Typography>
+                    <div ref={ref}>
+                        <IxTypography format="body-paragraph" textColor="secondary">
+                            <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
+                            nothing discovered yet, please refresh <RefreshButton />
+                        </IxTypography>
+                    </div>
                 </Ghost>)}
         </Box>
     )

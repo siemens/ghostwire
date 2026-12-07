@@ -5,7 +5,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import { DynVarsProvider } from '../dynvars'
 import { useContextualId } from '../idcontext'
@@ -93,7 +94,7 @@ export const OperationalStates: Story = {
         <Tiles>
             {opstateNifs.map(nif => (
                 <Tile key={nif.operstate}>
-                    <Typography variant="body2" color="textSecondary">{nif.operstate}:</Typography>
+                    <IxTypography format="body-paragraph" textColor="secondary">{nif.operstate}:</IxTypography>
                     <NifBadge nif={nif} />
                 </Tile>
             ))}
@@ -107,7 +108,7 @@ export const Kinds: Story = {
         <Tiles>
             {kindNifs.map(([description, nif]) => (
                 <Tile key={description}>
-                    <Typography variant="body2" color="textSecondary">{description}:</Typography>
+                    <IxTypography format="body-paragraph" textColor="secondary">{description}:</IxTypography>
                     <NifBadge nif={nif} />
                 </Tile>
             ))}
@@ -134,11 +135,11 @@ export const ButtonAndAnchors: Story = {
                 <NifBadge nif={nif} anchor />
             </Box>
         ))}
-        <Typography variant="body2" color="textSecondary" sx={{ mt: 2, height: '30ex' }}>
+        <IxTypography format="body-paragraph" textColor="secondary" style={{ marginTop: 'var(--si-sys-sizing-spacing-y-60, 16px)', height: '30ex' }}>
             Deliberate gap: scroll the anchor badges above out of view, then click
             the button badge below to scroll the "{nifHw.name}" anchor badge back
             into view.
-        </Typography>
+        </IxTypography>
         <ScrollingButtonBadge nif={nifHw} />
     </>,
 }

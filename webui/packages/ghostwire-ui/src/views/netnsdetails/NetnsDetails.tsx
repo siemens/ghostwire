@@ -10,7 +10,8 @@ import { useAtom } from 'jotai'
 
 import { findBestMatch } from 'string-similarity'
 
-import { Box, styled, Typography } from '@mui/material';
+import { Box, styled } from '@mui/material';
+import { IxTypography } from '@siemens/ix-react';
 import InfoIcon from '../../icons/ix/Info'
 
 import { useDiscovery } from '../../components/discovery'
@@ -128,13 +129,13 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
         </Box >)
         || (<Ghost m={1}>
             <div ref={ref}>
-                <Typography variant="body1" color="textSecondary" sx={{ mb: 2 }}>
+                <IxTypography format="body-paragraph" textColor="secondary" style={{ marginBottom: 'var(--si-sys-sizing-spacing-y-60, 16px)' }}>
                     <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                     unknown network namespace identifier (inode number),
                     pod, container, or stand-alone process name.
-                </Typography>
+                </IxTypography>
                 {(didyoumean.length &&
-                    <Typography variant="body1" color="textSecondary">
+                    <IxTypography format="body-paragraph" textColor="secondary">
                         Did you mean…?
                         <SeeAlsoList>
                             {didyoumean.map(containee =>
@@ -147,10 +148,10 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
                                 </li>
                             )}
                         </SeeAlsoList>
-                    </Typography>) || null}
-                <Typography variant="body1" color="textSecondary" sx={{ mb: 2 }}>
+                    </IxTypography>) || null}
+                <IxTypography format="body-paragraph" textColor="secondary" style={{ marginBottom: 'var(--si-sys-sizing-spacing-y-60, 16px)' }}>
                     Do you want to refresh? <RefreshButton />
-                </Typography>
+                </IxTypography>
             </div>
         </Ghost>)
 })

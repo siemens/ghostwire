@@ -9,7 +9,7 @@ import clsx from 'clsx'
 // CJS-only package: its default export doesn't survive Vite 8's CommonJS interop.
 import { useWebSocket } from 'react-use-websocket/dist/lib/use-websocket'
 
-import { styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
+import { styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material'
 import { iconSuccess } from '@siemens/ix-icons/icons'
 import { IxButton } from '@siemens/ix-react'
 import ErrorFilledIcon from '../../icons/ix/ErrorFilled'
@@ -298,5 +298,5 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                 </Table>
             </ServiceTable>
         </div>
-        : <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }} />
+        : <div style={{ marginBottom: 'var(--si-sys-sizing-spacing-y-60, 16px)' }} />
 }

@@ -6,7 +6,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Provider } from 'jotai'
 
-import { Stack, Typography } from '@mui/material'
+import { Stack } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import Refresher from '../refresher'
 import mockdata from '../../models/gw/mock/mockdata.json'
@@ -18,9 +19,9 @@ const Status = () => {
     const discovery = useDiscovery()
     return <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
         <Refresher />
-        <Typography>
+        <IxTypography format="body-paragraph">
             {Object.keys(discovery.networkNamespaces).length} network namespaces discovered
-        </Typography>
+        </IxTypography>
     </Stack>
 }
 

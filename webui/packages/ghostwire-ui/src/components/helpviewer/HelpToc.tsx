@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
-import { List, ListItem, ListItemButton, styled, Typography } from '@mui/material'
+import { List, ListItem, ListItemButton, styled } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import { chapterRoute, type HelpSection, type HelpViewerChapter, useCurrentChapterIndex } from './chapters'
 
@@ -48,7 +49,7 @@ export const HelpToc = ({ chapters, baseroute, sections, onNavigate }: HelpTocPr
                     aria-current={isCurrent ? 'page' : undefined}
                     onClick={onNavigate}
                 >
-                    <Typography>{chapter.title}</Typography>
+                    <IxTypography format="body-paragraph">{chapter.title}</IxTypography>
                 </TocItem>
                 {isCurrent && !!sections?.length &&
                     <List dense disablePadding aria-label={`sections of ${chapter.title}`}>
@@ -60,7 +61,7 @@ export const HelpToc = ({ chapters, baseroute, sections, onNavigate }: HelpTocPr
                                     to={chapterRoute(chapter, baseroute, section)}
                                     onClick={onNavigate}
                                 >
-                                    <Typography variant="body2">{section.title}</Typography>
+                                    <IxTypography format="body-paragraph">{section.title}</IxTypography>
                                 </TocItem>
                             </ListItem>)}
                     </List>}

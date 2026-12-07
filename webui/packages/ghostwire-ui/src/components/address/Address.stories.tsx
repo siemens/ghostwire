@@ -4,7 +4,8 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box, Paper, Typography } from '@mui/material'
+import { Box, Paper } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import { AddressFamily, orderAddresses } from '../../models/gw'
 import { mockAddresses, nifHw, nifLo } from '../../models/gw/mock'
@@ -89,9 +90,9 @@ export const AllAddresses: Story = {
     render: () => <>
         {[...mockAddresses].sort(orderAddresses).map((addr, idx) => (
             <Box key={idx} sx={{ py: 1 }}>
-                <Typography variant="body1" color="textSecondary">
+                <IxTypography format="body-paragraph" textColor="secondary">
                     {addr.address}/{addr.prefixlen}
-                </Typography>
+                </IxTypography>
                 <Paper variant="outlined" sx={{ p: 1 }}>
                     <Address address={addr} />
                 </Paper>

@@ -2,15 +2,16 @@
 //
 // SPDX-License-Identifier: MIT
 
+import type { ReactNode } from 'react'
+
 import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
-import { List, ListItem, ListItemButton, styled, Typography } from '@mui/material'
+import { List, ListItem, ListItemButton, styled } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import { chapterRoute, type HelpViewerChapter } from './chapters'
 import { type HelpSearchSection, searchSnippet, searchWords } from './search'
 
-const ChapterTitle = styled(Typography)(({ theme }) => ({
-    ...theme.typography.subtitle2,
-    color: theme.palette.text.secondary,
+const ChapterTitle = styled(IxTypography)(({ theme }) => ({
     padding: theme.spacing(1, 2, 0.5),
 }))
 
@@ -33,11 +34,12 @@ const SearchMatch = styled('mark')(({ theme }) => ({
     borderRadius: 2,
 }))
 
-const Message = styled(Typography)(({ theme }) => ({
-    ...theme.typography.body2,
-    color: theme.palette.text.secondary,
+const MessageText = styled(IxTypography)(({ theme }) => ({
     padding: theme.spacing(1, 2),
 }))
+
+const Message = ({ children }: { children: ReactNode }) =>
+    <MessageText role="status" format="body-paragraph" textColor="secondary">{children}</MessageText>
 
 export interface HelpSearchResultsProps {
     /** search query, used for highlighting matches. */
@@ -59,10 +61,10 @@ export interface HelpSearchResultsProps {
  */
 export const HelpSearchResults = ({ query, results, loading, baseroute, onNavigate }: HelpSearchResultsProps) => {
     if (loading) {
-        return <Message role="status">searching…</Message>
+        return <Message>searching…</Message>
     }
     if (!results.length) {
-        return <Message role="status">no matches</Message>
+        return <Message>no matches</Message>
     }
     const words = searchWords(query)
     const chapters = results.reduce((chapters, result) => {
@@ -72,11 +74,11 @@ export const HelpSearchResults = ({ query, results, loading, baseroute, onNaviga
     }, new Map<HelpViewerChapter, HelpSearchSection[]>())
 
     return <>
-        <Message role="status">{results.length === 1 ? '1 match' : `${results.length} matches`}</Message>
+        <Message>{results.length === 1 ? '1 match' : `${results.length} matches`}</Message>
         <List dense disablePadding aria-label="search results">
             {[...chapters.entries()].map(([chapter, sections]) =>
                 <ListItem key={chapterRoute(chapter)} disablePadding sx={{ display: 'block' }}>
-                    <ChapterTitle>{chapter.title}</ChapterTitle>
+                    <ChapterTitle format="body-paragraph-sbold" textColor="secondary">{chapter.title}</ChapterTitle>
                     <List dense disablePadding aria-label={`matches in ${chapter.title}`}>
                         {sections.map(section =>
                             <ListItem key={section.id ?? ''} disablePadding>
@@ -86,12 +88,12 @@ export const HelpSearchResults = ({ query, results, loading, baseroute, onNaviga
                                         section.id ? { id: section.id, title: section.title } : undefined)}
                                     onClick={onNavigate}
                                 >
-                                    <Typography>{section.title}</Typography>
-                                    <Typography variant="body2" className="snippet">
+                                    <IxTypography format="body-paragraph">{section.title}</IxTypography>
+                                    <IxTypography format="body-paragraph" className="snippet">
                                         {searchSnippet(section.text, words).map((part, idx) => part.match
                                             ? <SearchMatch key={idx}>{part.text}</SearchMatch>
                                             : part.text)}
-                                    </Typography>
+                                    </IxTypography>
                                 </ResultItem>
                             </ListItem>)}
                     </List>

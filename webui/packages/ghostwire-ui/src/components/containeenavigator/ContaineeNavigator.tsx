@@ -7,7 +7,8 @@ import clsx from 'clsx'
 import { useAtom } from 'jotai'
 
 import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
-import { Avatar, Collapse, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps, Typography } from '@mui/material'
+import { Avatar, Collapse, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
 
 import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
@@ -47,6 +48,11 @@ const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
     },
     '&.elevated > .MuiSvgIcon-root': {
         fill: theme.palette.containee.elevated.main,
+    },
+    '& > .name': {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
     },
 })) as unknown as typeof ListItemButton
 
@@ -312,7 +318,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                         ><CeeIcon /></StatefulAvatar>
                     </ListItemAvatar>
                     {privileged}
-                    <Typography noWrap>{name}</Typography>
+                    <IxTypography className="name" format="body-paragraph">{name}</IxTypography>
                 </ContaineeItem>
             </Tooltip>
         </ListItem>

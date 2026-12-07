@@ -7,8 +7,8 @@ import { useAtom } from 'jotai'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { Box, styled, Typography } from '@mui/material'
-import { IxPane } from '@siemens/ix-react'
+import { Box, styled } from '@mui/material'
+import { IxPane, IxTypography } from '@siemens/ix-react'
 
 import { ContainerIconUrl } from '../../icons/containees/Container'
 import { type NetworkNamespaces } from '../../models/gw'
@@ -157,9 +157,9 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: Co
                         pathname={pathname}
                     />
                     {canFilter && filter.pattern && shown === 0 &&
-                        <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1 }}>
+                        <IxTypography format="body-paragraph" textColor="secondary" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-60, 16px)' }}>
                             no containees match the filter
-                        </Typography>}
+                        </IxTypography>}
                 </ErrorBoundary>
             </PaneList>
         </PaneContent>
