@@ -4,7 +4,8 @@
 
 import { memo, useState } from 'react'
 
-import { Box, Fade, styled, Tooltip } from '@mui/material'
+import { Box, Fade, styled } from '@mui/material'
+import { Tooltip } from '../tooltip'
 import { Paper } from '@mui/material'
 import { IxIconButton, IxIconToggleButton, IxTooltip } from '@siemens/ix-react'
 import { iconFullScreen, iconRoute } from '@siemens/ix-icons/icons'
@@ -411,15 +412,17 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
                 <CardButtonBox>
                     <Box sx={{ display: (enableMonolith || forceMonolith) ? 'flex' : 'none', alignItems: 'center' }}>
                         <Fade in={selectNifs} timeout={500}>
-                            <Tooltip title="start capture from selected network interfaces">
-                                <span>
-                                    <TargetCapture
-                                        target={netns}
-                                        targetNifs={selectedNifs}
-                                        disabled={!selectNifs || !selectedNifs.length}
-                                    />
-                                </span>
-                            </Tooltip>
+                            <span>
+                                <Tooltip title="start capture from selected network interfaces">
+                                    <span>
+                                        <TargetCapture
+                                            target={netns}
+                                            targetNifs={selectedNifs}
+                                            disabled={!selectNifs || !selectedNifs.length}
+                                        />
+                                    </span>
+                                </Tooltip>
+                            </span>
                         </Fade>
                         <IxIconToggleButton
                             id={selectId}

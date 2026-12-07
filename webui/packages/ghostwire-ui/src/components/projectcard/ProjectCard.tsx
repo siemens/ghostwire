@@ -5,7 +5,8 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { Avatar, Card, CardContent, CardHeader, getLuminance, styled, type Theme, Tooltip, useTheme } from '@mui/material'
+import { Avatar, Card, CardContent, CardHeader, getLuminance, styled, type Theme, useTheme } from '@mui/material'
+import { Tooltip } from '../tooltip'
 
 import AppProjectIcon from '../../icons/groups/AppProject'
 import ComposerProjectIcon from '../../icons/groups/ComposerProject'

@@ -456,9 +456,9 @@ list in `packages/ghostwire-ui/src/styles/themes/ix/tokens.ts` is
 authoritative.
 
 - background colors: `color-background-0`, `color-background-1`,
-  `color-background-3`, `color-background-accent`,
-  `color-background-accent-secondary-hover`, `color-background-active`,
-  `color-background-caution`, `color-background-critical`,
+  `color-background-accent`, `color-background-accent-secondary-hover`,
+  `color-background-active`, `color-background-caution`,
+  `color-background-critical`,
   `color-background-danger`, `color-background-disabled`,
   `color-background-hover`, `color-background-information`,
   `color-background-information-subtle`, `color-background-neutral`,

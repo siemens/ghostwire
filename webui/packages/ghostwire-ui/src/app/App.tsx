@@ -64,6 +64,7 @@ import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
 import { resolveBranding, type GhostwireAppConfig } from './config'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
+import { TooltipProvider } from '../components/tooltip'
 
 // The iX foundation and themes, in the "ix" cascade layer.
 import '../styles/ix.css'
@@ -535,11 +536,13 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
                 <UnhandledErrors />
                 <ErrorBoundary FallbackComponent={AppErrorFallback}>
                     <Discovery />
-                    <ScreenShooter basename={snapshotbasename}>
-                        <NifInfoModalProvider>
-                            <GhostwireApp />
-                        </NifInfoModalProvider>
-                    </ScreenShooter>
+                    <TooltipProvider>
+                        <ScreenShooter basename={snapshotbasename}>
+                            <NifInfoModalProvider>
+                                <GhostwireApp />
+                            </NifInfoModalProvider>
+                        </ScreenShooter>
+                    </TooltipProvider>
                 </ErrorBoundary>
             </ThemeProvider>
         </StyledEngineProvider>

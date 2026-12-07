@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 
-import { styled, Tooltip } from '@mui/material'
+import { styled } from '@mui/material'
+import { Tooltip } from '../tooltip'
 
 import { ContaineeDetails } from '../containeedetails'
 import { type AddressFamilySet, containeesOfNetns, isPod, isSandbox, type NetworkNamespace, sortContaineesByName } from '../../models/gw'

@@ -6,7 +6,8 @@ import { Fragment } from 'react'
 
 import clsx from 'clsx'
 
-import { styled, Tooltip } from '@mui/material'
+import { styled } from '@mui/material'
+import { Tooltip } from '../tooltip'
 import CPUIcon from '../../icons/CPUAffinity'
 import { rgba } from '../../utils/rgba'
 

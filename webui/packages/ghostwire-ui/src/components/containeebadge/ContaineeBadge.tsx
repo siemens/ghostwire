@@ -5,11 +5,12 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { Box, type CSSObject, styled, type Theme, Tooltip } from '@mui/material'
+import { Box, type CSSObject, styled, type Theme } from '@mui/material'
 
 import { containeeDescription, containeeState, ContainerState, containerStateString, type Containee, containeeFullName, isPrivilegedContainer, isElevatedContainer, isContainer, GHOSTWIRE_LABEL_ROOT, type Busybox, isProcessGroup, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { TargetCapture } from '../targetcapture'
+import { Tooltip } from '../tooltip'
 import { PrivilegedIcon } from '../../icons/containeestates/Privileged'
 import { IEAppDebuggableStateIcon } from '../../icons/containeestates/IEAppDebuggableState'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
@@ -307,7 +308,7 @@ export const ContaineeBadge = ({
         ? <>{processGroupDescription(members)}<ProcessGroupList processes={members} /></>
         : containeeDescription(containee)
 
-    return notooltip ? badge : <Tooltip title={tooltip}>{badge}</Tooltip>
+    return <Tooltip title={notooltip ? undefined : tooltip}>{badge}</Tooltip>
 }
 
 // Show the command lines of only so many processes in a group, in order to not

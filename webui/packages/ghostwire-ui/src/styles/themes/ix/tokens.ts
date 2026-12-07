@@ -12,7 +12,6 @@ export const IX_DEFAULT_THEME = 'community'
 const colorTokens = [
     'color-background-0',
     'color-background-1',
-    'color-background-3',
     'color-background-accent',
     'color-background-accent-secondary-hover',
     'color-background-active',

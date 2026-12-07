@@ -222,19 +222,6 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
                     root: { '&:active': { backgroundColor: pressed } },
                 },
             },
-            MuiTooltip: {
-                styleOverrides: {
-                    tooltip: {
-                        ...font('typography-body-sm'),
-                        color: color('color-text-primary'),
-                        backgroundColor: color('color-background-3'),
-                        boxShadow: shadows['color-effects-shadow-40'],
-                    },
-                    arrow: {
-                        color: color('color-background-3'),
-                    },
-                },
-            },
             MuiTableCell: {
                 styleOverrides: {
                     root: { borderBottomColor: color('color-border-4') },

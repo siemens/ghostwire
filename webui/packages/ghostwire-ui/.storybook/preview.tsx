@@ -22,6 +22,7 @@ import CssBaseline from '@mui/material/CssBaseline'
 import { Markdown } from '@storybook/addon-docs/blocks'
 import { IdContext } from '../src/components/idcontext'
 import { PrimaryRouteProvider } from '../src/components/primaryroute'
+import { TooltipProvider } from '../src/components/tooltip'
 
 // For themes:Themes exported constant, see:
 // https://github.com/storybookjs/storybook/blob/514890e4cdd4e344c43f3dd03e03e9aaa626b7d9/code/core/src/theming/create.ts#L20
@@ -117,7 +118,9 @@ const preview: Preview = {
                                 <IdContext>
                                     {/* as in the app, for the components reading the route in their event handlers */}
                                     <PrimaryRouteProvider>
-                                        <Story />
+                                        <TooltipProvider>
+                                            <Story />
+                                        </TooltipProvider>
                                     </PrimaryRouteProvider>
                                 </IdContext>
                             </div>
