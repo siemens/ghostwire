@@ -4,9 +4,9 @@
 
 import clsx from 'clsx'
 
-import { Button, styled, type Theme } from '@mui/material'
+import { styled, type Theme } from '@mui/material'
 
-import { type NetworkInterface, type NetworkNamespace, type Containee, isPod, isNetworkNamespace, isNetworkInterface, isContainee, isOperational, firstContainee, containeeType, type PrimitiveContainee, isContainer } from '../../models/gw'
+import { type NetworkInterface, type NetworkNamespace, type Containee, isPod, isNetworkNamespace, isNetworkInterface, isContainee, isOperational, firstContainee, containeeType, type PrimitiveContainee, isContainer, containeeFullName } from '../../models/gw'
 import { CaptureIcon } from '../../icons/Capture'
 import { CaptureOffIcon } from '../../icons/CaptureOff'
 import { useDynVars } from '../dynvars'
@@ -51,26 +51,49 @@ const swayKeyframes = keyframes({ // waves swaying forth and back...
     '100%': { transform: 'translate()' },
 })
 
-const SharkButton = styled(Button)(({ theme }) => ({
-    // make the button circular: fix minimal width, as otherwise the
-    // icon will be boxed to the left and right; set a much-too-large border
-    // radius, so it automatically gets set to the correct radius based on
-    // the element's actual size.
-    borderRadius: '50px',
-    borderColor: 'transparent !important', //theme.palette.capture,
+// The capture "button" is a link with a "packetflix:" URL that hands over to
+// the capture plugin for Wireshark, so it is a plain link instead of a Siemens
+// iX icon button, which only is a button. It looks like an oval iX icon button
+// using the iX design tokens, except for its shark fin icon in the capture
+// color and its bubbles when hovered.
+const SharkLink = styled('a')(({ theme }) => ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    position: 'relative',
+    boxSizing: 'border-box',
+    verticalAlign: 'middle',
+    border: '1px solid transparent',
+    borderRadius: 'var(--si-sys-sizing-border-radius-full)',
     color: theme.palette.capture,
-    // Button (icon) padding needs to be adjusted based on the button's size
-    // style; we need to override the default padding as otherwise we get
-    // increased left and right padding, turning the button into an oblong
-    // shape -- which we don't want (we're not following the way of the
-    // Oblong, y'know).
+    textDecoration: 'none',
+    cursor: 'pointer',
+    userSelect: 'none',
+    // As the shark fin icon takes on the font size, the size of the capture
+    // link follows from its font size and its padding.
     '&.smallsize': {
-        minWidth: '20px',
-        padding: '3px 3px',
+        fontSize: '0.8125rem',
+        padding: '3px',
     },
     '&.mediumsize': {
-        minWidth: '26px',
-        padding: '5px 5px',
+        fontSize: '0.875rem',
+        padding: '5px',
+    },
+    '&:hover': {
+        backgroundColor: 'var(--si-sys-color-background-hover)',
+    },
+    '&:active': {
+        backgroundColor: 'var(--si-sys-color-background-active)',
+    },
+    '&:focus-visible': {
+        outline: 'var(--si-sys-sizing-focus-ring-width) solid var(--si-sys-color-effects-focus)',
+        outlineOffset: 'var(--si-sys-sizing-focus-ring-offset)',
+    },
+    '&.disabled': {
+        color: 'var(--si-sys-color-text-disabled)',
+        cursor: 'default',
+        pointerEvents: 'none',
     },
     // Ensure that the bubbles get clipped to the circle outline of our
     // capture button.
@@ -221,13 +244,24 @@ export const TargetCapture = ({ target, targetNifs, size = 'medium', className, 
         + `?container=${encodeURIComponent(JSON.stringify(targetDetails))}`
         + `&nif=${nifs.join("/")}`
 
+    const label = 'start capture from ' + (
+        (isNetworkInterface(target) && target.name)
+        || (isContainee(target) && containeeFullName(target))
+        || (targetNifs ? 'selected network interfaces' : 'all network interfaces'))
+
+    // In the help, the capture link is just an illustration, so it isn't a
+    // link. A disabled capture link has no URL, so that it cannot be followed,
+    // yet still is announced as a (disabled) link.
+    const linkProps = demo
+        ? { as: 'span' as const, role: 'img', 'aria-label': 'capture button' }
+        : biting
+            ? { href: capturl, 'aria-label': label }
+            : { role: 'link', 'aria-disabled': true, 'aria-label': label }
+
     return (
-        <SharkButton
-            className={clsx(className, `${size}size`)}
-            href={demo ? undefined : capturl}
-            size={size}
-            variant="outlined"
-            disabled={!biting}
-        >{(biting || disabled) ? <CaptureIcon fontSize="inherit" /> : <CaptureOffIcon fontSize="inherit" />}</SharkButton>
+        <SharkLink
+            className={clsx(className, `${size}size`, !biting && 'disabled')}
+            {...linkProps}
+        >{(biting || disabled) ? <CaptureIcon fontSize="inherit" /> : <CaptureOffIcon fontSize="inherit" />}</SharkLink>
     )
 }
