@@ -157,8 +157,11 @@ const Nif = styled('span')(({ theme }) => nifBadgeStyles(theme))
 // corner radius, hover and pressed backgrounds, as well as the keyboard focus
 // ring, like iX buttons do.
 const NifButton = styled('button')(({ theme }) => ({
-    // Unlike other elements, buttons don't inherit the font.
+    // Unlike other elements, buttons don't inherit the font and the letter and
+    // word spacing.
     font: 'inherit',
+    letterSpacing: 'inherit',
+    wordSpacing: 'inherit',
     ...nifBadgeStyles(theme),
     margin: 0,
     borderRadius: 'var(--si-sys-sizing-border-radius-sm)',
