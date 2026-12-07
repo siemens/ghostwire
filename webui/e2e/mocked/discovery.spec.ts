@@ -53,6 +53,14 @@ test.describe('discovery', () => {
             await expect(main(page)).toContainText('nothing discovered yet')
         })
 
+        test('notifies about each failure, even with the same message', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const notifications = page.getByText(/^refreshing failed: 500/)
+            await expect(notifications).toHaveCount(1)
+            await discover(page)
+            await expect(notifications).toHaveCount(2)
+        })
+
     })
 
 })

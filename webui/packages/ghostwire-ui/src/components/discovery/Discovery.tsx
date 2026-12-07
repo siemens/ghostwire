@@ -50,7 +50,7 @@ export const Discovery = () => {
     useEffect(
         () => {
             if (discoveryError) {
-                notify(discoveryError, { type: 'error' })
+                notify(discoveryError.message, { type: 'error' })
             }
         },
         [discoveryError])

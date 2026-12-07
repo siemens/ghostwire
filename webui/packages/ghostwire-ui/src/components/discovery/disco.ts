@@ -14,9 +14,11 @@ const discoveryResultAtom = atom({
 
 /**
  * Internal discovery error state; internally used to post a notification via
- * the Discovery component. 
+ * the Discovery component. Each failed discovery sets a new error object, so
+ * that the Discovery component notifies about each failure, even with the same
+ * message as before.
  */
-export const discoveryErrorAtom = atom("")
+export const discoveryErrorAtom = atom<{ message: string } | null>(null)
 
 export const refreshIntervalKey = "gw.refresh.interval"
 
@@ -103,14 +105,9 @@ const fetchDiscoveryData = (set: Setter, query: string) => {
             // Before 10pm. And only less than six toasts. Just for testing
             // eyesight.
             set(discoveryRefreshingAtom, false)
-            // Ugly hack to ensure that another error with exactly the same
-            // error message as the previous one will be shown and not optimized
-            // away, as set will otherwise do: reset the message and set it to
-            // the "new" value. This will cause only a single message to be
-            // shown.
-            set(discoveryErrorAtom, '')
-            set(discoveryErrorAtom,
-                'refreshing failed: ' + error.toString().replace(/^[Ee]rror: /, ''))
+            set(discoveryErrorAtom, {
+                message: 'refreshing failed: ' + error.toString().replace(/^[Ee]rror: /, ''),
+            })
             console.log(error)
         })
 }
