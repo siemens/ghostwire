@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 
-import { Box, Link } from '@mui/material'
+import { Box } from '@mui/material'
 
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
@@ -56,10 +56,14 @@ export const About = ({ section }: AboutProps) => {
             {section !== 'legal' &&
                 <Markdown mdx={about ?? AboutMDX} shortcodes={{ Brand, BrandIcon, AppVersion, DiscoveryMetadata, CaptureMode }} />}
             {section !== 'about' && links.length > 0 &&
-                <Box component="ul" aria-label="legal information" sx={{ typography: 'body1' }}>
+                <Box component="ul" aria-label="legal information" sx={{
+                    typography: 'body1',
+                    // like the links in the about content.
+                    '& a, & a:visited': { color: 'primary.main' },
+                }}>
                     {links.map(({ label, href }) =>
                         <li key={href}>
-                            <Link href={href} target="_blank" rel="noopener noreferrer">{label}</Link>
+                            <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
                         </li>)}
                 </Box>}
         </Box >
