@@ -189,13 +189,6 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
                     head: { fontWeight: fonts['typography-body-sbold'].fontWeight },
                 },
             },
-            MuiDialog: {
-                styleOverrides: {
-                    root: {
-                        '& .MuiBackdrop-root': { backgroundColor: color('color-effects-backdrop') },
-                    },
-                },
-            },
         },
     }
 }
