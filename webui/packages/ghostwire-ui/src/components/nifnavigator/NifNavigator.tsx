@@ -2,13 +2,16 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React from 'react'
+import React, { useState } from 'react'
+import { createPortal, flushSync } from 'react-dom'
 
-import { Menu, MenuItem, styled } from '@mui/material'
+import { styled } from '@mui/material'
+import { IxDropdown, IxDropdownItem } from '@siemens/ix-react'
 
 import { type AddressFamilySet, firstContainee, type NetworkInterface, nifDisplayAlias, nifId, orderNifByNameAndContainee } from '../../models/gw'
 import { NifBadge } from '../nifbadge'
 import { ContaineeBadge } from '../containeebadge'
+import useId from '../../hooks/id/id'
 
 
 const AliasName = styled('span')(() => ({
@@ -90,18 +93,21 @@ export interface NifNavigatorProps {
 
 /**
  * A `NifNavigator` is a network interface (button) badge that can be clicked
- * and then shows a pop-up menu with options to navigate to related network
- * interfaces (VETH peers, MACVLAN/IPVLAN masters, MACVLANs, IPVLANs, et cetera).
+ * and then shows a Siemens iX dropdown with options to navigate to related
+ * network interfaces (VETH peers, MACVLAN/IPVLAN masters, MACVLANs, IPVLANs,
+ * et cetera).
  *
- * The pop-up menu list of related network interfaces is sorted first by
- * related network interface name, and only then by the names of the
- * containees of the network namespaces where the interfaces belong to. Only
- * the lexicographically first containee name is shown and used for sorting.
- * In case of the initial network namespace the name of the initial containee
+ * The dropdown list of related network interfaces is sorted first by related
+ * network interface name, and only then by the names of the containees of the
+ * network namespaces where the interfaces belong to. Only the
+ * lexicographically first containee name is shown and used for sorting. In
+ * case of the initial network namespace the name of the initial containee
  * (initsomething) is used.
  *
  * This component basically wraps and supplies a `NifBadge` component with a
- * pop-up menu, filled with information about the related network interfaces.
+ * dropdown, filled with information about the related network interfaces.
+ * As views can show lots of network interfaces, the dropdown only renders its
+ * items while it is open.
  */
 export const NifNavigator = ({
     nif,
@@ -118,10 +124,11 @@ export const NifNavigator = ({
     style
 }: NifNavigatorProps) => {
 
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null)
+    const triggerId = useId('nifnavigator-')
+    const [open, setOpen] = useState(false)
 
     // Gather the related network interfaces, as we want to later populate the
-    // pop-up menu with their names and containees.
+    // dropdown with their names and containees.
     const relatedNifs = []
     if (nif.pf) {
         relatedNifs.push(nif.pf)
@@ -151,18 +158,9 @@ export const NifNavigator = ({
         relatedNifs.push(...nif.slaves)
     }
 
-    const handleBadgeClick = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget)
-    }
-
-    const handleMenuClose = () => {
-        setAnchorEl(null)
-    }
-
     // Bubble up a navigation event where the user clicks on a network
     // interface button badge and selects a related network interface.
     const handleNavigationClick = (nif: NetworkInterface) => {
-        setAnchorEl(null)
         if (onNavigation) {
             onNavigation(nif)
         }
@@ -177,34 +175,44 @@ export const NifNavigator = ({
             anchor={anchor}
             families={families}
             button={relatedNifs.length > 0}
+            buttonProps={{ id: triggerId, 'aria-haspopup': 'menu', 'aria-expanded': open }}
             stretch={stretch}
             alignRight={alignRight}
-            onClick={handleBadgeClick}
             onChange={onChange}
             className={className}
             style={style}
         />
-        {/* Only render the related network interface popup menu if actually there some */}
-        {relatedNifs.length > 0 &&
-            <Menu
-                anchorEl={anchorEl}
-                keepMounted
-                open={anchorEl !== null}
-                onClose={handleMenuClose}
+        {/* Only render the related network interface dropdown if actually
+            there some. The dropdown goes to the end of the document, so that
+            it neither separates sibling badges, breaking their spacing, nor
+            takes up space in the network namespace card; and so that the
+            wiring and other cards cannot cover it, but without the top layer:
+            as of iX 6.0.0, the dropdown host then keeps its padding in the
+            layout while open, as with the iX select (siemens/ix#3037). */}
+        {relatedNifs.length > 0 && createPortal(
+            <IxDropdown
+                trigger={triggerId}
+                // When opening by keyboard, the dropdown focuses its first item
+                // in the next animation frame, so the items need to be rendered
+                // by then.
+                onShowChange={(event) => event.detail
+                    ? flushSync(() => setOpen(true))
+                    : setOpen(false)}
             >
-                {
+                {open &&
                     relatedNifs
                         .sort(orderNifByNameAndContainee)
                         .map(relnif =>
-                            <MenuItem
+                            <IxDropdownItem
                                 key={nifId(relnif)}
                                 onClick={() => handleNavigationClick(relnif)}
                             >
                                 {relatedItem(relnif)}
-                            </MenuItem>
+                            </IxDropdownItem>
                         )
                 }
-            </Menu>
+            </IxDropdown>,
+            document.body)
         }
     </>)
 }

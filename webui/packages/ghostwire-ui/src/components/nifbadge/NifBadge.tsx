@@ -237,6 +237,11 @@ export interface NifBadgeProps {
      * badge.
      */
     button?: boolean
+    /**
+     * optional additional properties of the badge button, such as an ID for
+     * attaching a dropdown to it, and the corresponding ARIA attributes.
+     */
+    buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>
     /** if true, disable the tooltip of this network interface badge. */
     notooltip?: boolean
     /** optionally show a capture button? */
@@ -323,6 +328,7 @@ export interface NifBadgeProps {
 export const NifBadge = ({
     nif,
     button,
+    buttonProps,
     anchor,
     className,
     style,
@@ -483,6 +489,7 @@ export const NifBadge = ({
             {(button &&
                 <NifButton
                     type="button"
+                    {...buttonProps}
                     className={clsx('reference', stretchBadgeClass, alignRightClass)}
                     onClick={handleBadgeClick}
                 >{content}{endIcon}</NifButton>

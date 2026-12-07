@@ -29,6 +29,32 @@ test.describe('views', () => {
             })).toBeVisible()
         })
 
+        test('navigates to related network interfaces', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const badge = netnsCard(page, netnsIdOf('mock_bar_1')).getByRole('button', { name: /eth0/ })
+            const peer = page.locator(`[id$="nif-${netnsIdOf('init (1)')}-veth331ca5e"]`)
+            await expect(badge).toHaveAttribute('aria-expanded', 'false')
+            await badge.click()
+            await expect(badge).toHaveAttribute('aria-expanded', 'true')
+            await page.getByRole('menuitem', { name: /mock_othernetwork/ }).click()
+            await expect(badge).toHaveAttribute('aria-expanded', 'false')
+            await expect(peer).toBeInViewport()
+        })
+
+        test('keeps bridge port spacing and card size with the related interfaces dropdown', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const card = netnsCard(page, netnsIdOf('init (1)'))
+            const port = card.getByRole('button', { name: /veth331ca5e/ })
+            const [a, b] = [(await port.boundingBox())!, (await card.getByRole('button', { name: /vetha2c8d7c/ }).boundingBox())!]
+            const [upper, lower] = a.y < b.y ? [a, b] : [b, a]
+            expect(lower.y - (upper.y + upper.height)).toBeGreaterThan(0)
+
+            const height = (await card.boundingBox())!.height
+            await port.click()
+            await expect(page.getByRole('menuitem', { name: /mock_bar_1/ })).toBeVisible()
+            expect((await card.boundingBox())!.height).toBe(height)
+        })
+
         test('zooms into the network namespace of a containee', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
             await main(page).getByRole('button').filter({ hasText: 'mock_bar_1' }).click()
