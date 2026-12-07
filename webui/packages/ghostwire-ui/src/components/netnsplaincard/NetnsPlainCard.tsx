@@ -4,7 +4,7 @@
 
 import { memo, useState } from 'react'
 
-import { Box, Fade, styled } from '@mui/material'
+import { Box, styled } from '@mui/material'
 import { Tooltip } from '../tooltip'
 import { Paper } from '@mui/material'
 import { IxIconButton, IxIconToggleButton, IxTooltip } from '@siemens/ix-react'
@@ -202,6 +202,19 @@ const CardButtonBox = styled(Box)(({ theme }) => ({
     position: 'relative',
     top: theme.spacing(-0.5),
     right: theme.spacing(-0.5),
+}))
+
+// The button for capturing from the selected network interfaces fades in when
+// starting to select network interfaces, and fades out again when done. While
+// hidden, users can neither click nor focus it.
+const CaptureSelected = styled('span')(() => ({
+    opacity: 0,
+    visibility: 'hidden',
+    transition: 'opacity 500ms cubic-bezier(0.4, 0, 0.2, 1), visibility 500ms',
+    '&.shown': {
+        opacity: 1,
+        visibility: 'visible',
+    },
 }))
 
 export interface NetnsPlainCardProps {
@@ -411,19 +424,17 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
             <Box sx={{ position: 'relative' }}>
                 <CardButtonBox>
                     <Box sx={{ display: (enableMonolith || forceMonolith) ? 'flex' : 'none', alignItems: 'center' }}>
-                        <Fade in={selectNifs} timeout={500}>
-                            <span>
-                                <Tooltip title="start capture from selected network interfaces">
-                                    <span>
-                                        <TargetCapture
-                                            target={netns}
-                                            targetNifs={selectedNifs}
-                                            disabled={!selectNifs || !selectedNifs.length}
-                                        />
-                                    </span>
-                                </Tooltip>
-                            </span>
-                        </Fade>
+                        <CaptureSelected className={selectNifs ? 'shown' : undefined}>
+                            <Tooltip title="start capture from selected network interfaces">
+                                <span>
+                                    <TargetCapture
+                                        target={netns}
+                                        targetNifs={selectedNifs}
+                                        disabled={!selectNifs || !selectedNifs.length}
+                                    />
+                                </span>
+                            </Tooltip>
+                        </CaptureSelected>
                         <IxIconToggleButton
                             id={selectId}
                             variant="subtle-tertiary"
