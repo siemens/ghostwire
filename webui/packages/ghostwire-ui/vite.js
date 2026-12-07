@@ -88,7 +88,6 @@ const singletons = [
     '@siemens/ix-icons',
     '@siemens/ix-react',
     'jotai',
-    'notistack',
 ]
 
 /**
