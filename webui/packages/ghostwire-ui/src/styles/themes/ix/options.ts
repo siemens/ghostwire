@@ -34,6 +34,10 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
     // indicators next to dark icons, so these use the next lighter green.
     const running = (mode === 'light' && refColors['color-main-green-600']) || success
     const own = ghostwireColors(mode)
+    // Like the iX controls, the MUI controls get a neutral background when
+    // hovered, and a darker one while pressed, instead of MUI's faint tints.
+    const hovered = color('color-background-hover')
+    const pressed = color('color-background-active')
 
     return {
         shape: {
@@ -161,6 +165,11 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
                 },
             },
             MuiButtonBase: {
+                // iX controls don't have Material's ink ripples; keyboard
+                // focus stays visible by the focus ring below.
+                defaultProps: {
+                    disableRipple: true,
+                },
                 styleOverrides: {
                     root: {
                         '&.Mui-focusVisible': {
@@ -168,6 +177,49 @@ export const ixThemeOptions = ({ colors, refColors, shadows, fonts, sizes }: IxT
                             outlineOffset: `${sizes['sizing-focus-ring-offset']}px`,
                         },
                     },
+                },
+            },
+            // The text and outlined buttons, as well as the icon buttons, take
+            // their hover backgrounds from these CSS variables, which keeps
+            // MUI's handling of touch devices without hover. Contained buttons
+            // keep their colors.
+            MuiButton: {
+                styleOverrides: {
+                    root: {
+                        '&:hover': { '--variant-textBg': hovered, '--variant-outlinedBg': hovered },
+                        '&:active': { '--variant-textBg': pressed, '--variant-outlinedBg': pressed },
+                    },
+                },
+            },
+            MuiIconButton: {
+                styleOverrides: {
+                    root: {
+                        '--IconButton-hoverBg': hovered,
+                        '&:active': { backgroundColor: pressed },
+                    },
+                },
+            },
+            MuiToggleButton: {
+                styleOverrides: {
+                    root: {
+                        '&:hover': {
+                            backgroundColor: hovered,
+                            '@media (hover: none)': { backgroundColor: 'transparent' },
+                        },
+                        '&:active': { backgroundColor: pressed },
+                    },
+                },
+            },
+            // List and menu items already take their hover backgrounds from
+            // palette.action.hover.
+            MuiListItemButton: {
+                styleOverrides: {
+                    root: { '&:active': { backgroundColor: pressed } },
+                },
+            },
+            MuiMenuItem: {
+                styleOverrides: {
+                    root: { '&:active': { backgroundColor: pressed } },
                 },
             },
             MuiTooltip: {

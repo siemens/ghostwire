@@ -15,6 +15,7 @@ const colorTokens = [
     'color-background-3',
     'color-background-accent',
     'color-background-accent-secondary-hover',
+    'color-background-active',
     'color-background-caution',
     'color-background-critical',
     'color-background-danger',
