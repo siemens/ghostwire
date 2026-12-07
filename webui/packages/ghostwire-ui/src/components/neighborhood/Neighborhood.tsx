@@ -10,13 +10,14 @@ import { useSnackbar } from 'notistack'
 // CJS-only package: its default export doesn't survive Vite 8's CommonJS interop.
 import { useWebSocket } from 'react-use-websocket/dist/lib/use-websocket'
 
-import { Button, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
+import { styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
+import { iconSuccess } from '@siemens/ix-icons/icons'
+import { IxButton } from '@siemens/ix-react'
 import ErrorFilledIcon from '../../icons/ix/ErrorFilled'
 import HourglassStartIcon from '../../icons/ix/HourglassStart'
 import LabelIcon from '../../icons/ix/Label'
 import QuestionFilledIcon from '../../icons/ix/QuestionFilled'
 import SuccessFilledIcon from '../../icons/ix/SuccessFilled'
-import SuccessIcon from '../../icons/ix/Success'
 import { type Service, shareContainers, sortServices } from '../../utils/neighborhood'
 import { ContaineeBadge } from '../containeebadge'
 import { rgba } from '../../utils/rgba'
@@ -227,12 +228,12 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
 
     return (services && services.length) ?
         <div>
-            <Button
-                variant="outlined"
-                startIcon={<SuccessIcon />}
+            <IxButton
+                variant="secondary"
+                icon={iconSuccess}
                 disabled={runCheck}
                 onClick={handleCheck}
-            >Check</Button>
+            >Check</IxButton>
             <ServiceTable
                 sx={{ minHeight: 'calc(100% + 2px)', minWidth: 'calc(100% + 2px)' } /* hack: avoid unnecessary scrollbars in screenshots */}
             >
