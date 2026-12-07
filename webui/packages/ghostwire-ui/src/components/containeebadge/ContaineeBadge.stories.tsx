@@ -91,8 +91,8 @@ export const Processes: Story = {
 /**
  * Additionally, a `ContaineeBadge` might act as a button referencing/linking to
  * the namespace UI element the containee is attached to. When acting as links,
- * `ContaineeBadge`s appear as flat UI buttons (including ripple effect, et
- * cetera), yet keep their status indication.
+ * `ContaineeBadge`s appear as flat UI buttons (reacting to hovering and
+ * clicking), yet keep their status indication.
  *
  * Use the `button` property (as well as an `onClick` callback handler) to
  * enable this aspect on a `ContaineeBadge`.
