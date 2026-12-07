@@ -244,10 +244,13 @@ export interface NifBadgeProps {
      */
     onClick?: (event: React.MouseEvent<HTMLElement>, nif: NetworkInterface) => void
     /**
-     * optional callback handler: when set, the callback will fire when the
-     * network interface case checked/unchecked.
+     * optional callback handler: when set, the callback will fire with the new
+     * checked state when the user checks or unchecks the capture checkbox of
+     * the network interface. As this checkbox is a Siemens iX toggle button
+     * that emits its new pressed state instead of a React change event, the
+     * callback gets passed the checked state only.
      */
-    onChange?: (event: React.ChangeEvent<HTMLInputElement>, nif: NetworkInterface) => void
+    onChange?: (checked: boolean, nif: NetworkInterface) => void
 }
 
 /**
@@ -424,9 +427,9 @@ export const NifBadge = ({
         }
     }
 
-    const HandleNifChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const HandleNifChange = (checked: boolean) => {
         if (onChange) {
-            onChange(event, nif)
+            onChange(checked, nif)
         }
     }
 

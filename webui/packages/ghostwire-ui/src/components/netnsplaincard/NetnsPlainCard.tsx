@@ -2,11 +2,11 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { type ChangeEvent, memo, useState } from 'react'
+import { memo, useState } from 'react'
 
-import { Box, Checkbox, Fade, styled, Tooltip } from '@mui/material'
+import { Box, Fade, styled, Tooltip } from '@mui/material'
 import { Paper } from '@mui/material'
-import { IxIconButton, IxTooltip } from '@siemens/ix-react'
+import { IxIconButton, IxIconToggleButton, IxTooltip } from '@siemens/ix-react'
 import { iconFullScreen, iconRoute } from '@siemens/ix-icons/icons'
 import FullScreenIcon from '../../icons/ix/FullScreen'
 
@@ -15,8 +15,8 @@ import { type PrimitiveContainee, containeeKey, netnsId, type NetworkNamespace, 
 import { useContextualId } from '../idcontext'
 import { NifBadge } from '../nifbadge'
 import { NifNavigator } from '../nifnavigator'
-import CaptureMultiIcon from '../../icons/CaptureMulti'
-import CaptureMultiOnIcon from '../../icons/CaptureMultiOn'
+import { CaptureMultiIconUrl } from '../../icons/CaptureMulti'
+import { CaptureMultiOnIconUrl } from '../../icons/CaptureMultiOn'
 import { TargetCapture } from '../targetcapture'
 import { useDynVars } from '../dynvars'
 import useId from '../../hooks/id/id'
@@ -263,6 +263,7 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
     const netnsid = useContextualId(netnsId(netns))
     const routingId = useId('netnsrouting-')
     const zoomId = useId('netnszoom-')
+    const selectId = useId('netnsselect-')
 
     // Is capturing enabled in the UI?
     const { enableMonolith } = useDynVars()
@@ -280,9 +281,9 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
 
     // keep an up-to-date list of selected network interfaces in this network
     // namespace.
-    const handleNifChange = (event: React.ChangeEvent<HTMLInputElement>, nif: NetworkInterface) => {
+    const handleNifChange = (checked: boolean, nif: NetworkInterface) => {
         const idx = selectedNifs.indexOf(nif.name)
-        if (event.target.checked) {
+        if (checked) {
             if (idx >= 0) {
                 return
             }
@@ -404,15 +405,11 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
         onNetnsZoom?.(netns)
     }
 
-    const handleMultiNic = (e: ChangeEvent<HTMLInputElement>) => {
-        setSelectNifs(!!e.target.checked)
-    }
-
     return (
         <NetnsPaper id={netnsid} className={className}>
             <Box sx={{ position: 'relative' }}>
                 <CardButtonBox>
-                    <Box sx={{ display: (enableMonolith || forceMonolith) ? 'inline-block' : 'none' }}>
+                    <Box sx={{ display: (enableMonolith || forceMonolith) ? 'flex' : 'none', alignItems: 'center' }}>
                         <Fade in={selectNifs} timeout={500}>
                             <Tooltip title="start capture from selected network interfaces">
                                 <span>
@@ -424,19 +421,19 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
                                 </span>
                             </Tooltip>
                         </Fade>
-                        <Tooltip
-                            title={!selectNifs
+                        <IxIconToggleButton
+                            id={selectId}
+                            variant="subtle-tertiary"
+                            icon={selectNifs ? CaptureMultiOnIconUrl : CaptureMultiIconUrl}
+                            aria-label="select network interfaces for capture"
+                            pressed={selectNifs}
+                            onPressedChange={(event) => setSelectNifs(event.detail)}
+                        />
+                        <IxTooltip for={`#${selectId}`}>
+                            {!selectNifs
                                 ? "select network interfaces for capture"
                                 : "exit selecting network interfaces for capture"}
-                        >
-                            <Checkbox
-                                size="small"
-                                checked={selectNifs}
-                                icon={<CaptureMultiIcon />}
-                                checkedIcon={<CaptureMultiOnIcon />}
-                                onChange={handleMultiNic}
-                            />
-                        </Tooltip>
+                        </IxTooltip>
                     </Box>
                     {/* only render the zoom button when there's a callback for it ;) */}
                     {onNetnsZoom && <>

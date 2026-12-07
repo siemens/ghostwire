@@ -71,10 +71,11 @@ export interface NifNavigatorProps {
      */
     onNavigation?: (nif: NetworkInterface) => void
     /**
-     * optional callback handler: when set, the callback will fire when the
-     * network interface case checked/unchecked.
+     * optional callback handler: when set, the callback will fire with the new
+     * checked state when the user checks or unchecks the capture checkbox of
+     * the network interface; see also `NifBadge`.
      */
-    onChange?: (event: React.ChangeEvent<HTMLInputElement>, nif: NetworkInterface) => void
+    onChange?: (checked: boolean, nif: NetworkInterface) => void
     /** 
      * the IP address family/families to show (filter *through*, as opposed to
      * filtering *out*). If left undefined, then it defaults to showing both
