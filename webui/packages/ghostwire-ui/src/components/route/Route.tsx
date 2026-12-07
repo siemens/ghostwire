@@ -22,7 +22,7 @@ import { showMultiBroadcastRoutesAtom } from '../../views/settings'
 
 
 const RouteInfo = styled('div')(({ theme }) => ({
-    '& .icon': {
+    '& .routeicon': {
         verticalAlign: 'middle',
         color: `${rgba(theme.palette.text.primary, 0.1)}`,
         marginRight: '0.1em',
@@ -112,7 +112,7 @@ export const Route = ({ route, onNavigation, className }: RouteProps) => {
             <Tooltip title={tooltip}>
                 <span>
                     {/* type of route icon and the route destination */}
-                    {RouteIcon && <RouteIcon className="icon" />}
+                    {RouteIcon && <RouteIcon className="routeicon" />}
                     <DestAddress
                         route
                         notooltip
@@ -125,7 +125,7 @@ export const Route = ({ route, onNavigation, className }: RouteProps) => {
             </Tooltip>
 
             {/* the next hop to take, if any. */}
-            <RouteVia className="icon" />
+            <RouteVia className="routeicon" />
             {route.nexthop &&
                 <Tooltip title="next hop">
                     <NextHop
