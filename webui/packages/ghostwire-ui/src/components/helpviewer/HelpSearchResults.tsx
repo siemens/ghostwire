@@ -4,9 +4,10 @@
 
 import type { ReactNode } from 'react'
 
-import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
-import { List, ListItem, ListItemButton, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
+
+import { NavList, NavListItem, NavListLink } from '../navlist'
 
 import { chapterRoute, type HelpViewerChapter } from './chapters'
 import { type HelpSearchSection, searchSnippet, searchWords } from './search'
@@ -15,7 +16,7 @@ const ChapterTitle = styled(IxTypography)(({ theme }) => ({
     padding: theme.spacing(1, 2, 0.5),
 }))
 
-const ResultItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
+const ResultItem = styled(NavListLink)(({ theme }) => ({
     display: 'block',
     paddingLeft: theme.spacing(2),
     '& .snippet': {
@@ -25,7 +26,7 @@ const ResultItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
         WebkitBoxOrient: 'vertical',
         overflow: 'hidden',
     },
-})) as unknown as typeof ListItemButton
+}))
 
 // highlights search matches in search result snippets.
 const SearchMatch = styled('mark')(({ theme }) => ({
@@ -75,15 +76,14 @@ export const HelpSearchResults = ({ query, results, loading, baseroute, onNaviga
 
     return <>
         <Message>{results.length === 1 ? '1 match' : `${results.length} matches`}</Message>
-        <List dense disablePadding aria-label="search results">
+        <NavList aria-label="search results">
             {[...chapters.entries()].map(([chapter, sections]) =>
-                <ListItem key={chapterRoute(chapter)} disablePadding sx={{ display: 'block' }}>
+                <NavListItem key={chapterRoute(chapter)}>
                     <ChapterTitle format="body-paragraph-sbold" textColor="secondary">{chapter.title}</ChapterTitle>
-                    <List dense disablePadding aria-label={`matches in ${chapter.title}`}>
+                    <NavList aria-label={`matches in ${chapter.title}`}>
                         {sections.map(section =>
-                            <ListItem key={section.id ?? ''} disablePadding>
+                            <NavListItem key={section.id ?? ''}>
                                 <ResultItem
-                                    component={RouterLink}
                                     to={chapterRoute(chapter, baseroute,
                                         section.id ? { id: section.id, title: section.title } : undefined)}
                                     onClick={onNavigate}
@@ -95,10 +95,10 @@ export const HelpSearchResults = ({ query, results, loading, baseroute, onNaviga
                                             : part.text)}
                                     </IxTypography>
                                 </ResultItem>
-                            </ListItem>)}
-                    </List>
-                </ListItem>)}
-        </List>
+                            </NavListItem>)}
+                    </NavList>
+                </NavListItem>)}
+        </NavList>
     </>
 }
 

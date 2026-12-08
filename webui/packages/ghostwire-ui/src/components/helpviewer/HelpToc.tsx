@@ -2,13 +2,14 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
-import { List, ListItem, ListItemButton, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
+
+import { NavList, NavListItem, NavListLink } from '../navlist'
 
 import { chapterRoute, type HelpSection, type HelpViewerChapter, useCurrentChapterIndex } from './chapters'
 
-const TocItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
+const TocItem = styled(NavListLink)(({ theme }) => ({
     paddingLeft: theme.spacing(2),
     // indent the sections of the current chapter, with a guide line marking
     // the chapter.
@@ -17,7 +18,7 @@ const TocItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
         paddingLeft: theme.spacing(1.5),
         borderLeft: `2px solid ${theme.palette.divider}`,
     },
-})) as unknown as typeof ListItemButton
+}))
 
 export interface HelpTocProps {
     /** list of chapters, as also passed to the `HelpViewer`. */
@@ -38,36 +39,33 @@ export interface HelpTocProps {
 export const HelpToc = ({ chapters, baseroute, sections, onNavigate }: HelpTocProps) => {
     const currentChapterIndex = useCurrentChapterIndex(chapters, baseroute)
 
-    return <List dense disablePadding aria-label="table of contents">
+    return <NavList aria-label="table of contents">
         {chapters.map((chapter, index) => {
             const isCurrent = index === currentChapterIndex
-            return <ListItem key={chapterRoute(chapter)} disablePadding sx={{ display: 'block' }}>
+            return <NavListItem key={chapterRoute(chapter)}>
                 <TocItem
-                    component={RouterLink}
                     to={chapterRoute(chapter, baseroute)}
-                    selected={isCurrent}
                     aria-current={isCurrent ? 'page' : undefined}
                     onClick={onNavigate}
                 >
                     <IxTypography format="body-paragraph">{chapter.title}</IxTypography>
                 </TocItem>
                 {isCurrent && !!sections?.length &&
-                    <List dense disablePadding aria-label={`sections of ${chapter.title}`}>
+                    <NavList aria-label={`sections of ${chapter.title}`}>
                         {sections.map(section =>
-                            <ListItem key={section.id} disablePadding>
+                            <NavListItem key={section.id}>
                                 <TocItem
                                     className="section"
-                                    component={RouterLink}
                                     to={chapterRoute(chapter, baseroute, section)}
                                     onClick={onNavigate}
                                 >
                                     <IxTypography format="body-paragraph">{section.title}</IxTypography>
                                 </TocItem>
-                            </ListItem>)}
-                    </List>}
-            </ListItem>
+                            </NavListItem>)}
+                    </NavList>}
+            </NavListItem>
         })}
-    </List>
+    </NavList>
 }
 
 export default HelpToc

@@ -6,11 +6,11 @@ import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from 
 import clsx from 'clsx'
 import { useAtom } from 'jotai'
 
-import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
-import { Avatar, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps } from '@mui/material'
+import { Avatar, styled, type SvgIconProps } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
 import { Collapse } from '../collapse'
+import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 
 import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeIcon } from '../../utils/containeeicon'
@@ -33,7 +33,7 @@ import { type FilterPattern } from '../filterinput'
 import { containeeNavigatorSections, type ContaineeEntry, type GroupEntry, type NavigatorSection, type NavigatorSectionKind, podNamespaceAndName } from './entries'
 
 
-const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
+const ContaineeItem = styled(NavListLink)(({ theme }) => ({
     gap: theme.spacing(0.5),
     // indent the members of a group, with a guide line marking the group.
     '&.grouped': {
@@ -41,8 +41,9 @@ const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
         paddingLeft: theme.spacing(1.5),
         borderLeft: `2px solid ${theme.palette.divider}`,
     },
-    '& .MuiListItemAvatar-root': {
+    '& > .avatar': {
         minWidth: theme.spacing(5),
+        flexShrink: 0,
     },
     '&.privileged > .MuiSvgIcon-root': {
         fill: theme.palette.containee.privileged.main,
@@ -55,7 +56,7 @@ const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
     },
-})) as unknown as typeof ListItemButton
+}))
 
 const StatefulAvatar = styled(Avatar)(({ theme }) => {
     // Only the ring signals the state of a container or process, while the
@@ -92,7 +93,14 @@ const StatefulAvatar = styled(Avatar)(({ theme }) => {
     }
 })
 
-const GroupHeader = styled(ListSubheader)(({ theme }) => ({
+const GroupHeader = styled('li')(({ theme }) => ({
+    boxSizing: 'border-box',
+    listStyle: 'none',
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2),
+    fontFamily: theme.typography.fontFamily,
+    fontWeight: theme.typography.fontWeightMedium,
+    fontSize: theme.typography.pxToRem(14),
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(1),
@@ -114,7 +122,13 @@ const GroupHeader = styled(ListSubheader)(({ theme }) => ({
     },
 }))
 
-const SectionHeader = styled(ListItemButton)(({ theme }) => ({
+// Indents the entries of a section to line up with the section's type icon
+// after the chevron.
+const SectionList = styled(NavList)(({ theme }) => ({
+    paddingLeft: theme.spacing(2.5),
+}))
+
+const SectionHeader = styled(NavListButton)(({ theme }) => ({
     gap: theme.spacing(1),
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1),
@@ -290,7 +304,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
             : isElevatedContainer(containee) ? <ElevatedIcon /> : ''
         const isCurrent = inDetails && members.some(member => member.name === current)
 
-        return <ListItem key={`${netns.netnsid}${containee.name}`} disablePadding>
+        return <NavListItem key={`${netns.netnsid}${containee.name}`}>
             <Tooltip
                 placement="right"
                 title={processes
@@ -298,10 +312,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                     : <>{containeeFullName(containee)}<br />{containeeDescription(containee)}</>}
             >
                 <ContaineeItem
-                    dense
                     to={path || ''}
-                    component={RouterLink}
-                    selected={isCurrent}
                     aria-current={isCurrent ? 'page' : undefined}
                     onClick={onNavigate}
                     className={clsx(
@@ -310,40 +321,41 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                         (isElevatedContainer(containee) && 'elevated'),
                     )}
                 >
-                    <ListItemAvatar>
+                    <span className="avatar">
                         <StatefulAvatar
                             className={clsx(
                                 containeeState(containee),
                                 isPod(containee) && 'pod',
                             )}
                         ><CeeIcon /></StatefulAvatar>
-                    </ListItemAvatar>
+                    </span>
                     {privileged}
                     <IxTypography className="name" format="body-paragraph">{name}</IxTypography>
                 </ContaineeItem>
             </Tooltip>
-        </ListItem>
+        </NavListItem>
     }
 
     const groupItem = (entry: GroupEntry) =>
-        <ListItem key={entry.key} disablePadding sx={{ display: 'block' }}>
-            <List dense disablePadding aria-label={entry.name}>
-                <GroupHeader disableSticky>
+        <NavListItem key={entry.key}>
+            <NavList aria-label={entry.name}>
+                <GroupHeader>
                     {groupIcon(entry)}
                     <span className="name">{entry.kind === 'podnamespace' ? `${entry.name}/` : entry.name}</span>
                 </GroupHeader>
                 {entry.entries.map(member => containeeItem(member, true))}
-            </List>
-        </ListItem>
+            </NavList>
+        </NavListItem>
 
-    return <List ref={listRef} dense disablePadding aria-label="containees">
+    return <NavList ref={listRef} aria-label="containees">
         {sections.map(section => {
             const SectionIcon = sectionIcons[section.kind]
             const label = sectionLabels[section.kind]
             const expanded = isExpanded(section.kind)
             const id = `${sectionId}-${section.kind}`
-            return <ListItem key={section.kind} disablePadding sx={{ display: 'block' }}>
+            return <NavListItem key={section.kind}>
                 <SectionHeader
+                    type="button"
                     aria-expanded={expanded}
                     aria-controls={id}
                     onClick={() => toggle(section.kind)}
@@ -354,15 +366,13 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                     <span className="count">{section.count}</span>
                 </SectionHeader>
                 <Collapse in={expanded} unmountOnExit>
-                    {/* indent the section's entries to line up with the
-                        section's type icon after the chevron. */}
-                    <List id={id} dense disablePadding aria-label={label} sx={{ pl: 2.5 }}>
+                    <SectionList id={id} aria-label={label}>
                         {section.entries.map(entry => entry.kind === 'containee'
                             ? containeeItem(entry)
                             : groupItem(entry))}
-                    </List>
+                    </SectionList>
                 </Collapse>
-            </ListItem>
+            </NavListItem>
         })}
-    </List>
+    </NavList>
 }
