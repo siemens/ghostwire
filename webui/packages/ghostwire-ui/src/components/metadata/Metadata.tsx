@@ -4,9 +4,10 @@
 
 import { type ReactNode } from 'react'
 import { atomWithStorage } from 'jotai/utils'
-import { Collapse, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxIconButton } from '@siemens/ix-react'
 import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
+import { Collapse } from '../collapse'
 import { useDiscovery } from '../discovery'
 import { useAtom } from 'jotai'
 import { CPUList } from '../cpulist'

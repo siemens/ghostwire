@@ -5,9 +5,11 @@
 import React, { useState } from 'react'
 import clsx from 'clsx'
 
-import { Collapse, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxDivider, IxIconButton, IxTypography } from '@siemens/ix-react'
 import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
+
+import { Collapse } from '../collapse'
 
 
 const CardSect = styled('div')(({ theme }) => ({

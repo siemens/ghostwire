@@ -7,9 +7,10 @@ import clsx from 'clsx'
 import { useAtom } from 'jotai'
 
 import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
-import { Avatar, Collapse, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps } from '@mui/material'
+import { Avatar, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
+import { Collapse } from '../collapse'
 
 import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeIcon } from '../../utils/containeeicon'

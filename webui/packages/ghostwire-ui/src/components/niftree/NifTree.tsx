@@ -4,11 +4,12 @@
 
 import { TransitionGroup } from 'react-transition-group'
 
-import { Collapse, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxIconButton, IxTooltip } from '@siemens/ix-react'
 import { iconInfo } from '@siemens/ix-icons/icons'
 
 import { AddressFamily, type AddressFamilySet, emptyContainerNetns, type PrimitiveContainee, type NetworkInterface, type NetworkNamespace, orderNifByName } from '../../models/gw'
+import { Collapse } from '../collapse'
 import { NifBadge } from '../nifbadge'
 import { RelatedNif } from '../relatednif'
 import { NifAddressList } from '../nifaddresslist'

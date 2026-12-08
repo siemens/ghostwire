@@ -5,7 +5,9 @@
 import React, { type Key } from 'react'
 import { TransitionGroup } from 'react-transition-group'
 
-import { Collapse, styled } from '@mui/material'
+import { styled } from '@mui/material'
+
+import { Collapse } from '../collapse'
 
 
 const Surface = styled('div')(({ theme }) => ({
