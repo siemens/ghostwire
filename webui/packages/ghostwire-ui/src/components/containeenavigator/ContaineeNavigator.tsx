@@ -6,9 +6,10 @@ import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from 
 import clsx from 'clsx'
 import { useAtom } from 'jotai'
 
-import { Avatar, styled, type SvgIconProps } from '@mui/material'
+import { styled, type SvgIconProps } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
+import { Avatar } from '../avatar'
 import { Collapse } from '../collapse'
 import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 
@@ -73,13 +74,10 @@ const StatefulAvatar = styled(Avatar)(({ theme }) => {
         width: theme.spacing(4),
         height: theme.spacing(4),
 
-        backgroundColor: theme.palette.containee.bindmount,
-
         // filled avatars of bind mounts and pods need icon colors contrasting
         // with their fill colors, which can be light or dark, depending on theme.
-        '&.MuiAvatar-colorDefault': {
-            color: theme.palette.getContrastText(theme.palette.containee.bindmount),
-        },
+        backgroundColor: theme.palette.containee.bindmount,
+        color: theme.palette.getContrastText(theme.palette.containee.bindmount),
 
         [`&.${containerStateString(ContainerState.Running)}`]: stateful(theme.palette.containee.running),
         [`&.${containerStateString(ContainerState.Restarted)}`]: stateful(theme.palette.containee.running),

@@ -5,8 +5,9 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { Avatar, Card, CardContent, CardHeader, getLuminance, styled, type Theme, useTheme } from '@mui/material'
+import { Card, CardContent, CardHeader, getLuminance, styled, type Theme, useTheme } from '@mui/material'
 import { Tooltip } from '../tooltip'
+import { Avatar } from '../avatar'
 
 import AppProjectIcon from '../../icons/groups/AppProject'
 import ComposerProjectIcon from '../../icons/groups/ComposerProject'
@@ -41,15 +42,15 @@ const ProjCard = styled(Card)(({ theme }) => ({
     borderStyle: 'dashed',
     borderWidth: 2,
 
-    '& .MuiAvatar-root': {
+    '& .project-avatar': {
         backgroundColor: theme.palette.project.avatar,
         color: theme.palette.project.avataricon,
     },
-    '&.flavor-ie-app .MuiAvatar-root': {
+    '&.flavor-ie-app .project-avatar': {
         backgroundColor: theme.palette.project.ieappavatar,
         color: theme.palette.project.ieappavataricon,
     },
-    '&.flavor-ie-app .MuiAvatar-root.ieapp-icon': {
+    '&.flavor-ie-app .project-avatar.ieapp-icon': {
         borderColor: theme.palette.divider,
         borderWidth: 1,
         borderStyle: "solid",
@@ -58,7 +59,7 @@ const ProjCard = styled(Card)(({ theme }) => ({
     // App icons too dark for the dark background get a light background
     // instead, and app icons too light for the light background a dark one,
     // sufficiently contrasting with these icons.
-    '&.flavor-ie-app .MuiAvatar-root.ieapp-icon.low-contrast': {
+    '&.flavor-ie-app .project-avatar.ieapp-icon.low-contrast': {
         backgroundColor: theme.palette.mode === 'dark'
             ? theme.palette.grey[300]
             : theme.palette.grey[900],
@@ -120,11 +121,11 @@ const ProjectCard = ({ project, children }: ProjectCardProps) => {
                     <Tooltip title={projectDescription(project)}>
                         {(isIEApp && iconData)
                             ? <Avatar
-                                className={clsx('ieapp-icon', lowContrast && 'low-contrast')}
+                                className={clsx('project-avatar', 'ieapp-icon', lowContrast && 'low-contrast')}
                                 variant="rounded"
                                 src={iconData}
                             />
-                            : <Avatar variant="rounded"><ProjectIcon /></Avatar>
+                            : <Avatar className="project-avatar" variant="rounded"><ProjectIcon /></Avatar>
                         }
                     </Tooltip>
                 }
