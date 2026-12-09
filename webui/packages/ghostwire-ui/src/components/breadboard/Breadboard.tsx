@@ -4,8 +4,9 @@
 
 import React, { useState, useRef, useMemo, type RefObject } from 'react'
 
-import { darken, lighten, styled } from '@mui/material'
-import { keyframes } from '@mui/system'
+import styled from '@emotion/styled'
+import { darken, lighten } from '@mui/material'
+import { keyframes } from '@emotion/react'
 import useResizeObserver from 'beautiful-react-hooks/useResizeObserver'
 
 import { useContextualId } from '../idcontext'

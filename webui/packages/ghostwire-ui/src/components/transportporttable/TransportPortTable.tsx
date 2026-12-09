@@ -4,7 +4,7 @@
 
 import React, { useState } from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 import { CompactTable, SortLabel, TableScroller } from '../compacttable'
 

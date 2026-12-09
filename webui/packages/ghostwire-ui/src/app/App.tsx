@@ -14,13 +14,8 @@ import { basename } from '../utils/basename'
 
 import { Provider as StateProvider, useAtom } from 'jotai'
 
-import {
-    CssBaseline,
-    styled,
-    ThemeProvider,
-    StyledEngineProvider,
-    useMediaQuery,
-} from '@mui/material'
+import styled from '@emotion/styled'
+import { CssBaseline, ThemeProvider, StyledEngineProvider, useMediaQuery } from '@mui/material'
 
 import {
     IxApplication, IxApplicationHeader, IxMenu, IxMenuAbout, IxMenuItem,
@@ -340,12 +335,12 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
     </IxMenu>
 }
 
-const ContentArea = styled('div')(() => ({
+const ContentArea = styled('div')({
     height: '100%',
     overflow: 'auto',
     display: 'flex',
     flexDirection: 'column',
-}))
+})
 
 // Spaces the application header items so that the focus ring of an item
 // doesn't overlap its neighbors, as the iX header lines up its items without

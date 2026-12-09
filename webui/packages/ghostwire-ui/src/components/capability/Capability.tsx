@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { dockerdefaultcaps } from '../../utils/capabilities'
-import { styled } from '@mui/material';
+import styled from '@emotion/styled'
 
 
 const DefaultCap = styled('span')(() => ({

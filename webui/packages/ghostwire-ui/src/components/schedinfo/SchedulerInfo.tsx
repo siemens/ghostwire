@@ -4,7 +4,7 @@
 
 import clsx from 'clsx'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { Tooltip } from '../tooltip'
 import { type Process } from '../../models/gw/process'
 import RuntimeSettingsIcon from '../../icons/ix/RuntimeSettings'

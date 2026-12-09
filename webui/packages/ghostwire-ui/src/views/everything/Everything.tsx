@@ -10,7 +10,7 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { useAtom } from 'jotai'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxTypography } from '@siemens/ix-react'
 import FilterIcon from '../../icons/ix/Filter'
 import InfoIcon from '../../icons/ix/Info'

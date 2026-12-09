@@ -5,7 +5,9 @@
 import React, { type JSX } from 'react'
 import clsx from 'clsx'
 
-import { type CSSObject, styled, type SvgIconProps, type Theme } from '@mui/material'
+import { type CSSObject } from '@emotion/react'
+import styled from '@emotion/styled'
+import { type SvgIconProps, type Theme } from '@mui/material'
 
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
 import { PromiscuousIcon } from '../../icons/Promiscuous'

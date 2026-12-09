@@ -4,7 +4,7 @@
 
 import { memo, useCallback, useMemo } from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 import { type AddressFamilySet, type PrimitiveContainee, emptyNonContainerNetns, loFiNetns, type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, isProject, sortedNetnsProjects, orderNetnsByContainees, netnsId } from '../../models/gw'
 import { Breadboard } from '../breadboard/Breadboard'

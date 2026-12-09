@@ -4,7 +4,7 @@
 
 import React from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 import OpenExternalIcon from '../../icons/ix/OpenExternal'
 

@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
+import { typography } from '../../utils/typography'
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
 import { useBranding } from '../../components/branding'
@@ -43,7 +44,7 @@ const AboutView = styled('div')(({ theme }) => ({
 }))
 
 const LegalLinks = styled('ul')(({ theme }) => ({
-    ...theme.typography.body1,
+    ...typography(theme.typography.body1),
     // like the links in the about content.
     '& a, & a:visited': { color: theme.palette.primary.main },
 }))

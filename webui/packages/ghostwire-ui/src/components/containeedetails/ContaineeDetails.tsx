@@ -16,7 +16,7 @@ import { useAtom } from 'jotai'
 import { showNamespaceIdsAtom } from '../../views/settings'
 import { capsnames } from '../../utils/capabilities'
 import Capability from '../capability/Capability'
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { SchedulerInfo } from '../schedinfo'
 import CPUList from '../cpulist'
 
@@ -55,14 +55,14 @@ const Property = styled('div')(({ theme }) => ({
     overflowWrap: 'break-word',
 }))
 
-const Value = styled('div')(() => ({
+const Value = styled('div')({
     gridColumn: '2 / 3',
     minHeight: '24px', // ensures consistent height when no icon in value.
     alignSelf: 'baseline',
     overflowWrap: 'break-word',
 
     '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
-}))
+})
 
 // The command line of a containee process is separated into individual
 // elements and we use the ::before and ::after pseudo elements to place
@@ -102,19 +102,19 @@ const KeyValList = styled('div')(({ theme }) => ({
     minHeight: '24px', // ensures consistent height when no icon in value.
 }))
 
-const KvKey = styled('div')(() => ({
+const KvKey = styled('div')({
     gridColumn: '1 / 2',
     alignSelf: 'baseline',
     minHeight: '24px', // ensures consistent height when no icon in value.
     overflowWrap: 'anywhere',
-}))
+})
 
-const KvValue = styled('div')(() => ({
+const KvValue = styled('div')({
     gridColumn: '2 / 3',
     alignSelf: 'baseline',
     minHeight: '24px', // ensures consistent height when no icon in value.
     overflowWrap: 'break-word',
-}))
+})
 
 const DNSServers = styled('div')(() => ({
     display: 'grid',

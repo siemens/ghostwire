@@ -504,8 +504,8 @@ app then needs:
   the semibold weight 600 of the iX type scale) and Roboto Mono fonts from
   `@fontsource`. The library loads the iX foundation and community theme CSS
   itself, as well as the iX HTML table styles (classes `ix-table` and
-  `ix-table-striped`), into the `ix` cascade layer, so that the unlayered MUI
-  styles take precedence over them. Global CSS of the app should go into a
+  `ix-table-striped`), into the `ix` cascade layer, so that the unlayered
+  Emotion styles of the library's components take precedence over them. Global CSS of the app should go into a
   cascade layer after it, such as `app` in the OSS web app's
   `packages/app/src/index.css` using `@layer ix, app;`, so that the global
   styles of the MUI theme, such as its body font, take precedence over it, too.

@@ -5,7 +5,8 @@
 import clsx from 'clsx'
 import React, { type JSX, type ReactElement, useLayoutEffect, useState } from 'react'
 
-import { styled, useTheme } from '@mui/material'
+import { useTheme } from '@emotion/react'
+import styled from '@emotion/styled'
 
 import { useContextualId } from '../idcontext'
 import { isRelationClassName, relationClassNameFromIds } from '../../utils/relclassname'

@@ -4,7 +4,7 @@
 
 import { TransitionGroup } from 'react-transition-group'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxIconButton, IxTooltip } from '@siemens/ix-react'
 import { iconInfo } from '@siemens/ix-icons/icons'
 

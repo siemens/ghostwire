@@ -5,7 +5,7 @@
 import { type HTMLAttributes, useState } from 'react'
 import clsx from 'clsx'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 
 const AvatarRoot = styled('div')(({ theme }) => ({

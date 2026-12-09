@@ -7,9 +7,10 @@ import { useAtom } from 'jotai'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxPane, IxTypography } from '@siemens/ix-react'
 
+import { typography } from '../../utils/typography'
 import { ContainerIconUrl } from '../../icons/containees/Container'
 import { type NetworkNamespaces } from '../../models/gw'
 import { usePaneExpanded } from '../../hooks/paneexpanded'
@@ -23,7 +24,7 @@ import { ErrorNotice } from '../errorfallback'
 import { FilterInput, type FilterPattern } from '../filterinput'
 
 const PaneCount = styled('span')(({ theme }) => ({
-    ...theme.typography.caption,
+    ...typography(theme.typography.caption),
     color: theme.palette.text.secondary,
     marginLeft: 'auto',
     whiteSpace: 'nowrap',
@@ -32,11 +33,11 @@ const PaneCount = styled('span')(({ theme }) => ({
 // Fills the content area of the pane: the containee filter keeps its natural
 // height, while only the containee list below it scrolls, so that containees
 // never end up hidden behind the filter.
-const PaneContent = styled('div')(() => ({
+const PaneContent = styled('div')({
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
-}))
+})
 
 const PaneFilter = styled('div')(({ theme }) => ({
     flex: 'none',

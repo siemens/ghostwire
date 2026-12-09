@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 /** Reflowing grid of equal-width `Tile`s. */
 export const Tiles = styled('div')(({ theme }) => ({

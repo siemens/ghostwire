@@ -5,7 +5,8 @@
 import React, { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import { GlobalStyles, styled } from '@mui/material'
+import { Global } from '@emotion/react'
+import styled from '@emotion/styled'
 import { IxButton, IxDivider } from '@siemens/ix-react'
 import { iconChevronLeftSmall, iconChevronRightSmall } from '@siemens/ix-icons/icons'
 
@@ -264,7 +265,7 @@ export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highli
     }, [highlightKey, currentChapterIndex])
 
     return <HelpCanvas style={style} ref={canvas}>
-        <GlobalStyles styles={(theme) => ({
+        <Global styles={(theme) => ({
             [`::highlight(${searchHighlight})`]: {
                 backgroundColor: theme.alpha(theme.palette.warning.main, 0.4),
             },

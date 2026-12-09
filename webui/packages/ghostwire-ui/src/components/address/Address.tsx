@@ -12,7 +12,7 @@ import MacAddress from '../../icons/addresses/MacAddress'
 import Ipv4Address from '../../icons/addresses/Ipv4Address'
 import Ipv6Address from '../../icons/addresses/Ipv6Address'
 import { rgba } from '../../utils/rgba'
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 
 const AddressContainer = styled('span')(({ theme }) => ({

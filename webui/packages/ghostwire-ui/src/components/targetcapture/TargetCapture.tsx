@@ -4,7 +4,8 @@
 
 import clsx from 'clsx'
 
-import { styled, type Theme } from '@mui/material'
+import styled from '@emotion/styled'
+import { keyframes, type Theme } from '@emotion/react'
 
 import { type NetworkInterface, type NetworkNamespace, type Containee, isPod, isNetworkNamespace, isNetworkInterface, isContainee, isOperational, firstContainee, containeeType, type PrimitiveContainee, isContainer, containeeFullName } from '../../models/gw'
 import { CaptureIcon } from '../../icons/Capture'
@@ -12,7 +13,6 @@ import { CaptureOffIcon } from '../../icons/CaptureOff'
 import { useDynVars } from '../dynvars'
 import { rgba } from '../../utils/rgba'
 import { type Target } from '../../models/packetflix/target'
-import { keyframes } from '@mui/system';
 
 
 // During development The (Capturing) Monolith can be enabled using

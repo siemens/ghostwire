@@ -6,7 +6,8 @@ import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from 
 import clsx from 'clsx'
 import { useAtom } from 'jotai'
 
-import { styled, type SvgIconProps } from '@mui/material'
+import styled from '@emotion/styled'
+import { type SvgIconProps } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
 import { Avatar } from '../avatar'
@@ -15,6 +16,7 @@ import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 
 import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeIcon } from '../../utils/containeeicon'
+import { typography } from '../../utils/typography'
 import { useContextualId } from '../idcontext'
 import { viewSegments } from '../primaryroute'
 import { ProcessGroupList } from '../containeebadge'
@@ -105,7 +107,7 @@ const GroupHeader = styled('li')(({ theme }) => ({
     lineHeight: 'normal',
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1),
-    ...theme.typography.subtitle2,
+    ...typography(theme.typography.subtitle2),
     color: theme.palette.text.secondary,
     // not sticky, so let the background of the pane or card show through.
     backgroundColor: 'transparent',
@@ -131,7 +133,7 @@ const SectionHeader = styled(NavListButton)(({ theme }) => ({
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1),
     paddingLeft: theme.spacing(1),
-    ...theme.typography.subtitle2,
+    ...typography(theme.typography.subtitle2),
 
     '& .MuiSvgIcon-root': {
         fontSize: '1.25rem',
@@ -151,7 +153,7 @@ const SectionHeader = styled(NavListButton)(({ theme }) => ({
         whiteSpace: 'nowrap',
     },
     '& .count': {
-        ...theme.typography.caption,
+        ...typography(theme.typography.caption),
         color: theme.palette.text.secondary,
         marginLeft: 'auto',
     },

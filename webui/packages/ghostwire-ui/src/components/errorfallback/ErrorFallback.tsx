@@ -6,7 +6,7 @@ import React, { useEffect, useRef } from 'react'
 
 import { type FallbackProps } from 'react-error-boundary'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import {
     IxButton,
     IxMessageBar,

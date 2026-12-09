@@ -4,7 +4,7 @@
 
 import { type ReactNode } from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import ClearIcon from '../../icons/ix/Clear'
 
 import { type NetworkInterface, nifContainerNetworkName } from '../../models/gw'
@@ -29,14 +29,14 @@ const Property = styled('div')(({ theme }) => ({
     whiteSpace: 'nowrap',
 }))
 
-const Value = styled('div')(() => ({
+const Value = styled('div')({
     gridColumn: '2 / 3',
     minHeight: '24px', // ensures consistent height when no icon in value.
     alignSelf: 'baseline',
     overflowWrap: 'break-word',
 
     '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
-}))
+})
 
 export interface NifInfoProps {
     /** network interface to show information about. */

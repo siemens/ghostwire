@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxTypography } from '@siemens/ix-react'
 
 import { NavList, NavListItem, NavListLink } from '../navlist'

@@ -5,7 +5,7 @@
 import React, { useMemo, useState } from 'react'
 import { debounce } from 'lodash'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxIconButton, IxIconToggleButton, IxInput } from '@siemens/ix-react'
 import { iconClear } from '@siemens/ix-icons/icons'
 

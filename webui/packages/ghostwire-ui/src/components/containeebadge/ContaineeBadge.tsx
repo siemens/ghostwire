@@ -5,7 +5,8 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { type CSSObject, styled, type Theme } from '@mui/material'
+import type { CSSObject, Theme } from '@emotion/react'
+import styled from '@emotion/styled'
 
 import { containeeDescription, containeeState, ContainerState, containerStateString, type Containee, containeeFullName, isPrivilegedContainer, isElevatedContainer, isContainer, GHOSTWIRE_LABEL_ROOT, type Busybox, isProcessGroup, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'

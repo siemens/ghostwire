@@ -9,7 +9,7 @@ import clsx from 'clsx'
 // CJS-only package: its default export doesn't survive Vite 8's CommonJS interop.
 import { useWebSocket } from 'react-use-websocket/dist/lib/use-websocket'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { iconSuccess } from '@siemens/ix-icons/icons'
 import { IxButton } from '@siemens/ix-react'
 import ErrorFilledIcon from '../../icons/ix/ErrorFilled'

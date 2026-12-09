@@ -6,7 +6,7 @@ import { type ReactNode, useRef } from 'react'
 import clsx from 'clsx'
 import { Transition } from 'react-transition-group'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 
 // Default duration of expanding and collapsing, in milliseconds.

@@ -4,7 +4,8 @@
 
 import { Link as RouterLink } from 'react-router-dom'
 
-import { styled, type Theme } from '@mui/material'
+import styled from '@emotion/styled'
+import type { Theme } from '@emotion/react'
 
 
 /** List of navigation entries, without bullets and indentation. */

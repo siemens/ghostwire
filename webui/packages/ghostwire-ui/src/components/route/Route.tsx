@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { Tooltip } from '../tooltip'
 
 import { AddressFamily, type IpAddress, type IpRoute, type NetworkInterface, RouteTableLocal } from '../../models/gw'

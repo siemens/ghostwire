@@ -4,7 +4,7 @@
 
 import type { JSX } from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import AppProjectIcon from '../../icons/groups/AppProject'
 import ComposerProjectIcon from '../../icons/groups/ComposerProject'
 import { ProcessDetails } from "../procdetails"

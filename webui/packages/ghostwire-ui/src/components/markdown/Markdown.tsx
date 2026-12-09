@@ -4,9 +4,10 @@
 
 import React from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxDivider, IxIcon, IxTypography } from '@siemens/ix-react'
 import { iconInfo } from '@siemens/ix-icons/icons'
+import { typography } from '../../utils/typography'
 import { ChapterSkeleton } from '../chapterskeleton'
 import { LoadErrorFallback } from '../errorfallback'
 import { SmartA } from '../smarta'
@@ -74,29 +75,29 @@ const MarkdownArea = styled('div')(({ theme }) => ({
     '& .md-h1, & .md-h2, & .md-h3': {
         margin: theme.spacing(3, 0, 2),
     },
-    '& .md-h1': { ...theme.typography.h4 },
+    '& .md-h1': { ...typography(theme.typography.h4) },
     '& .md-h1:first-of-type': {
         marginTop: theme.spacing(1),
     },
-    '& .md-h2': { ...theme.typography.h5 },
-    '& .md-h3': { ...theme.typography.h6 },
+    '& .md-h2': { ...typography(theme.typography.h5) },
+    '& .md-h3': { ...typography(theme.typography.h6) },
     '& .md-h4, & .md-h5, & .md-h6': {
         margin: theme.spacing(2, 0, 1),
     },
-    '& .md-h4': { ...theme.typography.subtitle1 },
-    '& .md-h5, & .md-h6': { ...theme.typography.subtitle2 },
+    '& .md-h4': { ...typography(theme.typography.subtitle1) },
+    '& .md-h5, & .md-h6': { ...typography(theme.typography.subtitle2) },
     // Lay out iX typography paragraphs already before iX has initialized
     // them, so that the layout doesn't shift afterwards, such as after
     // scrolling to a section.
     '& .md-p': {
         display: 'block',
-        ...theme.typography.body1,
+        ...typography(theme.typography.body1),
     },
     '& :is(.md-p, .md-list) + :is(.md-p, .md-list)': {
         marginTop: theme.spacing(1),
     },
     '& .md-list': {
-        ...theme.typography.body1,
+        ...typography(theme.typography.body1),
         margin: 0,
         '& > li + li': {
             marginTop: theme.spacing(1),
@@ -116,7 +117,7 @@ const MarkdownArea = styled('div')(({ theme }) => ({
         },
     },
     '& .md-table': {
-        ...theme.typography.body1,
+        ...typography(theme.typography.body1),
         width: '100%',
         borderCollapse: 'collapse',
         margin: theme.spacing(1, 0, 3),

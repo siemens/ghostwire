@@ -4,7 +4,7 @@
 
 import { memo } from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { iconFullScreen, iconFullScreenExit } from '@siemens/ix-icons/icons'
 import FullScreenIcon from '../../icons/ix/FullScreen'
 

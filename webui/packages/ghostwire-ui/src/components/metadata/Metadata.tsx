@@ -4,7 +4,7 @@
 
 import { type ReactNode } from 'react'
 import { atomWithStorage } from 'jotai/utils'
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxIconButton } from '@siemens/ix-react'
 import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
 import { Collapse } from '../collapse'
@@ -38,14 +38,14 @@ const MetaName = styled('div')(({ theme }) => ({
     overflowWrap: 'break-word',
 }))
 
-const MetaValue = styled('div')(() => ({
+const MetaValue = styled('div')({
     gridColumn: '2 / 3',
     minHeight: '24px', // ensures consistent height when no icon in value.
     alignSelf: 'baseline',
     overflowWrap: 'break-word',
 
     '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
-}))
+})
 
 interface MetaRowProps {
     name: string

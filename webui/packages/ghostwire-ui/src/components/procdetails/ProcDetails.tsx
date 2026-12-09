@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 
-import { styled } from "@mui/material"
+import styled from '@emotion/styled'
 import ProcessIcon from '../../icons/Process'
 
 const Details = styled('span')(({ theme }) => ({

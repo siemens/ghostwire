@@ -6,8 +6,9 @@ import React, { type ReactNode } from 'react'
 
 import { Provider, type WritableAtom } from 'jotai'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
+import { typography } from '../../utils/typography'
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
 import { Card, type CardProps } from '../../components/card'
@@ -64,7 +65,7 @@ const FakeAppBarContent = styled('div')(({ theme }) => ({
 }))
 
 const FakeBrandName = styled('span')(({ theme }) => ({
-    ...theme.typography.subtitle2,
+    ...typography(theme.typography.subtitle2),
     flexGrow: 1,
 }))
 

@@ -4,7 +4,7 @@
 
 import { Link, type To } from 'react-router-dom'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxIcon, IxTooltip } from '@siemens/ix-react'
 
 import useId from '../../hooks/id/id'

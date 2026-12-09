@@ -4,7 +4,7 @@
 
 import { memo, useState } from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { Tooltip } from '../tooltip'
 import { Card } from '../card'
 import { IxIconButton, IxIconToggleButton, IxTooltip } from '@siemens/ix-react'
@@ -207,7 +207,7 @@ const CardButtonBox = styled('div')(({ theme }) => ({
 // The button for capturing from the selected network interfaces fades in when
 // starting to select network interfaces, and fades out again when done. While
 // hidden, users can neither click nor focus it.
-const CaptureSelected = styled('span')(() => ({
+const CaptureSelected = styled('span')({
     opacity: 0,
     visibility: 'hidden',
     transition: 'opacity 500ms cubic-bezier(0.4, 0, 0.2, 1), visibility 500ms',
@@ -215,7 +215,7 @@ const CaptureSelected = styled('span')(() => ({
         opacity: 1,
         visibility: 'visible',
     },
-}))
+})
 
 export interface NetnsPlainCardProps {
     /** 

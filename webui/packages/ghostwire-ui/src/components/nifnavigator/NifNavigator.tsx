@@ -5,7 +5,7 @@
 import React, { useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxDropdown, IxDropdownItem } from '@siemens/ix-react'
 
 import { type AddressFamilySet, firstContainee, type NetworkInterface, nifDisplayAlias, nifId, orderNifByNameAndContainee } from '../../models/gw'

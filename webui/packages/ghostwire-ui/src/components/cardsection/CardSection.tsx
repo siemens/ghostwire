@@ -5,7 +5,7 @@
 import React, { useState } from 'react'
 import clsx from 'clsx'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxDivider, IxIconButton, IxTypography } from '@siemens/ix-react'
 import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
 

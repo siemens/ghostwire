@@ -4,7 +4,8 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button, createSvgIcon, styled, ThemeProvider, type Theme } from '@mui/material'
+import styled from '@emotion/styled'
+import { Button, createSvgIcon, ThemeProvider, type Theme } from '@mui/material'
 import { IxApplicationHeader } from '@siemens/ix-react'
 
 import { BrandIcon } from '../components/brandicon'

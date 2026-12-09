@@ -5,7 +5,7 @@
 import React, { type Key } from 'react'
 import { TransitionGroup } from 'react-transition-group'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 import { Collapse } from '../collapse'
 

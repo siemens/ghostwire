@@ -5,7 +5,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 import { useAtom } from 'jotai'
-import { styled, useTheme } from '@mui/material'
+import { useTheme } from '@emotion/react'
+import styled from '@emotion/styled'
 import {
     IxButton,
     IxIcon,

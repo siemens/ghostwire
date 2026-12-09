@@ -6,8 +6,8 @@ import React from 'react'
 
 import { useAtom } from 'jotai'
 
-import { styled, useTheme } from '@mui/material'
-import { keyframes } from '@mui/system'
+import { keyframes, useTheme } from '@emotion/react'
+import styled from '@emotion/styled'
 
 import { discoveryRefreshingAtom } from '../discovery'
 

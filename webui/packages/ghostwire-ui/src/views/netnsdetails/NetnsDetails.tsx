@@ -10,7 +10,7 @@ import { useAtom } from 'jotai'
 
 import { findBestMatch } from 'string-similarity'
 
-import { styled } from '@mui/material';
+import styled from '@emotion/styled'
 import { IxTypography } from '@siemens/ix-react';
 import InfoIcon from '../../icons/ix/Info'
 

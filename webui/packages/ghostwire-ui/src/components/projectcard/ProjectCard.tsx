@@ -5,7 +5,9 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { getLuminance, styled, type Theme, useTheme } from '@mui/material'
+import { type Theme, useTheme } from '@emotion/react'
+import styled from '@emotion/styled'
+import { getLuminance } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
 import { Avatar } from '../avatar'

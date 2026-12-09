@@ -5,7 +5,7 @@
 import type { HTMLAttributes } from 'react'
 import clsx from 'clsx'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 
 interface CardRootProps {
