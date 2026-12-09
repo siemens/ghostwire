@@ -7,7 +7,7 @@ import React from 'react'
 import { useAtom } from 'jotai'
 
 import InfoIcon from '../../icons/ix/Info'
-import { Box } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 
 import { useDiscovery } from '../../components/discovery'
@@ -18,6 +18,11 @@ import { OpenPortTable } from '../../components/openporttable/OpenPortTable'
 import { showIpFamiliesAtom } from '../settings'
 
 import OpenHouseIcon from '../../icons/views/OpenHouse'
+
+const OpenHouseView = styled('div')(({ theme }) => ({
+    margin: theme.spacing(1),
+    flex: 1,
+}))
 
 /**
  * Renders the discovered port forwardings and open ports from the host's
@@ -32,7 +37,7 @@ export const OpenHouse = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribut
     const netns = netnses.filter(netns => netns.isInitial).shift()
 
     return (
-        <Box sx={{ m: 1, flex: 1 }}>
+        <OpenHouseView>
             {(netnses.length !== 0 &&
                 <div ref={ref} /* so we can take a snapshot */>
                     <Metadata />
@@ -52,7 +57,7 @@ export const OpenHouse = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribut
                         </IxTypography>
                     </div>
                 </Ghost>)}
-        </Box>
+        </OpenHouseView>
     )
 })
 OpenHouse.displayName = "OpenHouse"

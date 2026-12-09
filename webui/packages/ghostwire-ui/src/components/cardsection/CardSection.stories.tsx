@@ -4,8 +4,6 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box } from '@mui/material'
-
 import { Card } from '../card'
 
 import { CardSection } from './CardSection'
@@ -15,9 +13,9 @@ const meta: Meta<typeof CardSection> = {
     component: CardSection,
     decorators: [
         (Story) => <Card>
-            <Box sx={{ p: 2, width: '20em' }}>
+            <div style={{ padding: '16px', width: '20em' }}>
                 <Story />
-            </Box>
+            </div>
         </Card>,
     ],
     args: {

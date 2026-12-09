@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box, Button, createSvgIcon, ThemeProvider, type Theme } from '@mui/material'
+import { Button, createSvgIcon, styled, ThemeProvider, type Theme } from '@mui/material'
 import { IxApplicationHeader } from '@siemens/ix-react'
 
 import { BrandIcon } from '../components/brandicon'
@@ -32,6 +32,14 @@ const exampleConfig: Required<Pick<GhostwireAppConfig, 'themes' | 'branding'>> =
     },
 }
 
+const Backdrop = styled('div')(({ theme }) => ({
+    backgroundColor: theme.palette.background.default,
+}))
+
+const ButtonRow = styled('div')(({ theme }) => ({
+    margin: theme.spacing(2),
+}))
+
 // Renders the iX application header with the brand name and icon.
 const BrandedHeader = () => (
     <IxApplicationHeader name={useBrandName()}>
@@ -51,14 +59,14 @@ const Showcase = ({ config }: { config: GhostwireAppConfig }) => {
             <ThemeProvider theme={(outer: Theme) =>
                 createGhostwireTheme(outer.palette.mode, config.themes?.[outer.palette.mode])}
             >
-                <Box sx={{ bgcolor: 'background.default' }}>
+                <Backdrop>
                     <BrandedHeader />
-                    <Box sx={{ m: 2 }}>
+                    <ButtonRow>
                         <Button variant="contained">primary</Button>&nbsp;
                         <Button variant="contained" color="secondary">secondary</Button>
-                    </Box>
+                    </ButtonRow>
                     <About />
-                </Box>
+                </Backdrop>
             </ThemeProvider>
         </BrandingProvider>
     )

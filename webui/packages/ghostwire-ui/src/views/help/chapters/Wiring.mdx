@@ -1,4 +1,3 @@
-import { Box } from '@mui/material'
 import WiringViewIcon from '../../../icons/views/Wiring'
 import ScreenshotIcon from '../../../icons/Screenshot'
 import BookmarkIcon from '../../../icons/ix/Bookmark'
@@ -29,13 +28,13 @@ stack (network namespace), <Brand/> also shows the ["containees"](/help/containe
 (pods, containers, stand-alone processes, et cetera) using that particular IP
 stack. For example:
 
-<Box sx={{ m: 2 }} style={{width: '25em'}}>
+<div style={{ margin: '16px', width: '25em' }}>
   <Breadboard netns={[initNetns, morbidNetns]}>
     <NetnsPlainCard netns={initNetns} />
-    <Box sx={{ m: 1 }}/>
+    <div style={{ margin: '8px' }}/>
     <NetnsPlainCard netns={morbidNetns} />
   </Breadboard>
-</Box>
+</div>
 
 The wiring view honors the filter of the containee navigator: only the IP stacks
 with matching containees or composer projects are shown. See the [containee

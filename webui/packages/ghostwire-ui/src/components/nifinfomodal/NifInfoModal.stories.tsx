@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button, Stack } from '@mui/material'
+import { IxButton } from '@siemens/ix-react'
 
 import { nifBr, nifHw, nifLo, nifVeth1 } from '../../models/gw/mock'
 
@@ -13,12 +13,12 @@ import { NifInfoModalProvider } from './NifInfoModal'
 
 const ShowInfo = () => {
     const setNif = useNifInfoModal()
-    return <Stack direction="row" spacing={1}>
+    return <div style={{ display: 'flex', gap: '8px' }}>
         {[nifHw, nifVeth1, nifBr, nifLo].map(nif =>
-            <Button key={nif.name} variant="outlined" onClick={() => setNif?.(nif)}>
+            <IxButton key={nif.name} variant="secondary" onClick={() => setNif?.(nif)}>
                 {nif.name}
-            </Button>)}
-    </Stack>
+            </IxButton>)}
+    </div>
 }
 
 const meta: Meta<typeof NifInfoModalProvider> = {

@@ -4,8 +4,6 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box, Stack } from '@mui/material'
-
 import { Card } from '../card'
 
 import { useContextualId } from './useidcontext'
@@ -35,22 +33,22 @@ type Story = StoryObj<typeof IdContext>
  */
 export const SeparateContexts: Story = {
     render: () => (
-        <Stack spacing={2} sx={{ p: 2 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '16px' }}>
             <Card>
-                <Box sx={{ p: 1 }}>
+                <div style={{ padding: '8px' }}>
                     <IdContext>
                         <ShowIdContext id="A" />
                         <ShowIdContext id="B" />
                     </IdContext>
-                </Box>
+                </div>
             </Card>
             <Card>
-                <Box sx={{ p: 1 }}>
+                <div style={{ padding: '8px' }}>
                     <IdContext>
                         <ShowIdContext id="A" />
                     </IdContext>
-                </Box>
+                </div>
             </Card>
-        </Stack>
+        </div>
     ),
 }

@@ -6,7 +6,7 @@ import React from 'react'
 
 import { useAtom } from 'jotai'
 
-import { Box, styled, useTheme } from '@mui/material'
+import { styled, useTheme } from '@mui/material'
 import { keyframes } from '@mui/system'
 
 import { discoveryRefreshingAtom } from '../discovery'
@@ -16,7 +16,7 @@ import { discoveryRefreshingAtom } from '../discovery'
 // transformation causing scroll bars to appear during the animation.
 // Unfortunately, trying to hide the scrollbars on the ghostbox doesn't
 // work.
-const OuterBox = styled(Box)(({ theme }) => ({
+const OuterBox = styled('div')(({ theme }) => ({
     overflow: 'hidden',
     height: `calc(100% - ${theme.spacing(2)})`,
 }))
@@ -45,7 +45,8 @@ const appearKeyframes = keyframes({
     },
 })
 
-const GhostBox = styled(Box)(() => ({
+const GhostBox = styled('div')(() => ({
+    flex: 1,
     animation: `${appearKeyframes} 1s ease, ${spectreKeyframes} 2s infinite 1s ease`,
     display: 'flex',
     height: '100%',
@@ -59,6 +60,10 @@ const GhostBox = styled(Box)(() => ({
     },
 }))
 
+
+const Spacing = styled('div', {
+    shouldForwardProp: (prop) => prop !== 'm',
+})<{ m?: number }>(({ theme, m }) => m === undefined ? {} : { margin: theme.spacing(m) })
 
 export interface GhostProps {
     /** optional margin */
@@ -82,7 +87,7 @@ export const Ghost = ({ m, children }: GhostProps) => {
 
     return refreshing ?
         <OuterBox>
-            <GhostBox sx={{ flex: 1 }}>
+            <GhostBox>
                 {/* same SVG markup as in index.html */}
                 <svg viewBox="0 0 24 24">
                     <path fill={logo.face} d="M8.454 11.975Q10.937 12.869 12.896 11.791Q13.128 11.659 13.278 11.32Q13.298 11.276 13.325 11.237Q13.352 11.198 13.387 11.165Q13.422 11.133 13.462 11.107Q13.502 11.082 13.547 11.065Q13.591 11.047 13.638 11.039Q13.685 11.031 13.733 11.032Q13.78 11.034 13.827 11.044Q13.873 11.055 13.917 11.074Q13.96 11.093 13.999 11.121Q14.038 11.148 14.071 11.183Q14.104 11.217 14.129 11.258Q14.155 11.298 14.172 11.342Q14.189 11.387 14.197 11.434Q14.205 11.481 14.204 11.529Q14.203 11.576 14.192 11.623Q14.182 11.669 14.162 11.713Q13.883 12.341 13.362 12.639Q11.02 13.927 8.127 12.885Q8.082 12.869 8.041 12.845Q8 12.82 7.965 12.788Q7.93 12.756 7.901 12.718Q7.873 12.679 7.853 12.636Q7.832 12.593 7.821 12.547Q7.81 12.5 7.807 12.453Q7.805 12.405 7.812 12.358Q7.819 12.311 7.835 12.266Q7.851 12.221 7.876 12.181Q7.901 12.14 7.933 12.104Q7.965 12.069 8.003 12.041Q8.041 12.013 8.085 11.992Q8.128 11.972 8.174 11.961Q8.22 11.949 8.268 11.947Q8.315 11.945 8.362 11.952Q8.41 11.959 8.454 11.975ZM9.527 8.452C9.527 9.105 9.046 9.635 8.452 9.635C7.858 9.635 7.377 9.105 7.377 8.452C7.377 7.799 7.858 7.269 8.452 7.269C9.046 7.269 9.527 7.799 9.527 8.452ZM14.58 8.452C14.58 9.105 14.099 9.635 13.505 9.635C12.911 9.635 12.43 9.105 12.43 8.452C12.43 7.799 12.911 7.269 13.505 7.269C14.099 7.269 14.58 7.799 14.58 8.452ZM5.549 14.097C5.549 15.048 4.882 15.843 3.99 16.039L3.99 15.54C4.612 15.355 5.065 14.779 5.065 14.097C5.065 13.415 4.612 12.839 3.99 12.654L3.99 12.154C4.882 12.351 5.549 13.146 5.549 14.097ZM19.311 7.054L19.311 8.989L18.989 8.989L18.989 7.054ZM19.956 7.054L19.956 8.989L19.634 8.989L19.634 7.054ZM20.602 7.054L20.602 8.989L20.279 8.989L20.279 7.054ZM21.247 7.054L21.247 8.989L20.924 8.989L20.924 7.054ZM21.247 11.247L18.989 11.247C19.303 11.011 19.694 10.871 20.118 10.871C20.541 10.871 20.932 11.011 21.247 11.247Z" />
@@ -91,7 +96,7 @@ export const Ghost = ({ m, children }: GhostProps) => {
             </GhostBox>
         </OuterBox>
         :
-        <Box sx={{ m: m }}>{children}</Box>
+        <Spacing m={m}>{children}</Spacing>
 }
 
 export default Ghost

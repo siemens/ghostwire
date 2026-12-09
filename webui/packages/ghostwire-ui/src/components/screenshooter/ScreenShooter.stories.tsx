@@ -7,7 +7,7 @@ import { useRef } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 
-import { Box, Button } from '@mui/material'
+import { IxButton } from '@siemens/ix-react'
 
 import { Card } from '../card'
 
@@ -18,14 +18,14 @@ const Shootable = () => {
     const ref = useRef<HTMLDivElement>(null)
     const setModal = useScreenShooterModal()
     return <>
-        <Box sx={{ p: 2 }} ref={ref}>
+        <div style={{ padding: '16px' }} ref={ref}>
             <Card>
-                <Box sx={{ p: 2 }}>FOO<b>BAR</b>!</Box>
+                <div style={{ padding: '16px' }}>FOO<b>BAR</b>!</div>
             </Card>
-        </Box>
-        <Button variant="outlined" onClick={() => setModal?.(ref.current)}>
+        </div>
+        <IxButton variant="secondary" onClick={() => setModal?.(ref.current)}>
             Capture
-        </Button>
+        </IxButton>
     </>
 }
 

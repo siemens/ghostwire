@@ -7,7 +7,7 @@ import { useAtom } from 'jotai'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { Box, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxPane, IxTypography } from '@siemens/ix-react'
 
 import { ContainerIconUrl } from '../../icons/containees/Container'
@@ -38,7 +38,7 @@ const PaneContent = styled('div')(() => ({
     flexDirection: 'column',
 }))
 
-const PaneFilter = styled(Box)(({ theme }) => ({
+const PaneFilter = styled('div')(({ theme }) => ({
     flex: 'none',
     padding: theme.spacing(0, 1, 1, 2),
 }))
@@ -147,7 +147,7 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: Co
                 <ErrorBoundary
                     resetKeys={[allnetns]}
                     fallbackRender={({ error }) =>
-                        <ErrorNotice sx={{ m: 1 }} title="containee list unavailable" error={error} />}
+                        <ErrorNotice margin={1} title="containee list unavailable" error={error} />}
                 >
                     <ContaineeNavigator
                         allnetns={allnetns}

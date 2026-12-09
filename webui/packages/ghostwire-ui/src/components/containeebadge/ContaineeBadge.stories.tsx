@@ -5,8 +5,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box } from '@mui/material'
-
 import { DynVarsProvider } from '../dynvars'
 import { type Containee, ContainerFlavors, ContainerState } from '../../models/gw'
 import { boundBox, containerBox, nodeBox, pod, shellBoxes, standaloneBox } from '../../views/help/mockdata'
@@ -31,9 +29,9 @@ const dockerStates: Containee[] = Object.entries(ContainerState)
 
 const badges = (containees: Containee[]) => <>
     {containees.map(containee => (
-        <Box sx={{ py: 1 }} key={containee.name}>
+        <div style={{ padding: '8px 0' }} key={containee.name}>
             <ContaineeBadge containee={containee} />
-        </Box>
+        </div>
     ))}
 </>
 
@@ -83,8 +81,8 @@ export const DockerStates: Story = {
  */
 export const Processes: Story = {
     render: () => <>
-        <Box sx={{ py: 1 }}><ContaineeBadge containee={nodeBox} /></Box>
-        <Box sx={{ py: 1 }}><ContaineeBadge containee={shellBoxes[0]} members={shellBoxes} /></Box>
+        <div style={{ padding: '8px 0' }}><ContaineeBadge containee={nodeBox} /></div>
+        <div style={{ padding: '8px 0' }}><ContaineeBadge containee={shellBoxes[0]} members={shellBoxes} /></div>
     </>,
 }
 

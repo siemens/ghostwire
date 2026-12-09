@@ -4,7 +4,6 @@
 
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
-import { Box } from '@mui/material'
 
 import type { HelpSection } from './chapters'
 import { HelpToc } from './HelpToc'
@@ -50,13 +49,13 @@ const ViewerWithToc = () => {
     const [sections, setSections] = useState<HelpSection[]>([])
     const [query, setQuery] = useState('')
     const { results, loading } = useHelpSearch(chapters, query)
-    return <Box sx={{ display: 'flex', gap: 2 }}>
-        <Box sx={{ width: '15rem', flex: 'none' }}>
+    return <div style={{ display: 'flex', gap: '16px' }}>
+        <div style={{ width: '15rem', flex: 'none' }}>
             <HelpSearchInput value={query} onChange={setQuery} />
             {searchWords(query).length
                 ? <HelpSearchResults query={query} results={results} loading={loading} baseroute='/help' />
                 : <HelpToc chapters={chapters} baseroute='/help' sections={sections} />}
-        </Box>
+        </div>
         <HelpViewer
             chapters={chapters}
             baseroute='/help'
@@ -64,7 +63,7 @@ const ViewerWithToc = () => {
             onSections={setSections}
             highlight={query}
         />
-    </Box>
+    </div>
 }
 
 /**

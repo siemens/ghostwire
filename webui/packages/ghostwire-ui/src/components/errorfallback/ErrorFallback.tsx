@@ -6,12 +6,7 @@ import React, { useEffect, useRef } from 'react'
 
 import { type FallbackProps } from 'react-error-boundary'
 
-import {
-    Box,
-    styled,
-    type SxProps,
-    type Theme,
-} from '@mui/material'
+import { styled } from '@mui/material'
 import {
     IxButton,
     IxMessageBar,
@@ -36,12 +31,16 @@ export interface ErrorNoticeProps {
     reload?: boolean
     /** CSS class name(s). */
     className?: string
-    sx?: SxProps<Theme>
+    /** optional margin around the notice, in theme spacing units. */
+    margin?: number
 }
 
 // Lays out the message text and its actions inside the message bar, following
 // the iX message bar with actions example.
-const Notice = styled(Box)(({ theme }) => ({
+const Notice = styled('div', {
+    shouldForwardProp: (prop) => prop !== 'margin',
+})<{ margin?: number }>(({ theme, margin }) => ({
+    ...(margin !== undefined && { margin: theme.spacing(margin) }),
     '& > ix-message-bar': {
         display: 'block',
     },
@@ -71,8 +70,8 @@ const Notice = styled(Box)(({ theme }) => ({
  * as the fallback of an error boundary. It optionally offers to retry
  * (rendering) and/or to reload the whole page.
  */
-export const ErrorNotice = ({ title, error, onRetry, reload, className, sx }: ErrorNoticeProps) => (
-    <Notice className={className} sx={sx}>
+export const ErrorNotice = ({ title, error, onRetry, reload, className, margin }: ErrorNoticeProps) => (
+    <Notice className={className} margin={margin}>
         <IxMessageBar type="error" persistent>
             <div className="notice">
                 <div className="text">
@@ -90,14 +89,18 @@ export const ErrorNotice = ({ title, error, onRetry, reload, className, sx }: Er
     </Notice>
 )
 
+const AppFallback = styled('div')(({ theme }) => ({
+    padding: theme.spacing(2),
+}))
+
 /**
  * `AppErrorFallback` is the last-resort error boundary fallback for the whole
  * application, offering only to reload the page.
  */
 export const AppErrorFallback = ({ error }: FallbackProps) => (
-    <Box sx={{ p: 2 }}>
+    <AppFallback>
         <ErrorNotice title="The user interface ran into a problem" error={error} reload />
-    </Box>
+    </AppFallback>
 )
 
 /**
@@ -116,7 +119,7 @@ export const LoadErrorFallback = ({ error, resetErrorBoundary }: FallbackProps) 
 
     return <>
         <ErrorNotice
-            sx={{ m: 2 }}
+            margin={2}
             title="This content couldn't be loaded"
             error={error}
             onRetry={resetErrorBoundary}

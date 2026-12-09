@@ -10,7 +10,7 @@ import { useAtom } from 'jotai'
 
 import FilterIcon from '../../icons/ix/Filter'
 import InfoIcon from '../../icons/ix/Info'
-import { Box } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 
 import { useDiscovery } from '../../components/discovery'
@@ -23,6 +23,11 @@ import Metadata from '../../components/metadata'
 import { getFilterFn } from '../../components/filterinput'
 import { StripedNotice } from '../../components/stripednotice'
 
+
+const ViewScroller = styled('div')({
+    flex: 1,
+    overflow: 'auto',
+})
 
 /**
  * Renders the wiring of all discovered network namespaces. In case, nothing
@@ -74,7 +79,7 @@ export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttrib
     const highlight = parseInt(location.hash.match(/^#.*-netns-(\d+)$/)?.[1] ?? '') || undefined
 
     return (
-        <Box sx={{ m: 0, flex: 1, overflow: 'auto' }}>
+        <ViewScroller>
             {(netnses.length &&
                 <div ref={ref} /* so we can take a snapshot */>
                     <Metadata />
@@ -105,7 +110,7 @@ export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttrib
                         </IxTypography>
                     </div>
                 </Ghost>)}
-        </Box>
+        </ViewScroller>
     )
 })
 NetnsWiring.displayName = "NetnsWiring"

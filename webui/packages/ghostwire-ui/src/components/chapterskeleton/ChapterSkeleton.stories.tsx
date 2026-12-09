@@ -18,6 +18,6 @@ type Story = StoryObj<typeof ChapterSkeleton>
 
 export const Basic: Story = {
     args: {
-        sx: { width: "20rem" },
+        style: { width: "20rem" },
     },
 }

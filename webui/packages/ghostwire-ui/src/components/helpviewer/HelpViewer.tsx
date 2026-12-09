@@ -5,7 +5,7 @@
 import React, { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import { Box, GlobalStyles, styled } from '@mui/material'
+import { GlobalStyles, styled } from '@mui/material'
 import { IxButton, IxDivider } from '@siemens/ix-react'
 import { iconChevronLeftSmall, iconChevronRightSmall } from '@siemens/ix-icons/icons'
 
@@ -41,6 +41,10 @@ const Padding = styled('div')(({ theme }) => ({
         marginTop: theme.spacing(3),
         marginBottom: theme.spacing(1),
     },
+}))
+
+const SkeletonMargin = styled('div')(({ theme }) => ({
+    margin: theme.spacing(1),
 }))
 
 const ChapterNavigation = styled('nav')(({ theme }) => ({
@@ -270,9 +274,9 @@ export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highli
                 <ChapterMarkdown
                     mdx={chapters[currentChapterIndex].chapter as MDXContent}
                     fallback={
-                        <Box sx={{ m: 1 }}>
-                            <ChapterSkeleton sx={{ width: '15rem' }} />
-                        </Box>
+                        <SkeletonMargin>
+                            <ChapterSkeleton style={{ width: '15rem' }} />
+                        </SkeletonMargin>
                     }
                     shortcodes={shortcodes}
                 />

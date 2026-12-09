@@ -7,8 +7,6 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box } from '@mui/material'
-
 import { Card } from '../card'
 import { IxTypography } from '@siemens/ix-react'
 
@@ -92,9 +90,9 @@ export const Checkable: Story = {
 export const SeveralVeths: Story = {
     render: (args) => <>
         {veths.map(nif => (
-            <Box sx={{ py: 1 }} key={`${nif.netns.netnsid}-${nif.name}`}>
+            <div style={{ padding: '8px 0' }} key={`${nif.netns.netnsid}-${nif.name}`}>
                 <NifNavigator {...args} nif={nif} />
-            </Box>
+            </div>
         ))}
     </>,
 }

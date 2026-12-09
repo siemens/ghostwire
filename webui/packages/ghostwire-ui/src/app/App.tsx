@@ -383,7 +383,7 @@ const ContentLayout = () => {
                     resetKeys={[pathname, discovery]}
                     fallbackRender={({ error, resetErrorBoundary }) =>
                         <ErrorNotice
-                            sx={{ m: 1 }}
+                            margin={1}
                             title="This view couldn't be shown"
                             error={error}
                             onRetry={resetErrorBoundary}

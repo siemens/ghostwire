@@ -5,7 +5,7 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { Box, type CSSObject, styled, type Theme } from '@mui/material'
+import { type CSSObject, styled, type Theme } from '@mui/material'
 
 import { containeeDescription, containeeState, ContainerState, containerStateString, type Containee, containeeFullName, isPrivilegedContainer, isElevatedContainer, isContainer, GHOSTWIRE_LABEL_ROOT, type Busybox, isProcessGroup, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
@@ -264,7 +264,7 @@ export const ContaineeBadge = ({
 
     const shark = capture && (!hideCapture
         ? <CaptureButton target={containee} />
-        : <Box sx={{width: '30px', display:'inline-block'}} />)
+        : <span style={{ width: '30px', display: 'inline-block' }} />)
 
     const kingOfBoxIcon = privileged
         ? <PrivilegedIcon className="kinginthebox" />

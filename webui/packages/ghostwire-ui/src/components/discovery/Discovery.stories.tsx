@@ -6,7 +6,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Provider } from 'jotai'
 
-import { Stack } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 
 import Refresher from '../refresher'
@@ -17,12 +16,12 @@ import { useDiscovery } from './disco'
 
 const Status = () => {
     const discovery = useDiscovery()
-    return <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+    return <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <Refresher />
         <IxTypography format="body-paragraph">
             {Object.keys(discovery.networkNamespaces).length} network namespaces discovered
         </IxTypography>
-    </Stack>
+    </div>
 }
 
 // Discovery fetches from the global fetch, so swap it for the story's lifetime.

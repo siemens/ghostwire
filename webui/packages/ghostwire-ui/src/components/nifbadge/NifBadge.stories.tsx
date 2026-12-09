@@ -5,7 +5,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 
 import { DynVarsProvider } from '../dynvars'
@@ -131,9 +130,9 @@ export const ButtonAndAnchors: Story = {
     },
     render: () => <>
         {Object.values(initialNetns.nifs).map(nif => (
-            <Box sx={{ py: 1 }} key={nif.name}>
+            <div style={{ padding: '8px 0' }} key={nif.name}>
                 <NifBadge nif={nif} anchor />
-            </Box>
+            </div>
         ))}
         <IxTypography format="body-paragraph" textColor="secondary" style={{ marginTop: 'var(--si-sys-sizing-spacing-y-60, 16px)', height: '30ex' }}>
             Deliberate gap: scroll the anchor badges above out of view, then click
@@ -221,8 +220,8 @@ export const CaptureAlignedRight: Story = {
  */
 export const PlainVersusButton: Story = {
     render: () => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <NifBadge nif={nifHw} /> ⟵ versus ⟶ <NifBadge nif={nifHw} button />
-        </Box>
+        </div>
     ),
 }

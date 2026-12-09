@@ -4,8 +4,6 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box } from '@mui/material'
-
 import { CPUList } from './CPUList'
 
 const meta: Meta<typeof CPUList> = {
@@ -43,6 +41,6 @@ export const NoWrap: Story = {
         noWrap: true,
     },
     decorators: [
-        (Story) => <Box sx={{ width: '6em', outline: '1px dashed', outlineColor: 'text.secondary' }}><Story /></Box>,
+        (Story) => <div style={{ width: '6em', outline: '1px dashed var(--si-sys-color-text-secondary)' }}><Story /></div>,
     ],
 }

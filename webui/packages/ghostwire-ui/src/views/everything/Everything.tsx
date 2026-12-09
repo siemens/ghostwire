@@ -10,7 +10,7 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { useAtom } from 'jotai'
 
-import { Box, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 import FilterIcon from '../../icons/ix/Filter'
 import InfoIcon from '../../icons/ix/Info'
@@ -69,6 +69,11 @@ const GuardedNetnsDetailCard = memo((props: React.ComponentProps<typeof Markable
 GuardedNetnsDetailCard.displayName = 'GuardedNetnsDetailCard'
 
 
+const ViewScroller = styled('div')({
+    flex: 1,
+    overflow: 'auto',
+})
+
 /**
  * Renders a full, detailed view of all discovered network namespaces.
  */
@@ -120,7 +125,7 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
     }, [discovery.networkNamespaces, showEmptyNetns, filterPattern, filterCase, filterRegexp])
 
     return (
-        <Box sx={{ m: 0, flex: 1, overflow: 'auto' }}>
+        <ViewScroller>
             {(netnses.length &&
                 <div ref={ref} /* so we can take a snapshot */>
                     <Metadata />
@@ -181,7 +186,7 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
                         </IxTypography>
                     </div>
                 </Ghost>)}
-        </Box>
+        </ViewScroller>
     )
 })
 Everything.displayName = "Everything"

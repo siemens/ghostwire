@@ -5,8 +5,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box } from '@mui/material'
-
 import { Card } from '../card'
 
 import { useContextualId } from '../idcontext'
@@ -70,9 +68,9 @@ const NavigationDemo = (args: NamespaceContaineesProps) => {
                 }}
             />
         </Card>
-        <Box sx={{ mt: '30ex' }}>
+        <div style={{ marginTop: '30ex' }}>
             <NetnsDetailCard netns={args.netns} />
-        </Box>
+        </div>
     </>
 }
 

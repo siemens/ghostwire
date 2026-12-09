@@ -4,7 +4,7 @@
 
 import { memo, useState } from 'react'
 
-import { Box, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { Tooltip } from '../tooltip'
 import { Card } from '../card'
 import { IxIconButton, IxIconToggleButton, IxTooltip } from '@siemens/ix-react'
@@ -190,7 +190,7 @@ const StretchedNif = styled(NifNavigator)(() => ({
     width: '100%',
 }))
 
-const CardButtonBox = styled(Box)(({ theme }) => ({
+const CardButtonBox = styled('div')(({ theme }) => ({
     float: 'right',
     display: 'flex',
     alignItems: 'center',
@@ -421,9 +421,9 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
 
     return (
         <NetnsPaper id={netnsid} className={className}>
-            <Box sx={{ position: 'relative' }}>
+            <div style={{ position: 'relative' }}>
                 <CardButtonBox>
-                    <Box sx={{ display: (enableMonolith || forceMonolith) ? 'flex' : 'none', alignItems: 'center' }}>
+                    <div style={{ display: (enableMonolith || forceMonolith) ? 'flex' : 'none', alignItems: 'center' }}>
                         <CaptureSelected className={selectNifs ? 'shown' : undefined}>
                             <Tooltip title="start capture from selected network interfaces">
                                 <span>
@@ -448,7 +448,7 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
                                 ? "select network interfaces for capture"
                                 : "exit selecting network interfaces for capture"}
                         </IxTooltip>
-                    </Box>
+                    </div>
                     {/* only render the zoom button when there's a callback for it ;) */}
                     {onNetnsZoom && <>
                         <IxIconButton
@@ -482,7 +482,7 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
 
                 {/* and finally render all the network interfaces in this namespace */}
                 <Nifs>{renderNifs()}</Nifs>
-            </Box>
+            </div>
         </NetnsPaper >
     );
 })

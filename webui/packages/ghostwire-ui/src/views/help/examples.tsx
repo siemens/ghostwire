@@ -5,7 +5,7 @@
 import { useAtom } from 'jotai'
 import JSBI from 'jsbi'
 
-import { Box, SvgIcon, type SvgIconProps } from '@mui/material'
+import { styled, SvgIcon, type SvgIconProps } from '@mui/material'
 
 import { ContaineeNavigator } from '../../components/containeenavigator'
 import { FilterInput, type FilterPattern } from '../../components/filterinput'
@@ -37,6 +37,18 @@ const exampleNetns: NetworkNamespaces = [
     processNetns,
 ]
 
+const NavigatorHeading = styled('div')(({ theme }) => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    padding: theme.spacing(1.5, 2, 0),
+    ...theme.typography.subtitle2,
+}))
+
+const NavigatorFilter = styled('div')(({ theme }) => ({
+    padding: theme.spacing(0, 2, 1),
+}))
+
 /**
  * Renders a live example of the containee navigator with its filter, for use
  * in the help.
@@ -53,15 +65,15 @@ export const NavigatorExample = () => {
         setRegexp(fp.isRegexp)
     }
 
-    return <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, pt: 1.5, typography: 'subtitle2' }}>
+    return <div>
+        <NavigatorHeading>
             <ContainerIcon fontSize="small" /> Containees
-        </Box>
-        <Box sx={{ px: 2, pb: 1 }}>
+        </NavigatorHeading>
+        <NavigatorFilter>
             <FilterInput filterPattern={filter} onChange={handleFilterChange} />
-        </Box>
+        </NavigatorFilter>
         <ContaineeNavigator nolink allnetns={exampleNetns} filter={filter} />
-    </Box>
+    </div>
 }
 
 /**

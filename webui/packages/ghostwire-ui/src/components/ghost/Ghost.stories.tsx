@@ -8,7 +8,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Provider, useSetAtom } from 'jotai'
 
-import { Box } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 
 import { discoveryRefreshingAtom } from '../discovery'
@@ -31,7 +30,7 @@ const meta: Meta<typeof Ghost> = {
         children: { control: false },
     },
     decorators: [
-        (Story) => <Box sx={{ height: '30ex' }}><Provider><Story /></Provider></Box>,
+        (Story) => <div style={{ height: '30ex' }}><Provider><Story /></Provider></div>,
     ],
     tags: ['autodocs'],
 }

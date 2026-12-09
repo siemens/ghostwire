@@ -10,7 +10,7 @@ import { useAtom } from 'jotai'
 
 import { findBestMatch } from 'string-similarity'
 
-import { Box, styled } from '@mui/material';
+import { styled } from '@mui/material';
 import { IxTypography } from '@siemens/ix-react';
 import InfoIcon from '../../icons/ix/Info'
 
@@ -33,6 +33,15 @@ const SeeAlsoList = styled('ul')(({ theme }) => ({
     },
 }))
 
+
+const ViewScroller = styled('div')({
+    flex: 1,
+    overflow: 'auto',
+})
+
+const CardMargin = styled('div')(({ theme }) => ({
+    margin: theme.spacing(1),
+}))
 
 /**
  * `NetnsDetails` renders the detailed information about a single network
@@ -110,10 +119,10 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
     }
 
     return (netns &&
-        <Box sx={{ m: 0, flex: 1, overflow: 'auto' }}>
+        <ViewScroller>
             <div ref={ref} /* so we can take a snapshot */>
                 <Metadata />
-                <Box sx={{ m: 1 }}>
+                <CardMargin>
                     <NetnsDetailCard
                         netns={netns}
                         filterLo={!showLoopbacks}
@@ -124,9 +133,9 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
                         // React Router's hooks, see PrimaryRoute.
                         view={(match?.params as { [key: string]: string })['view']}
                     />
-                </Box>
+                </CardMargin>
             </div>
-        </Box >)
+        </ViewScroller>)
         || (<Ghost m={1}>
             <div ref={ref}>
                 <IxTypography format="body-paragraph" textColor="secondary" style={{ marginBottom: 'var(--si-sys-sizing-spacing-y-60, 16px)' }}>

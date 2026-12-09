@@ -7,8 +7,6 @@ import { useRef } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 
-import { Box } from '@mui/material'
-
 import { Card } from '../card'
 import { IxApplicationHeader } from '@siemens/ix-react'
 
@@ -23,11 +21,11 @@ const HeaderWithScreenshotButton = () => {
         <IxApplicationHeader name="Ghostwire">
             <ScreenshotButton target={target} />
         </IxApplicationHeader>
-        <Box sx={{ p: 2 }} ref={target}>
+        <div style={{ padding: '16px' }} ref={target}>
             <Card>
-                <Box sx={{ p: 2 }}>FOO<b>BAR</b>!</Box>
+                <div style={{ padding: '16px' }}>FOO<b>BAR</b>!</div>
             </Card>
-        </Box>
+        </div>
     </>
 }
 

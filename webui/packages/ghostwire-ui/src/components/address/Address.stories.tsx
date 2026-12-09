@@ -4,8 +4,6 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box } from '@mui/material'
-
 import { Card } from '../card'
 import { IxTypography } from '@siemens/ix-react'
 
@@ -91,14 +89,14 @@ export const NoTooltip: Story = {
 export const AllAddresses: Story = {
     render: () => <>
         {[...mockAddresses].sort(orderAddresses).map((addr, idx) => (
-            <Box key={idx} sx={{ py: 1 }}>
+            <div key={idx} style={{ padding: '8px 0' }}>
                 <IxTypography format="body-paragraph" textColor="secondary">
                     {addr.address}/{addr.prefixlen}
                 </IxTypography>
                 <Card variant="outlined" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-40, 8px)' }}>
                     <Address address={addr} />
                 </Card>
-            </Box>
+            </div>
         ))}
     </>,
 }

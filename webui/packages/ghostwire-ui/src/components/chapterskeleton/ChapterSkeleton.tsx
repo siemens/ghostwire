@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { styled, type Theme } from '@mui/material'
-import type { SxProps } from '@mui/system'
+import type { CSSProperties } from 'react'
+
+import { styled } from '@mui/material'
 
 // Each bone is a rounded bar as high as 60% of a line of a heading or text,
 // with a highlight wave running across it.
@@ -47,11 +48,8 @@ const Bones = styled('div')(({ theme }) => ({
 
 
 export interface ChapterSkeletonProps {
-    /**
-     * The MUI system prop that allows defining system overrides as well as
-     * additional CSS styles.
-     */
-    sx?: SxProps<Theme>
+    /** additional CSS styles, such as the width of the skeleton. */
+    style?: CSSProperties
 }
 
 /**
@@ -59,8 +57,8 @@ export interface ChapterSkeletonProps {
  * display while MDX modules are getting lazily loaded, so users don't see just
  * a blank screen, but instead get some visual feedback of a pending operation.
  */
-export const ChapterSkeleton = ({sx}: ChapterSkeletonProps) => {
-    return <Bones sx={sx}>
+export const ChapterSkeleton = ({ style }: ChapterSkeletonProps) => {
+    return <Bones style={style}>
         <div className="bone heading" />
         <div className="bone text" />
         <div className="bone text" />

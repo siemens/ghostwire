@@ -5,8 +5,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box } from '@mui/material'
-
 import { orderRoutes, RouteTableLocal, RouteType } from '../../models/gw'
 import { initialNetns } from '../../models/gw/mock'
 
@@ -62,9 +60,9 @@ export const Multicast: Story = {
 export const AllRoutesOfHost: Story = {
     render: (args) => <>
         {routes.map((route, idx) => (
-            <Box sx={{ py: 0.5 }} key={idx}>
+            <div style={{ padding: '4px 0' }} key={idx}>
                 <Route {...args} route={route} />
-            </Box>
+            </div>
         ))}
     </>,
 }
