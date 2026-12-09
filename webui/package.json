@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "yarn workspace ghostwire-app dev",
     "build": "yarn workspace ghostwire-app build",
-    "typecheck": "yarn workspaces foreach --all --topological run typecheck",
+    "typecheck": "yarn workspaces foreach --all --topological run typecheck && yarn typecheck:e2e",
+    "typecheck:e2e": "tsc -p e2e/tsconfig.json",
     "lint": "eslint .",
     "preview": "yarn workspace ghostwire-app preview",
     "e2e": "playwright test",
