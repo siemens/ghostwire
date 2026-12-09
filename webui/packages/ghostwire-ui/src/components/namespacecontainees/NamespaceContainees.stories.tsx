@@ -5,7 +5,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box, Paper } from '@mui/material'
+import { Box } from '@mui/material'
+
+import { Card } from '../card'
 
 import { useContextualId } from '../idcontext'
 import { NetnsDetailCard } from '../netnsdetailcard'
@@ -59,7 +61,7 @@ export const InitialNamespace: Story = {
 const NavigationDemo = (args: NamespaceContaineesProps) => {
     const domIdBase = useContextualId('')
     return <>
-        <Paper variant="outlined" sx={{ p: 1 }}>
+        <Card variant="outlined" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-40, 8px)' }}>
             <NamespaceContainees
                 {...args}
                 onNavigation={(containee) => {
@@ -67,7 +69,7 @@ const NavigationDemo = (args: NamespaceContaineesProps) => {
                     scrollIdIntoView(domIdBase + netnsId(args.netns))
                 }}
             />
-        </Paper>
+        </Card>
         <Box sx={{ mt: '30ex' }}>
             <NetnsDetailCard netns={args.netns} />
         </Box>

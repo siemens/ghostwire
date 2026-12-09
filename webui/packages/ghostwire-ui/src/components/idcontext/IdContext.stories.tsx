@@ -4,7 +4,9 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box, Card, Stack } from '@mui/material'
+import { Box, Stack } from '@mui/material'
+
+import { Card } from '../card'
 
 import { useContextualId } from './useidcontext'
 import { IdContext } from './IdContext'

@@ -73,12 +73,17 @@ test.describe('non-default theme and branding', () => {
             const switched = colorScheme === 'light' ? 'dark' : 'light'
             for (const schema of [colorScheme, switched]) {
                 await page.emulateMedia({ colorScheme: schema })
-                const background1 = rgb(exampleBackgrounds[schema][1])
-                // The iX application shell gets its colors from the iX theme...
+                const [background0, background1] = exampleBackgrounds[schema].map(rgb)
+                // The iX application shell gets its colors from the iX theme,
+                // and so do the cards...
                 await expect(page.locator('ix-application-header')).toHaveCSS('background-color', background1)
+                await expect(main(page).locator('.card').first()).toHaveCSS('background-color', background1)
                 // ...while the MUI theme derives its colors from the iX
-                // theme's design tokens, such as the paper background of cards.
-                await expect(main(page).locator('.MuiCard-root').first()).toHaveCSS('background-color', background1)
+                // theme's design tokens, such as the body background in dark
+                // mode, where the theme options don't override it.
+                if (schema === 'dark') {
+                    await expect(page.locator('body')).toHaveCSS('background-color', background0)
+                }
             }
         })
     }
@@ -106,7 +111,18 @@ test.describe('non-default theme and branding', () => {
         const header = page.locator('ix-application-header')
         const background1 = await header.evaluate(el => getComputedStyle(el).backgroundColor)
         expect(background1).not.toBe(rgb(exampleBackgrounds.dark[1]))
-        await expect(main(page).locator('.MuiCard-root').first()).toHaveCSS('background-color', background1)
+        await expect(main(page).locator('.card').first()).toHaveCSS('background-color', background1)
+        // the MUI theme falls back to the community theme, too.
+        const background0 = await page.evaluate(() => {
+            const probe = document.createElement('div')
+            probe.style.backgroundColor = 'var(--si-sys-color-background-0)'
+            document.body.append(probe)
+            const color = getComputedStyle(probe).backgroundColor
+            probe.remove()
+            return color
+        })
+        expect(background0).not.toBe(rgb(exampleBackgrounds.dark[0]))
+        await expect(page.locator('body')).toHaveCSS('background-color', background0)
         expect(warnings).toContain(`Siemens iX theme "${exampleTheme}" not loaded, falling back to "community"`)
     })
 

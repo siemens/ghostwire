@@ -7,7 +7,9 @@ import { useRef } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 
-import { Box, Card } from '@mui/material'
+import { Box } from '@mui/material'
+
+import { Card } from '../card'
 import { IxApplicationHeader } from '@siemens/ix-react'
 
 import { ScreenShooter } from './ScreenShooter'

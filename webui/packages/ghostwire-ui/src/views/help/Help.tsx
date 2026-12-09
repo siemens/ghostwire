@@ -6,10 +6,11 @@ import React, { type ReactNode } from 'react'
 
 import { Provider, type WritableAtom } from 'jotai'
 
-import { Box, Card } from '@mui/material'
+import { Box, styled } from '@mui/material'
 
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
+import { Card, type CardProps } from '../../components/card'
 import { useBrandName } from '../../components/branding'
 import { HelpViewer } from '../../components/helpviewer'
 
@@ -22,21 +23,25 @@ import { useHelpState } from './helpstate'
 interface ExampleProps {
     children: ReactNode
     p: string | number
-    card: object
+    card: CardProps
 }
 
+const ExampleCard = styled(Card)({
+    overflow: 'hidden',
+})
+
 /**
- * Shortcode component rendering a Mui card with the specified children inside
- * it. The card has a theme-based margin as well as internal padding.
+ * Shortcode component rendering a card with the specified children inside it.
+ * The card has a theme-based margin as well as internal padding.
  */
 const Example = ({ children, p, card, ...otherprops }: ExampleProps) => {
     return (
         <Box sx={{ m: 2 }} {...otherprops}>
-            <Card {...card}>
+            <ExampleCard {...card}>
                 <Box sx={{ p: p || 0 }}>
                     {children}
                 </Box>
-            </Card>
+            </ExampleCard>
         </Box>
     )
 }

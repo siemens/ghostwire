@@ -4,7 +4,7 @@
 
 import { memo } from 'react'
 
-import { Paper, styled } from '@mui/material'
+import { styled } from '@mui/material'
 import { iconFullScreen, iconFullScreenExit } from '@siemens/ix-icons/icons'
 import FullScreenIcon from '../../icons/ix/FullScreen'
 
@@ -24,9 +24,10 @@ import { Neighborhood } from '../neighborhood'
 import { neighborhoodServiceContainerCount, neighborhoodServices } from '../../utils/neighborhood'
 import { ForwardPortTable } from '../forwardporttable/ForwardPortTable'
 import { usePrimaryRoute } from '../primaryroute'
+import { Card } from '../card'
 
 
-const NetnsPaper = styled(Paper)(({ theme }) => ({
+const NetnsPaper = styled(Card)(({ theme }) => ({
     // All information on a paper (card) for a network namespace gets the
     // usual inner padding between information and the paper edges.
     padding: theme.spacing(2),

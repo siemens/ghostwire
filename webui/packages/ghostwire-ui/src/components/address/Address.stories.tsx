@@ -4,7 +4,9 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box, Paper } from '@mui/material'
+import { Box } from '@mui/material'
+
+import { Card } from '../card'
 import { IxTypography } from '@siemens/ix-react'
 
 import { AddressFamily, orderAddresses } from '../../models/gw'
@@ -93,9 +95,9 @@ export const AllAddresses: Story = {
                 <IxTypography format="body-paragraph" textColor="secondary">
                     {addr.address}/{addr.prefixlen}
                 </IxTypography>
-                <Paper variant="outlined" sx={{ p: 1 }}>
+                <Card variant="outlined" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-40, 8px)' }}>
                     <Address address={addr} />
-                </Paper>
+                </Card>
             </Box>
         ))}
     </>,

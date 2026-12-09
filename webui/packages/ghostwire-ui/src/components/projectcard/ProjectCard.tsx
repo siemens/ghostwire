@@ -5,9 +5,11 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { Card, CardContent, CardHeader, getLuminance, styled, type Theme, useTheme } from '@mui/material'
+import { getLuminance, styled, type Theme, useTheme } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
 import { Avatar } from '../avatar'
+import { Card } from '../card'
 
 import AppProjectIcon from '../../icons/groups/AppProject'
 import ComposerProjectIcon from '../../icons/groups/ComposerProject'
@@ -38,6 +40,7 @@ const hasLowIconContrast = (theme: Theme, iconLuminance: number | undefined) => 
 
 
 const ProjCard = styled(Card)(({ theme }) => ({
+    overflow: 'hidden',
     backgroundColor: theme.palette.background.default,
     borderStyle: 'dashed',
     borderWidth: 2,
@@ -64,19 +67,29 @@ const ProjCard = styled(Card)(({ theme }) => ({
             ? theme.palette.grey[300]
             : theme.palette.grey[900],
     },
-    '& > .MuiCardContent-root': {
-        paddingTop: 0,
-        paddingBottom: theme.spacing(2),
-        paddingLeft: theme.spacing(2),
-        paddingRight: theme.spacing(2),
+    '& > .header': {
+        display: 'flex',
+        alignItems: 'center',
+        padding: theme.spacing(2),
     },
-    '& > .MuiCardContent-root > *': {
+    '& > .header > .avatar': {
+        display: 'flex',
+        flex: '0 0 auto',
+        marginRight: theme.spacing(2),
+    },
+    '& > .header > .title': {
+        flex: '1 1 auto',
+    },
+    '& > .content': {
+        padding: theme.spacing(0, 2, 3),
+    },
+    '& > .content > *': {
         margin: `${theme.spacing(2)} 0`,
     },
-    '& > .MuiCardContent-root > div:first-of-type': {
+    '& > .content > div:first-of-type': {
         marginTop: 0,
     },
-    '& > .MuiCardContent-root > div:last-of-type': {
+    '& > .content > div:last-of-type': {
         marginBottom: 0,
     },
 }))
@@ -115,9 +128,8 @@ const ProjectCard = ({ project, children }: ProjectCardProps) => {
             variant="outlined"
             className={clsx(project.flavor !== '' && `flavor-${project.flavor}`)}
         >
-            <CardHeader
-                title={<>{project.name}{appTitle ? <> (<AppTitle>{appTitle}</AppTitle>)</> : ""}</>}
-                avatar={
+            <div className="header">
+                <div className="avatar">
                     <Tooltip title={projectDescription(project)}>
                         {(isIEApp && iconData)
                             ? <Avatar
@@ -128,13 +140,16 @@ const ProjectCard = ({ project, children }: ProjectCardProps) => {
                             : <Avatar className="project-avatar" variant="rounded"><ProjectIcon /></Avatar>
                         }
                     </Tooltip>
-                }
-            />
-            <CardContent>
+                </div>
+                <IxTypography className="title" format="body-paragraph">
+                    {project.name}{appTitle ? <> (<AppTitle>{appTitle}</AppTitle>)</> : ""}
+                </IxTypography>
+            </div>
+            <div className="content">
                 <ProjectContext.Provider value={project}>
                     {children}
                 </ProjectContext.Provider>
-            </CardContent>
+            </div>
         </ProjCard>
     )
 

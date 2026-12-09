@@ -7,7 +7,9 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box, Paper } from '@mui/material'
+import { Box } from '@mui/material'
+
+import { Card } from '../card'
 import { IxTypography } from '@siemens/ix-react'
 
 import { DynVarsProvider } from '../dynvars'
@@ -103,7 +105,7 @@ const NavigatedToDemo = (args: NifNavigatorProps) => {
     return <>
         <IxTypography format="body-paragraph">NAVIGATED TO: {navigatedTo}</IxTypography>
         {[nifHw, ...veths].map(nif => (
-            <Paper variant="outlined" sx={{ p: 1, my: 1 }} key={`${nif.netns.netnsid}-${nif.name}`}>
+            <Card variant="outlined" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-40, 8px)', marginBlock: 'var(--si-sys-sizing-spacing-y-40, 8px)' }} key={`${nif.netns.netnsid}-${nif.name}`}>
                 <NifNavigator
                     {...args}
                     nif={nif}
@@ -112,7 +114,7 @@ const NavigatedToDemo = (args: NifNavigatorProps) => {
                         setNavigatedTo(`${navnif.name} [containee: ${firstContainee(navnif.netns).name}]`)
                     }}
                 />
-            </Paper>
+            </Card>
         ))}
     </>
 }

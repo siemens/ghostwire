@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Paper } from '@mui/material'
+import { Card } from '../card'
 
 import { OperationalState } from '../../models/gw'
 import { initialNetns, nifHw } from '../../models/gw/mock'
@@ -57,11 +57,11 @@ export const Disabled: Story = {
 /** Small-sized and medium-sized target capture buttons. */
 export const Sizes: Story = {
     render: (args) => <>
-        <Paper variant="outlined" sx={{ p: 1, mb: 1 }}>
+        <Card variant="outlined" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-40, 8px)', marginBottom: 'var(--si-sys-sizing-spacing-y-40, 8px)' }}>
             <TargetCapture {...args} size="small" />
-        </Paper>
-        <Paper variant="outlined" sx={{ p: 1 }}>
+        </Card>
+        <Card variant="outlined" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-40, 8px)' }}>
             <TargetCapture {...args} size="medium" />
-        </Paper>
+        </Card>
     </>,
 }

@@ -6,7 +6,7 @@ import { memo, useState } from 'react'
 
 import { Box, styled } from '@mui/material'
 import { Tooltip } from '../tooltip'
-import { Paper } from '@mui/material'
+import { Card } from '../card'
 import { IxIconButton, IxIconToggleButton, IxTooltip } from '@siemens/ix-react'
 import { iconFullScreen, iconRoute } from '@siemens/ix-icons/icons'
 import FullScreenIcon from '../../icons/ix/FullScreen'
@@ -28,7 +28,7 @@ import useId from '../../hooks/id/id'
 const forceMonolith = !!import.meta.env.VITE_APP_ENABLE_MONOLITH
 
 
-const NetnsPaper = styled(Paper)(({ theme }) => ({
+const NetnsPaper = styled(Card)(({ theme }) => ({
     // All information on a paper (card) for a network namespace gets the
     // usual inner padding between information and the paper edges.
     padding: theme.spacing(2),

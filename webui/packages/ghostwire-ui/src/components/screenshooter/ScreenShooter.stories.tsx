@@ -7,7 +7,9 @@ import { useRef } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 
-import { Box, Button, Card } from '@mui/material'
+import { Box, Button } from '@mui/material'
+
+import { Card } from '../card'
 
 import { useScreenShooterModal } from './context'
 import { ScreenShooter } from './ScreenShooter'
