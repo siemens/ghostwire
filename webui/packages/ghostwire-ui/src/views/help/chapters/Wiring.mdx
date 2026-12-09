@@ -28,10 +28,10 @@ stack (network namespace), <Brand/> also shows the ["containees"](/help/containe
 (pods, containers, stand-alone processes, et cetera) using that particular IP
 stack. For example:
 
-<div style={{ margin: '16px', width: '25em' }}>
+<div style={{ margin: 'var(--si-sys-sizing-spacing-y-60) var(--si-sys-sizing-spacing-x-60)', width: '25em' }}>
   <Breadboard netns={[initNetns, morbidNetns]}>
     <NetnsPlainCard netns={initNetns} />
-    <div style={{ margin: '8px' }}/>
+    <div style={{ margin: 'var(--si-sys-sizing-spacing-y-40) var(--si-sys-sizing-spacing-x-40)' }}/>
     <NetnsPlainCard netns={morbidNetns} />
   </Breadboard>
 </div>

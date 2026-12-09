@@ -13,7 +13,6 @@ import { type Wire, Wiring } from '../wiring'
 import { type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, OperationalState } from '../../models/gw'
 import { isRelationClassName, passiveRelationClassName } from '../../utils/relclassname'
 import { rgba } from '../../utils/rgba'
-import { darken, lighten } from '../../utils/colors'
 
 
 // The dash array to use for drawing "hot wire" paths.
@@ -101,12 +100,11 @@ const KitchenTable = styled('div')(({ theme }) => ({
     },
 
     '& path': {
-        transition: 'stroke 0.4s ease-in-out',
+        transition: theme.transitions.create('stroke', 'medium'),
     },
+    // dims the other wires of a hot wire group.
     '& g.hot > path:not(.hot)': {
-        stroke: theme.palette.mode === 'dark'
-            ? lighten(theme.palette.background.default, 0.15)
-            : darken(theme.palette.background.default, 0.1),
+        stroke: theme.palette.divider,
     },
 }))
 

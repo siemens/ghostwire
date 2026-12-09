@@ -121,7 +121,7 @@ const SharkLink = styled('a')(({ theme }) => ({
         content: '""',
         pointerEvents: 'none',
         background: `
-                radial-gradient(circle at 4px -3px, transparent 4px, ${rgba(theme.palette.primary.light, 0.3)} 5px)
+                radial-gradient(circle at 4px -3px, transparent 4px, ${rgba(theme.palette.primary.main, 0.3)} 5px)
             `,
         backgroundSize: '8px 12px',
         backgroundRepeat: 'repeat-x',

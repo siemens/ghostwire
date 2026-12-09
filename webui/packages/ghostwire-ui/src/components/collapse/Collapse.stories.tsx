@@ -41,15 +41,11 @@ export default meta
 
 type Story = StoryObj<typeof Collapse>
 
-/** By default, expanding and collapsing takes 300ms. */
+/**
+ * Expanding and collapsing takes the medium iX duration of 300ms, or no time
+ * at all when users prefer reduced motion.
+ */
 export const Standard: Story = {}
-
-/** With an "auto" timeout, the duration depends on the height of the children. */
-export const AutoTimeout: Story = {
-    args: {
-        timeout: 'auto',
-    },
-}
 
 /** The children can also be removed when collapsed. */
 export const UnmountOnExit: Story = {

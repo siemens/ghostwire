@@ -50,7 +50,6 @@ const StoryDescription = styled('div')(({ theme }) => ({
     paddingBottom: theme.spacing(1),
     borderBottom: `1px solid ${theme.palette.divider}`,
     ...theme.typography.body1,
-    letterSpacing: '0.01071em',
     color: theme.palette.text.secondary,
     '& p': { margin: 0 },
 }))

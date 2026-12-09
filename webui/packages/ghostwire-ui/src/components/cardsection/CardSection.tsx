@@ -85,7 +85,6 @@ export const CardSection = ({ caption, collapsible, className, children, fragmen
                     className={clsx(className, 'section')}
                     in={expanded}
                     mountOnEnter={true}
-                    timeout="auto"
                 >
                     {children}
                 </Collapse>

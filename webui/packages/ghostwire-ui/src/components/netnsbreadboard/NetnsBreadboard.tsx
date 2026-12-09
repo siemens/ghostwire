@@ -12,7 +12,6 @@ import { CardTray } from '../cardtray'
 import { NetnsPlainCard } from '../netnsplaincard'
 import { useContextualId } from '../idcontext'
 import { scrollIdIntoView } from '../../utils'
-import { createMuiShadow } from '../../utils/shadow'
 import ProjectCard from '../projectcard/ProjectCard'
 import { usePrimaryRoute } from '../primaryroute'
 
@@ -21,8 +20,7 @@ const AccentableNetnsCard = styled(NetnsPlainCard)(({ theme }) => ({
         border: `1px solid ${theme.palette.background.paper}`,
     },
     '&.highlight': {
-        boxShadow: createMuiShadow(theme.palette.routing.selected.dark, 0, 1, 5, 0, 0, 2, 2, 0, 0, 3, 1, -2),
-        border: `1px solid ${theme.palette.routing.selected.light}`,
+        border: `1px solid ${theme.palette.routing.selected}`,
     },
 }))
 

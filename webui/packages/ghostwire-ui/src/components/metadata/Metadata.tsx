@@ -117,7 +117,7 @@ const Metadata = () => {
                 aria-expanded={expanded ? 'true' : 'false'}
                 onClick={handleExpandClick}
             />
-            <Collapse in={expanded} mountOnEnter={true} timeout="auto">
+            <Collapse in={expanded} mountOnEnter={true}>
                 <MetadataTable>
                     <MetaRow name="IE device name" value={iedmeta['device-name'] as string} />
                     <MetaRow name="Host name" value={discovery.metadata.hostname as string} />

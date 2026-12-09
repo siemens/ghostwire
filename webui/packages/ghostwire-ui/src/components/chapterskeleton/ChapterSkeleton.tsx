@@ -28,7 +28,7 @@ const Bones = styled('div')(({ theme }) => ({
             content: '""',
             position: 'absolute',
             inset: 0,
-            background: `linear-gradient(90deg, transparent, ${theme.palette.action.hover}, transparent)`,
+            background: 'linear-gradient(90deg, transparent, var(--si-sys-color-background-hover), transparent)',
             transform: 'translateX(-100%)',
             animation: 'chapter-skeleton-wave 2s linear 0.5s infinite',
         },

@@ -9,27 +9,21 @@ import { Transition } from 'react-transition-group'
 import styled from '@emotion/styled'
 
 
-// Default duration of expanding and collapsing, in milliseconds.
-const standardDuration = 300
+// Expanding and collapsing takes the medium iX duration, which is zero when
+// users prefer reduced motion.
+const durationToken = '--theme-medium-time'
 
-/**
- * Returns the duration in milliseconds for expanding or collapsing the
- * specified height in pixels: the taller, the longer, yet at most 3s. Same as
- * Material UI's automatic duration, see also:
- * https://www.desmos.com/calculator/vbrp3ggqet
- */
-const autoDuration = (height: number) => {
-    if (!height) {
-        return 0
-    }
-    const constant = height / 36
-    return Math.min(Math.round((4 + 15 * constant ** 0.25 + constant / 5) * 10), 3000)
+// Returns the duration in milliseconds of the specified CSS time, such as
+// "300ms" or "0.3s".
+const milliseconds = (time: string) => {
+    const value = parseFloat(time) || 0
+    return time.trim().endsWith('ms') ? value : value * 1000
 }
 
-const CollapseRoot = styled('div')({
+const CollapseRoot = styled('div')(({ theme }) => ({
     height: 0,
     overflow: 'hidden',
-    transition: `height ${standardDuration}ms cubic-bezier(0.4, 0, 0.2, 1) 0ms`,
+    transition: theme.transitions.create('height', 'medium'),
     '&.entered': {
         height: 'auto',
         overflow: 'visible',
@@ -37,7 +31,7 @@ const CollapseRoot = styled('div')({
     '&.collapsed': {
         visibility: 'hidden',
     },
-})
+}))
 
 // The wrapper keeps the margins of the children inside, so that measuring its
 // height includes them.
@@ -58,11 +52,6 @@ export interface CollapseProps {
     mountOnEnter?: boolean
     /** removes the children when collapsed. */
     unmountOnExit?: boolean
-    /**
-     * duration of expanding and collapsing in milliseconds; "auto" derives the
-     * duration from the height of the children. Defaults to 300ms.
-     */
-    timeout?: number | 'auto'
     /** CSS class name(s) of the collapsing element. */
     className?: string
     /** children to expand and collapse. */
@@ -79,11 +68,12 @@ export interface CollapseProps {
 
 /**
  * `Collapse` vertically expands and collapses its children with an animation
- * of their height, such as for collapsible sections. Inside a
+ * of their height, such as for collapsible sections, taking the medium iX
+ * duration. Inside a
  * [TransitionGroup](https://reactcommunity.org/react-transition-group/transition-group)
  * children get animated when they are added and removed.
  */
-export const Collapse = ({ in: inProp, timeout = standardDuration, className, children, ...transitionProps }: CollapseProps) => {
+export const Collapse = ({ in: inProp, className, children, ...transitionProps }: CollapseProps) => {
     const nodeRef = useRef<HTMLDivElement>(null)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const duration = useRef(0)
@@ -96,21 +86,15 @@ export const Collapse = ({ in: inProp, timeout = standardDuration, className, ch
     const animateHeight = (towards: (height: number) => number) => {
         const node = nodeRef.current!
         const height = wrapperHeight()
-        duration.current = timeout === 'auto' ? autoDuration(height) : timeout
-        node.style.transitionDuration = `${duration.current}ms`
+        duration.current = milliseconds(getComputedStyle(node).getPropertyValue(durationToken))
         node.style.height = `${towards(height)}px`
     }
 
-    // With an "auto" timeout, the duration is known only when starting to
-    // expand or collapse.
-    const timing = timeout === 'auto'
-        ? { addEndListener: (done: () => void) => { setTimeout(done, duration.current) } }
-        : { timeout }
-
+    // The duration is known only when starting to expand or collapse.
     return <Transition
         nodeRef={nodeRef}
         in={inProp}
-        {...timing}
+        addEndListener={(done: () => void) => { setTimeout(done, duration.current) }}
         onEnter={() => { nodeRef.current!.style.height = '0px' }}
         onEntering={() => animateHeight(height => height)}
         onEntered={() => { nodeRef.current!.style.height = 'auto' }}

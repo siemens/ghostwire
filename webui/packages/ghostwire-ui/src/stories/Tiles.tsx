@@ -19,7 +19,7 @@ export const Tile = styled('div')(({ theme }) => ({
     border: `1px solid ${theme.palette.divider}`,
     borderRadius: theme.shape.borderRadius,
     background: theme.palette.background.paper,
-    '& > .MuiTypography-root': {
+    '& > ix-typography': {
         marginBottom: '0.5lh',
     },
 }))

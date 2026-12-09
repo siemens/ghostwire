@@ -4,7 +4,7 @@
 
 import '@emotion/react'
 
-import { alpha, contrastRatio, lighten } from '../../utils/colors'
+import { alpha, contrastRatio } from '../../utils/colors'
 import { ghostwireColors } from './colors'
 import type { IxTokens, IxTypographyToken } from './ix'
 
@@ -19,7 +19,7 @@ export type PaletteMode = 'light' | 'dark'
  */
 export interface Palette {
     mode: PaletteMode
-    primary: { main: string, light: string }
+    primary: { main: string }
     secondary: { main: string }
     error: { main: string }
     warning: { main: string }
@@ -28,15 +28,10 @@ export interface Palette {
     background: { default: string, paper: string }
     text: { primary: string, secondary: string, disabled: string }
     divider: string
-    action: {
-        hover: string
-        disabled: string
-        focus: string
-        hoverOpacity: number
-        selectedOpacity: number
-        focusOpacity: number
-    }
-    /** returns a light or dark text color legible on the specified color. */
+    /**
+     * returns the iX primary or inverse text color, whichever is more legible
+     * on the specified color.
+     */
     getContrastText: (background: string) => string
 
     outline: string // border color of outlined badges and buttons
@@ -56,6 +51,7 @@ export interface Palette {
         running: string
         paused: string
         pod: string
+        podicon: string // icon color on filled pod avatars
         bindmount: string
         privileged: { main: string, contrastText: string }
         elevated: { main: string }
@@ -82,7 +78,7 @@ export interface Palette {
         contrastingavatar: string // avatar of app icons lacking contrast
     }
     routing: {
-        selected: { light: string, dark: string }
+        selected: string // border of the network namespace navigated to
     }
     wire: {
         default: string // fallback for wire types without a specific color
@@ -105,9 +101,6 @@ export interface Palette {
         relaxed: string // scheduler NORMAL/BATCH/IDLE color
         stressed: string // scheduler FIFO/RR/DEADLINE color
     }
-    markdown: {
-        avatar: string // backdrop of avatar icons in help and about content
-    }
     print: string // page background when printing
 }
 
@@ -120,7 +113,6 @@ export type TypographyVariant = {
     fontWeight: number
     fontSize: string
     lineHeight: number
-    letterSpacing: string
 }
 
 /** the type scale of a Ghostwire theme, derived from the iX design tokens. */
@@ -128,10 +120,7 @@ export interface Typography {
     fontFamily: string
     /** monospace font family for network interface names, addresses, et cetera. */
     fontFamilyMono: string
-    fontWeightMedium: number
     fontWeightBold: number
-    /** returns the specified size in px in rem. */
-    pxToRem: (px: number) => string
     h4: TypographyVariant
     h5: TypographyVariant
     h6: TypographyVariant
@@ -141,37 +130,42 @@ export interface Typography {
     caption: TypographyVariant
 }
 
-export interface TransitionOptions {
-    /** duration in ms, defaulting to 300ms. */
-    duration?: number
-    easing?: string
-    /** delay in ms, defaulting to none. */
-    delay?: number
-}
+/**
+ * the durations of the iX motion, which become zero when users prefer reduced
+ * motion.
+ */
+export type IxDuration = 'default' | 'medium' | 'slow'
 
 export interface Transitions {
-    /** returns the CSS transition of the specified properties. */
-    create: (props: string | string[], options?: TransitionOptions) => string
-    duration: {
-        shortest: number
-        shorter: number
-    }
+    /**
+     * returns the CSS transition of the specified properties, with the
+     * specified iX duration, defaulting to the iX default duration.
+     */
+    create: (props: string | string[], duration?: IxDuration) => string
 }
 
 /**
- * A Ghostwire theme, as passed to the styles of components.
+ * A Ghostwire theme, as passed to the styles of components. The colors and
+ * fonts are resolved from the iX design tokens, as some of them need further
+ * processing, while the spacings, border radii, and transition durations refer
+ * to the iX design tokens, so that they also follow the iX density and reduced
+ * motion.
  */
 export interface GhostwireTheme {
     palette: Palette
     typography: Typography
     /**
-     * returns the CSS lengths of the specified spacings, in multiples of 8px;
-     * strings get passed through. Without any spacings, returns a single
-     * spacing.
+     * returns the iX spacings of the specified sizes in multiples of 8px (in
+     * the default iX density), such as 2 for 16px; strings get passed through.
+     * Multiple spacings follow the order of CSS shorthands, so they
+     * alternately use the vertical and horizontal iX spacings. Without any
+     * spacings, returns a single spacing.
+     *
+     * @throws Error if there is no iX spacing of a specified size.
      */
     spacing: (...spacings: Array<number | string>) => string
     transitions: Transitions
-    shape: { borderRadius: number }
+    shape: { borderRadius: string }
 }
 
 // The components get their styles from Emotion, which needs to know the type of
@@ -181,45 +175,46 @@ declare module '@emotion/react' {
     interface Theme extends GhostwireTheme {}
 }
 
-const htmlFontSize = 16
+// The steps of the iX spacing tokens, by their size in pixels in the default
+// iX density; the horizontal and vertical spacings are the same.
+const ixSpacingSteps: Record<number, number> = {
+    2: 10, 4: 20, 6: 30, 8: 40, 12: 50, 16: 60, 20: 70, 24: 80, 32: 90,
+    40: 100, 48: 110, 64: 120, 80: 130, 96: 140,
+}
 
-const pxToRem = (px: number) => `${px / htmlFontSize}rem`
+const ixSpacing = (spacing: number, axis: 'x' | 'y') => {
+    if (spacing === 0) {
+        return '0'
+    }
+    const step = ixSpacingSteps[Math.abs(spacing) * 8]
+    if (step === undefined) {
+        throw new Error(`no iX spacing of ${spacing * 8}px`)
+    }
+    const token = `var(--si-sys-sizing-spacing-${axis}-${step})`
+    return spacing < 0 ? `calc(-1 * ${token})` : token
+}
 
 const spacing = (...spacings: Array<number | string>) =>
     (spacings.length ? spacings : [1])
-        .map(spacing => typeof spacing === 'string' ? spacing : `${8 * spacing}px`)
+        .map((spacing, idx, all) => typeof spacing === 'string'
+            ? spacing
+            : ixSpacing(spacing, all.length > 1 && idx % 2 === 0 ? 'y' : 'x'))
         .join(' ')
 
-const easeInOut = 'cubic-bezier(0.4, 0, 0.2, 1)'
-
-const ms = (milliseconds: number) => `${Math.round(milliseconds)}ms`
-
 const transitions: Transitions = {
-    create: (props, { duration = 300, easing = easeInOut, delay = 0 } = {}) =>
+    create: (props, duration = 'default') =>
         (Array.isArray(props) ? props : [props])
-            .map(prop => `${prop} ${ms(duration)} ${easing} ${ms(delay)}`)
-            .join(','),
-    duration: {
-        shortest: 150,
-        shorter: 200,
-    },
+            .map(prop => `${prop} var(--theme-${duration}-time) ease-in-out`)
+            .join(', '),
 }
 
 /**
  * Returns the Ghostwire theme in the specified palette mode, deriving its
  * colors and type scale from the specified iX design tokens.
  */
-export const createTheme = ({ colors, refColors, fonts, sizes }: IxTokens, mode: PaletteMode): GhostwireTheme => {
+export const createTheme = ({ colors, refColors, fonts }: IxTokens, mode: PaletteMode): GhostwireTheme => {
     const color = (name: keyof typeof colors) => colors[name]
-    // The fonts keep the slight letter spacing from Ghostwire's earlier
-    // Material Design looks.
-    const font = (name: IxTypographyToken, letterSpacing: string): TypographyVariant => ({
-        fontFamily: fonts[name].fontFamily,
-        fontWeight: fonts[name].fontWeight,
-        fontSize: fonts[name].fontSize,
-        lineHeight: fonts[name].lineHeight,
-        letterSpacing,
-    })
+    const font = (name: IxTypographyToken): TypographyVariant => ({ ...fonts[name] })
 
     const success = color('color-background-success')
     const danger = color('color-background-danger')
@@ -232,15 +227,17 @@ export const createTheme = ({ colors, refColors, fonts, sizes }: IxTokens, mode:
     const running = (mode === 'light' && refColors['color-main-green-600']) || success
     const own = ghostwireColors(mode)
 
+    const textPrimary = color('color-text-primary')
+    const textInverse = color('color-text-inverse')
     const getContrastText = (background: string) =>
-        contrastRatio(background, own.contrastText.light) >= 3
-            ? own.contrastText.light
-            : own.contrastText.dark
+        contrastRatio(background, textPrimary) >= contrastRatio(background, textInverse)
+            ? textPrimary
+            : textInverse
 
     return {
         palette: {
             mode,
-            primary: { main: accent, light: lighten(accent, 0.2) },
+            primary: { main: accent },
             secondary: { main: color('color-background-neutral') },
             error: { main: danger },
             warning: { main: warning },
@@ -251,19 +248,11 @@ export const createTheme = ({ colors, refColors, fonts, sizes }: IxTokens, mode:
                 paper: color('color-background-1'),
             },
             text: {
-                primary: color('color-text-primary'),
+                primary: textPrimary,
                 secondary: color('color-text-secondary'),
                 disabled: color('color-text-disabled'),
             },
             divider: color('color-border-4'),
-            action: {
-                hover: color('color-background-hover'),
-                disabled: color('color-text-disabled'),
-                focus: own.focus,
-                hoverOpacity: mode === 'dark' ? 0.08 : 0.04,
-                selectedOpacity: mode === 'dark' ? 0.16 : 0.08,
-                focusOpacity: 0.12,
-            },
             getContrastText,
 
             outline: color('color-border-3'),
@@ -279,8 +268,9 @@ export const createTheme = ({ colors, refColors, fonts, sizes }: IxTokens, mode:
                 running,
                 paused: caution,
                 pod: information,
+                podicon: color('color-text-on-information'),
                 bindmount: color('color-data-categorical-13'),
-                privileged: { main: danger, contrastText: getContrastText(danger) },
+                privileged: { main: danger, contrastText: color('color-text-on-danger') },
                 elevated: { main: caution },
             },
             // The operational states color icons and outlines, so they use
@@ -306,13 +296,10 @@ export const createTheme = ({ colors, refColors, fonts, sizes }: IxTokens, mode:
                 avataricon: color('color-text-information'),
                 ieappavatar: color('color-background-accent-secondary-hover'),
                 ieappavataricon: color('color-text-accent'),
-                contrastingavatar: own.contrastingAvatar,
+                contrastingavatar: color('color-background-inverse'),
             },
             routing: {
-                selected: {
-                    light: color('color-border-accent'),
-                    dark: accent,
-                },
+                selected: color('color-border-accent'),
             },
             wire: {
                 default: color('color-text-primary'),
@@ -335,29 +322,25 @@ export const createTheme = ({ colors, refColors, fonts, sizes }: IxTokens, mode:
                 relaxed: color('color-text-success'),
                 stressed: color('color-text-danger'),
             },
-            markdown: {
-                avatar: alpha(own.avatar, 0.25),
-            },
             print: own.print,
         },
         typography: {
             fontFamily: fonts['typography-body-paragraph'].fontFamily,
             fontFamilyMono: fonts['typography-code'].fontFamily,
-            fontWeightMedium: 500,
+            // the same as the bold font weight of the iX themes.
             fontWeightBold: 700,
-            pxToRem,
-            h4: font('typography-h2', '0.00735em'),
-            h5: font('typography-h3', '0em'),
-            h6: font('typography-h4', '0.0075em'),
-            subtitle1: font('typography-body-lg', '0.00938em'),
-            subtitle2: font('typography-body-paragraph-sbold', '0.00714em'),
-            body1: font('typography-body-paragraph', '0.00938em'),
-            caption: font('typography-body-sm', '0.03333em'),
+            h4: font('typography-h2'),
+            h5: font('typography-h3'),
+            h6: font('typography-h4'),
+            subtitle1: font('typography-body-lg'),
+            subtitle2: font('typography-body-paragraph-sbold'),
+            body1: font('typography-body-paragraph'),
+            caption: font('typography-body-sm'),
         },
         spacing,
         transitions,
         shape: {
-            borderRadius: sizes['sizing-border-radius-sm'],
+            borderRadius: 'var(--si-sys-sizing-border-radius-sm)',
         },
     }
 }

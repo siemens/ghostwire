@@ -7,8 +7,6 @@ import { Link as RouterLink } from 'react-router-dom'
 import styled from '@emotion/styled'
 import type { Theme } from '@emotion/react'
 
-import { alpha } from '../../utils/colors'
-
 
 /** List of navigation entries, without bullets and indentation. */
 export const NavList = styled('ul')({
@@ -27,11 +25,11 @@ export const NavListItem = styled('li')({
     textAlign: 'left',
 })
 
-// The interactive entries of navigation lists get a hover, pressed, and focus
-// ring background from the Siemens iX tokens, while the current entry (with
-// aria-current) gets a tint of the primary color.
+// The interactive entries of navigation lists get their hover, pressed, and
+// selected backgrounds, as well as their focus ring, from the Siemens iX tokens,
+// the same as the iX list items. The current entry (with aria-current) gets the
+// selected background.
 const entryStyles = (theme: Theme) => {
-    const { primary, action } = theme.palette
     return {
         display: 'flex',
         flexGrow: 1,
@@ -54,32 +52,26 @@ const entryStyles = (theme: Theme) => {
         userSelect: 'none',
         WebkitTapHighlightColor: 'transparent',
         appearance: 'none',
-        transition: theme.transitions.create('background-color', {
-            duration: theme.transitions.duration.shortest,
-        }),
+        transition: theme.transitions.create('background-color'),
+        '&[aria-current="page"]': {
+            backgroundColor: 'var(--si-sys-color-background-selected)',
+        },
         '&:hover': {
             backgroundColor: 'var(--si-sys-color-background-hover)',
             '@media (hover: none)': { backgroundColor: 'transparent' },
         },
-        '&[aria-current="page"]': {
-            backgroundColor: alpha(primary.main, action.selectedOpacity),
-        },
-        '&[aria-current="page"]:focus-visible': {
-            backgroundColor: alpha(primary.main, action.selectedOpacity + action.focusOpacity),
-        },
         '&[aria-current="page"]:hover': {
-            backgroundColor: alpha(primary.main, action.selectedOpacity + action.hoverOpacity),
-            '@media (hover: none)': {
-                backgroundColor: alpha(primary.main, action.selectedOpacity),
-            },
+            '@media (hover: none)': { backgroundColor: 'var(--si-sys-color-background-selected)' },
         },
         '&:focus-visible': {
-            backgroundColor: action.focus,
             outline: 'var(--si-sys-sizing-focus-ring-width) solid var(--si-sys-color-effects-focus)',
             outlineOffset: 'var(--si-sys-sizing-focus-ring-offset)',
         },
         '&:active': {
             backgroundColor: 'var(--si-sys-color-background-active)',
+        },
+        '&[aria-current="page"]:active': {
+            backgroundColor: 'var(--si-sys-color-background-selected)',
         },
     } as const
 }

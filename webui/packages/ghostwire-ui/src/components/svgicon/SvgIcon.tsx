@@ -8,13 +8,17 @@ import clsx from 'clsx'
 import type { Theme } from '@emotion/react'
 import styled from '@emotion/styled'
 
-/** sizes of icons, with "inherit" taking on the surrounding font size. */
+/**
+ * sizes of icons, with "inherit" taking on the surrounding font size; small,
+ * medium, and large are the iX icon sizes md, lg, and xl (20px, 24px, and
+ * 32px in the default iX density).
+ */
 export type SvgIconSize = 'inherit' | 'small' | 'medium' | 'large'
 
 /**
  * colors of icons: "inherit" uses the current color, "disabled" the theme's
- * disabled color, and the others the main color of the correspondingly named
- * theme palette color.
+ * disabled text color, and the others the main color of the correspondingly
+ * named theme palette color.
  */
 export type SvgIconColor = 'inherit' | 'disabled'
     | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'
@@ -26,13 +30,18 @@ export interface SvgIconProps extends Omit<SVGProps<SVGSVGElement>, 'color' | 'f
     color?: SvgIconColor
 }
 
-// icon sizes in px, relative to the theme's typography.
-const sizes = { small: 20, medium: 24, large: 35 }
+// icon sizes as iX design tokens.
+const sizes = {
+    inherit: 'inherit',
+    small: 'var(--si-sys-sizing-icon-md)',
+    medium: 'var(--si-sys-sizing-icon-lg)',
+    large: 'var(--si-sys-sizing-icon-xl)',
+}
 
 const iconColor = (theme: Theme, color: SvgIconColor) => {
     switch (color) {
         case 'inherit': return undefined
-        case 'disabled': return theme.palette.action.disabled
+        case 'disabled': return theme.palette.text.disabled
         default: return theme.palette[color].main
     }
 }
@@ -47,9 +56,9 @@ const Svg = styled('svg', {
     height: '1em',
     display: 'inline-block',
     flexShrink: 0,
-    transition: theme.transitions.create('fill', { duration: theme.transitions.duration.shorter }),
+    transition: theme.transitions.create('fill'),
     fill: 'currentColor',
-    fontSize: iconSize === 'inherit' ? 'inherit' : theme.typography.pxToRem(sizes[iconSize]),
+    fontSize: sizes[iconSize],
     color: iconColor(theme, color),
 }))
 

@@ -62,7 +62,7 @@ navigator: only the IP stacks with matching containees or composer projects are
 shown. See the [containee navigator help](/help/navigator) for the exact
 matching rules.
 
-<div style={{ margin: '16px' }}>
+<div style={{ margin: 'var(--si-sys-sizing-spacing-y-60) var(--si-sys-sizing-spacing-x-60)' }}>
   <NetnsDetailCard netns={morbidNetns} />
 </div>
 
@@ -222,7 +222,7 @@ interface taken is shown, if any. For instance, the container of a <Brand/>
 service attached to a custom Docker network has these routes:
 
 <Example p={2}>
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--si-sys-sizing-spacing-y-20)' }}>
     {ghostwireNetns.routes.map(route => <Route key={routeKey(route)} route={route} />)}
   </div>
 </Example>

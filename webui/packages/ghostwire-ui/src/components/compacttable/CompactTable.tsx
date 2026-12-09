@@ -96,9 +96,7 @@ const SortButton = styled('button')(({ theme }) => ({
         marginRight: 4,
         opacity: 0,
         transform: 'rotate(0deg)',
-        transition: theme.transitions.create(['opacity', 'transform'], {
-            duration: theme.transitions.duration.shorter,
-        }),
+        transition: theme.transitions.create(['opacity', 'transform']),
         userSelect: 'none',
     },
     '&.asc > .arrow': {

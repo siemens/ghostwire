@@ -39,15 +39,9 @@ const NetnsPaper = styled(Card)(({ theme }) => ({
 // which are listed along the top edge of any network namespace card.
 const Containees = styled('div')(({ theme }) => ({
     position: 'relative',
-    left: -theme.spacing(1),
     marginBottom: theme.spacing(2),
     display: 'flex',
     flexWrap: 'wrap',
-    // Since CSS flex boxes don't offer "collapsible margins", we have to
-    // emulate them by offsetting the margins by half the desired spacing
-    // between the flex items (the containees). See also:
-    // https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Flexible_Box_Layout/Mastering_Wrapping_of_Flex_Items
-    margin: -theme.spacing(1),
     // For correctly spacing the list of containees, we assume that the
     // BoxedBadge components are immediate children of the containees
     // "container"; thus, we don't care about the specific element type, but
@@ -96,7 +90,6 @@ const MaxMinLink = styled(IconLink)(({ theme }) => ({
     // alignment, especially with the tentant (boxed entity) badges along
     // the top of the network namespace card.
     position: 'relative',
-    top: -theme.spacing(0.5),
     left: theme.spacing(0.5),
 }))
 

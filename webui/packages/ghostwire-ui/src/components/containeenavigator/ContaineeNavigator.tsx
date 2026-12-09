@@ -72,8 +72,8 @@ const StatefulAvatar = styled(Avatar)(({ theme }) => {
     })
 
     return {
-        width: theme.spacing(4),
-        height: theme.spacing(4),
+        width: 'var(--si-sys-sizing-avatar-sm)',
+        height: 'var(--si-sys-sizing-avatar-sm)',
 
         // filled avatars of bind mounts and pods need icon colors contrasting
         // with their fill colors, which can be light or dark, depending on theme.
@@ -87,7 +87,7 @@ const StatefulAvatar = styled(Avatar)(({ theme }) => {
 
         '&.pod': {
             backgroundColor: theme.palette.containee.pod,
-            color: theme.palette.getContrastText(theme.palette.containee.pod),
+            color: theme.palette.containee.podicon,
         },
     }
 })
@@ -135,9 +135,7 @@ const SectionHeader = styled(NavListButton)(({ theme }) => ({
         color: theme.palette.text.secondary,
     },
     '& .chevron': {
-        transition: theme.transitions.create('transform', {
-            duration: theme.transitions.duration.shortest,
-        }),
+        transition: theme.transitions.create('transform'),
     },
     '&[aria-expanded="true"] .chevron': {
         transform: 'rotate(90deg)',

@@ -8,18 +8,19 @@ import clsx from 'clsx'
 import styled from '@emotion/styled'
 
 
+// Sized as iX avatars of size md, with iX icons of size md inside.
 const AvatarRoot = styled('div')(({ theme }) => ({
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    width: 40,
-    height: 40,
+    width: 'var(--si-sys-sizing-avatar-md)',
+    height: 'var(--si-sys-sizing-avatar-md)',
     fontFamily: theme.typography.fontFamily,
-    fontSize: theme.typography.pxToRem(20),
+    fontSize: 'var(--si-sys-sizing-icon-md)',
     lineHeight: 1,
-    borderRadius: '50%',
+    borderRadius: 'var(--si-sys-sizing-border-radius-full)',
     overflow: 'hidden',
     userSelect: 'none',
     '&.rounded': {

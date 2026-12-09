@@ -106,8 +106,15 @@ const MarkdownArea = styled('div')(({ theme }) => ({
         alignItems: 'flex-start',
         gap: theme.spacing(1.5),
         margin: theme.spacing(2, 0),
-        padding: theme.spacing(1.25, 1.5, 1.25, 2),
-        border: `2px solid ${theme.palette.info.main}`,
+        // the same border and padding as the iX message bar.
+        '--md-note-border-width': 'var(--si-sys-sizing-border-width-selected)',
+        padding: [
+            'calc(var(--si-sys-sizing-spacing-y-50) - var(--md-note-border-width))',
+            'var(--si-sys-sizing-spacing-x-50)',
+            'calc(var(--si-sys-sizing-spacing-y-50) - var(--md-note-border-width))',
+            'var(--si-sys-sizing-spacing-x-60)',
+        ].join(' '),
+        border: `var(--md-note-border-width) solid ${theme.palette.info.main}`,
         borderRadius: theme.shape.borderRadius,
         '& > ix-icon': {
             flexShrink: 0,
@@ -138,7 +145,7 @@ const MarkdownArea = styled('div')(({ theme }) => ({
         fontSize: 'calc(100% + 2px)',
         border: `1px solid ${theme.palette.text.disabled}`,
         padding: 1,
-        borderRadius: theme.spacing(0.5),
+        borderRadius: theme.shape.borderRadius,
     },
     '& a, & a:visited': {
         color: theme.palette.primary.main,

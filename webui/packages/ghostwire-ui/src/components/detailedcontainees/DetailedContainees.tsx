@@ -21,7 +21,7 @@ const PodContainees = styled(Containees)(({ theme }) => ({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: theme.palette.divider,
-    borderRadius: theme.spacing(1),
+    borderRadius: theme.shape.borderRadius,
 
     '& > :first-child': {
         marginLeft: 0,

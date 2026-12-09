@@ -40,15 +40,9 @@ const NetnsPaper = styled(Card)(({ theme }) => ({
 // edge of any network namespace card.
 const Containees = styled('div')(({ theme }) => ({
     position: 'relative',
-    left: -theme.spacing(1),
     marginBottom: theme.spacing(2),
     display: 'flex',
     flexWrap: 'wrap',
-    // Since CSS flex boxes don't offer "collapsible margins", we have to
-    // emulate them by offsetting the margins by half the desired spacing
-    // between the flex items (the containees). See also:
-    // https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Flexible_Box_Layout/Mastering_Wrapping_of_Flex_Items
-    margin: -theme.spacing(1),
     // For correctly spacing the list of containees, we assume that the
     // BoxedBadge components are immediate children of the containees
     // "container"; thus, we don't care about the specific element type, but
@@ -97,8 +91,8 @@ const RoutingEtc = styled('div')(({ theme }) => ({
     borderStyle: `dotted`,
     borderColor: theme.palette.divider,
     borderRightWidth: 0,
-    borderTopLeftRadius: theme.spacing(1),
-    borderBottomLeftRadius: theme.spacing(1),
+    borderTopLeftRadius: theme.shape.borderRadius,
+    borderBottomLeftRadius: theme.shape.borderRadius,
 }))
 
 // Either a single network interface or a "placeholder" for a list of bridge
@@ -137,8 +131,8 @@ const Bridge = styled(Nif)(({ theme }) => ({
     borderTop: `1px solid ${theme.palette.divider}`,
     borderLeft: `1px solid ${theme.palette.divider}`,
     borderBottom: `1px solid ${theme.palette.divider}`,
-    borderTopLeftRadius: theme.spacing(1),
-    borderBottomLeftRadius: theme.spacing(1),
+    borderTopLeftRadius: theme.shape.borderRadius,
+    borderBottomLeftRadius: theme.shape.borderRadius,
     paddingTop: theme.spacing(1),
     paddingLeft: theme.spacing(1),
     paddingBottom: theme.spacing(1),
@@ -207,15 +201,15 @@ const CardButtonBox = styled('div')(({ theme }) => ({
 // The button for capturing from the selected network interfaces fades in when
 // starting to select network interfaces, and fades out again when done. While
 // hidden, users can neither click nor focus it.
-const CaptureSelected = styled('span')({
+const CaptureSelected = styled('span')(({ theme }) => ({
     opacity: 0,
     visibility: 'hidden',
-    transition: 'opacity 500ms cubic-bezier(0.4, 0, 0.2, 1), visibility 500ms',
+    transition: theme.transitions.create(['opacity', 'visibility'], 'slow'),
     '&.shown': {
         opacity: 1,
         visibility: 'visible',
     },
-})
+}))
 
 export interface NetnsPlainCardProps {
     /** 

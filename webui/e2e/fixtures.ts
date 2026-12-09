@@ -115,7 +115,7 @@ export const tocTitles = async (page: Page) => {
 /** Waits for the lazily loaded help chapter to have been fully rendered. */
 export const expectChapterRendered = async (page: Page) => {
     await expect(main(page).getByRole('heading').first()).toHaveText(/\S/)
-    await expect(main(page).locator('.MuiSkeleton-root')).toHaveCount(0)
+    await expect(main(page).locator('.bone')).toHaveCount(0)
 }
 
 /** Expects the table of contents to mark the specified chapter as current. */

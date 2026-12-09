@@ -25,16 +25,6 @@ const HelpCanvas = styled('div')(() => ({
     overflow: 'auto', // let there be shcrollbarrs!
 }))
 
-const ChapterMarkdown = styled(Markdown)(({ theme }) => ({
-    '& .svgicon.avatar': {
-        verticalAlign: 'middle',
-        fontSize: 'calc(175% + 2px)',
-        backgroundColor: theme.palette.markdown.avatar,
-        padding: 4,
-        borderRadius: '50%',
-    },
-}))
-
 const Padding = styled('div')(({ theme }) => ({
     marginLeft: theme.spacing(2),
     marginRight: theme.spacing(2),
@@ -273,7 +263,7 @@ export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highli
         })} />
         <Padding>
             <div ref={content}>
-                <ChapterMarkdown
+                <Markdown
                     mdx={chapters[currentChapterIndex].chapter as MDXContent}
                     fallback={
                         <SkeletonMargin>

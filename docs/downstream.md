@@ -451,33 +451,35 @@ community theme by renaming its selectors and overriding some tokens; the e2e
 test overlay `webui/e2e/branded/overlay/config.tsx` derives its "example" theme
 this way, with different background colors using `light-dark()`.
 
-The Ghostwire theme of the views gets derived from the following iX system
-design tokens, given here without their `--si-sys-` prefix. If the iX theme
-lacks any of them in a color schema, then the web UI falls back to the
-"community" theme for that color schema; the list in
+The colors and fonts of the Ghostwire theme of the views get derived from the
+following iX system design tokens, given here without their `--si-sys-` prefix.
+If the iX theme lacks any of them in a color schema, then the web UI falls back
+to the "community" theme for that color schema; the list in
 `packages/ghostwire-ui/src/styles/themes/ix/tokens.ts` is authoritative.
 Additionally, Ghostwire's components use further iX system design tokens
-directly, such as for shadows, hover backgrounds, and focus rings.
+directly, such as for spacings, icon and avatar sizes, border radii, shadows,
+hover and selected backgrounds, focus rings, and the durations of animations;
+thus, they follow the iX density and reduced motion, too.
 
 - background colors: `color-background-0`, `color-background-1`,
   `color-background-accent`, `color-background-accent-secondary-hover`,
   `color-background-caution`, `color-background-critical`,
   `color-background-danger`, `color-background-hover`,
   `color-background-information`, `color-background-information-subtle`,
-  `color-background-neutral`, `color-background-success`,
-  `color-background-warning`,
+  `color-background-inverse`, `color-background-neutral`,
+  `color-background-success`, `color-background-warning`,
 - border colors: `color-border-3`, `color-border-4`, `color-border-accent`,
 - data colors: `color-data-categorical-3`, `-4`, `-5`, `-7`, `-9`, `-12`, `-13`,
   and `-14`,
 - text colors: `color-text-primary`, `color-text-secondary`,
   `color-text-disabled`, `color-text-accent`, `color-text-caution`,
-  `color-text-danger`, `color-text-information`, `color-text-success`,
-  `color-text-warning`, `color-text-on-caution`,
+  `color-text-danger`, `color-text-information`, `color-text-inverse`,
+  `color-text-success`, `color-text-warning`, `color-text-on-caution`,
+  `color-text-on-danger`, `color-text-on-information`,
 - typography: `typography-h2`, `typography-h3`, `typography-h4`,
   `typography-body-lg`, `typography-body-paragraph`,
   `typography-body-paragraph-sbold`, `typography-body-sm`, and
-  `typography-code` (for the monospace font),
-- sizes: `sizing-border-radius-sm`.
+  `typography-code` (for the monospace font).
 
 Optionally, in the light color schema the reference design token
 `--si-ref-color-main-green-600` colors the "running" state indicators, which

@@ -24,7 +24,6 @@ import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, showEmpty
 import { Ghost } from '../../components/ghost'
 import RefreshButton from '../../components/refreshbutton'
 
-import { createMuiShadow } from '../../utils/shadow'
 import ProjectCard from '../../components/projectcard/ProjectCard'
 import Metadata from '../../components/metadata'
 import { getFilterFn } from '../../components/filterinput'
@@ -35,8 +34,7 @@ import { viewSegments } from '../../components/primaryroute'
 
 const MarkableNetnsDetailCard = styled(NetnsDetailCard)(({ theme }) => ({
     '&.highlight': {
-        boxShadow: createMuiShadow(theme.palette.routing.selected.dark, 0, 1, 5, 0, 0, 2, 2, 0, 0, 3, 1, -2),
-        border: `1px solid ${theme.palette.routing.selected.light}`,
+        border: `1px solid ${theme.palette.routing.selected}`,
     },
     '&.normal': {
         border: `1px solid ${theme.palette.background.paper}`,

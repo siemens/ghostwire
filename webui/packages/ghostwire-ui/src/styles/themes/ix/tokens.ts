@@ -20,6 +20,7 @@ const colorTokens = [
     'color-background-hover',
     'color-background-information',
     'color-background-information-subtle',
+    'color-background-inverse',
     'color-background-neutral',
     'color-background-success',
     'color-background-warning',
@@ -39,7 +40,10 @@ const colorTokens = [
     'color-text-danger',
     'color-text-disabled',
     'color-text-information',
+    'color-text-inverse',
     'color-text-on-caution',
+    'color-text-on-danger',
+    'color-text-on-information',
     'color-text-primary',
     'color-text-secondary',
     'color-text-success',
@@ -57,10 +61,6 @@ const typographyTokens = [
     'typography-code',
 ] as const
 
-const sizeTokens = [
-    'sizing-border-radius-sm',
-] as const
-
 // The iX reference design tokens used where the system design tokens fall
 // short, without their "--si-ref-" prefix. As reference tokens are specific to
 // the iX themes, they are optional.
@@ -71,7 +71,6 @@ const refColorTokens = [
 export type IxColorToken = typeof colorTokens[number]
 export type IxRefColorToken = typeof refColorTokens[number]
 export type IxTypographyToken = typeof typographyTokens[number]
-export type IxSizeToken = typeof sizeTokens[number]
 
 /**
  * font family, font size (in rem), unitless line height, and font weight of an
@@ -86,14 +85,13 @@ export interface IxFont {
 
 /**
  * The resolved values of the iX design tokens used by the Ghostwire themes:
- * colors as CSS rgb() colors, fonts, and sizes in pixels. Reference colors are
- * only present when the iX theme defines them.
+ * colors as CSS rgb() colors, and fonts. Reference colors are only present
+ * when the iX theme defines them.
  */
 export interface IxTokens {
     colors: Record<IxColorToken, string>
     refColors: Partial<Record<IxRefColorToken, string>>
     fonts: Record<IxTypographyToken, IxFont>
-    sizes: Record<IxSizeToken, number>
 }
 
 /**
@@ -152,7 +150,7 @@ export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | und
     try {
         const style = getComputedStyle(probe)
         const token = (name: string) => style.getPropertyValue(`--si-sys-${name}`).trim()
-        if (![...colorTokens, ...typographyTokens, ...sizeTokens]
+        if (![...colorTokens, ...typographyTokens]
             .every(name => token(name) !== '')) {
             return undefined
         }
@@ -184,8 +182,7 @@ export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | und
                 fontWeight: parseInt(style.fontWeight, 10) || 400,
             }
         })
-        const sizes = resolve(sizeTokens, name => parseFloat(token(name)))
-        return { colors, refColors, fonts, sizes }
+        return { colors, refColors, fonts }
     } finally {
         probe.remove()
     }

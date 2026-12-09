@@ -5,7 +5,6 @@
 import clsx from 'clsx'
 import React, { type JSX, type ReactElement, useLayoutEffect, useState } from 'react'
 
-import { useTheme } from '@emotion/react'
 import styled from '@emotion/styled'
 
 import { useContextualId } from '../idcontext'
@@ -569,6 +568,11 @@ export interface WiringProps {
     layoutToken: unknown
 }
 
+// The wire lanes are as wide as the iX spacing x-60, so they follow the iX
+// density, falling back to the spacing in the default iX density.
+const laneSpacing = '--si-sys-sizing-spacing-x-60'
+const defaultLaneWidth = 16
+
 /**
  * `Wiring` renders a wire "pane" as well as the wiring on top of it. The
  * wiring is described using `Wire` objects; basically, the wire objects
@@ -593,7 +597,7 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     const nifContainerDomId = useContextualId('breadboard-content')
     const domIdBase = useContextualId('')
 
-    const laneWidth = parseInt(useTheme().spacing(2))
+    const [laneWidth, setLaneWidth] = useState(defaultLaneWidth)
 
     const [lanesCount, setLanesCount] = useState(1)
     const [svgWires, setSvgWires] = useState([] as JSX.Element[])
@@ -607,6 +611,10 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     // components. For this, we need to determine where the network interfaces
     // have been rendered for display.
     useLayoutEffect(() => {
+        const nifContainer = document.getElementById(nifContainerDomId)
+        const laneWidth = (nifContainer
+            && parseFloat(getComputedStyle(nifContainer).getPropertyValue(laneSpacing)))
+            || defaultLaneWidth
         const [p2pw, lc] = layoutWires(p2pWires, nifContainerDomId)
         const extw = layoutExternals(externalWires, nifContainerDomId)
 
@@ -623,6 +631,7 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
         )
         // Add room for one extra lane room for external facing wires.
         setLanesCount(lc + 2)
+        setLaneWidth(laneWidth)
         // Most of the following dependencies most probably don't make sense
         // in a practical sense of things that really are going to change as
         // opposed there is theoretical chance of things going to change and
@@ -635,7 +644,7 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     }, [layoutToken,
         // These are breaking our necks: p2pWires, externalWires, 
         hotWires,
-        laneWidth, nifContainerDomId, domIdBase])
+        nifContainerDomId, domIdBase])
 
     // Render the rendered SVG wires. This additionally needs (start/end)
     // marker definitions to be also present. Now, SVG 1.x has a major design
