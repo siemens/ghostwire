@@ -5,7 +5,6 @@
 import React, { useState, useRef, useMemo, type RefObject } from 'react'
 
 import styled from '@emotion/styled'
-import { darken, lighten } from '@mui/material'
 import { keyframes } from '@emotion/react'
 import useResizeObserver from 'beautiful-react-hooks/useResizeObserver'
 
@@ -14,6 +13,7 @@ import { type Wire, Wiring } from '../wiring'
 import { type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, OperationalState } from '../../models/gw'
 import { isRelationClassName, passiveRelationClassName } from '../../utils/relclassname'
 import { rgba } from '../../utils/rgba'
+import { darken, lighten } from '../../utils/colors'
 
 
 // The dash array to use for drawing "hot wire" paths.

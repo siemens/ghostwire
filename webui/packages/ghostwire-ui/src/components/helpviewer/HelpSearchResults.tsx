@@ -8,6 +8,7 @@ import styled from '@emotion/styled'
 import { IxTypography } from '@siemens/ix-react'
 
 import { NavList, NavListItem, NavListLink } from '../navlist'
+import { alpha } from '../../utils/colors'
 
 import { chapterRoute, type HelpViewerChapter } from './chapters'
 import { type HelpSearchSection, searchSnippet, searchWords } from './search'
@@ -31,7 +32,7 @@ const ResultItem = styled(NavListLink)(({ theme }) => ({
 // highlights search matches in search result snippets.
 const SearchMatch = styled('mark')(({ theme }) => ({
     color: 'inherit',
-    backgroundColor: theme.alpha(theme.palette.warning.main, 0.4),
+    backgroundColor: alpha(theme.palette.warning.main, 0.4),
     borderRadius: 2,
 }))
 

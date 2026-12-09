@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { alpha, type PaletteMode, type Shadows, type ThemeOptions } from '@mui/material/styles'
+import type { PaletteMode, Shadows, ThemeOptions } from '@mui/material/styles'
 
+import { alpha } from '../../../utils/colors'
 import { ghostwireColors } from '../colors'
 import type { IxTokens, IxTypographyToken } from './tokens'
 

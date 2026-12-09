@@ -7,6 +7,8 @@ import { Link as RouterLink } from 'react-router-dom'
 import styled from '@emotion/styled'
 import type { Theme } from '@emotion/react'
 
+import { alpha } from '../../utils/colors'
+
 
 /** List of navigation entries, without bullets and indentation. */
 export const NavList = styled('ul')({
@@ -60,15 +62,15 @@ const entryStyles = (theme: Theme) => {
             '@media (hover: none)': { backgroundColor: 'transparent' },
         },
         '&[aria-current="page"]': {
-            backgroundColor: theme.alpha(primary.main, action.selectedOpacity),
+            backgroundColor: alpha(primary.main, action.selectedOpacity),
         },
         '&[aria-current="page"]:focus-visible': {
-            backgroundColor: theme.alpha(primary.main, `${action.selectedOpacity} + ${action.focusOpacity}`),
+            backgroundColor: alpha(primary.main, action.selectedOpacity + action.focusOpacity),
         },
         '&[aria-current="page"]:hover': {
-            backgroundColor: theme.alpha(primary.main, `${action.selectedOpacity} + ${action.hoverOpacity}`),
+            backgroundColor: alpha(primary.main, action.selectedOpacity + action.hoverOpacity),
             '@media (hover: none)': {
-                backgroundColor: theme.alpha(primary.main, action.selectedOpacity),
+                backgroundColor: alpha(primary.main, action.selectedOpacity),
             },
         },
         '&:focus-visible': {

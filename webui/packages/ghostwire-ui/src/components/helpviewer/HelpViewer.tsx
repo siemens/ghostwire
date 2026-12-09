@@ -12,6 +12,7 @@ import { iconChevronLeftSmall, iconChevronRightSmall } from '@siemens/ix-icons/i
 
 import { Markdown } from '../markdown'
 import { ChapterSkeleton } from '../chapterskeleton'
+import { alpha } from '../../utils/colors'
 import type { MDXComponents, MDXContent } from 'mdx/types'
 
 import { chapterRoute, type HelpSection, type HelpViewerChapter, useCurrentChapterIndex } from './chapters'
@@ -28,7 +29,7 @@ const ChapterMarkdown = styled(Markdown)(({ theme }) => ({
     '& .svgicon.avatar': {
         verticalAlign: 'middle',
         fontSize: 'calc(175% + 2px)',
-        backgroundColor: theme.alpha(theme.palette.grey[400], 0.25),
+        backgroundColor: alpha(theme.palette.grey[400], 0.25),
         padding: 4,
         borderRadius: '50%',
     },
@@ -267,7 +268,7 @@ export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highli
     return <HelpCanvas style={style} ref={canvas}>
         <Global styles={(theme) => ({
             [`::highlight(${searchHighlight})`]: {
-                backgroundColor: theme.alpha(theme.palette.warning.main, 0.4),
+                backgroundColor: alpha(theme.palette.warning.main, 0.4),
             },
         })} />
         <Padding>

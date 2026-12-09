@@ -7,7 +7,6 @@ import clsx from 'clsx'
 
 import { type Theme, useTheme } from '@emotion/react'
 import styled from '@emotion/styled'
-import { getLuminance } from '@mui/material'
 import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
 import { Avatar } from '../avatar'
@@ -18,6 +17,7 @@ import ComposerProjectIcon from '../../icons/groups/ComposerProject'
 
 import { ContainerFlavors, GHOSTWIRE_LABEL_ROOT, type Project, projectDescription } from '../../models/gw'
 import { useImageLuminance } from '../../hooks/imageluminance'
+import { luminance } from '../../utils/colors'
 
 import { ProjectContext } from './context'
 
@@ -34,7 +34,7 @@ const hasLowIconContrast = (theme: Theme, iconLuminance: number | undefined) => 
     if (iconLuminance === undefined) {
         return false
     }
-    const bgLuminance = getLuminance(theme.palette.background.default)
+    const bgLuminance = luminance(theme.palette.background.default)
     const contrast = (Math.max(iconLuminance, bgLuminance) + 0.05)
         / (Math.min(iconLuminance, bgLuminance) + 0.05)
     return contrast < MIN_ICON_CONTRAST

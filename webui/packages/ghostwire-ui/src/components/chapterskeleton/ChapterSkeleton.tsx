@@ -6,6 +6,7 @@ import type { CSSProperties } from 'react'
 
 import styled from '@emotion/styled'
 
+import { alpha } from '../../utils/colors'
 import { typography } from '../../utils/typography'
 
 // Each bone is a rounded bar as high as 60% of a line of a heading or text,
@@ -18,7 +19,7 @@ const Bones = styled('div')(({ theme }) => ({
         transform: 'scale(1, 0.6)',
         transformOrigin: '0 55%',
         borderRadius: '4px / 6.7px',
-        backgroundColor: theme.alpha(theme.palette.text.primary,
+        backgroundColor: alpha(theme.palette.text.primary,
             theme.palette.mode === 'light' ? 0.11 : 0.13),
         // makes the bone as high as a line.
         '&::before': {
