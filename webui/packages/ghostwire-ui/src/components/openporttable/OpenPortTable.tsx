@@ -5,16 +5,9 @@
 import type { ForwardedPort } from '../../models/gw/forwardedports'
 import React, { useState } from 'react'
 
-import {
-    styled,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TableSortLabel,
-} from '@mui/material'
+import { styled } from '@mui/material'
+
+import { CompactTable, SortLabel, TableScroller } from '../compacttable'
 
 import { AddressFamily, type AddressFamilySet, type Containee, containeeDisplayName, isContainer, isPod, netnsId, type NetworkNamespace, orderAddresses, type PortUser, type PrimitiveContainee } from '../../models/gw'
 import { ContaineeBadge } from '../containeebadge'
@@ -113,34 +106,27 @@ interface PortColumnHeaderProps {
 const PortColumnHeader = ({ header, ordered, order, onRequestSort }: PortColumnHeaderProps) => {
 
     return (
-        <TableCell sortDirection={ordered ? order : false}>
-            <TableSortLabel
+        <th scope="col" aria-sort={ordered ? (order === 'asc' ? 'ascending' : 'descending') : undefined}>
+            <SortLabel
                 active={ordered}
                 direction={ordered ? order : 'asc'}
                 onClick={(ev) => onRequestSort(ev, header)}
             >
                 {header.label}
-            </TableSortLabel>
-        </TableCell>
+            </SortLabel>
+        </th>
     )
 }
 
-const TransTable = styled(Table)(({ theme }) => ({
-    '& .MuiTableCell-root': {
-        paddingLeft: theme.spacing(1),
-        paddingRight: 0,
-    },
-}))
-
-const TransHeader = styled(TableHead)(() => ({
+const TransHeader = styled('thead')(() => ({
     whiteSpace: 'nowrap',
 }))
 
-const AddressCell = styled(TableCell)(({ theme }) => ({
+const AddressCell = styled('td')(({ theme }) => ({
     fontFamily: theme.typography.fontFamilyMono,
 }))
 
-const PortCell = styled(TableCell)(({ theme }) => ({
+const PortCell = styled('td')(({ theme }) => ({
     textAlign: 'end',
     fontFamily: theme.typography.fontFamilyMono,
 }))
@@ -407,12 +393,10 @@ const PortsTable = ({ initialRows }: PortsTableProps) => {
 
 
     return (
-        <TableContainer
-            sx={{ minHeight: 'calc(100% + 2px)', minWidth: 'calc(100% + 2px)' } /* hack: avoid unnecessary scrollbars in screenshots */}
-        >
-            <TransTable size="small">
+        <TableScroller>
+            <CompactTable>
                 <TransHeader>
-                    <TableRow>
+                    <tr>
                         {ForwardedPortTableColumns.map(column =>
                             <PortColumnHeader
                                 key={column.id}
@@ -422,19 +406,19 @@ const PortsTable = ({ initialRows }: PortsTableProps) => {
                                 onRequestSort={handleColumnSort}
                             />
                         )}
-                    </TableRow>
+                    </tr>
                 </TransHeader>
-                <TableBody>
+                <tbody>
                     {tableRows.map(row =>
-                        <TableRow key={row.key}>
-                            <TableCell>{row.port.protocol.toUpperCase()}</TableCell>
+                        <tr key={row.key}>
+                            <td>{row.port.protocol.toUpperCase()}</td>
                             <AddressCell>{row.port.address.address}</AddressCell>
                             <PortCell>:{row.port.port}</PortCell>
-                            <TableCell>{row.port.servicename}</TableCell>
+                            <td>{row.port.servicename}</td>
                             <AddressCell>{(row.port.forwardedAddress && row.port.forwardedAddress.address) || ''}</AddressCell>
                             <PortCell>{(row.port.forwardedAddress && `:${row.port.forwardedPort}`) || ''}</PortCell>
-                            <TableCell>{row.port.forwardedServicename}</TableCell>
-                            <TableCell>
+                            <td>{row.port.forwardedServicename}</td>
+                            <td>
                                 {row.user.pid > 0
                                     ? <UserDetails>
                                         <Process
@@ -443,12 +427,12 @@ const PortsTable = ({ initialRows }: PortsTableProps) => {
                                             pid={row.user.pid} />
                                     </UserDetails>
                                     : targetNetns(row.port.netns, handleContaineeNavigation)}
-                            </TableCell>
-                        </TableRow>
+                            </td>
+                        </tr>
                     )}
-                </TableBody>
-            </TransTable>
-        </TableContainer>
+                </tbody>
+            </CompactTable>
+        </TableScroller>
     )
 }
 

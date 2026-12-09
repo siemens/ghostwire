@@ -4,16 +4,9 @@
 
 import React, { useState } from 'react'
 
-import {
-    styled,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TableSortLabel,
-} from '@mui/material'
+import { styled } from '@mui/material'
+
+import { CompactTable, SortLabel, TableScroller } from '../compacttable'
 
 import { ListeningIcon } from '../../icons/Listening'
 import ConnectedIcon from '../../icons/portstates/Connected'
@@ -112,34 +105,27 @@ interface PortColumnHeaderProps {
 const PortColumnHeader = ({ header, ordered, order, onRequestSort }: PortColumnHeaderProps) => {
 
     return (
-        <TableCell sortDirection={ordered ? order : false}>
-            <TableSortLabel
+        <th scope="col" aria-sort={ordered ? (order === 'asc' ? 'ascending' : 'descending') : undefined}>
+            <SortLabel
                 active={ordered}
                 direction={ordered ? order : 'asc'}
                 onClick={(ev) => onRequestSort(ev, header)}
             >
                 {header.label}
-            </TableSortLabel>
-        </TableCell>
+            </SortLabel>
+        </th>
     )
 }
 
-const TransTable = styled(Table)(({ theme }) => ({
-    '& .MuiTableCell-root': {
-        paddingLeft: theme.spacing(1),
-        paddingRight: 0,
-    },
-}))
-
-const TransHeader = styled(TableHead)(() => ({
+const TransHeader = styled('thead')(() => ({
     whiteSpace: 'nowrap',
 }))
 
-const AddressCell = styled(TableCell)(({ theme }) => ({
+const AddressCell = styled('td')(({ theme }) => ({
     fontFamily: theme.typography.fontFamilyMono,
 }))
 
-const PortCell = styled(TableCell)(({ theme }) => ({
+const PortCell = styled('td')(({ theme }) => ({
     textAlign: 'end',
     fontFamily: theme.typography.fontFamilyMono,
 }))
@@ -326,12 +312,10 @@ const PortsTable = ({ initialRows }: PortsTableProps) => {
     }
 
     return (
-        <TableContainer
-            sx={{ minHeight: 'calc(100% + 2px)', minWidth: 'calc(100% + 2px)' } /* hack: avoid unnecessary scrollbars in screenshots */}
-        >
-            <TransTable size="small">
+        <TableScroller>
+            <CompactTable>
                 <TransHeader>
-                    <TableRow>
+                    <tr>
                         {TransportPortTableColumns.map(column =>
                             <PortColumnHeader
                                 key={column.id}
@@ -341,28 +325,28 @@ const PortsTable = ({ initialRows }: PortsTableProps) => {
                                 onRequestSort={handleColumnSort}
                             />
                         )}
-                    </TableRow>
+                    </tr>
                 </TransHeader>
-                <TableBody>
+                <tbody>
                     {tableRows.map(row =>
-                        <TableRow key={row.key}>
-                            <TableCell>{row.port.macroState === 'connected' ? <ConnectedIcon fontSize="inherit" /> : <ListeningIcon fontSize="inherit" />}</TableCell>
-                            <TableCell>{row.port.protocol.toUpperCase()}</TableCell>
-                            <TableCell>{row.port.v4mapped ? 'IPv6' : ''}</TableCell>
+                        <tr key={row.key}>
+                            <td>{row.port.macroState === 'connected' ? <ConnectedIcon fontSize="inherit" /> : <ListeningIcon fontSize="inherit" />}</td>
+                            <td>{row.port.protocol.toUpperCase()}</td>
+                            <td>{row.port.v4mapped ? 'IPv6' : ''}</td>
                             <AddressCell>{row.port.localAddress.address}</AddressCell>
                             <PortCell>:{row.port.localPort}</PortCell>
-                            <TableCell>{row.port.localServicename}</TableCell>
+                            <td>{row.port.localServicename}</td>
                             <AddressCell>{(row.port.remotePort && row.port.remoteAddress.address) || ''}</AddressCell>
                             <PortCell>{(row.port.remotePort && `:${row.port.remotePort}`) || ''}</PortCell>
-                            <TableCell>{row.port.remoteServicename}</TableCell>
-                            <TableCell>
+                            <td>{row.port.remoteServicename}</td>
+                            <td>
                                 <Process cmdline={row.user.cmdline} containee={row.user.containee} pid={row.user.pid} />
-                            </TableCell>
-                        </TableRow>
+                            </td>
+                        </tr>
                     )}
-                </TableBody>
-            </TransTable>
-        </TableContainer>
+                </tbody>
+            </CompactTable>
+        </TableScroller>
     )
 }
 

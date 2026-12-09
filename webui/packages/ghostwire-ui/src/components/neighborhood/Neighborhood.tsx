@@ -9,7 +9,7 @@ import clsx from 'clsx'
 // CJS-only package: its default export doesn't survive Vite 8's CommonJS interop.
 import { useWebSocket } from 'react-use-websocket/dist/lib/use-websocket'
 
-import { styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material'
+import { styled } from '@mui/material'
 import { iconSuccess } from '@siemens/ix-icons/icons'
 import { IxButton } from '@siemens/ix-react'
 import ErrorFilledIcon from '../../icons/ix/ErrorFilled'
@@ -23,19 +23,19 @@ import { rgba } from '../../utils/rgba'
 import { AddressFamily, type Containee, type Container, type IpAddress, isContainer, type JSONObject, orderAddresses } from '../../models/gw'
 import { basename } from '../../utils/basename'
 import { Address } from '../address'
+import { CompactTable, TableScroller } from '../compacttable'
 import { usePrimaryRoute } from '../primaryroute'
 import { notify } from '../../utils/notify'
 
 
-const ServiceTable = styled(TableContainer)(({ theme }) => ({
-    '& .MuiTableCell-root': {
-        paddingLeft: theme.spacing(1),
-        paddingRight: theme.spacing(1),
+const ServiceTable = styled(TableScroller)(({ theme }) => ({
+    '& .ix-table > * > tr > *': {
+        paddingRight: 'var(--si-sys-sizing-spacing-x-40)',
     },
 
-    '& .MuiTableCell-root.middlecolumn': {
-        paddingLeft: theme.spacing(2),
-        paddingRight: theme.spacing(2),
+    '& .ix-table > * > tr > .middlecolumn': {
+        paddingLeft: 'var(--si-sys-sizing-spacing-x-60)',
+        paddingRight: 'var(--si-sys-sizing-spacing-x-60)',
     },
 
     '& .dnsname': {
@@ -58,10 +58,8 @@ const ServiceTable = styled(TableContainer)(({ theme }) => ({
 
     // display information about our own neighborhood service in a less
     // prominent way, compared to all other neighborhood service information.
-    '& .MuiTableRow-root.itsme .MuiTableCell-root': {
+    '& tr.itsme > td': {
         background: rgba(theme.palette.text.disabled, 0.05),
-    },
-    '& .itsme .MuiTableCell-root': {
         color: theme.palette.text.secondary,
     },
 
@@ -232,18 +230,16 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                 disabled={runCheck}
                 onClick={handleCheck}
             >Check</IxButton>
-            <ServiceTable
-                sx={{ minHeight: 'calc(100% + 2px)', minWidth: 'calc(100% + 2px)' } /* hack: avoid unnecessary scrollbars in screenshots */}
-            >
-                <Table size="small">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell key="container">Neighbor Container</TableCell>
-                            <TableCell key="servicenames" className="middlecolumn">Service DNS Names</TableCell>
-                            <TableCell key="containernames">Container DNS Names</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
+            <ServiceTable>
+                <CompactTable>
+                    <thead>
+                        <tr>
+                            <th scope="col" key="container">Neighbor Container</th>
+                            <th scope="col" key="servicenames" className="middlecolumn">Service DNS Names</th>
+                            <th scope="col" key="containernames">Container DNS Names</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                         {services.toSorted((a, b) => sortServices(a, b))
                             .map((service,) => {
                                 const itsme = shareContainers(service.containers, seenby as Container[])
@@ -251,16 +247,16 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                                 return service.containers
                                     .toSorted((a, b) => a.name.localeCompare(b.name))
                                     .map((cntr, idx) =>
-                                        <TableRow key={`${service.name}-${cntr.name}`} className={clsx(itsme && 'itsme')}>
-                                            <TableCell key={cntr.name}>
+                                        <tr key={`${service.name}-${cntr.name}`} className={clsx(itsme && 'itsme')}>
+                                            <td key={cntr.name}>
                                                 <ContaineeBadge
                                                     containee={cntr}
                                                     button={!itsme}
                                                     onClick={handleContaineeNavigation}
                                                 />
-                                            </TableCell>
+                                            </td>
 
-                                            {idx === 0 && <TableCell key=":servicenames"
+                                            {idx === 0 && <td key=":servicenames"
                                                 rowSpan={service.containers.length}
                                                 className="middlecolumn"
                                             >
@@ -276,9 +272,9 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                                                                 <QualAddress className="qa" key={qa.address.address} qa={qa} />)}
                                                     </div>
                                                 })}
-                                            </TableCell>}
+                                            </td>}
 
-                                            <TableCell key={`dns-names:${cntr.name}`}>
+                                            <td key={`dns-names:${cntr.name}`}>
                                                 {tlds.map(tld => {
                                                     const fqdn = cntr.name + (tld ? '.' + tld : '')
                                                     return <div key={fqdn}>
@@ -291,11 +287,11 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                                                                 <QualAddress className="qa" key={qa.address.address} qa={qa} />)}
                                                     </div>
                                                 })}
-                                            </TableCell>
-                                        </TableRow>)
+                                            </td>
+                                        </tr>)
                             })}
-                    </TableBody>
-                </Table>
+                    </tbody>
+                </CompactTable>
             </ServiceTable>
         </div>
         : <div style={{ marginBottom: 'var(--si-sys-sizing-spacing-y-60, 16px)' }} />

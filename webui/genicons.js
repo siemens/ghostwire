@@ -30,6 +30,7 @@ const ixdestdir = path.join(destdir, 'ix')
 // https://ix.siemens.io/docs/icons/icon-library
 const ixIcons = [
     'about',
+    'arrow-down',
     'bookmark',
     'chevron-down',
     'chevron-right',
