@@ -1,4 +1,4 @@
-// ts-node -O '{"module": "commonjs"}' getmockdata.ts
+// node getmockdata.ts [output.json]; needs Node.js 22.18 or later for running TypeScript.
 
 import http from 'http'
 import fs from 'fs'

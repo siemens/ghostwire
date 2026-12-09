@@ -124,7 +124,7 @@ jobs:
         run: |
           corepack enable
           yarn install --immutable
-          npx playwright install --with-deps chromium
+          yarn playwright install --with-deps chromium
 
       - name: Test web UI against mocked discovery
         working-directory: webui

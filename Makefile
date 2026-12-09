@@ -1,10 +1,14 @@
 GETVERSION = export VERSION=$$(git describe --tags --always --dirty)
 
+# The pinned Redocly CLI, so that regenerating the API docs reproduces them.
+REDOCLY_CLI := 2.89.0
+REDOCLY_IMAGE := redocly/cli:$(REDOCLY_CLI)@sha256:21bfe44bfeca9bde8eb099314e1ee19a7fd6ee7668248763344c893fb4127c6a
+
 # Falls back to the redocly/cli container when there's no npx or only a Windows npx (WSL interop),
 # as the latter can't work on UNC paths like \\wsl.localhost\...
 REDOCLY = case "$$(command -v npx)" in \
-		""|/mnt/*) redocly() { docker run --rm --user "$$(id -u):$$(id -g)" -v "$$PWD":/spec -w /spec redocly/cli "$$@"; } ;; \
-		*) redocly() { npm_config_yes=true npx @redocly/cli "$$@"; } ;; \
+		""|/mnt/*) redocly() { docker run --rm --user "$$(id -u):$$(id -g)" -v "$$PWD":/spec -w /spec $(REDOCLY_IMAGE) "$$@"; } ;; \
+		*) redocly() { npm_config_yes=true npx @redocly/cli@$(REDOCLY_CLI) "$$@"; } ;; \
 	esac
 
 # Drops the unconditional "now renders docs with Redoc 3" banner, keeping the exit code.
@@ -47,11 +51,11 @@ undeploy: ## remove any Gostwire service deployment
 	docker compose -p gostwire -f deployments/gostwire/docker-compose.yaml down
 
 e2e: ## run web UI end-to-end tests against mocked discovery data
-	cd webui && npx playwright test
+	cd webui && yarn e2e
 
 # Set GW_E2E_IMAGE to an existing Gostwire image to skip building one.
 e2e-live: ## run web UI end-to-end tests against a containerized Gostwire service
-	cd webui && npx playwright test -c playwright.live.config.ts
+	cd webui && yarn e2e:live
 
 # Trivy exits with 3 only when it finds fixable vulnerabilities, so that other
 # failures still abort.
