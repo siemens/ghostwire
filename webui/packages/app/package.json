@@ -27,8 +27,6 @@
     "@emotion/styled": "^11.14.1",
     "@fontsource/roboto": "^5.3.0",
     "@fontsource/roboto-mono": "^5.3.0",
-    "@mui/material": "^9.2.0",
-    "@mui/system": "^9.2.0",
     "@siemens/ix": "~6.0.0",
     "@siemens/ix-icons": "^4.0.0",
     "@siemens/ix-react": "~6.0.0",
