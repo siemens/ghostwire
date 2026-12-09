@@ -71,7 +71,7 @@ test.describe('non-default theme and branding', () => {
             // The background tokens of the example theme use light-dark(), so
             // they need to resolve for the color schema switched to, too.
             const switched = colorScheme === 'light' ? 'dark' : 'light'
-            for (const schema of [colorScheme, switched]) {
+            for (const schema of [colorScheme, switched] as const) {
                 await page.emulateMedia({ colorScheme: schema })
                 const [background0, background1] = exampleBackgrounds[schema].map(rgb)
                 // The iX application shell gets its colors from the iX theme,
