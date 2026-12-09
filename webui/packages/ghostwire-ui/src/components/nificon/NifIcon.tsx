@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { type SvgIconProps } from '@mui/material'
+import type { SvgIconProps } from '../svgicon'
 
 import { type NetworkInterface } from '../../models/gw/nif'
 import { nifIcon } from './nificons'

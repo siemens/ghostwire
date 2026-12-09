@@ -19,14 +19,14 @@ const NixWieWegHier = styled('span')(() => ({
     },
     // Resize and reposition the external link icon so it fits into the
     // overall text flow and size.
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         fontSize: 'inherit',
         verticalAlign: 'middle',
     },
-    '& .MuiSvgIcon-root.before': {
+    '& .svgicon.before': {
         marginRight: '0.1em',
     },
-    '& .MuiSvgIcon-root.after': {
+    '& .svgicon.after': {
         marginLeft: '0.1em',
     },
 }))

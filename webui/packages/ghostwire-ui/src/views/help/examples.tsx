@@ -6,7 +6,7 @@ import { useAtom } from 'jotai'
 import JSBI from 'jsbi'
 
 import styled from '@emotion/styled'
-import { SvgIcon, type SvgIconProps } from '@mui/material'
+import { SvgIcon, type SvgIconProps } from '../../components/svgicon'
 
 import { typography } from '../../utils/typography'
 import { ContaineeNavigator } from '../../components/containeenavigator'

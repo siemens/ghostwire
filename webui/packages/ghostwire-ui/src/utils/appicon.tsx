@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { SvgIcon, type SvgIconProps } from '@mui/material'
+import { SvgIcon, type SvgIconProps } from '../components/svgicon'
 import { type Container, GHOSTWIRE_LABEL_ROOT } from '../models/gw'
 
 /**

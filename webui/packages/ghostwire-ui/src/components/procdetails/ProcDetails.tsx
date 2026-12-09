@@ -10,7 +10,7 @@ const Details = styled('span')(({ theme }) => ({
     display: 'inline-block',
     whiteSpace: 'nowrap',
 
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         marginRight: '0.1em',
         verticalAlign: 'baseline',
         position: 'relative',

@@ -15,7 +15,7 @@ import { ContaineeTypeIcon } from "../../utils/containeetypeicon"
 const Details = styled('span')(({ theme }) => ({
     whiteSpace: 'nowrap',
 
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         marginRight: '0.1em',
         verticalAlign: 'baseline',
         position: 'relative',

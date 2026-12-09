@@ -1,0 +1,79 @@
+// (c) Siemens AG 2026
+//
+// SPDX-License-Identifier: MIT
+
+import type { SVGProps } from 'react'
+import clsx from 'clsx'
+
+import type { Theme } from '@emotion/react'
+import styled from '@emotion/styled'
+
+/** sizes of icons, with "inherit" taking on the surrounding font size. */
+export type SvgIconSize = 'inherit' | 'small' | 'medium' | 'large'
+
+/**
+ * colors of icons: "inherit" uses the current color, "action" and "disabled"
+ * the theme's action colors, and the others the main color of the
+ * correspondingly named theme palette color.
+ */
+export type SvgIconColor = 'inherit' | 'action' | 'disabled'
+    | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'
+
+export interface SvgIconProps extends Omit<SVGProps<SVGSVGElement>, 'color' | 'fontSize'> {
+    /** icon size, defaults to "medium". */
+    fontSize?: SvgIconSize
+    /** icon color, defaults to "inherit". */
+    color?: SvgIconColor
+}
+
+// icon sizes in px, relative to the theme's typography.
+const sizes = { small: 20, medium: 24, large: 35 }
+
+const iconColor = (theme: Theme, color: SvgIconColor) => {
+    switch (color) {
+        case 'inherit': return undefined
+        case 'action': return theme.palette.action.active
+        case 'disabled': return theme.palette.action.disabled
+        default: return theme.palette[color].main
+    }
+}
+
+// The size and color variants are part of the base styles, so that styles of
+// the surroundings targeting the "svgicon" class can override them.
+const Svg = styled('svg', {
+    shouldForwardProp: (prop) => prop !== 'iconSize' && prop !== 'iconColor',
+})<{ iconSize: SvgIconSize, iconColor: SvgIconColor }>(({ theme, iconSize, iconColor: color }) => ({
+    userSelect: 'none',
+    width: '1em',
+    height: '1em',
+    display: 'inline-block',
+    flexShrink: 0,
+    transition: theme.transitions.create('fill', { duration: theme.transitions.duration.shorter }),
+    fill: 'currentColor',
+    fontSize: iconSize === 'inherit' ? 'inherit' : theme.typography.pxToRem(sizes[iconSize]),
+    color: iconColor(theme, color),
+}))
+
+/**
+ * Renders the SVG elements passed as children as an icon with the CSS class
+ * "svgicon", sized relative to the font size and filled using the current
+ * color. Icons are hidden from assistive technologies, as they accompany text
+ * or have accessible labels on their interactive parent elements.
+ */
+export const SvgIcon = ({
+    fontSize = 'medium',
+    color = 'inherit',
+    viewBox = '0 0 24 24',
+    className,
+    ...props
+}: SvgIconProps) => (
+    <Svg
+        className={clsx('svgicon', className)}
+        iconSize={fontSize}
+        iconColor={color}
+        focusable="false"
+        aria-hidden
+        viewBox={viewBox}
+        {...props}
+    />
+)

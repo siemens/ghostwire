@@ -4,7 +4,7 @@
 
 import type { JSX } from 'react'
 
-import { type SvgIconProps } from '@mui/material'
+import type { SvgIconProps } from '../svgicon'
 
 import HardwareNicIcon, { HardwareNicIconUrl } from '../../icons/nifs/HardwareNic'
 import HardwareNicPFIcon, { HardwareNicPFIconUrl } from '../../icons/nifs/HardwareNicPF'

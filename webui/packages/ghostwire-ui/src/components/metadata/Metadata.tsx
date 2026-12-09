@@ -44,7 +44,7 @@ const MetaValue = styled('div')({
     alignSelf: 'baseline',
     overflowWrap: 'break-word',
 
-    '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
+    '& > .svgicon': { verticalAlign: 'middle' },
 })
 
 interface MetaRowProps {

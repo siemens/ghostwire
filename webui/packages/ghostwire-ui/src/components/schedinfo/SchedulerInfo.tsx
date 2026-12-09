@@ -30,7 +30,7 @@ const SchedInformation = styled('span')(({ theme }) => ({
     '& .prio': {
         color: theme.palette.sched.prio,
     },
-    '& > .MuiSvgIcon-root': {
+    '& > .svgicon': {
         color: rgba(theme.palette.text.primary, 0.2),
         verticalAlign: 'text-top',
         position: 'relative',

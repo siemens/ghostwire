@@ -63,7 +63,7 @@ const ServiceTable = styled(TableScroller)(({ theme }) => ({
         color: theme.palette.text.secondary,
     },
 
-    '& .MuiSvgIcon-root.dns': {
+    '& .svgicon.dns': {
         verticalAlign: 'text-top',
         position: 'relative',
         top: '0.15ex',
@@ -110,22 +110,22 @@ const QA = ({ className, qa }: { className?: string, qa: QualifiedServiceAddress
 }
 
 const QualAddress = styled(QA)(({ theme }) => ({
-    '& .MuiSvgIcon-root.quality': {
+    '& .svgicon.quality': {
         verticalAlign: 'text-top',
         position: 'relative',
         top: '-0.15ex',
     },
-    '&.unverified .MuiSvgIcon-root.quality': {
+    '&.unverified .svgicon.quality': {
         color: theme.palette.text.secondary,
     },
-    '&.verifying .MuiSvgIcon-root.quality': {
+    '&.verifying .svgicon.quality': {
         color: theme.palette.info.main,
         animation: 'spin 1s linear infinite',
     },
-    '&.verified .MuiSvgIcon-root.quality': {
+    '&.verified .svgicon.quality': {
         color: theme.palette.success.main,
     },
-    '&.invalid .MuiSvgIcon-root.quality': {
+    '&.invalid .svgicon.quality': {
         color: theme.palette.error.main,
     },
     '@keyframes spin': {

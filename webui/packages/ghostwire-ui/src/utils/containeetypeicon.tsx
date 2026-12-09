@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { useMemo } from 'react'
-import { type SvgIconProps } from '@mui/material'
+import type { SvgIconProps } from '../components/svgicon'
 
 import { type Containee } from '../models/gw'
 import { ContaineeIcon } from './containeeicon'

@@ -16,7 +16,7 @@ const CPURangeList = styled('span')(({ theme }) => ({
     '&.nowrap, & .cpurange': {
         whiteSpace: 'nowrap',
     },
-    '&.cpulist > .MuiSvgIcon-root': {
+    '&.cpulist > .svgicon': {
         color: rgba(theme.palette.text.primary, 0.1),
         verticalAlign: 'text-top',
         position: 'relative',

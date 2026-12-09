@@ -27,11 +27,11 @@ const Containees = styled('div')(({ theme }) => ({
     marginBottom: theme.spacing(1),
     fontWeight: 'bold',
 
-    '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
-    '& > .MuiSvgIcon-root.exited': { color: theme.palette.containee.exited },
-    '& > .MuiSvgIcon-root.running': { color: theme.palette.containee.running },
-    '& > .MuiSvgIcon-root.restarted': { color: theme.palette.containee.running },
-    '& > .MuiSvgIcon-root.paused': { color: theme.palette.containee.paused },
+    '& > .svgicon': { verticalAlign: 'middle' },
+    '& > .svgicon.exited': { color: theme.palette.containee.exited },
+    '& > .svgicon.running': { color: theme.palette.containee.running },
+    '& > .svgicon.restarted': { color: theme.palette.containee.running },
+    '& > .svgicon.paused': { color: theme.palette.containee.paused },
 }))
 
 // container/process details are a grid (table) of key-value pairs; even
@@ -61,7 +61,7 @@ const Value = styled('div')({
     alignSelf: 'baseline',
     overflowWrap: 'break-word',
 
-    '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
+    '& > .svgicon': { verticalAlign: 'middle' },
 })
 
 // The command line of a containee process is separated into individual

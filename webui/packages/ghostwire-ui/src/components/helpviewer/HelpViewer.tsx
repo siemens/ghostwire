@@ -25,7 +25,7 @@ const HelpCanvas = styled('div')(() => ({
 }))
 
 const ChapterMarkdown = styled(Markdown)(({ theme }) => ({
-    '& .MuiSvgIcon-root.avatar': {
+    '& .svgicon.avatar': {
         verticalAlign: 'middle',
         fontSize: 'calc(175% + 2px)',
         backgroundColor: theme.alpha(theme.palette.grey[400], 0.25),

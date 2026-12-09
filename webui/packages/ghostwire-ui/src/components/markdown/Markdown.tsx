@@ -135,7 +135,7 @@ const MarkdownArea = styled('div')(({ theme }) => ({
     '& .md-hr': {
         margin: theme.spacing(2, 0),
     },
-    '& .MuiSvgIcon-root.icon': {
+    '& .svgicon.icon': {
         verticalAlign: 'middle',
         fontSize: 'calc(100% + 2px)',
         border: `1px solid ${theme.palette.text.disabled}`,

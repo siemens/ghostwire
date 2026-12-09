@@ -19,10 +19,10 @@ export const BrandIcon = (props: SvgIconProps) => {
 
     if (typeof brandicon === 'string' && brandicon !== '') {
         return <SVG
-            className="MuiSvgIcon-root"
+            className="svgicon"
             uniquifyIDs={true}
             {...{
-                fill: 'currentColor', // ensure in MUIv5 to use color for filling, unless explicitly overridden.
+                fill: 'currentColor', // fill using the current color, unless explicitly overridden.
                 ...(props as unknown as SVGProps),
             }}
             src={`data:image/svg+xml;utf-8,${encodeURIComponent(brandicon)}`}

@@ -136,7 +136,7 @@ const PortCell = styled('td')(({ theme }) => ({
 const UserDetails = styled('span')(({ theme }) => ({
     whiteSpace: 'nowrap',
 
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         marginRight: '0.1em',
         verticalAlign: 'baseline',
         position: 'relative',

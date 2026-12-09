@@ -35,7 +35,7 @@ const Value = styled('div')({
     alignSelf: 'baseline',
     overflowWrap: 'break-word',
 
-    '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
+    '& > .svgicon': { verticalAlign: 'middle' },
 })
 
 export interface NifInfoProps {

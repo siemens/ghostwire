@@ -7,7 +7,7 @@ import clsx from 'clsx'
 import { useAtom } from 'jotai'
 
 import styled from '@emotion/styled'
-import { type SvgIconProps } from '@mui/material'
+import type { SvgIconProps } from '../svgicon'
 import { IxTypography } from '@siemens/ix-react'
 import { Tooltip } from '../tooltip'
 import { Avatar } from '../avatar'
@@ -48,10 +48,10 @@ const ContaineeItem = styled(NavListLink)(({ theme }) => ({
         minWidth: theme.spacing(5),
         flexShrink: 0,
     },
-    '&.privileged > .MuiSvgIcon-root': {
+    '&.privileged > .svgicon': {
         fill: theme.palette.containee.privileged.main,
     },
-    '&.elevated > .MuiSvgIcon-root': {
+    '&.elevated > .svgicon': {
         fill: theme.palette.containee.elevated.main,
     },
     '& > .name': {
@@ -112,7 +112,7 @@ const GroupHeader = styled('li')(({ theme }) => ({
     // not sticky, so let the background of the pane or card show through.
     backgroundColor: 'transparent',
 
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         fontSize: '1.25rem',
     },
     '& .name': {
@@ -135,7 +135,7 @@ const SectionHeader = styled(NavListButton)(({ theme }) => ({
     paddingLeft: theme.spacing(1),
     ...typography(theme.typography.subtitle2),
 
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         fontSize: '1.25rem',
         color: theme.palette.text.secondary,
     },

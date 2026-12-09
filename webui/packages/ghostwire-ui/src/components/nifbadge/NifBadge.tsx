@@ -7,7 +7,8 @@ import clsx from 'clsx'
 
 import { type CSSObject } from '@emotion/react'
 import styled from '@emotion/styled'
-import { type SvgIconProps, type Theme } from '@mui/material'
+import type { Theme } from '@emotion/react'
+import type { SvgIconProps } from '../svgicon'
 
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
 import { PromiscuousIcon } from '../../icons/Promiscuous'
@@ -52,7 +53,7 @@ const HWNif = styled('span')(({ theme }) => ({
     display: 'inline-block',
     paddingRight: '0.2em',
     color: theme.palette.text.secondary,
-    '& > .MuiSvgIcon-root': {
+    '& > .svgicon': {
         verticalAlign: 'middle',
     },
 }))
@@ -61,7 +62,7 @@ const Promiscuous = styled('span')(({ theme }) => ({
     display: 'inline-block',
     paddingRight: '0.2em',
     color: theme.palette.text.secondary,
-    '& > .MuiSvgIcon-root': {
+    '& > .svgicon': {
         verticalAlign: 'middle',
     }
 }))
@@ -136,14 +137,14 @@ const nifBadgeStyles = (theme: Theme): CSSObject => ({
     // Reduce opacity of the type icons so that they become slightly a less
     // prominent size compared to the following text, but keep the operational
     // state indicators fully legible.
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         verticalAlign: 'middle',
         fillOpacity: '0.6',
     },
-    '& .MuiSvgIcon-root.operstate': {
+    '& .svgicon.operstate': {
         fillOpacity: 1,
     },
-    '& .MuiSvgIcon-root.hwnif': {
+    '& .svgicon.hwnif': {
     },
 
     '& .nif-alias-proxy-redirect': {

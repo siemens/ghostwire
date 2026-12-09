@@ -31,7 +31,7 @@ const NifList = styled('div')(({ theme }) => ({
     '& .nif': {
         marginTop: theme.spacing(1),
     },
-    '& .nif > .MuiSvgIcon-root': {
+    '& .nif > .svgicon': {
         verticalAlign: 'middle',
         marginRight: '0.3em',
     },

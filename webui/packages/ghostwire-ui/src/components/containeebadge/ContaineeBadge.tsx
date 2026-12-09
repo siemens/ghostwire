@@ -95,24 +95,24 @@ const containeeBadgeStyles = (theme: Theme): CSSObject => ({
         backgroundColor: theme.palette.containee.privileged.main,
         color: `${theme.palette.containee.privileged.contrastText} !important`,
     },
-    '& svg.MuiSvgIcon-root:first-of-type': {
+    '& svg.svgicon:first-of-type': {
         paddingRight: '0.2em',
     },
-    '& .MuiSvgIcon-root + .MuiSvgIcon-root': {
+    '& .svgicon + .svgicon': {
         paddingLeft: 0,
         paddingRight: '0.2em',
     },
-    '& .endicon > svg.MuiSvgIcon-root': {
+    '& .endicon > svg.svgicon': {
         paddingLeft: '0.2em',
         paddingRight: 0,
     },
-    '&.elevated .MuiSvgIcon-root.kinginthebox': {
+    '&.elevated .svgicon.kinginthebox': {
         color: theme.palette.containee.elevated.main,
     },
 
     // Align the icons with the line box instead of the text's x-height, so
     // that they are vertically centered on the badge text.
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         verticalAlign: 'top',
     },
 })

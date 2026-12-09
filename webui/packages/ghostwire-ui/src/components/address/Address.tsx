@@ -16,7 +16,7 @@ import styled from '@emotion/styled'
 
 
 const AddressContainer = styled('span')(({ theme }) => ({
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         // tell the layout algo to hammer the icon to the text ceiling and
         // then position it relatively slightly more upwards so it appears
         // to be roughly centered to the text height...
