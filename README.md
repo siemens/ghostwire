@@ -194,6 +194,10 @@ Inside the dev container, the Go module documentation is automatically served by
 - `make deploy`: builds and deploys the containerized Ghostwire service on host
   port 5000.
 - `make undeploy`: removes the containerized Ghostwire service deployment.
+- `make e2e`: runs the web UI end-to-end tests against mocked discovery data.
+- `make e2e-live`: runs the web UI end-to-end tests against a containerized
+  Ghostwire service; please see [End-to-End
+  Tests](webui/README.md#end-to-end-tests) for details.
 
 # Contributing
 
