@@ -20,7 +20,7 @@ const meta: Meta<typeof SvgIcon> = {
         },
         color: {
             control: 'select',
-            options: ['inherit', 'action', 'disabled', 'primary', 'secondary', 'error', 'info', 'success', 'warning'],
+            options: ['inherit', 'disabled', 'primary', 'secondary', 'error', 'info', 'success', 'warning'],
         },
     },
     tags: ['autodocs'],
@@ -43,10 +43,10 @@ export const Sizes: Story = {
     </div>,
 }
 
-/** Icons can use the theme's palette and action colors. */
+/** Icons can use the theme's palette colors. */
 export const Colors: Story = {
     render: (args) => <div>
-        {(['primary', 'secondary', 'error', 'info', 'success', 'warning', 'action', 'disabled'] as const)
+        {(['primary', 'secondary', 'error', 'info', 'success', 'warning', 'disabled'] as const)
             .map(color => <SvgIcon key={color} {...args} color={color} />)}
     </div>,
 }

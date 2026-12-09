@@ -12,11 +12,11 @@ import styled from '@emotion/styled'
 export type SvgIconSize = 'inherit' | 'small' | 'medium' | 'large'
 
 /**
- * colors of icons: "inherit" uses the current color, "action" and "disabled"
- * the theme's action colors, and the others the main color of the
- * correspondingly named theme palette color.
+ * colors of icons: "inherit" uses the current color, "disabled" the theme's
+ * disabled color, and the others the main color of the correspondingly named
+ * theme palette color.
  */
-export type SvgIconColor = 'inherit' | 'action' | 'disabled'
+export type SvgIconColor = 'inherit' | 'disabled'
     | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'
 
 export interface SvgIconProps extends Omit<SVGProps<SVGSVGElement>, 'color' | 'fontSize'> {
@@ -32,7 +32,6 @@ const sizes = { small: 20, medium: 24, large: 35 }
 const iconColor = (theme: Theme, color: SvgIconColor) => {
     switch (color) {
         case 'inherit': return undefined
-        case 'action': return theme.palette.action.active
         case 'disabled': return theme.palette.action.disabled
         default: return theme.palette[color].main
     }

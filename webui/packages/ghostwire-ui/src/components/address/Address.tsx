@@ -137,8 +137,7 @@ export const Address = (props: AddressProps) => {
     // property isn't an ordinary property as all(most) the others.
     //
     // Additionally, we need to spread additional properties passed into us by
-    // a Material-UI <Tooltip> component, see also:
-    // https://github.com/mui-org/material-ui/issues/20653#issuecomment-616715804.
+    // a <Tooltip> component, which adds its event handlers.
 
     const AddressIcon = ((!nofamilyicon || familyicon) && !route && addressFamilyIcons[address.family]) || undefined
     const isMAC = address.family === AddressFamily.MAC

@@ -28,12 +28,12 @@ export interface CardTrayProps {
 }
 
 /**
- * A `CardTray` renders its children (for instance, Material UI's `Card`
- * components) into a vertical list, optionally animating these children
- * (cards) to expand or collapse as they get added or removed. To provide
- * enough visual differentiation between the background and the cards, a
- * `CardTray` renders its own background using the current theme's default
- * background, instead of white or paper.
+ * A `CardTray` renders its children (for instance, `Card` components) into a
+ * vertical list, optionally animating these children (cards) to expand or
+ * collapse as they get added or removed. To provide enough visual
+ * differentiation between the background and the cards, a `CardTray` renders
+ * its own background using the current theme's default background, instead
+ * of white or paper.
  *
  * @param children cards to render inside the card panel. 
  */

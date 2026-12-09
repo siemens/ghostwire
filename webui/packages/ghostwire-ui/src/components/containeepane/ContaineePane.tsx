@@ -10,7 +10,6 @@ import { useHotkeys } from 'react-hotkeys-hook'
 import styled from '@emotion/styled'
 import { IxPane, IxTypography } from '@siemens/ix-react'
 
-import { typography } from '../../utils/typography'
 import { ContainerIconUrl } from '../../icons/containees/Container'
 import { type NetworkNamespaces } from '../../models/gw'
 import { usePaneExpanded } from '../../hooks/paneexpanded'
@@ -24,7 +23,7 @@ import { ErrorNotice } from '../errorfallback'
 import { FilterInput, type FilterPattern } from '../filterinput'
 
 const PaneCount = styled('span')(({ theme }) => ({
-    ...typography(theme.typography.caption),
+    ...theme.typography.caption,
     color: theme.palette.text.secondary,
     marginLeft: 'auto',
     whiteSpace: 'nowrap',

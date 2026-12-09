@@ -12,7 +12,8 @@ the ...
 - routing for selecting the correct view components based on the current route. For details on the views, please refer to the `views/` folder.
 
 The application shell uses the [Siemens iX](https://ix.siemens.io) web
-components, while the views use MUI components.
+components, while the views use Ghostwire's own components. Both take their
+colors and fonts from the design tokens of the same iX theme.
 
 Additionally, the App also provides the infrastructure in form of...
 

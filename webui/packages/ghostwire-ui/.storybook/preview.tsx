@@ -14,11 +14,11 @@ import '@fontsource/roboto-mono/400.css'
 import '../src/styles/ix.css'
 
 import { MemoryRouter } from "react-router-dom"
+import { ThemeProvider } from '@emotion/react'
+import styled from '@emotion/styled'
 import { createGhostwireTheme } from '../src/app/themes'
-import { IX_DEFAULT_THEME, readIxTokens } from '../src/styles/themes'
-import { type PaletteMode, StyledEngineProvider, type Theme, ThemeProvider } from '@mui/material/styles'
-import Box from '@mui/material/Box'
-import CssBaseline from '@mui/material/CssBaseline'
+import { type GhostwireTheme, IX_DEFAULT_THEME, type PaletteMode, readIxTokens } from '../src/styles/themes'
+import { Baseline } from '../src/components/baseline'
 import { Markdown } from '@storybook/addon-docs/blocks'
 import { IdContext } from '../src/components/idcontext'
 import { PrimaryRouteProvider } from '../src/components/primaryroute'
@@ -32,16 +32,28 @@ import { ensure, themes, ThemeProvider as SbThemeProvider } from 'storybook/them
 
 // Same themes as the app. As these themes derive from the iX design tokens,
 // create them only when needed, after the iX themes' CSS has been loaded.
-const muiThemes = new Map<PaletteMode, Theme>()
+const ghostwireThemes = new Map<PaletteMode, GhostwireTheme>()
 
 const ghostwireTheme = (mode: PaletteMode) => {
-    let theme = muiThemes.get(mode)
+    let theme = ghostwireThemes.get(mode)
     if (!theme) {
         theme = createGhostwireTheme(mode)
-        muiThemes.set(mode, theme)
+        ghostwireThemes.set(mode, theme)
     }
     return theme
 }
+
+// The description of a story, shown above the story when viewing it on its
+// own.
+const StoryDescription = styled('div')(({ theme }) => ({
+    marginBottom: theme.spacing(2),
+    paddingBottom: theme.spacing(1),
+    borderBottom: `1px solid ${theme.palette.divider}`,
+    ...theme.typography.body1,
+    letterSpacing: '0.01071em',
+    color: theme.palette.text.secondary,
+    '& p': { margin: 0 },
+}))
 
 // Waits for the iX themes' CSS to have been loaded, but only for a few
 // seconds at most.
@@ -98,35 +110,29 @@ const preview: Preview = {
                 : undefined
 
             return (
-                <StyledEngineProvider injectFirst>
-                    <ThemeProvider theme={theme} >
-                        <CssBaseline enableColorScheme />
-                        <MemoryRouter {...routerProps}>
-                            {description && (
-                                <Box sx={{
-                                    mb: 2, pb: 1, borderBottom: 1, borderColor: 'divider',
-                                    typography: 'body2', color: 'text.secondary',
-                                    '& p': { m: 0 },
-                                }}>
-                                    <SbThemeProvider theme={ensure(isDark ? themes.dark : themes.light)}>
-                                        <Markdown>{description}</Markdown>
-                                    </SbThemeProvider>
-                                </Box>
-                            )}
-                            <div style={{background: theme.palette.background.paper}}>
-                                {/* separate DOM element ids of stories sharing the same docs page */}
-                                <IdContext>
-                                    {/* as in the app, for the components reading the route in their event handlers */}
-                                    <PrimaryRouteProvider>
-                                        <TooltipProvider>
-                                            <Story />
-                                        </TooltipProvider>
-                                    </PrimaryRouteProvider>
-                                </IdContext>
-                            </div>
-                        </MemoryRouter>
-                    </ThemeProvider>
-                </StyledEngineProvider>
+                <ThemeProvider theme={theme}>
+                    <Baseline />
+                    <MemoryRouter {...routerProps}>
+                        {description && (
+                            <StoryDescription>
+                                <SbThemeProvider theme={ensure(isDark ? themes.dark : themes.light)}>
+                                    <Markdown>{description}</Markdown>
+                                </SbThemeProvider>
+                            </StoryDescription>
+                        )}
+                        <div style={{background: theme.palette.background.paper}}>
+                            {/* separate DOM element ids of stories sharing the same docs page */}
+                            <IdContext>
+                                {/* as in the app, for the components reading the route in their event handlers */}
+                                <PrimaryRouteProvider>
+                                    <TooltipProvider>
+                                        <Story />
+                                    </TooltipProvider>
+                                </PrimaryRouteProvider>
+                            </IdContext>
+                        </div>
+                    </MemoryRouter>
+                </ThemeProvider>
             )
         },
     ],

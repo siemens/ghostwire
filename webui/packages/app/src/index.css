@@ -1,7 +1,8 @@
 /*
  * The app's global styles go into the "app" cascade layer after the "ix" layer
  * of the iX styles, so that they take precedence over the iX styles, but not
- * over the unlayered global styles of the MUI theme, such as its body font.
+ * over the unlayered global styles of the Ghostwire theme, such as its body
+ * font.
  */
 @layer ix, app;
 

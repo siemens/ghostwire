@@ -16,7 +16,6 @@ import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 
 import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeIcon } from '../../utils/containeeicon'
-import { typography } from '../../utils/typography'
 import { useContextualId } from '../idcontext'
 import { viewSegments } from '../primaryroute'
 import { ProcessGroupList } from '../containeebadge'
@@ -98,16 +97,12 @@ const GroupHeader = styled('li')(({ theme }) => ({
     listStyle: 'none',
     paddingLeft: theme.spacing(2),
     paddingRight: theme.spacing(2),
-    fontFamily: theme.typography.fontFamily,
-    fontWeight: theme.typography.fontWeightMedium,
-    fontSize: theme.typography.pxToRem(14),
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(1),
-    lineHeight: 'normal',
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1),
-    ...typography(theme.typography.subtitle2),
+    ...theme.typography.subtitle2,
     color: theme.palette.text.secondary,
     // not sticky, so let the background of the pane or card show through.
     backgroundColor: 'transparent',
@@ -133,7 +128,7 @@ const SectionHeader = styled(NavListButton)(({ theme }) => ({
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1),
     paddingLeft: theme.spacing(1),
-    ...typography(theme.typography.subtitle2),
+    ...theme.typography.subtitle2,
 
     '& .svgicon': {
         fontSize: '1.25rem',
@@ -153,7 +148,7 @@ const SectionHeader = styled(NavListButton)(({ theme }) => ({
         whiteSpace: 'nowrap',
     },
     '& .count': {
-        ...typography(theme.typography.caption),
+        ...theme.typography.caption,
         color: theme.palette.text.secondary,
         marginLeft: 'auto',
     },

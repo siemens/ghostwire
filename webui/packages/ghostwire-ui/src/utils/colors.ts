@@ -64,3 +64,13 @@ export const luminance = (color: string) => {
     })
     return Number((0.2126 * r + 0.7152 * g + 0.0722 * b).toFixed(3))
 }
+
+/**
+ * Returns the contrast ratio in [1..21] between the specified CSS colors, see
+ * also https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio.
+ */
+export const contrastRatio = (foreground: string, background: string) => {
+    const a = luminance(foreground)
+    const b = luminance(background)
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+}

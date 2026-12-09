@@ -29,7 +29,7 @@ const ChapterMarkdown = styled(Markdown)(({ theme }) => ({
     '& .svgicon.avatar': {
         verticalAlign: 'middle',
         fontSize: 'calc(175% + 2px)',
-        backgroundColor: alpha(theme.palette.grey[400], 0.25),
+        backgroundColor: theme.palette.markdown.avatar,
         padding: 4,
         borderRadius: '50%',
     },

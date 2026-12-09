@@ -7,7 +7,6 @@ import type { CSSProperties } from 'react'
 import styled from '@emotion/styled'
 
 import { alpha } from '../../utils/colors'
-import { typography } from '../../utils/typography'
 
 // Each bone is a rounded bar as high as 60% of a line of a heading or text,
 // with a highlight wave running across it.
@@ -37,8 +36,8 @@ const Bones = styled('div')(({ theme }) => ({
             '&::after': { animation: 'none' },
         },
     },
-    '& > .heading': { ...typography(theme.typography.h4), width: '55%' },
-    '& > .text': typography(theme.typography.body1),
+    '& > .heading': { ...theme.typography.h4, width: '55%' },
+    '& > .text': theme.typography.body1,
     '& > .text:nth-of-type(2)': { width: '90%' },
     '& > .text:nth-of-type(3)': { width: '100%' },
     '& > .text:nth-of-type(4)': { width: '70%' },

@@ -7,7 +7,6 @@ import React from 'react'
 import styled from '@emotion/styled'
 import { IxDivider, IxIcon, IxTypography } from '@siemens/ix-react'
 import { iconInfo } from '@siemens/ix-icons/icons'
-import { typography } from '../../utils/typography'
 import { ChapterSkeleton } from '../chapterskeleton'
 import { LoadErrorFallback } from '../errorfallback'
 import { SmartA } from '../smarta'
@@ -59,45 +58,44 @@ const markdownComponents: MDXComponents = {
 }
 
 
-// Styles the markdown elements in the Siemens iX look: headings use the
-// palette's markdown heading color, defaulting to the primary color, links use
+// Styles the markdown elements in the Siemens iX look: headings and links use
 // the primary color, notes look like iX information message bars, and tables
-// like iX tables. Additionally styles some Mui components, such as Mui SVG
-// icons to fit into the overall styling.
+// like iX tables. Additionally styles SVG icons to fit into the overall
+// styling.
 const MarkdownArea = styled('div')(({ theme }) => ({
     // Make sure to properly reset the text color according to the primary
     // text color.
     color: theme.palette.text.primary,
     // ...and now for the details...
     '& :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6)': {
-        color: theme.palette.markdown?.heading ?? theme.palette.primary.main,
+        color: theme.palette.primary.main,
     },
     '& .md-h1, & .md-h2, & .md-h3': {
         margin: theme.spacing(3, 0, 2),
     },
-    '& .md-h1': { ...typography(theme.typography.h4) },
+    '& .md-h1': { ...theme.typography.h4 },
     '& .md-h1:first-of-type': {
         marginTop: theme.spacing(1),
     },
-    '& .md-h2': { ...typography(theme.typography.h5) },
-    '& .md-h3': { ...typography(theme.typography.h6) },
+    '& .md-h2': { ...theme.typography.h5 },
+    '& .md-h3': { ...theme.typography.h6 },
     '& .md-h4, & .md-h5, & .md-h6': {
         margin: theme.spacing(2, 0, 1),
     },
-    '& .md-h4': { ...typography(theme.typography.subtitle1) },
-    '& .md-h5, & .md-h6': { ...typography(theme.typography.subtitle2) },
+    '& .md-h4': { ...theme.typography.subtitle1 },
+    '& .md-h5, & .md-h6': { ...theme.typography.subtitle2 },
     // Lay out iX typography paragraphs already before iX has initialized
     // them, so that the layout doesn't shift afterwards, such as after
     // scrolling to a section.
     '& .md-p': {
         display: 'block',
-        ...typography(theme.typography.body1),
+        ...theme.typography.body1,
     },
     '& :is(.md-p, .md-list) + :is(.md-p, .md-list)': {
         marginTop: theme.spacing(1),
     },
     '& .md-list': {
-        ...typography(theme.typography.body1),
+        ...theme.typography.body1,
         margin: 0,
         '& > li + li': {
             marginTop: theme.spacing(1),
@@ -117,7 +115,7 @@ const MarkdownArea = styled('div')(({ theme }) => ({
         },
     },
     '& .md-table': {
-        ...typography(theme.typography.body1),
+        ...theme.typography.body1,
         width: '100%',
         borderCollapse: 'collapse',
         margin: theme.spacing(1, 0, 3),

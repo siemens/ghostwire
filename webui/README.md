@@ -10,8 +10,9 @@ application and using the discovery REST API directly.
 - The UI uses [Siemens iX](https://ix.siemens.io) web components, in the open
   source "community" theme, for its application shell: the application header
   and menu, the containee navigator pane, the settings and about overlays, as
-  well as the settings controls. The views use [MUI](https://mui.com/) React
-  components, themed from the same iX design tokens.
+  well as the settings controls. The views use Ghostwire's own React
+  components, styled with [Emotion](https://emotion.sh/) and themed from the
+  same iX design tokens.
 
 - Yet, the new UI bases on all the good stuff of Ghostwire's original ... *erm*
   ... "ghost" extendis on it. The wiring display is more prominent than ever, as

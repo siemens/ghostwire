@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: MIT
 
 import React, { useContext } from 'react'
-import type { SvgIconProps } from '@mui/material'
 import type { MDXContent } from 'mdx/types'
 
 import GhostwireIcon from '../../icons/Ghostwire'
+import type { SvgIconProps } from '../svgicon'
 import { useDynVars } from '../dynvars'
 
 /**
@@ -28,7 +28,10 @@ export interface BrandingLink {
 export interface Branding {
     /** product name; shown in the app bar, title, about, and help. */
     name: string
-    /** product icon; shown in the app bar, about, and help. */
+    /**
+     * product icon; shown in the app bar, about, and help. Icons can be
+     * created using the `SvgIcon` component.
+     */
     icon: React.ComponentType<SvgIconProps>
     /** URL of the favicon to use instead of the favicon from index.html. */
     favicon?: string

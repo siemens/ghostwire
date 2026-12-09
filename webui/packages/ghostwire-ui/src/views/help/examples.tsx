@@ -8,7 +8,6 @@ import JSBI from 'jsbi'
 import styled from '@emotion/styled'
 import { SvgIcon, type SvgIconProps } from '../../components/svgicon'
 
-import { typography } from '../../utils/typography'
 import { ContaineeNavigator } from '../../components/containeenavigator'
 import { FilterInput, type FilterPattern } from '../../components/filterinput'
 import ContainerIcon from '../../icons/containees/Container'
@@ -44,7 +43,7 @@ const NavigatorHeading = styled('div')(({ theme }) => ({
     alignItems: 'center',
     gap: theme.spacing(1),
     padding: theme.spacing(1.5, 2, 0),
-    ...typography(theme.typography.subtitle2),
+    ...theme.typography.subtitle2,
 }))
 
 const NavigatorFilter = styled('div')(({ theme }) => ({

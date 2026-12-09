@@ -3,7 +3,7 @@
   "version": "2.7.0",
   "license": "MIT",
   "type": "module",
-  "description": "Ghostwire web UI library: React and MUI components, views, and app, with injectable MUI themes and branding",
+  "description": "Ghostwire web UI library: React components, views, and app, themed by Siemens iX themes, with injectable branding",
   "repository": {
     "type": "git",
     "url": "https://github.com/siemens/ghostwire.git",

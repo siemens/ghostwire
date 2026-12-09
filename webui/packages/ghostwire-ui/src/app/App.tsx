@@ -14,8 +14,8 @@ import { basename } from '../utils/basename'
 
 import { Provider as StateProvider, useAtom } from 'jotai'
 
+import { ThemeProvider } from '@emotion/react'
 import styled from '@emotion/styled'
-import { CssBaseline, ThemeProvider, StyledEngineProvider, useMediaQuery } from '@mui/material'
 
 import {
     IxApplication, IxApplicationHeader, IxMenu, IxMenuAbout, IxMenuItem,
@@ -43,6 +43,7 @@ import { NetnsDetails as NetnsDetailsView } from '../views/netnsdetails'
 import { useScrollToHash } from '../hooks/scrolltohash'
 import { ixBreakpoint } from '../hooks/ixbreakpoint'
 import { useMenuThemeToggle } from '../hooks/menuthemetoggle'
+import { useMediaQuery } from '../hooks/mediaquery'
 import { scrollIdIntoView } from '../utils'
 import { emptyNonContainerNetns, type NetworkNamespace } from '../models/gw'
 import { BrandIcon } from '../components/brandicon'
@@ -60,6 +61,7 @@ import { resolveBranding, type GhostwireAppConfig } from './config'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
 import { TooltipProvider } from '../components/tooltip'
+import { Baseline } from '../components/baseline'
 
 // The iX foundation and themes, in the "ix" cascade layer.
 import '../styles/ix.css'
@@ -468,7 +470,7 @@ const GhostwireApp = () => {
 // We need to wrap the application as otherwise we won't get a confirmer ...
 // ouch. And since we're already at wrapping things, let's just wrap up all the
 // other wrapping here, such as light/dark theme switching... *snicker*.
-const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConfig, 'themes' | 'ixTheme'>) => {
+const ThemedApp = ({ ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConfig, 'ixTheme'>) => {
 
     const brand = useBrandName()
     const snapshotbasename = brand.toLowerCase().replace(/\W/g, '')
@@ -497,13 +499,13 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
         : (theme === THEME_DARK ? 'dark' : 'light')
 
     // Without the configured iX theme having been loaded, fall back to the
-    // default iX theme, for both the iX components and the MUI theme.
+    // default iX theme, for both the iX components and the Ghostwire theme.
     const activeIxTheme = useMemo(
         () => loadedIxTheme(ixTheme, themeMode)?.name ?? ixTheme,
         [ixTheme, themeMode])
 
     // Switch the iX theme and color schema of the document, which the iX
-    // components and the iX foundation use, in sync with the MUI theme.
+    // components and the iX foundation use, in sync with the Ghostwire theme.
     useLayoutEffect(() => {
         const root = document.documentElement
         const { ixTheme: prevTheme, ixColorSchema: prevColorSchema } = root.dataset
@@ -521,31 +523,29 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
     }, [activeIxTheme, themeMode])
 
     const appTheme = useMemo(
-        () => createGhostwireTheme(themeMode, themes?.[themeMode], activeIxTheme),
-        [themeMode, themes, activeIxTheme])
+        () => createGhostwireTheme(themeMode, activeIxTheme),
+        [themeMode, activeIxTheme])
 
     return (
-        <StyledEngineProvider injectFirst>
-            <ThemeProvider theme={appTheme}>
-                <CssBaseline />
-                <UnhandledErrors />
-                <ErrorBoundary FallbackComponent={AppErrorFallback}>
-                    <Discovery />
-                    <TooltipProvider>
-                        <ScreenShooter basename={snapshotbasename}>
-                            <NifInfoModalProvider>
-                                <GhostwireApp />
-                            </NifInfoModalProvider>
-                        </ScreenShooter>
-                    </TooltipProvider>
-                </ErrorBoundary>
-            </ThemeProvider>
-        </StyledEngineProvider>
+        <ThemeProvider theme={appTheme}>
+            <Baseline />
+            <UnhandledErrors />
+            <ErrorBoundary FallbackComponent={AppErrorFallback}>
+                <Discovery />
+                <TooltipProvider>
+                    <ScreenShooter basename={snapshotbasename}>
+                        <NifInfoModalProvider>
+                            <GhostwireApp />
+                        </NifInfoModalProvider>
+                    </ScreenShooter>
+                </TooltipProvider>
+            </ErrorBoundary>
+        </ThemeProvider>
     )
 }
 
 export interface AppProps {
-    /** optional app configuration; defaults to Ghostwire's themes and branding. */
+    /** optional app configuration; defaults to Ghostwire's iX theme and branding. */
     config?: GhostwireAppConfig
 }
 
@@ -559,7 +559,7 @@ const App = ({ config = {} }: AppProps) => {
         <BrandingProvider value={branding}>
             <StateProvider>
                 <Router basename={basename}>
-                    <ThemedApp themes={config.themes} ixTheme={config.ixTheme} />
+                    <ThemedApp ixTheme={config.ixTheme} />
                 </Router>
             </StateProvider>
         </BrandingProvider>

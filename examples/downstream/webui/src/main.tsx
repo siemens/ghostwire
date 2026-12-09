@@ -4,9 +4,8 @@
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createSvgIcon } from '@mui/material'
 
-import { createGhostwireApp } from 'ghostwire-ui'
+import { createGhostwireApp, SvgIcon, type SvgIconProps } from 'ghostwire-ui'
 
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
@@ -14,13 +13,12 @@ import '@fontsource/roboto/600.css'
 import '@fontsource/roboto/700.css'
 import '@fontsource/roboto-mono/400.css'
 
-const ExampleIcon = createSvgIcon(<path d="M12 2 2 22h20z" />, 'ExampleIcon')
+import './theme.css'
+
+const ExampleIcon = (props: SvgIconProps) =>
+    <SvgIcon {...props}><path d="M12 2 2 22h20z" /></SvgIcon>
 
 const App = createGhostwireApp({
-    themes: {
-        light: { palette: { primary: { main: '#2e7d32' } } },
-        dark: { palette: { primary: { main: '#81c784' } } },
-    },
     branding: {
         name: 'Example Netview',
         icon: ExampleIcon,

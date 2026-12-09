@@ -2,28 +2,25 @@
 //
 // SPDX-License-Identifier: MIT
 
-import type { PaletteMode } from '@mui/material/styles'
+import type { PaletteMode } from '../theme'
 
 /** name of the iX theme used unless configured otherwise. */
 export const IX_DEFAULT_THEME = 'community'
 
-// The iX system design tokens used by the Ghostwire MUI themes, without their
+// The iX system design tokens used by the Ghostwire themes, without their
 // "--si-sys-" prefix.
 const colorTokens = [
     'color-background-0',
     'color-background-1',
     'color-background-accent',
     'color-background-accent-secondary-hover',
-    'color-background-active',
     'color-background-caution',
     'color-background-critical',
     'color-background-danger',
-    'color-background-disabled',
     'color-background-hover',
     'color-background-information',
     'color-background-information-subtle',
     'color-background-neutral',
-    'color-background-selected',
     'color-background-success',
     'color-background-warning',
     'color-border-3',
@@ -37,30 +34,16 @@ const colorTokens = [
     'color-data-categorical-12',
     'color-data-categorical-13',
     'color-data-categorical-14',
-    'color-effects-focus',
     'color-text-accent',
     'color-text-caution',
     'color-text-danger',
     'color-text-disabled',
     'color-text-information',
-    'color-text-on-accent',
     'color-text-on-caution',
-    'color-text-on-danger',
-    'color-text-on-information',
-    'color-text-on-neutral',
-    'color-text-on-success',
-    'color-text-on-warning',
     'color-text-primary',
     'color-text-secondary',
     'color-text-success',
     'color-text-warning',
-] as const
-
-const shadowTokens = [
-    'color-effects-shadow-10',
-    'color-effects-shadow-20',
-    'color-effects-shadow-30',
-    'color-effects-shadow-40',
 ] as const
 
 const typographyTokens = [
@@ -70,15 +53,12 @@ const typographyTokens = [
     'typography-body-lg',
     'typography-body-paragraph',
     'typography-body-paragraph-sbold',
-    'typography-body-sbold',
     'typography-body-sm',
-    'typography-body-sm-sbold',
+    'typography-code',
 ] as const
 
 const sizeTokens = [
     'sizing-border-radius-sm',
-    'sizing-focus-ring-width',
-    'sizing-focus-ring-offset',
 ] as const
 
 // The iX reference design tokens used where the system design tokens fall
@@ -90,27 +70,28 @@ const refColorTokens = [
 
 export type IxColorToken = typeof colorTokens[number]
 export type IxRefColorToken = typeof refColorTokens[number]
-export type IxShadowToken = typeof shadowTokens[number]
 export type IxTypographyToken = typeof typographyTokens[number]
 export type IxSizeToken = typeof sizeTokens[number]
 
-/** font size (in rem), unitless line height, and font weight of an iX font. */
+/**
+ * font family, font size (in rem), unitless line height, and font weight of an
+ * iX font.
+ */
 export interface IxFont {
+    fontFamily: string
     fontSize: string
     lineHeight: number
     fontWeight: number
 }
 
 /**
- * The resolved values of the iX design tokens used by the Ghostwire MUI
- * themes: colors as CSS rgb() colors, shadows as CSS box-shadows, fonts, and
- * sizes in pixels. Reference colors are only present when the iX theme
- * defines them.
+ * The resolved values of the iX design tokens used by the Ghostwire themes:
+ * colors as CSS rgb() colors, fonts, and sizes in pixels. Reference colors are
+ * only present when the iX theme defines them.
  */
 export interface IxTokens {
     colors: Record<IxColorToken, string>
     refColors: Partial<Record<IxRefColorToken, string>>
-    shadows: Record<IxShadowToken, string>
     fonts: Record<IxTypographyToken, IxFont>
     sizes: Record<IxSizeToken, number>
 }
@@ -147,8 +128,8 @@ export const loadedIxTheme = (ixTheme: string, mode: PaletteMode): { name: strin
  * Language tokens do, the probe also gets the color scheme of the color schema,
  * independent of the document's current color scheme. Resolving the token
  * values through CSS properties of the probe turns any iX color notation, such
- * as relative colors, into plain rgb() colors that MUI's color manipulation
- * functions understand.
+ * as relative colors, into plain rgb() colors that Ghostwire's color helpers
+ * understand.
  */
 export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | undefined => {
     if (typeof document === 'undefined' || !document.body) {
@@ -171,7 +152,7 @@ export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | und
     try {
         const style = getComputedStyle(probe)
         const token = (name: string) => style.getPropertyValue(`--si-sys-${name}`).trim()
-        if (![...colorTokens, ...shadowTokens, ...typographyTokens, ...sizeTokens]
+        if (![...colorTokens, ...typographyTokens, ...sizeTokens]
             .every(name => token(name) !== '')) {
             return undefined
         }
@@ -188,13 +169,6 @@ export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | und
                 probe.style.color = `var(--si-ref-${name})`
                 return [name, style.color]
             })) as IxTokens['refColors']
-        const shadows = resolve(shadowTokens, name => {
-            probe.style.boxShadow = `var(--si-sys-${name})`
-            return style.boxShadow
-        })
-        if (Object.values(shadows).some(shadow => shadow === 'none' || shadow === '')) {
-            return undefined
-        }
         const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
         const fonts = resolve(typographyTokens, name => {
             probe.style.font = `var(--si-sys-${name})`
@@ -204,13 +178,14 @@ export const readIxTokens = (ixTheme: string, mode: PaletteMode): IxTokens | und
                 ? parseFloat(style.lineHeight) / fontSize
                 : parseFloat(style.lineHeight)
             return {
+                fontFamily: style.fontFamily,
                 fontSize: `${fontSize / rootFontSize}rem`,
                 lineHeight: Number.isFinite(lineHeight) ? Math.round(lineHeight * 1000) / 1000 : 1.2,
                 fontWeight: parseInt(style.fontWeight, 10) || 400,
             }
         })
         const sizes = resolve(sizeTokens, name => parseFloat(token(name)))
-        return { colors, refColors, shadows, fonts, sizes }
+        return { colors, refColors, fonts, sizes }
     } finally {
         probe.remove()
     }

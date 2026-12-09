@@ -4,7 +4,7 @@
 
 import { useBranding } from '../branding'
 import { useDynVars } from '../dynvars'
-import type { SvgIconProps } from '@mui/material'
+import type { SvgIconProps } from '../svgicon'
 import SVG, { type Props as SVGProps } from 'react-inlinesvg'
 
 /**

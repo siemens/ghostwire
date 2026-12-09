@@ -65,9 +65,7 @@ const ProjCard = styled(Card)(({ theme }) => ({
     // instead, and app icons too light for the light background a dark one,
     // sufficiently contrasting with these icons.
     '&.flavor-ie-app .project-avatar.ieapp-icon.low-contrast': {
-        backgroundColor: theme.palette.mode === 'dark'
-            ? theme.palette.grey[300]
-            : theme.palette.grey[900],
+        backgroundColor: theme.palette.project.contrastingavatar,
     },
     '& > .header': {
         display: 'flex',
