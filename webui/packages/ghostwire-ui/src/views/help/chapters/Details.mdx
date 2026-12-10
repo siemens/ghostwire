@@ -21,10 +21,9 @@ import {
   veth2Nif,
 } from "../mockdata"
 import { initNetns, morbidNetns as morbid, ghostwireNetns } from "../mockdata"
-import JSBI from "jsbi"
 export const cbp = {
   ...containerBoxProcess,
-  capbnd: JSBI.leftShift(JSBI.BigInt(1), JSBI.BigInt(21)),
+  capbnd: 1n << 21n,
   affinity: [[1,42],[63,63]],
   policy: 0,
   nice: 20,

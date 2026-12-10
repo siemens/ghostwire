@@ -1,8 +1,6 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
-
-import JSBI from 'jsbi'
 
 const caps: { [capno: number]: string } = {
     0: 'CAP_CHOWN',
@@ -48,38 +46,33 @@ const caps: { [capno: number]: string } = {
     40: 'CAP_CHECKPOINT_RESTORE',
 }
 
-const bigZero = JSBI.BigInt(0)
-const bigOne = JSBI.BigInt(1)
-
 // maps (BigInt) capabilities masks to their corresponding capability names.
 const capsmasks: { [capmask: string]: string } = {}
 
 Object.entries(caps).forEach(([capbitno, capname]) => {
-    capsmasks[JSBI.leftShift(bigOne, JSBI.BigInt(capbitno)).toString()] = capname
+    capsmasks[(1n << BigInt(capbitno)).toString()] = capname
 })
 
 // BigInt mask with all known capabilities set.
 const knowncapsmask = Object.keys(caps)
-    .reduce((mask, capbitno) =>
-        JSBI.bitwiseOr(mask, JSBI.leftShift(bigOne, JSBI.BigInt(capbitno)))
-        , bigZero)
+    .reduce((mask, capbitno) => mask | (1n << BigInt(capbitno)), 0n)
 
 /**
  * Returns the name of the capability with the specified capbit set.
  *
  * @param capbit a single capability bit (mask); not: bit number.
  */
-export const capname = (capbit: JSBI) => {
+export const capname = (capbit: bigint) => {
     return capsmasks[capbit.toString()]
 }
 
 // Returns a list of names for those capabilities set for which we don't know
 // their name(s).
-const unknowncapnames = (capbits: JSBI) => {
+const unknowncapnames = (capbits: bigint) => {
     const capnames: string[] = []
-    let unknowncapbits = JSBI.bitwiseAnd(capbits, JSBI.bitwiseNot(knowncapsmask))
-    for (let capno = 0; JSBI.notEqual(unknowncapbits, bigZero); capno++, unknowncapbits = JSBI.signedRightShift(unknowncapbits, bigOne)) {
-        if (JSBI.notEqual(JSBI.bitwiseAnd(unknowncapbits, bigOne), bigZero)) {
+    let unknowncapbits = capbits & ~knowncapsmask
+    for (let capno = 0; unknowncapbits !== 0n; capno++, unknowncapbits >>= 1n) {
+        if ((unknowncapbits & 1n) !== 0n) {
             capnames.push(`CAP_${capno}`)
         }
     }
@@ -94,10 +87,10 @@ const unknowncapnames = (capbits: JSBI) => {
  * @param capbits number representing a bitset of capabilities.
  * @returns 
  */
-export const capsnames = (capbits: JSBI) => {
+export const capsnames = (capbits: bigint) => {
     return Object.entries(capsmasks)
         .reduce((list, [capmask, capname]) =>
-            JSBI.notEqual(JSBI.bitwiseAnd(capbits, JSBI.BigInt(capmask)), bigZero) ? [...list, capname] : list,
+            (capbits & BigInt(capmask)) !== 0n ? [...list, capname] : list,
             [] as string[])
         .concat(unknowncapnames(capbits))
         .sort((a, b) => a.localeCompare(b))
@@ -129,11 +122,9 @@ export const dockerdefaultcaps: { [key: string]: boolean } = {
 // Capabilities bit mask with only the Docker default capabilities bits set.
 const dockerdefaultcapsmask = Object.keys(dockerdefaultcaps)
     .reduce((mask, defaultcapname) =>
-        JSBI.bitwiseOr(mask,
-            JSBI.leftShift(bigOne, 
-                JSBI.BigInt((Object.entries(caps).find(([, capname]) => capname === defaultcapname)||['', '0'])[0])))
-        , bigZero)
+        mask | (1n << BigInt((Object.entries(caps).find(([, capname]) => capname === defaultcapname) || ['', '0'])[0])),
+        0n)
 
-export const notDockerDefaultCaps = (caps: JSBI) => {
-    return JSBI.notEqual(JSBI.bitwiseAnd(caps, JSBI.bitwiseNot(dockerdefaultcapsmask)), bigZero)
+export const notDockerDefaultCaps = (caps: bigint) => {
+    return (caps & ~dockerdefaultcapsmask) !== 0n
 }

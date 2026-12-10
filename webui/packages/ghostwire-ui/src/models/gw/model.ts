@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: MIT
 
-import JSBI from 'jsbi'
-
 import { type PrimitiveContainee, type Busybox, type Container, containerState, type HostAddressBinding, ContaineeTypes, ContainerFlavors, type Pod, isContainer, type Project, type NetworkNamespaceOrProject } from './containee'
 import { type NetworkInterface, type NifDriverInfo, OperationalState, SRIOVRole, TapTunMode, type TapTunProcessor } from './nif'
 import type { Process } from './process'
@@ -97,7 +95,7 @@ export const fromjson = (jsondata: JSONObject) => {
                         const proc: Process = {
                             pid: jcntr.pid as number,
                             pidnsid: jcntr.pidns as number,
-                            capbnd: JSBI.BigInt(jcntr.capbnd || 0), // safety fallback
+                            capbnd: BigInt((jcntr.capbnd as number | string | undefined) || 0), // safety fallback
                             name: jcntr.name as string,
                             cmdline: (jcntr.cmdline as string).split(' '),
                             affinity: jcntr.affinity as number[][] | null,

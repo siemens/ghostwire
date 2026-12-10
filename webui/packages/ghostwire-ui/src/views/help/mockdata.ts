@@ -1,4 +1,3 @@
-import JSBI from 'jsbi'
 import { AddressFamily, type Busybox, type Container, ContainerState, type DNSSettings, type HostAddressBinding, type IpAddress, type IpRoute, type NetworkInterface, type NetworkNamespace, OperationalState, type Pod, type PortUser, type Process, RouteType, type Sandbox, SRIOVRole, type TransportPort } from '../../models/gw'
 import type { ForwardedPort } from '../../models/gw/forwardedports'
 
@@ -18,7 +17,7 @@ export const containerBoxProcess: Process = {
     name: 'fool',
     pid: 12345,
     pidnsid: 40961234,
-    capbnd: JSBI.BigInt(0),
+    capbnd: 0n,
     affinity: null,
     policy: null,
     priority: null,

@@ -1620,7 +1620,6 @@ __metadata:
     github-slugger: "npm:^2.0.0"
     ipaddr.js: "npm:^2.5.0"
     jotai: "npm:^2.20.2"
-    jsbi: "npm:^4.3.2"
     modern-screenshot: "npm:^4.7.0"
     react-error-boundary: "npm:^6.1.6"
     react-hotkeys-hook: "npm:^5.3.3"
@@ -1926,13 +1925,6 @@ __metadata:
   bin:
     js-yaml: bin/js-yaml.js
   checksum: 10c0/dedd34c2e8fef1d504687f1bc94ed0ee1311a1f78770fa2800352c6d59c635ccf555009d74e9afe529ae62199da2b1ccef30e53dc84dcd8d2d8187c22574bc97
-  languageName: node
-  linkType: hard
-
-"jsbi@npm:^4.3.2":
-  version: 4.3.2
-  resolution: "jsbi@npm:4.3.2"
-  checksum: 10c0/f8deb4fc1b1828ee9f90b19b778748f23877d63d437a083b4bead36c7b76c8d173b5dbe2a20cc5dc0217be5bde81791b696b104d5a40d7ede5fda34831d9fab6
   languageName: node
   linkType: hard
 

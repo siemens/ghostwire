@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: MIT
 
-import JSBI from 'jsbi'
-
 export interface Process {
     /** PID of process */
     pid: number
@@ -16,7 +14,7 @@ export interface Process {
     /** PID namespace identifier (inode number). */
     pidnsid: number
     /** bounded capabilities bitset */
-    capbnd: JSBI
+    capbnd: bigint
 
     affinity: number[][] | null
     policy: number | null

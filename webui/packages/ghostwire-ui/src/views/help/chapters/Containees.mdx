@@ -1,9 +1,8 @@
 import { ContaineeBadge } from '../../../components/containeebadge'
 import { standaloneBox, containerBox, containerBoxProcess, pod, boundBox, shellBoxes, nodeBox } from '../mockdata'
 import { GHOSTWIRE_LABEL_ROOT, ContainerFlavors } from '../../../models/gw'
-import JSBI from "jsbi"
 export const priv = {...containerBox, name: 'Privileged_Pinhead_1', labels: {[GHOSTWIRE_LABEL_ROOT+'container/privileged']: ''}}
-export const cbp = {...containerBoxProcess, capbnd: JSBI.leftShift(JSBI.BigInt(1), JSBI.BigInt(21))}
+export const cbp = {...containerBoxProcess, capbnd: 1n << 21n}
 export const elev = {...containerBox, name: 'Capable_Captain_1', ealdorman: cbp, leaders: [cbp]}
 export const debugme = {...containerBox, name: 'Bug_Me_1', flavor: ContainerFlavors.IEAPP, labels: {
   [GHOSTWIRE_LABEL_ROOT+'ieapp/debuggable']: '1',

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 import { useAtom } from 'jotai'
-import JSBI from 'jsbi'
 
 import styled from '@emotion/styled'
 import { SvgIcon, type SvgIconProps } from '../../components/svgicon'
@@ -22,7 +21,7 @@ const exampleNetns: NetworkNamespaces = [
     {
         ...morbidNetns, containers: [{
             ...containerBox,
-            ealdorman: { ...containerBoxProcess, capbnd: JSBI.leftShift(JSBI.BigInt(1), JSBI.BigInt(21)) },
+            ealdorman: { ...containerBoxProcess, capbnd: 1n << 21n },
             state: ContainerState.Paused,
             name: 'Patient_Penguin_1',
         }],

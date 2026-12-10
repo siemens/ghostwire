@@ -44,7 +44,6 @@
     "github-slugger": "^2.0.0",
     "ipaddr.js": "^2.5.0",
     "jotai": "^2.20.2",
-    "jsbi": "^4.3.2",
     "modern-screenshot": "^4.7.0",
     "react-error-boundary": "^6.1.6",
     "react-hotkeys-hook": "^5.3.3",
