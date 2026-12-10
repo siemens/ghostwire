@@ -1,5 +1,4 @@
-import { AddressFamily, type Busybox, type Container, ContainerState, type DNSSettings, type HostAddressBinding, type IpAddress, type IpRoute, type NetworkInterface, type NetworkNamespace, OperationalState, type Pod, type PortUser, type Process, RouteType, type Sandbox, SRIOVRole, type TransportPort } from '../../models/gw'
-import type { ForwardedPort } from '../../models/gw/forwardedports'
+import { AddressFamily, type Busybox, type Container, ContainerState, type DNSSettings, type ForwardedPort, type HostAddressBinding, type IpAddress, type IpRoute, type NetworkInterface, type NetworkNamespace, OperationalState, type Pod, type PortUser, type Process, RouteType, type Sandbox, SRIOVRole, type TransportPort } from '../../models/gw'
 
 // Mock data needed here solely for illustrational purposes, to explain
 // Ghostwire's display to unsuspecting users.

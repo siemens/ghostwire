@@ -43,8 +43,11 @@ export interface TransportPort {
 export interface PortUser {
     /** command line of the process using the port. */
     cmdline: string[]
-    /** the containee this process using the port belongs to. */
-    containee: PrimitiveContainee
+    /**
+     * the containee this process using the port belongs to; undefined in case
+     * the discovery doesn't know the containee.
+     */
+    containee?: PrimitiveContainee
     /** PID of process using the port. */
     pid: number
 }

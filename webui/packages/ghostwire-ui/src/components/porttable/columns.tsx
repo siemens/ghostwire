@@ -5,10 +5,9 @@
 import styled from '@emotion/styled'
 
 import {
-    type AddressFamilySet, containeeDisplayName, type IpAddress, isContainer, type NetworkNamespace,
-    orderAddresses, type PortUser,
+    type AddressFamilySet, containeeDisplayName, type ForwardedPort, type IpAddress, isContainer,
+    type NetworkNamespace, orderAddresses, type PortUser,
 } from '../../models/gw'
-import type { ForwardedPort } from '../../models/gw/forwardedports'
 import type { SortableColumn } from '../compacttable'
 import { Process } from '../process'
 import { command } from '../procdetails'
