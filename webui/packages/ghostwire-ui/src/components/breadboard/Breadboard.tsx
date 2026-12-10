@@ -329,7 +329,9 @@ export const Breadboard = ({ children, netns }: BreadboardProps) => {
         </ContentPane>
     ), [nifContainerDomId, children])
 
-    const wires = extractWiring(netns, domIdBase)
+    // The wires stay the same as long as the network namespaces stay the same,
+    // so that hovering doesn't lay out the wires anew.
+    const wires = useMemo(() => extractWiring(netns, domIdBase), [netns, domIdBase])
 
     // tag or untag the wires identified by their wire classes as "hot" (to
     // highlight) or "cold" (normal appearance).

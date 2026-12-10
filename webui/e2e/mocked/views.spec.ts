@@ -71,6 +71,23 @@ test.describe('views', () => {
             await expect(page).toHaveURL(/\/w$/)
         })
 
+        test('highlights the wire of a hovered network interface', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const wire = page.locator('path.wire[class*="veth331ca5e"]')
+            const drawnLast = () => wire.evaluate(el => el.parentElement!.lastElementChild === el)
+            await expect(wire).not.toHaveClass(/\bhot\b/)
+            expect(await drawnLast()).toBe(false)
+
+            await page.locator(`[id$="nif-${netnsIdOf('init (1)')}-veth331ca5e"]`).hover()
+            await expect(wire).toHaveClass(/\bhot\b/)
+            // hot wires get drawn on top of all other wires.
+            await expect.poll(drawnLast).toBe(true)
+
+            await page.getByRole('banner').hover()
+            await expect(wire).not.toHaveClass(/\bhot\b/)
+            await expect.poll(drawnLast).toBe(false)
+        })
+
         test('re-lays out the wires when resizing', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
             const nifs = [

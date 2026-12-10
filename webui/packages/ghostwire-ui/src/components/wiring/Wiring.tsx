@@ -1,9 +1,9 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import clsx from 'clsx'
-import React, { type JSX, type ReactElement, useLayoutEffect, useState } from 'react'
+import React, { type JSX, type ReactElement, useLayoutEffect, useMemo, useState } from 'react'
 
 import styled from '@emotion/styled'
 
@@ -573,6 +573,18 @@ export interface WiringProps {
 const laneSpacing = '--si-sys-sizing-spacing-x-60'
 const defaultLaneWidth = 16
 
+/** The measured layout of the wires. */
+interface WiringLayout {
+    /** wires between two network interfaces, placed into swim lanes. */
+    p2pWires: SwimlaneWire[]
+    /** wires going to the outside. */
+    externalWires: ExternalWire[]
+    /** number of swim lanes. */
+    lanes: number
+    /** width of a single swim lane. */
+    laneWidth: number
+}
+
 /**
  * `Wiring` renders a wire "pane" as well as the wiring on top of it. The
  * wiring is described using `Wire` objects; basically, the wire objects
@@ -597,54 +609,38 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     const nifContainerDomId = useContextualId('breadboard-content')
     const domIdBase = useContextualId('')
 
-    const [laneWidth, setLaneWidth] = useState(defaultLaneWidth)
+    const [layout, setLayout] = useState<WiringLayout>()
 
-    const [lanesCount, setLanesCount] = useState(1)
-    const [svgWires, setSvgWires] = useState([] as JSX.Element[])
-
-    // Separate outgoing wires from point-to-point wires: the latter need
-    // swim-lane layouting, while the former are just going off the grid...
-    const externalWires = wires.filter(w => !w.nif2Id)
-    const p2pWires = wires.filter(w => w.nif2Id)
-
-    // When the wiring information changes, we need to rerender the SVG wiring
-    // components. For this, we need to determine where the network interfaces
-    // have been rendered for display.
+    // Lays out the wires according to where the network interfaces have been
+    // rendered, whenever the wires change or the network interfaces might have
+    // moved, as signalled by a changed layout token.
     useLayoutEffect(() => {
         const nifContainer = document.getElementById(nifContainerDomId)
         const laneWidth = (nifContainer
             && parseFloat(getComputedStyle(nifContainer).getPropertyValue(laneSpacing)))
             || defaultLaneWidth
-        const [p2pw, lc] = layoutWires(p2pWires, nifContainerDomId)
-        const extw = layoutExternals(externalWires, nifContainerDomId)
-
+        // Point-to-point wires need swim-lane layouting, while outgoing wires
+        // are just going off the grid...
+        const [p2pWires, lanes] = layoutWires(wires.filter(w => w.nif2Id), nifContainerDomId)
+        const externalWires = layoutExternals(wires.filter(w => !w.nif2Id), nifContainerDomId)
         // Layout depends on measuring the rendered DOM, so state must be set here.
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setSvgWires(
-            sortHotJSXElements(
-                extw.map(ew => ExternallyFacingWire(ew, lc, laneWidth, domIdBase, 'wire', 'ghostwire'))
-                    .flat()
-                    .concat(
-                        p2pw.map(w => TwoEndedWire(w, laneWidth, domIdBase, 'wire', 'ghostwire'))
-                            .flat()
-                    ), hotWires, domIdBase)
-        )
-        // Add room for one extra lane room for external facing wires.
-        setLanesCount(lc + 2)
-        setLaneWidth(laneWidth)
-        // Most of the following dependencies most probably don't make sense
-        // in a practical sense of things that really are going to change as
-        // opposed there is theoretical chance of things going to change and
-        // so we have to include them, because everyone knows it is best
-        // practise that things we know to not change will change and break
-        // ... except that in real life even things don't break all the time.
-        // How often do we expect classes and classes.wire to change?!!
-        // Seriously!
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [layoutToken,
-        // These are breaking our necks: p2pWires, externalWires, 
-        hotWires,
-        nifContainerDomId, domIdBase])
+        setLayout({ p2pWires, externalWires, lanes, laneWidth })
+    }, [wires, layoutToken, nifContainerDomId])
+
+    // Renders the laid out wires, with the hot wires last, so that they get
+    // drawn on top of all other wires; this doesn't need any new layout.
+    const svgWires = useMemo(() => layout
+        ? sortHotJSXElements([
+            ...layout.externalWires.flatMap(ew =>
+                ExternallyFacingWire(ew, layout.lanes, layout.laneWidth, domIdBase, 'wire', 'ghostwire')),
+            ...layout.p2pWires.flatMap(w =>
+                TwoEndedWire(w, layout.laneWidth, domIdBase, 'wire', 'ghostwire')),
+        ], hotWires, domIdBase)
+        : [], [layout, hotWires, domIdBase])
+
+    // Leaves room for one extra lane for the externally facing wires.
+    const width = layout ? (layout.lanes + 2) * layout.laneWidth : defaultLaneWidth
 
     // Render the rendered SVG wires. This additionally needs (start/end)
     // marker definitions to be also present. Now, SVG 1.x has a major design
@@ -655,7 +651,7 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     // of the same marker, one for down operstate, and another one for the
     // other operstates.
     return (
-        <WireArea className={className} width={lanesCount * laneWidth}>
+        <WireArea className={className} width={width}>
             <defs>
                 <pattern
                     id={`${domIdBase}${netkitStripes}`}
