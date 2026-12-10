@@ -1,3 +1,5 @@
+import type { Locator, Page } from '@playwright/test'
+
 import {
     aboutOverlay, containeeFilter, discover, gotoAndDiscover, main, menuItem, menuToggle, navigator,
     navigatorSection, settingsOverlay,
@@ -5,6 +7,26 @@ import {
 import {
     discovery, expect, hiddenNetnsIds, netnsCard, netnsIdOf, shownNetnsIds, test,
 } from './discovery'
+
+/**
+ * Returns a point in the viewport where the mouse pointer hovers the specified
+ * ghost wire, at least the specified length along the wire.
+ */
+const wirePoint = (ghostwire: Locator, from = 0) => ghostwire.evaluate((path: SVGPathElement, from: number) => {
+    const ctm = path.getScreenCTM()!
+    for (let at = from; at <= path.getTotalLength(); at += 4) {
+        const { x, y } = path.getPointAtLength(at)
+        const point = { x: x * ctm.a + y * ctm.c + ctm.e, y: x * ctm.b + y * ctm.d + ctm.f, at }
+        if (document.elementFromPoint(point.x, point.y) === path) {
+            return point
+        }
+    }
+    throw new Error('no point to hover the wire')
+}, from)
+
+/** Returns the texts of the cells in the body rows of the specified table(s). */
+const tableRows = async (table: Locator) =>
+    Promise.all((await table.locator('tbody tr').all()).map(row => row.locator('td').allTextContents()))
 
 test.describe('views', () => {
 
@@ -29,6 +51,32 @@ test.describe('views', () => {
             })).toBeVisible()
         })
 
+        test('navigates to related network interfaces', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const badge = netnsCard(page, netnsIdOf('mock_bar_1')).getByRole('button', { name: /eth0/ })
+            const peer = page.locator(`[id$="nif-${netnsIdOf('init (1)')}-veth331ca5e"]`)
+            await expect(badge).toHaveAttribute('aria-expanded', 'false')
+            await badge.click()
+            await expect(badge).toHaveAttribute('aria-expanded', 'true')
+            await page.getByRole('menuitem', { name: /mock_othernetwork/ }).click()
+            await expect(badge).toHaveAttribute('aria-expanded', 'false')
+            await expect(peer).toBeInViewport()
+        })
+
+        test('keeps bridge port spacing and card size with the related interfaces dropdown', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const card = netnsCard(page, netnsIdOf('init (1)'))
+            const port = card.getByRole('button', { name: /veth331ca5e/ })
+            const [a, b] = [(await port.boundingBox())!, (await card.getByRole('button', { name: /vetha2c8d7c/ }).boundingBox())!]
+            const [upper, lower] = a.y < b.y ? [a, b] : [b, a]
+            expect(lower.y - (upper.y + upper.height)).toBeGreaterThan(0)
+
+            const height = (await card.boundingBox())!.height
+            await port.click()
+            await expect(page.getByRole('menuitem', { name: /mock_bar_1/ })).toBeVisible()
+            expect((await card.boundingBox())!.height).toBe(height)
+        })
+
         test('zooms into the network namespace of a containee', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
             await main(page).getByRole('button').filter({ hasText: 'mock_bar_1' }).click()
@@ -37,6 +85,90 @@ test.describe('views', () => {
             await expect(netnsCard(page, netnsIdOf('mock_foo_1'))).toHaveCount(0)
             await main(page).getByRole('link', { name: 'back to overall view' }).click()
             await expect(page).toHaveURL(/\/w$/)
+        })
+
+        test('highlights the wire of a hovered network interface', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const wire = page.locator('path.wire[class*="veth331ca5e"]')
+            const drawnLast = () => wire.evaluate(el => el.parentElement!.lastElementChild === el)
+            await expect(wire).not.toHaveClass(/\bhot\b/)
+            expect(await drawnLast()).toBe(false)
+
+            await page.locator(`[id$="nif-${netnsIdOf('init (1)')}-veth331ca5e"]`).hover()
+            await expect(wire).toHaveClass(/\bhot\b/)
+            // hot wires get drawn on top of all other wires.
+            await expect.poll(drawnLast).toBe(true)
+
+            await page.getByRole('banner').hover()
+            await expect(wire).not.toHaveClass(/\bhot\b/)
+            await expect.poll(drawnLast).toBe(false)
+        })
+
+        test('describes a hovered wire in a tooltip at the mouse pointer', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const tooltip = page.getByRole('tooltip').filter({ hasText: '⟷' })
+            const tip = tooltip.locator('dialog')
+            // expects the tooltip next to the specified point, usually above it,
+            // unless there isn't enough room.
+            const expectTooltipAt = async ({ x, y }: { x: number, y: number }) => {
+                await expect(tip).toBeVisible()
+                await expect.poll(async () => {
+                    const box = (await tip.boundingBox())!
+                    const gap = Math.max(
+                        box.x - x, x - (box.x + box.width),
+                        box.y - y, y - (box.y + box.height))
+                    return gap > 0 && gap < 20
+                }).toBe(true)
+            }
+
+            const veth = await wirePoint(page.locator('path.ghostwire[class*="veth331ca5e"]'))
+            await page.mouse.move(veth.x, veth.y)
+            await expect(tooltip).toHaveText(
+                'virtual peer-to-peer Ethernet: veth331ca5e in the initial network namespace ⟷ eth0 in mock_bar_1')
+            await expectTooltipAt(veth)
+
+            // follows the mouse pointer along the wire.
+            const along = await wirePoint(page.locator('path.ghostwire[class*="veth331ca5e"]'), veth.at + 40)
+            await page.mouse.move(along.x, along.y)
+            await expectTooltipAt(along)
+
+            // moves directly onto another wire.
+            const other = await wirePoint(page.locator('path.ghostwire[class*="vetha2c8d7c"]'))
+            await page.mouse.move(other.x, other.y)
+            await expect(tooltip).toHaveText(
+                'virtual peer-to-peer Ethernet: vetha2c8d7c in the initial network namespace ⟷ eth1 in mock_foo_1')
+            await expectTooltipAt(other)
+
+            await page.getByRole('banner').hover()
+            await expect(tip).toBeHidden()
+        })
+
+        test('re-lays out the wires when resizing', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const nifs = [
+                page.locator(`[id$="nif-${netnsIdOf('init (1)')}-veth331ca5e"]`),
+                page.locator(`[id$="nif-${netnsIdOf('mock_bar_1')}-eth0"]`),
+            ]
+            const wire = page.locator('path.wire[class*="veth331ca5e"]')
+            const centers = async () => Promise.all(nifs.map(async nif => {
+                const box = (await nif.boundingBox())!
+                return Math.round(box.y + box.height / 2)
+            }))
+            // the vertical offsets of the wire ends from the centers of the
+            // network interfaces it connects.
+            const offsets = async () => {
+                const [ends, box] = [await centers(), (await wire.boundingBox())!]
+                return [box.y - Math.min(...ends), box.y + box.height - Math.max(...ends)].map(Math.round)
+            }
+            await expect.poll(async () => (await offsets()).every(offset => Math.abs(offset) < 20)).toBe(true)
+            const wired = await offsets()
+            const before = await centers()
+
+            // reflows the network namespaces while staying at the large iX
+            // breakpoint, which would otherwise re-render the wires anyway.
+            await page.setViewportSize({ width: 1920, height: 720 })
+            await expect.poll(centers).not.toEqual(before)
+            await expect.poll(offsets).toEqual(wired)
         })
 
     })
@@ -65,6 +197,21 @@ test.describe('views', () => {
             await expect(page).toHaveURL(/\/n$/)
         })
 
+        test('collapses and expands card sections', async ({ page }) => {
+            await gotoAndDiscover(page, '/n')
+            const card = netnsCard(page, netnsIdOf('init (1)'))
+            const toggle = card.getByRole('button', { name: 'containees', exact: true })
+            const caps = card.getByText('bounding caps')
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+            await expect(caps).toBeVisible()
+            await toggle.click()
+            await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+            await expect(caps).toBeHidden()
+            await toggle.click()
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+            await expect(caps).toBeVisible()
+        })
+
         test('deep-links to the network namespace of a containee name', async ({ page }) => {
             await gotoAndDiscover(page, '/n/mock_foo_1')
             await expect(netnsCard(page, netnsIdOf('mock_foo_1'))).toBeAttached()
@@ -79,13 +226,116 @@ test.describe('views', () => {
             await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toBeAttached()
         })
 
+        test('navigates to neighbor containers', async ({ page }) => {
+            await gotoAndDiscover(page, '/n')
+            const neighbor = netnsCard(page, netnsIdOf('mock_foo_1'))
+            const neighborhood = page.locator(`[id$="netns-${netnsIdOf('mock_bar_1')}-neighborhood"]`)
+            await neighborhood.scrollIntoViewIfNeeded()
+            await expect(neighbor).not.toBeInViewport()
+            await neighborhood.getByRole('button', { name: 'mock_foo_1' }).click()
+            await expect(neighbor).toBeInViewport()
+        })
+
+        test('lists listening ports before connected ports', async ({ page }) => {
+            await gotoAndDiscover(page, '/n')
+            const ports = page.locator(`[id$="netns-${netnsIdOf('init (1)')}-ports"]`)
+            // the remote ports of the transport ports with local port 5000.
+            await expect.poll(async () => (await tableRows(ports))
+                .filter(cells => cells[4] === ':5000')
+                .map(cells => cells[7])).toEqual(['', ':53748'])
+        })
+
+        test.describe('with forwarded ports', () => {
+
+            const hostNetnsId = netnsIdOf('init (1)')
+            const server = discovery['network-namespaces']
+                .flatMap((netns: { containers: object[] }) => netns.containers)
+                .find((containee: { name: string }) => containee.name === 'ghostwire_ghostwire_1')
+            const forwarding = (port: number, forwardPort: number, owners: object[]) => ({
+                protocol: 'tcp', ip: '0.0.0.0', port, servicename: '',
+                'forward-ip': '172.17.0.2', 'forward-port': forwardPort, 'forward-servicename': '',
+                netnsid: hostNetnsId, owners,
+            })
+            const discoveryData = structuredClone(discovery)
+            const hostNetns = discoveryData['network-namespaces'].find(
+                (netns: { netnsid: number }) => netns.netnsid === hostNetnsId)
+            hostNetns['forwarded-ports'].ipv4 = [
+                forwarding(9000, 80, [{ pid: server.pid, cmdline: server.cmdline, 'container-idref': server.id }]),
+                forwarding(8000, 443, []),
+            ]
+            test.use({ discoveryData })
+
+            const forwardedPorts = (page: Page) => page.locator(`[id$="netns-${hostNetnsId}-fwports"]`)
+
+            test('orders forwarded ports by their original ports', async ({ page }) => {
+                await gotoAndDiscover(page, '/n')
+                await expect.poll(async () => (await tableRows(forwardedPorts(page))).map(cells => cells[2]))
+                    .toEqual([':8000', ':9000'])
+            })
+
+            test('shows the projects of the processes serving forwarded ports', async ({ page }) => {
+                await gotoAndDiscover(page, '/n')
+                await expect(forwardedPorts(page).getByRole('row').filter({ hasText: ':9000' }).locator('td').last())
+                    .toHaveText(/^ghostwire · ghostwire_ghostwire_1 · /)
+            })
+
+        })
+
     })
 
-    test('lists open and forwarding host ports', async ({ page }) => {
-        await gotoAndDiscover(page, '/lochla')
-        await expect(main(page)).toContainText('Open & Forwarding Host Ports')
-        await expect(main(page).getByRole('cell', { name: 'ssh', exact: true }).first()).toBeVisible()
-        await expect(main(page).getByRole('cell', { name: 'ipp', exact: true }).first()).toBeVisible()
+    test.describe('host ports', () => {
+
+        test('lists open and forwarding host ports', async ({ page }) => {
+            await gotoAndDiscover(page, '/lochla')
+            await expect(main(page)).toContainText('Open & Forwarding Host Ports')
+            await expect(main(page).getByRole('cell', { name: 'ssh', exact: true }).first()).toBeVisible()
+            await expect(main(page).getByRole('cell', { name: 'ipp', exact: true }).first()).toBeVisible()
+        })
+
+        test('keeps the sort order when refreshing', async ({ page }) => {
+            await gotoAndDiscover(page, '/lochla')
+            const header = (name: string) => main(page).getByRole('columnheader', { name, exact: true }).first()
+            const protoPorts = async () => (await tableRows(main(page))).map(cells => [cells[0], cells[2]])
+            // descending ports, with ties in descending protocol order.
+            for (const name of ['Proto', 'Proto', 'Port', 'Port']) {
+                await header(name).getByRole('button').click()
+            }
+            const sorted = [
+                ['TCP', ':5000'], ['UDP', ':631'], ['TCP', ':631'], ['UDP', ':68'],
+                ['UDP', ':53'], ['TCP', ':53'], ['TCP', ':22'],
+            ]
+            await expect(header('Port')).toHaveAttribute('aria-sort', 'descending')
+            await expect.poll(protoPorts).toEqual(sorted)
+
+            await discover(page)
+            await expect(page.getByRole('banner').getByRole('button', { name: 'refresh', exact: true }))
+                .toBeEnabled()
+            await expect(header('Port')).toHaveAttribute('aria-sort', 'descending')
+            expect(await protoPorts()).toEqual(sorted)
+        })
+
+        test.describe('with a forwarded port without known users', () => {
+
+            const discoveryData = structuredClone(discovery)
+            const hostNetns = discoveryData['network-namespaces'].find(
+                (netns: { netnsid: number }) => netns.netnsid === netnsIdOf('init (1)'))
+            hostNetns['forwarded-ports'].ipv4 = [{
+                protocol: 'tcp', ip: '0.0.0.0', port: 8080, servicename: 'http-alt',
+                'forward-ip': '172.17.0.2', 'forward-port': 80, 'forward-servicename': 'http',
+                netnsid: hostNetns.netnsid, owners: [],
+            }]
+            test.use({ discoveryData })
+
+            test('sorts by users', async ({ page }) => {
+                await gotoAndDiscover(page, '/lochla')
+                const header = main(page).getByRole('columnheader', { name: 'Group · Container · Process' })
+                await header.getByRole('button').click()
+                await expect(header).toHaveAttribute('aria-sort', 'ascending')
+                await expect(main(page).locator('tbody tr').first()).toContainText('172.17.0.2')
+            })
+
+        })
+
     })
 
     test('shows app and discovery engine versions', async ({ page }) => {
@@ -279,9 +529,15 @@ test.describe('views', () => {
             await expect(netnsCard(page, netnsIdOf('mock_foo_1'))).toHaveCount(0)
 
             await page.getByRole('button', { name: 'regular expression' }).click()
+            await expect(page.getByRole('button', { name: 'regular expression' })).toHaveAttribute('aria-pressed', 'true')
             await expect(links).toHaveCount(0)
             await containeeFilter(page).fill('nostalgic|mock_bar')
             await expect(links).toHaveText([/mock_bar_1/, /nostalgic_shannon/])
+
+            // invalid regular expressions get indicated.
+            await containeeFilter(page).fill('mock[')
+            await expect(containeeFilter(page)).toHaveAttribute('aria-invalid', 'true')
+            await expect(page.getByText('invalid regular expression').filter({ visible: true })).toBeVisible()
         })
 
         test('filters by composer project name', async ({ page }) => {

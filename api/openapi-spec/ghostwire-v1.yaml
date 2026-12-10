@@ -1,7 +1,7 @@
 openapi: 3.0.2
 info:
     title: Ghostwire Classic API
-    version: 1.1.0
+    version: 1.2.0
     x-logo:
         url: gw-mascot.png
         altText: Ghostwire mascot
@@ -1028,6 +1028,17 @@ components:
                         - connected
                         - unconnected
                     type: string
+                v4mapped:
+                    description: |-
+                        Indicates an IPv4 port that actually belongs to an IPv6
+                        socket also handling IPv4 traffic (dual stack), using
+                        either the unspecified IPv6 address or an IPv4-mapped
+                        IPv6 address. Ghostwire then lists the same socket
+                        twice: as an IPv6 port, and additionally as an IPv4 port
+                        with this flag set, unless there is a separate IPv4
+                        socket for the same address and port. Ghostwire assumes
+                        that IPV6_V6ONLY is disabled, as is the Linux default.
+                    type: boolean
                 owners:
                     description: List of associated processes using this port.
                     type: array

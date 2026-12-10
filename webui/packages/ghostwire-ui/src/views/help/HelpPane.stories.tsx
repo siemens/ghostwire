@@ -4,7 +4,6 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box } from '@mui/material'
 import { IxPaneLayout } from '@siemens/ix-react'
 
 import { Help } from './Help'
@@ -23,9 +22,9 @@ const meta: Meta<typeof HelpPane> = {
         (Story) => <HelpStateProvider>
             <IxPaneLayout style={{ height: '520px' }}>
                 <Story />
-                <Box slot="content" sx={{ height: '100%', overflow: 'auto' }}>
+                <div slot="content" style={{ height: '100%', overflow: 'auto' }}>
                     <Help />
-                </Box>
+                </div>
             </IxPaneLayout>
         </HelpStateProvider>,
     ],

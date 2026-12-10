@@ -4,59 +4,33 @@
 
 import { memo } from 'react'
 
-import { Link, type LinkProps } from 'react-router-dom'
-
-import { IconButton, Paper, styled, Tooltip } from '@mui/material'
-import FullScreenExitIcon from '../../icons/ix/FullScreenExit'
-import FullScreenIcon from '../../icons/ix/FullScreen'
+import styled from '@emotion/styled'
+import { iconFullScreen, iconFullScreenExit } from '@siemens/ix-icons/icons'
 
 import { CardSection } from '../cardsection'
-import { ContaineeBadge } from '../containeebadge'
-import { AddressFamily, type AddressFamilySet, containeeKey, isPod, netnsId, type NetworkInterface, type NetworkNamespace, nifId, orderRoutes, routeKey, containeesOfNetns, RouteTableLocal, isContainer, isSandbox, sortContaineesByName, type Containee, type Container, groupContainees } from '../../models/gw'
+import { NetnsContaineeBadges } from '../netnscontaineebadges'
+import { IconLink } from '../iconlink'
+import { type AddressFamilySet, netnsId, type NetworkInterface, type NetworkNamespace, nifId, orderRoutes, routeKey, RouteTableLocal, isContainer, isSandbox, type Containee, type Container, dualStack } from '../../models/gw'
 import { NifTree } from '../niftree'
 import { Route } from '../route'
 import { useContextualId } from '../idcontext'
 import { DetailedContainees } from '../detailedcontainees'
-import { TransportPortTable } from '../transportporttable'
+import { ForwardPortTable, TransportPortTable } from '../porttable'
 import { scrollIdIntoView } from '../../utils'
 import { useAtom } from 'jotai'
 import { containeesCutoffAtom, forwardedPortsCutoffAtom, neighborhoodCutoffAtom, nifsCutoffAtom, portsCutoffAtom, routesCutoffAtom, showMultiBroadcastRoutesAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../../views/settings'
 import { Neighborhood } from '../neighborhood'
 import { neighborhoodServiceContainerCount, neighborhoodServices } from '../../utils/neighborhood'
-import { ForwardPortTable } from '../forwardporttable/ForwardPortTable'
-import { usePrimaryRoute } from '../primaryroute'
+import { useContaineeNavigation, usePrimaryRoute } from '../primaryroute'
+import { Card } from '../card'
 
 
-const NetnsPaper = styled(Paper)(({ theme }) => ({
+const NetnsPaper = styled(Card)(({ theme }) => ({
     // All information on a paper (card) for a network namespace gets the
     // usual inner padding between information and the paper edges.
     padding: theme.spacing(2),
     // when scrolled into view, keep some distance to the top edge.
     scrollMarginTop: theme.spacing(1),
-}))
-
-// Style the "containees" )such as containers and stand-alone processes)
-// which are listed along the top edge of any network namespace card.
-const Containees = styled('div')(({ theme }) => ({
-    position: 'relative',
-    left: -theme.spacing(1),
-    marginBottom: theme.spacing(2),
-    display: 'flex',
-    flexWrap: 'wrap',
-    // Since CSS flex boxes don't offer "collapsible margins", we have to
-    // emulate them by offsetting the margins by half the desired spacing
-    // between the flex items (the containees). See also:
-    // https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Flexible_Box_Layout/Mastering_Wrapping_of_Flex_Items
-    margin: -theme.spacing(1),
-    // For correctly spacing the list of containees, we assume that the
-    // BoxedBadge components are immediate children of the containees
-    // "container"; thus, we don't care about the specific element type, but
-    // simply apply to the immediate children.
-    '& > *': {
-        flex: '0 0 auto',
-        margin: theme.spacing(1),
-        marginBottom: 0,
-    }
 }))
 
 const NetnsInfo = styled('div')(({ theme }) => ({
@@ -86,16 +60,18 @@ const SingleRoute = styled('div')(({ theme }) => ({
 }))
 
 
-const MaxMinIconButton = (styled(IconButton)<LinkProps>(({ theme }) => ({
+// The maximize and minimize buttons stay links styled as iX icon buttons, so
+// that users can open the single network namespace view in a new tab, et
+// cetera.
+const MaxMinLink = styled(IconLink)(({ theme }) => ({
     float: 'right',
     // Move the right-floated button partly back into the padding, as the
-    // button has a large "corona" and we thus get a more pleasing visual
+    // button has a "corona" and we thus get a more pleasing visual
     // alignment, especially with the tentant (boxed entity) badges along
     // the top of the network namespace card.
     position: 'relative',
-    top: -theme.spacing(1),
-    left: theme.spacing(1),
-})) as unknown) as typeof IconButton
+    left: theme.spacing(0.5),
+}))
 
 // Returns true as soon as the summed up row counts exceed the cutoff.
 const rowsExceed = <T,>(items: T[], rows: (item: T) => number, cutoff: number) => {
@@ -180,7 +156,7 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
     const domIdBase = useContextualId('')
     const netnsid = domIdBase + netnsId(netns)
 
-    const families = fam || [AddressFamily.IPv4, AddressFamily.IPv6]
+    const families = fam || dualStack
 
     const [containeesCutoff] = useAtom(containeesCutoffAtom)
     const [neighborhoodCutoff] = useAtom(neighborhoodCutoffAtom)
@@ -261,24 +237,8 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
     }
 
     // When the user clicks on some containee button badge that is listed as a
-    // reference in one of the sections, then navigate to it. We have to
-    // differentiate between navigating within the full view, which is actually
-    // scrollinge into view, and navigating from one detail view to another
-    // detail view, where we change the route.
-    const handleContaineeNavigation = (containee: Containee) => {
-        const { base, detail } = route.view()
-        if (!base) {
-            return
-        }
-        if (detail) {
-            // change route from existing detail view to new detail view.
-            route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
-        }
-        // scroll within the overall view.
-        scrollIdIntoView(domIdBase + netnsId(
-            isPod(containee) ? containee.containers[0].netns
-                : containee.netns))
-    }
+    // reference in one of the sections, then navigate to it.
+    const handleContaineeNavigation = useContaineeNavigation()
 
     // When the user clicks on the containee button badges at the top of card as
     // opposed to referenced containee buttons in one of the sections, switch to
@@ -297,23 +257,17 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
 
             {/* if needed, show a maximize (zoom in) button or a minimize (zoom out) button */}
             {canMaximize && view &&
-                <Tooltip title="show only this network namespace">
-                    <MaxMinIconButton
-                        component={Link}
-                        to={`/${view}/${netns.netnsid}`}
-                        size="large">
-                        <FullScreenIcon />
-                    </MaxMinIconButton>
-                </Tooltip>}
+                <MaxMinLink
+                    to={`/${view}/${netns.netnsid}`}
+                    icon={iconFullScreen}
+                    label="show only this network namespace"
+                />}
             {canMinimize && view &&
-                <Tooltip title="back to overall view">
-                    <MaxMinIconButton
-                        component={Link}
-                        to={`/${view}`}
-                        size="large">
-                        <FullScreenExitIcon />
-                    </MaxMinIconButton>
-                </Tooltip>}
+                <MaxMinLink
+                    to={`/${view}`}
+                    icon={iconFullScreenExit}
+                    label="back to overall view"
+                />}
 
             {/*
               * render (a series of) containee badge(s); please note that this
@@ -321,21 +275,7 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
               * same-named stand-alone processes as single badges, so not too
               * many details here.
               */}
-            <Containees>
-                {groupContainees(containeesOfNetns(netns).sort(sortContaineesByName))
-                    .map(members =>
-                        <ContaineeBadge
-                            containee={members[0]}
-                            members={members}
-                            key={containeeKey(members[0])}
-                            capture
-                            button={canMaximize}
-                            angled={canMaximize}
-                            endIcon={canMaximize && <FullScreenIcon />}
-                            onClick={canMaximize ? ((c: Containee) => handleMaximize(c)) : undefined}
-                        />
-                    )}
-            </Containees>
+            <NetnsContaineeBadges netns={netns} zoomable={canMaximize} onZoom={handleMaximize} />
 
             {showNamespaceIds &&
                 <NetnsInfo>
@@ -425,5 +365,3 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
     )
 })
 NetnsDetailCard.displayName = 'NetnsDetailCard'
-
-export default NetnsDetailCard

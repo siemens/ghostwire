@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "yarn workspace ghostwire-app dev",
     "build": "yarn workspace ghostwire-app build",
-    "typecheck": "yarn workspaces foreach --all --topological run typecheck",
+    "typecheck": "yarn workspaces foreach --all --topological run typecheck && yarn typecheck:e2e",
+    "typecheck:e2e": "tsc -p e2e/tsconfig.json",
     "lint": "eslint .",
     "preview": "yarn workspace ghostwire-app preview",
     "e2e": "playwright test",
@@ -20,23 +21,26 @@
     "build-storybook": "yarn workspace ghostwire-ui build-storybook"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/types": "^7.29.8",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.64.0",
     "@siemens/ix-icons": "^4.0.0",
+    "@svgr/babel-plugin-remove-jsx-attribute": "^8.0.0",
     "@svgr/core": "^8.1.0",
+    "@svgr/plugin-jsx": "^8.1.0",
+    "@svgr/plugin-svgo": "^8.1.0",
     "@types/node": "^26.1.2",
-    "eslint": "^10.8.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
-    "glob": "^13.0.6",
+    "glob": "^15.0.3",
     "globals": "^17.9.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.65.0"
+    "typescript-eslint": "^8.75.0"
   },
   "resolutions": {
-    "@isaacs/brace-expansion": "^5.0.1",
-    "rollup": "^4.59.0",
-    "minimatch": "^10.2.1"
+    "css-what": "^8.1.0"
   },
-  "packageManager": "yarn@4.18.1"
+  "packageManager": "yarn@4.18.1+sha512.b2e1e7524f654f2749d32b4ebcb4622473cb5bcbc485df2007e12a154e50162a4d795526768bc5f5b8f81717bfd79deb2472813d86fb5ae2eb551fa9c872b08f"
 }

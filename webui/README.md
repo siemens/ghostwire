@@ -10,8 +10,9 @@ application and using the discovery REST API directly.
 - The UI uses [Siemens iX](https://ix.siemens.io) web components, in the open
   source "community" theme, for its application shell: the application header
   and menu, the containee navigator pane, the settings and about overlays, as
-  well as the settings controls. The views use [MUI](https://mui.com/) React
-  components, themed from the same iX design tokens.
+  well as the settings controls. The views use Ghostwire's own React
+  components, styled with [Emotion](https://emotion.sh/) and themed from the
+  same iX design tokens.
 
 - Yet, the new UI bases on all the good stuff of Ghostwire's original ... *erm*
   ... "ghost" extendis on it. The wiring display is more prominent than ever, as
@@ -194,15 +195,64 @@ The solution deployed by our Ghostwire UI is thus as follows:
   please see [Downstream
   Distributions](../docs/downstream.md#web-ui-themes-and-branding).
 
-- to lint and type-check: `yarn lint` and `yarn typecheck`.
+- to lint and type-check: `yarn lint` and `yarn typecheck`, which covers the
+  packages as well as the end-to-end tests; `yarn typecheck:e2e` checks only
+  the end-to-end tests.
 
 - to run the end-to-end tests: `yarn e2e` against a mocked discovery service,
-  and `yarn e2e:live` against a real Ghostwire service. The latter needs
-  Docker: it builds the service image with the current web UI and starts it
-  together with some test containers; set `GW_E2E_IMAGE` to an already built
-  image to skip building. Don't run both at the same time, as Chromium aborts
-  loading resources when the live tests create or remove their Docker networks;
-  the live tests keep their results in `test-results-live/`.
+  and `yarn e2e:live` against a real Ghostwire service; please see [End-to-End
+  Tests](#end-to-end-tests) below.
+
+- to regenerate the icon components from their SVG sources: `yarn icons`;
+  please see [icons/README.md](icons/README.md). The SVG optimizer `svgo` used
+  here depends on a `css-what` with security advisories, so `package.json`
+  forces the fixed `css-what` 8.1 via `resolutions`. Drop this resolution as
+  soon as `@svgr/plugin-svgo` brings an `svgo` depending on `css-what` 8.1 or
+  later.
+
+## End-to-End Tests
+
+The [Playwright](https://playwright.dev) end-to-end tests in `e2e/` come in two
+suites, which can also be run from the repository root using `make e2e` and
+`make e2e-live`:
+
+- `yarn e2e` tests the web UI's behavior in detail against fixed, repeatable
+  discovery data: the tests intercept the discovery API requests and answer them
+  with the mock data in `packages/ghostwire-ui/src/models/gw/mock/mockdata.json`,
+  or deliberately with errors and never-ending requests. It builds and serves two
+  production builds of the web app (see `playwright.config.ts`):
+  - the OSS web app on port 4173, tested by the specs in `e2e/mocked/`: the views,
+    containee navigator, process and network interface details, help and its
+    search, settings, about, capture links, screenshots, and the error handling
+    of failing or hanging discoveries;
+  - the example downstream build with the configuration overlay in
+    `e2e/branded/overlay/` on port 4174, tested by the specs in `e2e/branded/`:
+    its iX theme, fonts, branding, favicon, page shell, and about content.
+
+- `yarn e2e:live` tests what only a real Ghostwire service shows (see
+  `playwright.live.config.ts` and `e2e/live/`). It needs Docker: it builds the
+  service image with the current web UI and then starts it together with two
+  well-known test containers, using `e2e/live/docker-compose.yaml`. The tests
+  check the brand passed via `--brand`, the deep links into help chapters and
+  containee details, the discovery of the test containers, of a forwarded host
+  port, and of the service's dual-stack socket, the discovery engine version, and the web UI behind a
+  path-rewriting reverse proxy, emulated by the tests using an
+  `X-Forwarded-Prefix` header. As all tests share the same service, they run
+  one after another.
+  - `GW_E2E_IMAGE` tests an already built image instead of building one.
+  - `GW_E2E_PORT` (default 5099) and `GW_E2E_FORWARDED_PORT` (default 5098)
+    change the host ports of the service and of the forwarded test port.
+  - The test of the forwarded host port skips itself when the container engine
+    doesn't run in the host's initial network namespace, such as in the dev
+    container, where Docker runs in a network namespace of its own.
+  - The live tests keep their results in `test-results-live/` instead of
+    `test-results/`, and on CI their report in `playwright-report-live/`
+    instead of `playwright-report/`.
+
+Don't run both suites at the same time, as Chromium aborts loading resources
+when the live tests create or remove their Docker networks. CI runs both suites
+one after the other in the "Web UI End-to-End Tests" job and uploads their
+reports.
 
 ## Ghostwire Discovery Information Model
 
@@ -268,7 +318,10 @@ This directory is a yarn workspace with two packages:
   - `public/` – static assets needed for the Ghostwire UI when generating a
     static build as well as running the development server.
 - `build/` – the output directory for a static build after running `yarn build`.
-- `e2e/` – the Playwright end-to-end tests.
+- `e2e/` – the Playwright end-to-end tests, see [End-to-End
+  Tests](#end-to-end-tests): `mocked/` against mocked discovery data,
+  `branded/` against the example downstream build, and `live/` against a real
+  Ghostwire service.
 - `fakegw/` – contains development helpers in form of a static build and
   discovery API server (note: needs a running Ghostwire instance) as well as a
   rewriting proxy server. They are used to test the general mechanics of
@@ -300,11 +353,6 @@ This directory is a yarn workspace with two packages:
     - `markdown/` (formerly `muimarkdown/`)
     - `refresher/`
   - `hooks/id/`
-- The `packages/ghostwire-ui/src/hooks/interval/` hook is based on the code
-  snippet from
-  <https://overreacted.io/making-setinterval-declarative-with-react-hooks/>,
-  licensed under the MIT license, see:
-  <https://github.com/gaearon/overreacted.io/blob/master/LICENSE-code-snippets>.
 - The icons in `packages/ghostwire-ui/src/icons/ix/` are generated from the
   [Siemens iX icons](https://github.com/siemens/ix-icons), licensed under the
   MIT License.

@@ -4,7 +4,8 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box, Paper, Typography } from '@mui/material'
+import { Card } from '../card'
+import { IxTypography } from '@siemens/ix-react'
 
 import { AddressFamily, orderAddresses } from '../../models/gw'
 import { mockAddresses, nifHw, nifLo } from '../../models/gw/mock'
@@ -88,14 +89,14 @@ export const NoTooltip: Story = {
 export const AllAddresses: Story = {
     render: () => <>
         {[...mockAddresses].sort(orderAddresses).map((addr, idx) => (
-            <Box key={idx} sx={{ py: 1 }}>
-                <Typography variant="body1" color="textSecondary">
+            <div key={idx} style={{ padding: '8px 0' }}>
+                <IxTypography format="body-paragraph" textColor="secondary">
                     {addr.address}/{addr.prefixlen}
-                </Typography>
-                <Paper variant="outlined" sx={{ p: 1 }}>
+                </IxTypography>
+                <Card variant="outlined" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-40, 8px)' }}>
                     <Address address={addr} />
-                </Paper>
-            </Box>
+                </Card>
+            </div>
         ))}
     </>,
 }

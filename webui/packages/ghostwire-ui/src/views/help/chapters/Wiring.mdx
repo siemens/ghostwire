@@ -1,8 +1,7 @@
-import { Box } from '@mui/material'
-import WiringViewIcon from '../../../icons/views/Wiring'
-import ScreenshotIcon from '../../../icons/Screenshot'
-import BookmarkIcon from '../../../icons/ix/Bookmark'
-import FullScreenIcon from '../../../icons/ix/FullScreen'
+import { WiringIcon } from '../../../icons/views/Wiring'
+import { ScreenshotIcon } from '../../../icons/Screenshot'
+import { BookmarkIcon } from '../../../icons/ix/Bookmark'
+import { FullScreenIcon } from '../../../icons/ix/FullScreen'
 import { Breadboard } from '../../../components/breadboard'
 import { NetnsPlainCard } from '../../../components/netnsplaincard'
 import { ContaineeBadge } from '../../../components/containeebadge'
@@ -10,7 +9,7 @@ import { NifBadge } from '../../../components/nifbadge'
 import { standaloneBox, containerBox, boundBox, veth2Nif } from '../mockdata'
 import { initNetns, morbidNetns } from '../mockdata'
 
-# <WiringViewIcon className="icon"/> Wiring View
+# <WiringIcon className="icon"/> Wiring View
 
 > &#32;<BookmarkIcon className="icon"/> **Pro Tip:** you can bookmark all
   views in your browser, especially when "zooming in" on a particular container
@@ -29,13 +28,13 @@ stack (network namespace), <Brand/> also shows the ["containees"](/help/containe
 (pods, containers, stand-alone processes, et cetera) using that particular IP
 stack. For example:
 
-<Box sx={{ m: 2 }} style={{width: '25em'}}>
+<div style={{ margin: 'var(--si-sys-sizing-spacing-y-60) var(--si-sys-sizing-spacing-x-60)', width: '25em' }}>
   <Breadboard netns={[initNetns, morbidNetns]}>
     <NetnsPlainCard netns={initNetns} />
-    <Box sx={{ m: 1 }}/>
+    <div style={{ margin: 'var(--si-sys-sizing-spacing-y-40) var(--si-sys-sizing-spacing-x-40)' }}/>
     <NetnsPlainCard netns={morbidNetns} />
   </Breadboard>
-</Box>
+</div>
 
 The wiring view honors the filter of the containee navigator: only the IP stacks
 with matching containees or composer projects are shown. See the [containee
@@ -67,6 +66,9 @@ might have multiple related "MACVLAN" type network interfaces.
 ## Highlight a Virtual Wire
 
 Hover over a virtual wire for it to become highlighted and all other virtual
-wires getting dimmed. Click or tap on a wire to select it: this wire now will
-stay highlighted when moving the mouse away. This wire can be deselected by
-either clicking or tapping it again, or clicking or tapping somewhere else.
+wires getting dimmed. A tool tip at the mouse pointer tells the kind of wire
+and the network interfaces it connects, together with their containees when the
+wire leads into another network namespace. Click or tap on a wire to select it:
+this wire now will stay highlighted when moving the mouse away. This wire can be
+deselected by either clicking or tapping it again, or clicking or tapping
+somewhere else.

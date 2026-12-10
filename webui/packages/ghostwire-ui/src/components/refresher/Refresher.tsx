@@ -9,8 +9,9 @@ import { useAtom } from 'jotai'
 import { IxDropdownButton, IxDropdownItem, IxIconButton, IxTooltip } from '@siemens/ix-react'
 import { iconRefresh, iconRefreshCancelled, iconReload } from '@siemens/ix-icons/icons'
 
-import { discoveryRefreshingAtom, discoveryRefreshIntervalAtom } from '../discovery'
-import useId from '../../hooks/id/id'
+import { discoveryRefreshingAtom } from '../discovery'
+import { discoveryRefreshIntervalAtom } from '../../views/settings'
+import { useId } from '../../hooks/id'
 
 
 const defaultThrobberThreshold = 500/* ms */
@@ -110,7 +111,7 @@ export interface RefresherProps {
  * This component originates from the [lxkns](https://github.com/thediveo/lxkns)
  * project and has been licensed under the MIT License to this project.
  */
-const Refresher = ({ throbberThreshold, intervals }: RefresherProps) => {
+export const Refresher = ({ throbberThreshold, intervals }: RefresherProps) => {
     const refreshId = useId('refresher')
     const intervalsId = useId('refresherintervals')
     const [refreshInterval, setRefreshInterval] = useAtom(discoveryRefreshIntervalAtom)
@@ -160,5 +161,3 @@ const Refresher = ({ throbberThreshold, intervals }: RefresherProps) => {
         {!showIntervals && <IxTooltip for={`#${intervalsId}`}>{intervalTitle}</IxTooltip>}
     </>
 }
-
-export default Refresher

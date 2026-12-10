@@ -4,9 +4,10 @@
 
 import clsx from 'clsx'
 
-import { styled, Tooltip } from '@mui/material'
+import styled from '@emotion/styled'
+import { Tooltip } from '../tooltip'
 import { type Process } from '../../models/gw/process'
-import RuntimeSettingsIcon from '../../icons/ix/RuntimeSettings'
+import { RuntimeSettingsIcon } from '../../icons/ix/RuntimeSettings'
 import { rgba } from '../../utils/rgba'
 
 
@@ -29,7 +30,7 @@ const SchedInformation = styled('span')(({ theme }) => ({
     '& .prio': {
         color: theme.palette.sched.prio,
     },
-    '& > .MuiSvgIcon-root': {
+    '& > .svgicon': {
         color: rgba(theme.palette.text.primary, 0.2),
         verticalAlign: 'text-top',
         position: 'relative',
@@ -77,5 +78,3 @@ export const SchedulerInfo = ({ process, showNormal }: SchedulerInfoProps) => {
             </Tooltip>}
     </SchedInformation>
 }
-
-export default SchedulerInfo

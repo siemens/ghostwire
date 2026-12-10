@@ -38,7 +38,10 @@ export default defineConfig({
             timeout: 180_000,
         },
         {
-            command: `yarn workspace ghostwire-app vite build --outDir ${brandedOutDir} && yarn workspace ghostwire-app vite preview --outDir ${brandedOutDir} --host 127.0.0.1 --port ${brandedPort} --strictPort`,
+            // Vite refuses to build or preview the same project as another
+            // running Vite process, unless bypassing its process lock, as
+            // needed here alongside the default build and preview.
+            command: `yarn workspace ghostwire-app vite build --bypass-lock --outDir ${brandedOutDir} && yarn workspace ghostwire-app vite preview --bypass-lock --outDir ${brandedOutDir} --host 127.0.0.1 --port ${brandedPort} --strictPort`,
             env: {
                 VITE_APP_CONFIG: 'e2e/branded/overlay/config.tsx',
                 VITE_APP_INDEX_HTML: 'e2e/branded/overlay/index.html',

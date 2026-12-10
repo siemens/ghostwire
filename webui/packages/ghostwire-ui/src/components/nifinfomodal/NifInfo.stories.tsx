@@ -4,8 +4,6 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Box } from '@mui/material'
-
 import { nifBr, nifHw, nifLo, nifVeth1 } from '../../models/gw/mock'
 
 import { NifInfo } from './NifInfo'
@@ -20,7 +18,7 @@ const meta: Meta<typeof NifInfo> = {
         nif: { control: false },
     },
     decorators: [
-        (Story) => <Box sx={{ width: '30em' }}><Story /></Box>,
+        (Story) => <div style={{ width: '30em' }}><Story /></div>,
     ],
     tags: ['autodocs'],
 }

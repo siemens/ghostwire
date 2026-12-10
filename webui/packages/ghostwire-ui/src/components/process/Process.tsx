@@ -4,9 +4,9 @@
 
 import type { JSX } from 'react'
 
-import { styled } from '@mui/material'
-import AppProjectIcon from '../../icons/groups/AppProject'
-import ComposerProjectIcon from '../../icons/groups/ComposerProject'
+import styled from '@emotion/styled'
+import { AppProjectIcon } from '../../icons/groups/AppProject'
+import { ComposerProjectIcon } from '../../icons/groups/ComposerProject'
 import { ProcessDetails } from "../procdetails"
 import { useEnclosingProject } from '../projectcard'
 import { type PrimitiveContainee, containeeDisplayName, isContainer, ProjectFlavors } from "../../models/gw"
@@ -15,7 +15,7 @@ import { ContaineeTypeIcon } from "../../utils/containeetypeicon"
 const Details = styled('span')(({ theme }) => ({
     whiteSpace: 'nowrap',
 
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         marginRight: '0.1em',
         verticalAlign: 'baseline',
         position: 'relative',
@@ -33,8 +33,8 @@ const DetailsOfProcess = styled('span')(() => ({
 export interface ProcessProps {
     /** command line of the process using the port. */
     cmdline: string[]
-    /** the containee this process using the port belongs to. */
-    containee: PrimitiveContainee
+    /** the containee this process belongs to, if known. */
+    containee?: PrimitiveContainee
     /** PID of process using the port. */
     pid: number
 }

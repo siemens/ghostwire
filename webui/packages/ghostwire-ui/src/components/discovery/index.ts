@@ -1,2 +1,2 @@
 export * from './Discovery'
-export { useDiscovery, discoveryRefreshIntervalAtom, discoveryRefreshingAtom } from './disco'
+export { useDiscovery, discoveryRefreshingAtom } from './disco'

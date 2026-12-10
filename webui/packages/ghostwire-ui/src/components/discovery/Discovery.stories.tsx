@@ -5,11 +5,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Provider } from 'jotai'
-import { SnackbarProvider } from 'notistack'
 
-import { Stack, Typography } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
-import Refresher from '../refresher'
+import { Refresher } from '../refresher'
 import mockdata from '../../models/gw/mock/mockdata.json'
 
 import { Discovery } from './Discovery'
@@ -17,12 +16,12 @@ import { useDiscovery } from './disco'
 
 const Status = () => {
     const discovery = useDiscovery()
-    return <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+    return <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <Refresher />
-        <Typography>
+        <IxTypography format="body-paragraph">
             {Object.keys(discovery.networkNamespaces).length} network namespaces discovered
-        </Typography>
-    </Stack>
+        </IxTypography>
+    </div>
 }
 
 // Discovery fetches from the global fetch, so swap it for the story's lifetime.
@@ -37,10 +36,8 @@ const meta: Meta<typeof Discovery> = {
     component: Discovery,
     decorators: [
         (Story) => <Provider>
-            <SnackbarProvider>
-                <Story />
-                <Status />
-            </SnackbarProvider>
+            <Story />
+            <Status />
         </Provider>,
     ],
     tags: ['autodocs'],

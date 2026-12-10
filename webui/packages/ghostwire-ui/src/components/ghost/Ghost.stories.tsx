@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Provider, useSetAtom } from 'jotai'
 
-import { Box, Typography } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import { discoveryRefreshingAtom } from '../discovery'
 
@@ -24,13 +24,13 @@ const meta: Meta<typeof Ghost> = {
     title: 'Ghostwire/Ghost',
     component: Ghost,
     args: {
-        children: <Typography>Nothing to see here, no refresh going on.</Typography>,
+        children: <IxTypography format="body-paragraph">Nothing to see here, no refresh going on.</IxTypography>,
     },
     argTypes: {
         children: { control: false },
     },
     decorators: [
-        (Story) => <Box sx={{ height: '30ex' }}><Provider><Story /></Provider></Box>,
+        (Story) => <div style={{ height: '30ex' }}><Provider><Story /></Provider></div>,
     ],
     tags: ['autodocs'],
 }

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 /** Reflowing grid of equal-width `Tile`s. */
 export const Tiles = styled('div')(({ theme }) => ({
@@ -13,13 +13,13 @@ export const Tiles = styled('div')(({ theme }) => ({
     background: theme.palette.background.default,
 }))
 
-/** Outlined tile, typically a `Typography` caption followed by the showcased item. */
+/** Outlined tile, typically an `IxTypography` caption followed by the showcased item. */
 export const Tile = styled('div')(({ theme }) => ({
     padding: theme.spacing(1),
     border: `1px solid ${theme.palette.divider}`,
     borderRadius: theme.shape.borderRadius,
     background: theme.palette.background.paper,
-    '& > .MuiTypography-root': {
+    '& > ix-typography': {
         marginBottom: '0.5lh',
     },
 }))

@@ -1,10 +1,10 @@
-import CaptureIcon from '../../../icons/Capture'
-import CaptureMultiIcon from '../../../icons/CaptureMulti'
-import CaptureMultiOnIcon from '../../../icons/CaptureMultiOn'
-import CaptureCheckIcon from '../../../icons/CaptureCheck'
-import FullScreenIcon from '../../../icons/ix/FullScreen'
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
-import RefreshIcon from '../../../icons/ix/Reload'
+import { CaptureIcon } from '../../../icons/Capture'
+import { CaptureMultiIcon } from '../../../icons/CaptureMulti'
+import { CaptureMultiOnIcon } from '../../../icons/CaptureMultiOn'
+import { CaptureCheckIcon } from '../../../icons/CaptureCheck'
+import { CaptureCheckBlankIcon } from '../../../icons/CaptureCheckBlank'
+import { FullScreenIcon } from '../../../icons/ix/FullScreen'
+import { ReloadIcon } from '../../../icons/ix/Reload'
 import { ContaineeBadge } from '../../../components/containeebadge'
 import { NifBadge } from '../../../components/nifbadge'
 import { TargetCapture } from '../../../components/targetcapture'
@@ -38,7 +38,7 @@ Wireshark then starts and live captures right away.
 
 > **Important:** if you have restarted a container you want to capture from in
   the meantime since last refreshing <Brand/>'s display, you must
-  &#32;<RefreshIcon className="icon"/> refresh before you capture. Otherwise the
+  &#32;<ReloadIcon className="icon"/> refresh before you capture. Otherwise the
   capture might fail as the container's virtual IP stack got a different
   identifier due to the container restart.
 
@@ -61,7 +61,7 @@ className="icon"/> button). Notice how it turns active, displaying now as
 mult-interface selection mode.
 
 While in multi-interface selection mode, the capture buttons next to network
-interfaces are replaced by <CheckBoxOutlineBlankIcon
+interfaces are replaced by <CaptureCheckBlankIcon
 className="icon"/>/<CaptureCheckIcon className="icon"/> checkboxes. You can now
 check the network interfaces you want to capture from in the same live capture
 session.

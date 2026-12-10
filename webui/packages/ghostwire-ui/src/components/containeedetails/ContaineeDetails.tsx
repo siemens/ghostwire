@@ -1,24 +1,21 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import type { ReactNode } from 'react'
-
-import ClearIcon from '../../icons/ix/Clear'
-
-import { AddressFamily, type AddressFamilySet, type PrimitiveContainee, containeeDescription, type Container, ContainerState, containerStateString, containeeDisplayName, isContainer, orderAddresses, hiddenLabel } from '../../models/gw'
+import { type AddressFamilySet, type PrimitiveContainee, containeeDescription, type Container, ContainerState, containerStateString, containeeDisplayName, isContainer, orderAddresses, hiddenLabel, dualStack } from '../../models/gw'
 import { Address } from '../address'
-import StoppedState from '../../icons/containeestates/StoppedState'
-import PausedState from '../../icons/containeestates/PausedState'
-import RunningState from '../../icons/containeestates/RunningState'
+import { StoppedStateIcon } from '../../icons/containeestates/StoppedState'
+import { PausedStateIcon } from '../../icons/containeestates/PausedState'
+import { RunningStateIcon } from '../../icons/containeestates/RunningState'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { useAtom } from 'jotai'
 import { showNamespaceIdsAtom } from '../../views/settings'
 import { capsnames } from '../../utils/capabilities'
-import Capability from '../capability/Capability'
-import { styled } from '@mui/material'
+import { Capability } from '../capability'
+import styled from '@emotion/styled'
 import { SchedulerInfo } from '../schedinfo'
-import CPUList from '../cpulist'
+import { CPUList } from '../cpulist'
+import { Property, PropertyGrid } from '../propertygrid'
 
 
 // Set the things applying to all child elements within a single containee
@@ -27,41 +24,18 @@ const Containees = styled('div')(({ theme }) => ({
     marginBottom: theme.spacing(1),
     fontWeight: 'bold',
 
-    '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
-    '& > .MuiSvgIcon-root.exited': { color: theme.palette.containee.exited },
-    '& > .MuiSvgIcon-root.running': { color: theme.palette.containee.running },
-    '& > .MuiSvgIcon-root.restarted': { color: theme.palette.containee.running },
-    '& > .MuiSvgIcon-root.paused': { color: theme.palette.containee.paused },
+    '& > .svgicon': { verticalAlign: 'middle' },
+    '& > .svgicon.exited': { color: theme.palette.containee.exited },
+    '& > .svgicon.running': { color: theme.palette.containee.running },
+    '& > .svgicon.restarted': { color: theme.palette.containee.running },
+    '& > .svgicon.paused': { color: theme.palette.containee.paused },
 }))
 
-// container/process details are a grid (table) of key-value pairs; even
-// if some values are arrays consisting of multiple values themselves, but
-// we won't notice at this level.
-const Details = styled('div')(({ theme }) => ({
-    display: 'grid',
-    gridTemplateColumns: 'minmax(auto, max-content) minmax(50%, auto)', // https://stackoverflow.com/a/62163763
-    columnGap: theme.spacing(2),
+// container/process details are a grid of property names and values.
+const Details = styled(PropertyGrid)(({ theme }) => ({
     rowGap: theme.spacing(1),
-
     marginTop: theme.spacing(1),
     marginLeft: theme.spacing(4),
-}))
-
-const Property = styled('div')(({ theme }) => ({
-    gridColumn: '1 / 2',
-    color: theme.palette.text.secondary,
-    minHeight: '24px', // ensures consistent height when no icon in value.
-    alignSelf: 'baseline',
-    overflowWrap: 'break-word',
-}))
-
-const Value = styled('div')(() => ({
-    gridColumn: '2 / 3',
-    minHeight: '24px', // ensures consistent height when no icon in value.
-    alignSelf: 'baseline',
-    overflowWrap: 'break-word',
-
-    '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
 }))
 
 // The command line of a containee process is separated into individual
@@ -102,19 +76,19 @@ const KeyValList = styled('div')(({ theme }) => ({
     minHeight: '24px', // ensures consistent height when no icon in value.
 }))
 
-const KvKey = styled('div')(() => ({
+const KvKey = styled('div')({
     gridColumn: '1 / 2',
     alignSelf: 'baseline',
     minHeight: '24px', // ensures consistent height when no icon in value.
     overflowWrap: 'anywhere',
-}))
+})
 
-const KvValue = styled('div')(() => ({
+const KvValue = styled('div')({
     gridColumn: '2 / 3',
     alignSelf: 'baseline',
     minHeight: '24px', // ensures consistent height when no icon in value.
     overflowWrap: 'break-word',
-}))
+})
 
 const DNSServers = styled('div')(() => ({
     display: 'grid',
@@ -139,10 +113,10 @@ const Capabilities = styled('div')(({ theme }) => ({
 
 
 const containeeStatusIcons = {
-    [ContainerState.Exited]: StoppedState,
-    [ContainerState.Paused]: PausedState,
-    [ContainerState.Restarted]: RunningState,
-    [ContainerState.Running]: RunningState,
+    [ContainerState.Exited]: StoppedStateIcon,
+    [ContainerState.Paused]: PausedStateIcon,
+    [ContainerState.Restarted]: RunningStateIcon,
+    [ContainerState.Running]: RunningStateIcon,
 }
 
 export interface ContaineeDetailsProps {
@@ -176,24 +150,7 @@ export interface ContaineeDetailsProps {
 export const ContaineeDetails = ({ containee, families: fams, className }: ContaineeDetailsProps) => {
     const [showNamespaceIds] = useAtom(showNamespaceIdsAtom)
 
-    const families = fams || [AddressFamily.IPv4, AddressFamily.IPv6]
-
-    // Render a single property with value row in the property grid.
-    let row = 0
-    const prop = (name: string, value: ReactNode) => {
-        if (!value) {
-            value = <ClearIcon fontSize="inherit" color="disabled" />
-        }
-        row++
-        return [
-            <Property key={`k${row}`} style={{ gridRow: `${row}/${row + 1}` }}>
-                {name}
-            </Property>,
-            <Value key={`v${row}`} style={{ gridRow: `${row}/${row + 1}` }}>
-                {value}
-            </Value>
-        ]
-    }
+    const families = fams || dualStack
 
     // Only containees with processes have DNS configurations (and processes);
     // there's nothing to render for process-less bind-mounted sandboxes.
@@ -244,7 +201,7 @@ export const ContaineeDetails = ({ containee, families: fams, className }: Conta
             )}
     </DNSServers>
 
-    const Icon = containeeStatusIcons[cntr.state] || RunningState
+    const Icon = containeeStatusIcons[cntr.state] || RunningStateIcon
     const displayName = containeeDisplayName(containee)
     const plaincaps = !isContainer(containee)
     const caps = (cntr.ealdorman &&
@@ -260,27 +217,29 @@ export const ContaineeDetails = ({ containee, families: fams, className }: Conta
                 {displayName}
             </Containees>
             <Details>
-                {isContainer(cntr) && cntr.id !== displayName && prop('container ID', cntr.id)}
-                {prop('type', <>
+                {isContainer(cntr) && cntr.id !== displayName && <Property name="container ID">{cntr.id}</Property>}
+                <Property name="type">
                     <ContaineeTypeIcon containee={containee} forceStdIcon fontSize="inherit" color="disabled" />
                     &nbsp;{containeeDescription(containee)}
-                </>)}
-                {[
-                    prop('command', cntr.ealdorman.cmdline.map((cmditem, idx) =>
-                        <CmdlineItem key={idx}>{cmditem}</CmdlineItem>)),
-                    prop('PID', cntr.ealdorman.pid),
-                    showNamespaceIds && prop('PID namespace ID', cntr.ealdorman.pidnsid),
-                    prop('bounding caps', caps),
-                    prop('CPU affinities', <CPUList tooltip="CPU affinities" showIcon cpus={cntr.ealdorman.affinity} />),
-                    prop('scheduling', <SchedulerInfo showNormal process={cntr.ealdorman}/>),
-                ]}
-                {cntr.labels && prop('container labels', containerLabels)}
-                {prop('UTS hostname', cntr.dns.utsHostname)}
-                {prop('etc hostname', cntr.dns.etcHostname)}
-                {prop('etc domainname', cntr.dns.etcDomainname)}
-                {prop('DNS servers', dnsServers)}
-                {prop('DNS search list', cntr.dns.searchlist && cntr.dns.searchlist.join(', '))}
-                {prop('etc hosts', etcHosts)}
+                </Property>
+                <Property name="command">
+                    {cntr.ealdorman.cmdline.map((cmditem, idx) =>
+                        <CmdlineItem key={idx}>{cmditem}</CmdlineItem>)}
+                </Property>
+                <Property name="PID">{cntr.ealdorman.pid}</Property>
+                {showNamespaceIds && <Property name="PID namespace ID">{cntr.ealdorman.pidnsid}</Property>}
+                <Property name="bounding caps">{caps}</Property>
+                <Property name="CPU affinities">
+                    <CPUList tooltip="CPU affinities" showIcon cpus={cntr.ealdorman.affinity} />
+                </Property>
+                <Property name="scheduling"><SchedulerInfo showNormal process={cntr.ealdorman} /></Property>
+                {cntr.labels && <Property name="container labels">{containerLabels}</Property>}
+                <Property name="UTS hostname">{cntr.dns.utsHostname}</Property>
+                <Property name="etc hostname">{cntr.dns.etcHostname}</Property>
+                <Property name="etc domainname">{cntr.dns.etcDomainname}</Property>
+                <Property name="DNS servers">{dnsServers}</Property>
+                <Property name="DNS search list">{cntr.dns.searchlist && cntr.dns.searchlist.join(', ')}</Property>
+                <Property name="etc hosts">{etcHosts}</Property>
             </Details>
         </div>
     )

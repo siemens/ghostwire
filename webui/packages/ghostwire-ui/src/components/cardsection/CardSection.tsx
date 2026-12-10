@@ -1,19 +1,31 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import React, { useState } from 'react'
 import clsx from 'clsx'
 
-import { IconButton, Collapse, Divider, Typography, styled } from '@mui/material'
-import ChevronDownIcon from '../../icons/ix/ChevronDown'
-import ChevronUpIcon from '../../icons/ix/ChevronUp'
+import styled from '@emotion/styled'
+import { IxDivider, IxIconButton, IxTypography } from '@siemens/ix-react'
+import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
+
+import { Collapse } from '../collapse'
 
 
 const CardSect = styled('div')(({ theme }) => ({
     // keep the divider fully width'ed under any right-floating zoom button,
     // et cetera.
     clear: 'both',
+
+    // keep the sections as compact as before, without the iX divider margins.
+    '& > ix-divider': {
+        margin: 0,
+    },
+
+    // keep the caption next to the expand/collapse button.
+    '& > .caption': {
+        display: 'inline',
+    },
 
     '& + &': {
         marginTop: theme.spacing(2),
@@ -51,17 +63,20 @@ export const CardSection = ({ caption, collapsible, className, children, fragmen
 
     return (
         <CardSect id={fragment}>
-            <Divider />
+            <IxDivider />
             {(collapsible !== 'never') &&
-                <IconButton
-                    edge="start"
-                    size="small"
+                <IxIconButton
+                    variant="subtle-tertiary"
+                    size="16"
+                    icon={expanded ? iconChevronUp : iconChevronDown}
+                    aria-label={caption}
+                    // React renders true as an empty attribute on custom
+                    // elements, so pass the ARIA state as a string.
+                    aria-expanded={expanded ? 'true' : 'false'}
                     onClick={handleExpandClick}
-                >
-                    {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
-                </IconButton>
+                />
             }
-            <Typography variant="caption" color="textSecondary">{caption}</Typography>
+            <IxTypography className="caption" format="body-sm" textColor="secondary">{caption}</IxTypography>
             {(collapsible === 'never'
                 && <div className={clsx(className, 'section')}>
                     {children}
@@ -70,7 +85,6 @@ export const CardSection = ({ caption, collapsible, className, children, fragmen
                     className={clsx(className, 'section')}
                     in={expanded}
                     mountOnEnter={true}
-                    timeout="auto"
                 >
                     {children}
                 </Collapse>

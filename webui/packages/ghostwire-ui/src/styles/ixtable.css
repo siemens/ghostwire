@@ -1,0 +1,88 @@
+/*
+ * (c) Siemens AG 2026
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+/*
+ * The Siemens iX HTML table styles (classes "ix-table" and "ix-table-striped"),
+ * verbatim from the compiled utilities stylesheet of @siemens/ix 6.0.0, which
+ * in turn derives them from scss/utilities/_table.scss (MIT-licensed). They
+ * are copied instead of importing the whole utilities stylesheet, as that also
+ * brings iX's global link and heading styles. Keep in sync when updating iX.
+ */
+
+.ix-table {
+  --ix-table--background: transparent;
+  --ix-table--border-color: transparent;
+  --ix-table--color: var(--si-sys-color-text-primary);
+  --ix-table-cell--border-color: var(--si-sys-color-border-4);
+  --ix-table-header--background: transparent;
+  --ix-table-row--background: transparent;
+  --ix-table-row--background--active: var(--si-sys-color-background-selected);
+  --ix-table-row--background--hover: var(--si-sys-color-background-hover);
+  --ix-table-row--background--striped-even: var(--si-sys-color-background-0);
+  --ix-table-row--background--striped-odd: var(--si-sys-color-background-1);
+  --bs-table-color-type: initial;
+  --bs-table-bg-type: initial;
+  --bs-table-color-state: initial;
+  --bs-table-bg-state: initial;
+  --bs-table-color: var(--ix-table--color);
+  --bs-table-bg: var(--ix-table--background);
+  --bs-table-border-color: var(--ix-table--border-color);
+  --bs-table-accent-bg: transparent;
+  --bs-table-striped-color: var(--ix-table--color);
+  --bs-table-striped-bg: var(--ix-table-row--background--striped-odd);
+  --bs-table-active-color: var(--ix-table--color);
+  --bs-table-active-bg: var(--ix-table-row--background--active);
+  --bs-table-hover-color: var(--ix-table--color);
+  --bs-table-hover-bg: var(--ix-table-row--background--hover);
+}
+
+.ix-table-striped>tbody>tr:nth-of-type(odd)>* {
+  --ix-table-row--background: var(--ix-table-row--background--striped-odd);
+}
+
+.ix-table-striped>tbody>tr:nth-of-type(2n)>* {
+  --ix-table-row--background: var(--ix-table-row--background--striped-even);
+}
+
+.ix-table {
+  border-color: var(--ix-table--border-color);
+  border-spacing: 0;
+  box-sizing: border-box;
+  color: var(--ix-table--color);
+  font: var(--si-sys-typography-body-paragraph);
+  font-feature-settings: "clig" off, "liga" off;
+  font-style: normal;
+  letter-spacing: var(--si-ref-typography-letter-spacing-normal);
+  margin-bottom: var(--si-sys-sizing-spacing-y-60);
+  text-decoration: none;
+  vertical-align: top;
+  width: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smooting: grayscale;
+}
+
+.ix-table thead {
+  background-color: var(--ix-table-header--background);
+}
+
+.ix-table>thead {
+  vertical-align: bottom;
+}
+
+.ix-table>:not(caption)>*>* {
+  background-color: var(--ix-table-row--background);
+  border-bottom-width: 1px;
+  box-shadow: inset 0 0 0 9999px transparent;
+  padding: var(--si-sys-sizing-spacing-y-40) var(--si-sys-sizing-spacing-x-40);
+}
+
+.ix-table td, .ix-table th {
+  border-bottom-color: var(--ix-table-cell--border-color);
+}
+
+.ix-table tbody, .ix-table td, .ix-table tfoot, .ix-table th, .ix-table thead, .ix-table tr {
+  text-align: left;
+}

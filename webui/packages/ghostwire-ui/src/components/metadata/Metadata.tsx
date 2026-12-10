@@ -1,14 +1,15 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import { type ReactNode } from 'react'
 import { atomWithStorage } from 'jotai/utils'
-import { Collapse, IconButton, styled } from '@mui/material'
+import styled from '@emotion/styled'
+import { IxIconButton } from '@siemens/ix-react'
+import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
+import { Collapse } from '../collapse'
 import { useDiscovery } from '../discovery'
 import { useAtom } from 'jotai'
-import ChevronDownIcon from '../../icons/ix/ChevronDown'
-import ChevronUpIcon from '../../icons/ix/ChevronUp'
 import { CPUList } from '../cpulist'
 
 const expandMetadata = 'ghostwire.expandmd'
@@ -37,14 +38,14 @@ const MetaName = styled('div')(({ theme }) => ({
     overflowWrap: 'break-word',
 }))
 
-const MetaValue = styled('div')(() => ({
+const MetaValue = styled('div')({
     gridColumn: '2 / 3',
     minHeight: '24px', // ensures consistent height when no icon in value.
     alignSelf: 'baseline',
     overflowWrap: 'break-word',
 
-    '& > .MuiSvgIcon-root': { verticalAlign: 'middle' },
-}))
+    '& > .svgicon': { verticalAlign: 'middle' },
+})
 
 interface MetaRowProps {
     name: string
@@ -65,7 +66,7 @@ const MetaRow = ({ name, value }: MetaRowProps) => {
  * discovery meta data. The expand/collapse state is made persistent in local
  * storage (and thus per "site").
  */
-const Metadata = () => {
+export const Metadata = () => {
     const discovery = useDiscovery()
     const [expanded, setExpanded] = useAtom(expandMetadataAtom)
 
@@ -105,14 +106,18 @@ const Metadata = () => {
 
     return <div>
         <Section>
-            <IconButton
-                sx={{ justifySelf: 'center' }}
-                edge="start"
-                size="small"
-                onClick={handleExpandClick}>
-                {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
-            </IconButton>
-            <Collapse in={expanded} mountOnEnter={true} timeout="auto">
+            <IxIconButton
+                style={{ justifySelf: 'center' }}
+                variant="subtle-tertiary"
+                size="16"
+                icon={expanded ? iconChevronUp : iconChevronDown}
+                aria-label="discovery details"
+                // React renders true as an empty attribute on custom elements,
+                // so pass the ARIA state as a string.
+                aria-expanded={expanded ? 'true' : 'false'}
+                onClick={handleExpandClick}
+            />
+            <Collapse in={expanded} mountOnEnter={true}>
                 <MetadataTable>
                     <MetaRow name="IE device name" value={iedmeta['device-name'] as string} />
                     <MetaRow name="Host name" value={discovery.metadata.hostname as string} />
@@ -127,5 +132,3 @@ const Metadata = () => {
         </Section>
     </div>
 }
-
-export default Metadata

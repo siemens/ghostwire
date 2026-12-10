@@ -12,17 +12,10 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { basename } from '../utils/basename'
 
-import { SnackbarProvider } from 'notistack'
-
 import { Provider as StateProvider, useAtom } from 'jotai'
 
-import {
-    CssBaseline,
-    styled,
-    ThemeProvider,
-    StyledEngineProvider,
-    useMediaQuery,
-} from '@mui/material'
+import { ThemeProvider } from '@emotion/react'
+import styled from '@emotion/styled'
 
 import {
     IxApplication, IxApplicationHeader, IxMenu, IxMenuAbout, IxMenuItem,
@@ -31,25 +24,26 @@ import {
 import { iconQuestion } from '@siemens/ix-icons/icons'
 
 import { Discovery, useDiscovery } from '../components/discovery'
-import Refresher from '../components/refresher'
+import { Refresher } from '../components/refresher'
 
 import { WiringIconUrl } from '../icons/views/Wiring'
 import { DetailsIconUrl } from '../icons/views/Details'
 import { OpenHouseIconUrl } from '../icons/views/OpenHouse'
 
-import { About as AboutView } from '../views/about'
-import { Help as HelpView, HelpPane, HelpStateProvider } from '../views/help'
+import { About } from '../views/about'
+import { Help, HelpPane, HelpStateProvider } from '../views/help'
 import {
-    Settings as SettingsView, type SettingsSection, settingsSections,
+    Settings, type SettingsSection, settingsSections,
     showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF,
     menuExpandedAtom,
 } from '../views/settings'
-import { Everything as EverythingView } from '../views/everything'
+import { Everything } from '../views/everything'
 import { NetnsWiring } from '../views/netnswiring'
-import { NetnsDetails as NetnsDetailsView } from '../views/netnsdetails'
+import { NetnsDetails } from '../views/netnsdetails'
 import { useScrollToHash } from '../hooks/scrolltohash'
 import { ixBreakpoint } from '../hooks/ixbreakpoint'
 import { useMenuThemeToggle } from '../hooks/menuthemetoggle'
+import { useMediaQuery } from '../hooks/mediaquery'
 import { scrollIdIntoView } from '../utils'
 import { emptyNonContainerNetns, type NetworkNamespace } from '../models/gw'
 import { BrandIcon } from '../components/brandicon'
@@ -60,12 +54,14 @@ import { NetnsCountBadge } from '../components/netnscountbadge'
 import { ContaineePane } from '../components/containeepane'
 import { PrimaryRouteProvider } from '../components/primaryroute'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
-import OpenHouse from '../views/openhouse/OpenHouse'
+import { OpenHouse } from '../views/openhouse'
 import { createGhostwireTheme } from './themes'
 import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
 import { resolveBranding, type GhostwireAppConfig } from './config'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
+import { TooltipProvider } from '../components/tooltip'
+import { Baseline } from '../components/baseline'
 
 // The iX foundation and themes, in the "ix" cascade layer.
 import '../styles/ix.css'
@@ -320,7 +316,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 {settingsSections.map(({ key, tab }) =>
                     <IxTabItem key={key} tabKey={key} label={tab} />)}
             </IxTabs>
-            <SettingsView section={tabOf('settings') as SettingsSection} />
+            <Settings section={tabOf('settings') as SettingsSection} />
         </IxMenuSettings>
 
         <IxMenuAbout
@@ -336,17 +332,17 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 <IxTabItem tabKey="about" label="About" />
                 {links.length > 0 && <IxTabItem tabKey="legal" label="Legal Information" />}
             </IxTabs>
-            <AboutView section={tabOf('about') === 'legal' ? 'legal' : 'about'} />
+            <About section={tabOf('about') === 'legal' ? 'legal' : 'about'} />
         </IxMenuAbout>
     </IxMenu>
 }
 
-const ContentArea = styled('div')(() => ({
+const ContentArea = styled('div')({
     height: '100%',
     overflow: 'auto',
     display: 'flex',
     flexDirection: 'column',
-}))
+})
 
 // Spaces the application header items so that the focus ring of an item
 // doesn't overlap its neighbors, as the iX header lines up its items without
@@ -384,7 +380,7 @@ const ContentLayout = () => {
                     resetKeys={[pathname, discovery]}
                     fallbackRender={({ error, resetErrorBoundary }) =>
                         <ErrorNotice
-                            sx={{ m: 1 }}
+                            margin={1}
                             title="This view couldn't be shown"
                             error={error}
                             onRetry={resetErrorBoundary}
@@ -435,12 +431,12 @@ const GhostwireApp = () => {
     // read the route in their event handlers only, see usePrimaryRoute.
     const routes = useMemo(() =>
         <Route element={<ContentLayout />}>
-            <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+            <Route path="/w/:slug" element={<NetnsDetails ref={snapshotRef} />} />
             <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
-            <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-            <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
+            <Route path="/n/:slug" element={<NetnsDetails ref={snapshotRef} />} />
+            <Route path="/n" element={<Everything ref={snapshotRef} />} />
             <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
-            <Route path="/help/*" element={<HelpView />} />
+            <Route path="/help/*" element={<Help />} />
             <Route path="*" element={<Navigate replace to="/w" />} />
         </Route>, [])
 
@@ -474,7 +470,7 @@ const GhostwireApp = () => {
 // We need to wrap the application as otherwise we won't get a confirmer ...
 // ouch. And since we're already at wrapping things, let's just wrap up all the
 // other wrapping here, such as light/dark theme switching... *snicker*.
-const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConfig, 'themes' | 'ixTheme'>) => {
+const ThemedApp = ({ ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConfig, 'ixTheme'>) => {
 
     const brand = useBrandName()
     const snapshotbasename = brand.toLowerCase().replace(/\W/g, '')
@@ -503,13 +499,13 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
         : (theme === THEME_DARK ? 'dark' : 'light')
 
     // Without the configured iX theme having been loaded, fall back to the
-    // default iX theme, for both the iX components and the MUI theme.
+    // default iX theme, for both the iX components and the Ghostwire theme.
     const activeIxTheme = useMemo(
         () => loadedIxTheme(ixTheme, themeMode)?.name ?? ixTheme,
         [ixTheme, themeMode])
 
     // Switch the iX theme and color schema of the document, which the iX
-    // components and the iX foundation use, in sync with the MUI theme.
+    // components and the iX foundation use, in sync with the Ghostwire theme.
     useLayoutEffect(() => {
         const root = document.documentElement
         const { ixTheme: prevTheme, ixColorSchema: prevColorSchema } = root.dataset
@@ -527,31 +523,29 @@ const ThemedApp = ({ themes, ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConf
     }, [activeIxTheme, themeMode])
 
     const appTheme = useMemo(
-        () => createGhostwireTheme(themeMode, themes?.[themeMode], activeIxTheme),
-        [themeMode, themes, activeIxTheme])
+        () => createGhostwireTheme(themeMode, activeIxTheme),
+        [themeMode, activeIxTheme])
 
     return (
-        <StyledEngineProvider injectFirst>
-            <ThemeProvider theme={appTheme}>
-                <CssBaseline />
-                <SnackbarProvider maxSnack={3}>
-                    <UnhandledErrors />
-                    <ErrorBoundary FallbackComponent={AppErrorFallback}>
-                        <Discovery />
-                        <ScreenShooter basename={snapshotbasename}>
-                            <NifInfoModalProvider>
-                                <GhostwireApp />
-                            </NifInfoModalProvider>
-                        </ScreenShooter>
-                    </ErrorBoundary>
-                </SnackbarProvider>
-            </ThemeProvider>
-        </StyledEngineProvider>
+        <ThemeProvider theme={appTheme}>
+            <Baseline />
+            <UnhandledErrors />
+            <ErrorBoundary FallbackComponent={AppErrorFallback}>
+                <Discovery />
+                <TooltipProvider>
+                    <ScreenShooter basename={snapshotbasename}>
+                        <NifInfoModalProvider>
+                            <GhostwireApp />
+                        </NifInfoModalProvider>
+                    </ScreenShooter>
+                </TooltipProvider>
+            </ErrorBoundary>
+        </ThemeProvider>
     )
 }
 
 export interface AppProps {
-    /** optional app configuration; defaults to Ghostwire's themes and branding. */
+    /** optional app configuration; defaults to Ghostwire's iX theme and branding. */
     config?: GhostwireAppConfig
 }
 
@@ -559,17 +553,15 @@ export interface AppProps {
 // Jotai state provider, to keep state provision and app theme switching
 // separated. And we also place the router high up here, as well as the
 // branding.
-const App = ({ config = {} }: AppProps) => {
+export const App = ({ config = {} }: AppProps) => {
     const branding = useMemo(() => resolveBranding(config), [config])
     return (
         <BrandingProvider value={branding}>
             <StateProvider>
                 <Router basename={basename}>
-                    <ThemedApp themes={config.themes} ixTheme={config.ixTheme} />
+                    <ThemedApp ixTheme={config.ixTheme} />
                 </Router>
             </StateProvider>
         </BrandingProvider>
     )
 }
-
-export default App

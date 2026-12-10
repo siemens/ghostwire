@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { containerBoxProcess } from '../../views/help/mockdata'
 
-import SchedulerInfo from './SchedulerInfo'
+import { SchedulerInfo } from './SchedulerInfo'
 
 const meta: Meta<typeof SchedulerInfo> = {
     title: 'Ghostwire/SchedulerInfo',

@@ -267,13 +267,14 @@ docker buildx build -f deployments/gostwire/Dockerfile \
 The web UI consists of an application shell built from [Siemens
 iX](https://ix.siemens.io) web components – application header and menu,
 containee navigator pane, as well as settings and about overlays – and of views
-built from MUI components. Both the themes and the branding can be configured at
-build time.
+built from Ghostwire's own React components. The whole web UI takes its colors
+and fonts from the design tokens of an iX theme. Both the iX theme and the
+branding can be configured at build time.
 
 The web UI in `webui/` is a yarn workspace consisting of:
 
 - `packages/ghostwire-ui`: the `ghostwire-ui` library with all components,
-  views, models, hooks, icons, the default themes, and `createGhostwireApp`,
+  views, models, hooks, icons, the themes, and `createGhostwireApp`,
 - `packages/app`: the OSS web app, which builds into `webui/build` for embedding
   into the service binary.
 
@@ -284,15 +285,9 @@ where all configuration elements default to the Ghostwire defaults:
 import type { GhostwireAppConfig } from 'ghostwire-ui'
 
 const config: GhostwireAppConfig = {
-    themes: {
-        // MUI ThemeOptions (or Themes), deeply merged into the default
-        // Ghostwire theme options; light and dark mode are independent.
-        light: { palette: { primary: { main: '#6a1b9a' } } },
-        dark: { palette: { primary: { main: '#ce93d8' } } },
-    },
     branding: {
         name: 'Foo',               // application header, title, about, help
-        icon: FooIcon,             // React component taking MUI SvgIconProps
+        icon: FooIcon,             // React component taking SvgIconProps, see below
         favicon: fooFaviconUrl,    // replaces the favicon at runtime
         about: FooAbout,           // MDX content replacing the about content
         links: [                   // legal links at the end of the about view
@@ -307,34 +302,42 @@ const config: GhostwireAppConfig = {
 export default config
 ```
 
-The Ghostwire-specific palette elements (such as `palette.wire`, `palette.containee`,
-`palette.logo` for the Ghostwire mascot shown while refreshing, et cetera) are
-always present, so theme overrides only need to specify what they
-want to change, but they can also change the Ghostwire-specific elements. The
-same goes for `typography.fontFamilyMono`, the monospace font family for network
-interface names, addresses, ports, and code.
+Brand icons are React components rendering the icon's SVG elements inside the
+`SvgIcon` component of `ghostwire-ui`, which sizes and colors them like all
+other icons of the web UI; `SvgIcon` defaults to a 24×24 view box, unless
+specified otherwise using its `viewBox` property:
 
-The headings of the help and about content use the primary color, unless
-`palette.markdown.heading` specifies a different color; for instance,
-`palette: { markdown: { heading: 'inherit' } }` switches off colored headings,
-so that they use the text color instead.
+```tsx
+import { SvgIcon, type SvgIconProps } from 'ghostwire-ui'
 
-The default theme options derive their colors, shadows, and type scale from the
-design tokens of the [Siemens iX](https://ix.siemens.io) theme named by
-`ixTheme`, which defaults to the open source "community" theme. The font
-families stay those of the MUI theme, and the iX components use them too. The
-web UI keeps the `data-ix-theme` and `data-ix-color-schema` attributes of the
-document in sync with the selected theme and light or dark mode. Downstream
-builds can switch to a different iX theme, such as a brand theme, by loading the
-iX theme's CSS and setting `ixTheme` to its name. Without the iX theme's CSS,
-the web UI falls back to the "community" theme, which it always loads, and logs
-a warning to the console.
+export const FooIcon = (props: SvgIconProps) =>
+    <SvgIcon {...props}><path d="M12 2 2 22h20z" /></SvgIcon>
+```
 
-The iX components of the application shell get their colors only from the iX
-theme, so color overrides in the MUI theme options, such as `palette.primary`,
-change the views, but not the application shell. In order to change the colors
-of the application shell, use a different iX theme; please see [iX
-Themes](#ix-themes) for what such a theme needs to define.
+The whole web UI derives its colors, fonts, and type scale from the design
+tokens of the [Siemens iX](https://ix.siemens.io) theme named by `ixTheme`,
+which defaults to the open source "community" theme. This applies to the iX
+components of the application shell as well as to Ghostwire's own views, so
+there are no separate theme options for the views. In the community theme,
+Ghostwire uses the Roboto and Roboto Mono fonts instead of the community
+theme's Arial and Courier New fonts; other iX themes, such as brand themes,
+keep their own fonts. The web UI keeps the `data-ix-theme` and
+`data-ix-color-schema` attributes of the document in sync with the selected iX
+theme and light or dark mode.
+
+Downstream builds change the look of the web UI either by:
+
+- adjusting individual design tokens of the iX theme, using CSS rules for the
+  iX theme's selectors, such as `[data-ix-theme=community][data-ix-color-schema=light]`,
+  in a cascade layer after the `ix` layer of the iX styles; for instance,
+  `examples/downstream/webui/src/theme.css` changes the accent color of the
+  community theme, which colors primary buttons, links, and headings,
+- or switching to a different iX theme, such as a brand theme, by loading the
+  iX theme's CSS and setting `ixTheme` to its name. Without the iX theme's CSS,
+  the web UI falls back to the "community" theme, which it always loads, and
+  logs a warning to the console.
+
+Please see [iX Themes](#ix-themes) for what an iX theme needs to define.
 
 About content can use the `<Brand/>`, `<BrandIcon/>`, `<AppVersion/>`,
 `<DiscoveryMetadata/>`, and `<CaptureMode/>` shortcodes; please see
@@ -389,7 +392,7 @@ VITE_APP_CONFIG=overlay/config.tsx yarn build
 ```
 
 The e2e test overlay in `webui/e2e/branded/overlay/` is a complete example,
-including its own page shell; the
+including its own iX theme and page shell; the
 `branded` Playwright project builds and tests it (`make e2e`), and the
 "Ghostwire/App Theming and Branding" Storybook story shows it.
 
@@ -448,38 +451,35 @@ community theme by renaming its selectors and overriding some tokens; the e2e
 test overlay `webui/e2e/branded/overlay/config.tsx` derives its "example" theme
 this way, with different background colors using `light-dark()`.
 
-The default theme options get derived from the following iX system design
-tokens, given here without their `--si-sys-` prefix. If the iX theme lacks any
-of them in a color schema, or if a shadow token doesn't resolve to a box shadow,
-then the web UI falls back to the "community" theme for that color schema; the
-list in `packages/ghostwire-ui/src/styles/themes/ix/tokens.ts` is
-authoritative.
+The colors and fonts of the Ghostwire theme of the views get derived from the
+following iX system design tokens, given here without their `--si-sys-` prefix.
+If the iX theme lacks any of them in a color schema, then the web UI falls back
+to the "community" theme for that color schema; the list in
+`packages/ghostwire-ui/src/styles/themes/ix/tokens.ts` is authoritative.
+Additionally, Ghostwire's components use further iX system design tokens
+directly, such as for spacings, icon and avatar sizes, border radii, shadows,
+hover and selected backgrounds, focus rings, and the durations of animations;
+thus, they follow the iX density and reduced motion, too.
 
 - background colors: `color-background-0`, `color-background-1`,
-  `color-background-3`, `color-background-accent`,
-  `color-background-accent-secondary-hover`, `color-background-caution`,
-  `color-background-critical`, `color-background-danger`,
-  `color-background-disabled`, `color-background-hover`,
+  `color-background-accent`, `color-background-accent-secondary-hover`,
+  `color-background-caution`, `color-background-critical`,
+  `color-background-danger`, `color-background-hover`,
   `color-background-information`, `color-background-information-subtle`,
-  `color-background-neutral`, `color-background-selected`,
+  `color-background-inverse`, `color-background-neutral`,
   `color-background-success`, `color-background-warning`,
 - border colors: `color-border-3`, `color-border-4`, `color-border-accent`,
 - data colors: `color-data-categorical-3`, `-4`, `-5`, `-7`, `-9`, `-12`, `-13`,
   and `-14`,
-- effect colors: `color-effects-backdrop`, `color-effects-focus`,
 - text colors: `color-text-primary`, `color-text-secondary`,
   `color-text-disabled`, `color-text-accent`, `color-text-caution`,
-  `color-text-danger`, `color-text-information`, `color-text-success`,
-  `color-text-warning`, `color-text-on-accent`, `color-text-on-caution`,
-  `color-text-on-danger`, `color-text-on-information`, `color-text-on-neutral`,
-  `color-text-on-success`, `color-text-on-warning`,
-- shadows: `color-effects-shadow-10`, `-20`, `-30`, and `-40`,
+  `color-text-danger`, `color-text-information`, `color-text-inverse`,
+  `color-text-success`, `color-text-warning`, `color-text-on-caution`,
+  `color-text-on-danger`, `color-text-on-information`,
 - typography: `typography-h2`, `typography-h3`, `typography-h4`,
   `typography-body-lg`, `typography-body-paragraph`,
-  `typography-body-paragraph-sbold`, `typography-body-sbold`,
-  `typography-body-sm`, `typography-body-sm-sbold`,
-- sizes: `sizing-border-radius-sm`, `sizing-focus-ring-width`,
-  `sizing-focus-ring-offset`.
+  `typography-body-paragraph-sbold`, `typography-body-sm`, and
+  `typography-code` (for the monospace font).
 
 Optionally, in the light color schema the reference design token
 `--si-ref-color-main-green-600` colors the "running" state indicators, which
@@ -492,21 +492,23 @@ library at a pinned upstream version. The library gets consumed as TypeScript,
 TSX, and MDX sources, so there is no build step and no registry involved. The
 app then needs:
 
-- the peer dependencies `react`, `react-dom`, `@mui/material`,
-  `@mui/icons-material`, `@mui/system`, `@emotion/react`, `@emotion/styled`,
-  `@siemens/ix`, `@siemens/ix-react`, `@siemens/ix-icons`, and `vite` (please see
-  the library's `package.json` for the version ranges),
+- the peer dependencies `react`, `react-dom`, `@emotion/react`,
+  `@emotion/styled`, `@siemens/ix`, `@siemens/ix-react`, `@siemens/ix-icons`,
+  and `vite` (please see the library's `package.json` for the version ranges),
 - the `ghostwireUI()` Vite plugin preset from `ghostwire-ui/vite` (compiling
   the help and about MDX contents, SVG React components, and deduplicating
-  singletons such as React and MUI), together with `@vitejs/plugin-react`,
+  singletons such as React, Emotion, and iX), together with
+  `@vitejs/plugin-react`,
 - fonts and global CSS as needed; the OSS web app uses the Roboto (including
   the semibold weight 600 of the iX type scale) and Roboto Mono fonts from
   `@fontsource`. The library loads the iX foundation and community theme CSS
-  itself, into the `ix` cascade layer, so that the unlayered MUI styles take
-  precedence over them. Global CSS of the app should go into a cascade layer
-  after it, such as `app` in the OSS web app's `packages/app/src/index.css`
-  using `@layer ix, app;`, so that the global styles of the MUI theme, such as
-  its body font, take precedence over it, too.
+  itself, as well as the iX HTML table styles (classes `ix-table` and
+  `ix-table-striped`), into the `ix` cascade layer, so that the unlayered
+  Emotion styles of the library's components take precedence over them. Global
+  CSS of the app should go into a cascade layer after it, such as `app` in the
+  OSS web app's `packages/app/src/index.css` using `@layer ix, app;`, so that
+  the global styles of the Ghostwire theme, such as its body font, take
+  precedence over it, too.
 
 ```ts
 // vite.config.ts
@@ -526,7 +528,7 @@ export default defineConfig({
 import { createRoot } from 'react-dom/client'
 import { createGhostwireApp } from 'ghostwire-ui'
 
-const App = createGhostwireApp({ themes: { /* ... */ }, branding: { /* ... */ } })
+const App = createGhostwireApp({ ixTheme: 'foo', branding: { /* ... */ } })
 createRoot(document.getElementById('root')!).render(<App />)
 ```
 

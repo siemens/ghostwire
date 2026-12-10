@@ -6,9 +6,8 @@ import { useRef } from 'react'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { SnackbarProvider } from 'notistack'
 
-import { Box, Card } from '@mui/material'
+import { Card } from '../card'
 import { IxApplicationHeader } from '@siemens/ix-react'
 
 import { ScreenShooter } from './ScreenShooter'
@@ -22,11 +21,11 @@ const HeaderWithScreenshotButton = () => {
         <IxApplicationHeader name="Ghostwire">
             <ScreenshotButton target={target} />
         </IxApplicationHeader>
-        <Box sx={{ p: 2 }} ref={target}>
+        <div style={{ padding: '16px' }} ref={target}>
             <Card>
-                <Box sx={{ p: 2 }}>FOO<b>BAR</b>!</Box>
+                <div style={{ padding: '16px' }}>FOO<b>BAR</b>!</div>
             </Card>
-        </Box>
+        </div>
     </>
 }
 
@@ -37,11 +36,9 @@ const meta: Meta<typeof ScreenshotButton> = {
         target: { control: false },
     },
     decorators: [
-        (Story) => <SnackbarProvider maxSnack={3}>
-            <ScreenShooter>
-                <Story />
-            </ScreenShooter>
-        </SnackbarProvider>,
+        (Story) => <ScreenShooter>
+            <Story />
+        </ScreenShooter>,
     ],
     tags: ['autodocs'],
 }

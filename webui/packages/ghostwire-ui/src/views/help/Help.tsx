@@ -2,19 +2,19 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { type ReactNode } from 'react'
+import React, { type ReactNode, useState } from 'react'
 
-import { Provider, type WritableAtom } from 'jotai'
+import { createStore, Provider } from 'jotai'
 
-import { Box, Card } from '@mui/material'
+import styled from '@emotion/styled'
 
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
+import { Card, type CardProps } from '../../components/card'
 import { useBrandName } from '../../components/branding'
 import { HelpViewer } from '../../components/helpviewer'
 
 import { containeesCutoffAtom, filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, navigatorCollapsedSectionsAtom, nifsCutoffAtom, persistSettingsAtom, portsCutoffAtom, routesCutoffAtom, showEmptyNetnsAtom, showIpv4Atom, showIpv6Atom, showLoopbackAtom, showMACAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../settings'
-import { useHydrateAtoms } from 'jotai/utils'
 import { helpBaseroute, useHelpChapters } from './chapters'
 import { useHelpState } from './helpstate'
 
@@ -22,24 +22,50 @@ import { useHelpState } from './helpstate'
 interface ExampleProps {
     children: ReactNode
     p: string | number
-    card: object
+    card: CardProps
 }
 
+const ExampleMargin = styled('div')(({ theme }) => ({
+    margin: theme.spacing(2),
+}))
+
+const ExampleCard = styled(Card)({
+    overflow: 'hidden',
+})
+
+const ExampleContent = styled('div', {
+    shouldForwardProp: (prop) => prop !== 'p',
+})<{ p?: string | number }>(({ theme, p }) => ({
+    padding: typeof p === 'string' ? p : theme.spacing(p || 0),
+}))
+
 /**
- * Shortcode component rendering a Mui card with the specified children inside
- * it. The card has a theme-based margin as well as internal padding.
+ * Shortcode component rendering a card with the specified children inside it.
+ * The card has a theme-based margin as well as internal padding.
  */
 const Example = ({ children, p, card, ...otherprops }: ExampleProps) => {
     return (
-        <Box sx={{ m: 2 }} {...otherprops}>
-            <Card {...card}>
-                <Box sx={{ p: p || 0 }}>
+        <ExampleMargin {...otherprops}>
+            <ExampleCard {...card}>
+                <ExampleContent p={p}>
                     {children}
-                </Box>
-            </Card>
-        </Box>
+                </ExampleContent>
+            </ExampleCard>
+        </ExampleMargin>
     )
 }
+
+const FakeAppBarContent = styled('div')(({ theme }) => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    padding: theme.spacing(1, 2),
+}))
+
+const FakeBrandName = styled('span')(({ theme }) => ({
+    ...theme.typography.subtitle2,
+    flexGrow: 1,
+}))
 
 /**
  * Renders a "fake" application header for use in help examples, with the
@@ -49,26 +75,41 @@ const FakeAppBar = ({ children }: { children: ReactNode }) => {
     const brand = useBrandName()
     return (
         <Example p={0} card={{ square: true, style: { maxWidth: '22em' } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 1 }}>
+            <FakeAppBarContent>
                 <BrandIcon fontSize="large" />
-                <Box component="span" sx={{ typography: 'subtitle2', flexGrow: 1 }}>{brand}</Box>
+                <FakeBrandName>{brand}</FakeBrandName>
                 {children}
-            </Box>
+            </FakeAppBarContent>
         </Example>
     )
 }
 
-interface HydrateAtomsProps {
-    initialValues: [WritableAtom<unknown, any[], any>, unknown][] // eslint-disable-line @typescript-eslint/no-explicit-any
-    children: ReactNode
-}
-
-const HydrateAtoms = ({ initialValues, children }: HydrateAtomsProps) => {
-    useHydrateAtoms(initialValues)
-    return children
-}
-
 const shortcodes = { Brand, BrandIcon, Example, FakeAppBar }
+
+/**
+ * Returns a new jotai store with the well-defined settings for rendering the
+ * help examples, without persisting them.
+ */
+const newHelpStore = () => {
+    const store = createStore()
+    store.set(persistSettingsAtom, false)
+    store.set(showLoopbackAtom, false)
+    store.set(showEmptyNetnsAtom, false)
+    store.set(showMACAtom, true)
+    store.set(showIpv4Atom, true)
+    store.set(showIpv6Atom, true)
+    store.set(containeesCutoffAtom, 100)
+    store.set(portsCutoffAtom, 100)
+    store.set(routesCutoffAtom, 100)
+    store.set(nifsCutoffAtom, 100)
+    store.set(showSandboxesAtom, false)
+    store.set(showNamespaceIdsAtom, true)
+    store.set(filterPatternAtom, "")
+    store.set(filterCaseSensitiveAtom, false)
+    store.set(filterRegexpAtom, false)
+    store.set(navigatorCollapsedSectionsAtom, [])
+    return store
+}
 
 /**
  * Render the detailed help (chapters). The table of contents and the search
@@ -80,42 +121,22 @@ const shortcodes = { Brand, BrandIcon, Example, FakeAppBar }
  * It also does proper themed margins.
  *
  * Note 2: To ensure deterministic rendering with respect to user configurable
- * settings, the help viewer supplies its own jotai provider with well-defined
+ * settings, the help viewer supplies its own jotai store with well-defined
  * settings.
  */
 export const Help = () => {
     const chapters = useHelpChapters()
     const helpState = useHelpState()
+    const [store] = useState(newHelpStore)
 
-    return <Provider>
-        <HydrateAtoms initialValues={[
-            [persistSettingsAtom, false],
-            [showLoopbackAtom, false],
-            [showEmptyNetnsAtom, false],
-            [showMACAtom, true],
-            [showIpv4Atom, true],
-            [showIpv6Atom, true],
-            [containeesCutoffAtom, 100],
-            [portsCutoffAtom, 100],
-            [routesCutoffAtom, 100],
-            [nifsCutoffAtom, 100],
-            [showSandboxesAtom, false],
-            [showNamespaceIdsAtom, true],
-            [filterPatternAtom, ""],
-            [filterCaseSensitiveAtom, false],
-            [filterRegexpAtom, false],
-            [navigatorCollapsedSectionsAtom, []],
-        ]}>
-            <HelpViewer
-                chapters={chapters}
-                baseroute={helpBaseroute}
-                shortcodes={shortcodes as { [key: string]: React.ComponentType<unknown> }}
-                onSections={helpState?.setSections}
-                highlight={helpState?.search}
-                style={{ overflow: 'visible' }}
-            />
-        </HydrateAtoms>
+    return <Provider store={store}>
+        <HelpViewer
+            chapters={chapters}
+            baseroute={helpBaseroute}
+            shortcodes={shortcodes as { [key: string]: React.ComponentType<unknown> }}
+            onSections={helpState?.setSections}
+            highlight={helpState?.search}
+            style={{ overflow: 'visible' }}
+        />
     </Provider>
 }
-
-export default Help

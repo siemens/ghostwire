@@ -1,11 +1,18 @@
-import { Box } from "@mui/material"
-import BookmarkIcon from "../../../icons/ix/Bookmark"
-import ChevronDownIcon from "../../../icons/ix/ChevronDown"
-import ChevronUpIcon from "../../../icons/ix/ChevronUp"
-import FullScreenIcon from "../../../icons/ix/FullScreen"
-import NetnsViewIcon from "../../../icons/views/Details"
-import ScreenshotIcon from '../../../icons/Screenshot'
+import { BookmarkIcon } from "../../../icons/ix/Bookmark"
+import { ChevronDownIcon } from "../../../icons/ix/ChevronDown"
+import { ChevronUpIcon } from "../../../icons/ix/ChevronUp"
+import { FullScreenIcon } from "../../../icons/ix/FullScreen"
+import { DetailsIcon } from "../../../icons/views/Details"
+import { ScreenshotIcon } from '../../../icons/Screenshot'
 import { NetnsDetailCard } from "../../../components/netnsdetailcard"
+import { ForwardPortTable, TransportPortTable } from "../../../components/porttable"
+import { Route } from "../../../components/route"
+import { routeKey } from "../../../models/gw"
+import { DefaultRouteIcon } from "../../../icons/routes/DefaultRoute"
+import { DirectSubnetRouteIcon } from "../../../icons/routes/DirectSubnetRoute"
+import { RouteViaIcon } from "../../../icons/routes/RouteVia"
+import { ListeningIcon } from "../../../icons/Listening"
+import { ConnectedIcon } from "../../../icons/portstates/Connected"
 import {
   standaloneBox,
   containerBox,
@@ -13,11 +20,10 @@ import {
   boundBox,
   veth2Nif,
 } from "../mockdata"
-import { initNetns, morbidNetns as morbid } from "../mockdata"
-import JSBI from "jsbi"
+import { initNetns, morbidNetns as morbid, ghostwireNetns } from "../mockdata"
 export const cbp = {
   ...containerBoxProcess,
-  capbnd: JSBI.leftShift(JSBI.BigInt(1), JSBI.BigInt(21)),
+  capbnd: 1n << 21n,
   affinity: [[1,42],[63,63]],
   policy: 0,
   nice: 20,
@@ -31,7 +37,7 @@ export const morbidNetns = {
   }]
 }
 
-# <NetnsViewIcon className="icon"/> Details View
+# <DetailsIcon className="icon"/> Details View
 
 > &#32;<BookmarkIcon className="icon"/> **Pro Tip:** you can bookmark all
   views in your browser, especially when "zooming in" on a particular container
@@ -54,9 +60,9 @@ navigator: only the IP stacks with matching containees or composer projects are
 shown. See the [containee navigator help](/help/navigator) for the exact
 matching rules.
 
-<Box sx={{ m: 2 }}>
+<div style={{ margin: 'var(--si-sys-sizing-spacing-y-60) var(--si-sys-sizing-spacing-x-60)' }}>
   <NetnsDetailCard netns={morbidNetns} />
-</Box>
+</div>
 
 The detail information is grouped into five sections. Each section can be
 &#32;<ChevronDownIcon className="icon" /> expanded and &#32;<ChevronUpIcon
@@ -126,23 +132,67 @@ as part of a service or for a stand-alone container.
 
 This section lists the transport-layer ports that are being forwarded, such as
 host ports getting forwarded to service containers. Where possible, this list
-does not only shows the addresses and ports to which traffic is being forwarded,
+does not only show the addresses and ports to which traffic is being forwarded,
 but also the containees that are serving this traffic.
 
 Port forwarding information is gathered from these two places:
 
 - netfilter tables (including "legacy" iptables),
 
-- Docker proxy processes that forward traffic in user space,
+- Docker proxy processes that forward traffic in user space.
 
 Please note that Docker containers that are connected to custom Docker networks
 (other than the default network) will show two forwarded ports on IP address
-`127.0.0.1` and port 53. These belong to Docker's embedded DNS server.
+`127.0.0.11` and port 53, one for TCP and one for UDP. These belong to Docker's
+embedded DNS server, which is part of the Docker daemon `dockerd`, such as here
+for the container of a <Brand/> service:
+
+<Example>
+  <ForwardPortTable netns={ghostwireNetns} />
+</Example>
+
+The columns of the port forwarding table are as follows:
+
+- **Address**, **Port**, and **Service**: where the forwarded traffic originally
+  goes to.
+- **Forwarded to**, **Port**, and **Service**: where the traffic gets forwarded
+  to instead.
+- **Group · Container · Process**: the process serving the forwarded traffic,
+  together with its container and the composer project or pod of the container,
+  if any.
+
+In the example, Docker forwards the DNS queries of the processes in the
+container from port 53 to the ports `dockerd` listens on, see also the
+"Transport" section below. Click on a column header to sort the forwarded ports
+by this column, and click again to reverse the order.
 
 ## Section "Transport"
 
 Shows the active and listening transport-layer communication of the processes
-using this particular (virtual) IP stack.
+using this particular (virtual) IP stack, such as here for the container of a
+<Brand/> service:
+
+<Example>
+  <TransportPortTable netns={ghostwireNetns} />
+</Example>
+
+The columns of the transport table are as follows:
+
+- **St**: the state of a port, either <ListeningIcon className="icon" />
+  listening for incoming TCP connections or UDP datagrams, or <ConnectedIcon
+  className="icon" /> connected to a remote port.
+- **Proto**: the transport protocol, TCP or UDP.
+- **Socket**: "IPv6" for IPv6 sockets also handling IPv4 traffic, see the note
+  below.
+- **Address**, **Port**, and **Service**: the local address and port, as well
+  as the name of the well-known service using this port, if any.
+- **Remote**, **Port**, and **Service**: the address and port at the other end
+  of a connection, as well as the name of the well-known service, if any.
+- **Group · Container · Process**: the process using the port, together with
+  its container and the composer project or pod of the container, if any.
+
+Click on a column header to sort the ports by this column, and click again to
+reverse the order.
 
 > **Note**: <Brand/> has a truly unique feature in that it makes you clearly
   aware of IPv6 sockets **also handling "mapped" IPv4 traffic** when either
@@ -152,20 +202,41 @@ using this particular (virtual) IP stack.
   2.5.5.2](https://tools.ietf.org/html/rfc4291#section-2.5.5.2) for further
   information on IPv4-mapped IPv6 addresses.
 
-> **Note**: a process may have listening and acitive transport-layer
+> **Note**: a process may have listening and active transport-layer
   communication *in more than one* IP stack simultaneously, despite the
   restriction that any process can be attached to only exactly one (virtual) IP
   stack at any point in time. This is possible, as processes can create sockets
   in one network namespace and then switch into a different network namespace. A
   common example are the Docker daemon `dockerd` process automatically opening a
   UDP as well as a TCP endpoint bound to the IPv4 address `127.0.0.11` in
-  containers for handling container-local DNS server communication.
+  containers for handling container-local DNS server communication, as in the
+  example above: Docker redirects the DNS queries of the processes in the
+  container from port 53 to these endpoints, see the "Port Forwarding" section
+  above.
 
 ## Section "Routing"
 
-This section show the routing information, such as destination address blocks
+This section shows the routing information, such as destination address blocks
 and even single addresses. For each route, additionally the outgoing network
-interface taken is shown, if any.
+interface taken is shown, if any. For instance, the container of a <Brand/>
+service attached to a custom Docker network has these routes:
+
+<Example p={2}>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--si-sys-sizing-spacing-y-20)' }}>
+    {ghostwireNetns.routes.map(route => <Route key={routeKey(route)} route={route} />)}
+  </div>
+</Example>
+
+Each route shows the following information:
+
+- the type of route, such as <DefaultRouteIcon className="icon" /> the default
+  route or <DirectSubnetRouteIcon className="icon" /> a route to a directly
+  attached subnet, followed by the destination address (block). Hover over the
+  route type icon to see its name.
+- <RouteViaIcon className="icon" /> the next hop (gateway) to send the traffic
+  to, if any, and the outgoing network interface.
+- the metric of the route: if there are multiple routes for the same
+  destination address (block), the route with the lowest metric wins.
 
 ## Section "Network Interfaces"
 

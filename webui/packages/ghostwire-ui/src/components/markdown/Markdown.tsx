@@ -4,7 +4,7 @@
 
 import React from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxDivider, IxIcon, IxTypography } from '@siemens/ix-react'
 import { iconInfo } from '@siemens/ix-icons/icons'
 import { ChapterSkeleton } from '../chapterskeleton'
@@ -58,18 +58,17 @@ const markdownComponents: MDXComponents = {
 }
 
 
-// Styles the markdown elements in the Siemens iX look: headings use the
-// palette's markdown heading color, defaulting to the primary color, links use
+// Styles the markdown elements in the Siemens iX look: headings and links use
 // the primary color, notes look like iX information message bars, and tables
-// like iX tables. Additionally styles some Mui components, such as Mui SVG
-// icons to fit into the overall styling.
+// like iX tables. Additionally styles SVG icons to fit into the overall
+// styling.
 const MarkdownArea = styled('div')(({ theme }) => ({
     // Make sure to properly reset the text color according to the primary
     // text color.
     color: theme.palette.text.primary,
     // ...and now for the details...
     '& :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6)': {
-        color: theme.palette.markdown?.heading ?? theme.palette.primary.main,
+        color: theme.palette.primary.main,
     },
     '& .md-h1, & .md-h2, & .md-h3': {
         margin: theme.spacing(3, 0, 2),
@@ -107,8 +106,15 @@ const MarkdownArea = styled('div')(({ theme }) => ({
         alignItems: 'flex-start',
         gap: theme.spacing(1.5),
         margin: theme.spacing(2, 0),
-        padding: theme.spacing(1.25, 1.5, 1.25, 2),
-        border: `2px solid ${theme.palette.info.main}`,
+        // the same border and padding as the iX message bar.
+        '--md-note-border-width': 'var(--si-sys-sizing-border-width-selected)',
+        padding: [
+            'calc(var(--si-sys-sizing-spacing-y-50) - var(--md-note-border-width))',
+            'var(--si-sys-sizing-spacing-x-50)',
+            'calc(var(--si-sys-sizing-spacing-y-50) - var(--md-note-border-width))',
+            'var(--si-sys-sizing-spacing-x-60)',
+        ].join(' '),
+        border: `var(--md-note-border-width) solid ${theme.palette.info.main}`,
         borderRadius: theme.shape.borderRadius,
         '& > ix-icon': {
             flexShrink: 0,
@@ -134,12 +140,12 @@ const MarkdownArea = styled('div')(({ theme }) => ({
     '& .md-hr': {
         margin: theme.spacing(2, 0),
     },
-    '& .MuiSvgIcon-root.icon': {
+    '& .svgicon.icon': {
         verticalAlign: 'middle',
         fontSize: 'calc(100% + 2px)',
         border: `1px solid ${theme.palette.text.disabled}`,
         padding: 1,
-        borderRadius: theme.spacing(0.5),
+        borderRadius: theme.shape.borderRadius,
     },
     '& a, & a:visited': {
         color: theme.palette.primary.main,
@@ -271,5 +277,3 @@ export const Markdown = ({ mdx: Mdx, className, shortcodes, fallback }: Markdown
         </ErrorBoundary>
     )
 }
-
-export default Markdown

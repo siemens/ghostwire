@@ -8,19 +8,20 @@ import { useMatch, useNavigate } from 'react-router-dom'
 
 import { useAtom } from 'jotai'
 
-import { findBestMatch } from 'string-similarity'
-
-import { Box, styled, Typography } from '@mui/material';
-import InfoIcon from '../../icons/ix/Info'
+import styled from '@emotion/styled'
+import { IxTypography } from '@siemens/ix-react';
+import { InfoIcon } from '../../icons/ix/Info'
 
 import { useDiscovery } from '../../components/discovery'
 import { type Containee, isPod, type NetworkNamespace } from '../../models/gw'
+import { similarity } from '../../utils/similarity'
 import { NetnsDetailCard } from '../../components/netnsdetailcard'
 import { showIpFamiliesAtom, showLoopbackAtom, showMACAtom } from '../settings'
 import { Ghost } from '../../components/ghost'
 import { ContaineeBadge } from '../../components/containeebadge'
-import RefreshButton from '../../components/refreshbutton'
-import Metadata from '../../components/metadata';
+import { RefreshButton } from '../../components/refreshbutton'
+import { Metadata } from '../../components/metadata';
+import { ViewScroller } from '../common'
 
 
 const SeeAlsoList = styled('ul')(({ theme }) => ({
@@ -32,6 +33,10 @@ const SeeAlsoList = styled('ul')(({ theme }) => ({
     },
 }))
 
+
+const CardMargin = styled('div')(({ theme }) => ({
+    margin: theme.spacing(1),
+}))
 
 /**
  * `NetnsDetails` renders the detailed information about a single network
@@ -86,17 +91,14 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
             if (containees.length) {
                 // Determine the best match, but only accept it if it crosses a
                 // certain threshold.
-                const match = findBestMatch(tenantname, containees.map(tenant => tenant.name))
-                if (match.bestMatch.rating >= 0.8) {
-                    const bestMatch = containees[match.bestMatchIndex]
+                const ratings = containees.map(containee => similarity(tenantname, containee.name))
+                const bestMatchIndex = ratings.indexOf(Math.max(...ratings))
+                if (ratings[bestMatchIndex] >= 0.8) {
+                    const bestMatch = containees[bestMatchIndex]
                     netns = isPod(bestMatch) ? bestMatch.containers[0].netns
                         : bestMatch.netns
                 } else {
-                    didyoumean = match.ratings
-                        .filter((rat: { rating: number }) => rat.rating >= 0.2)
-                        .map((rat: { target: string }) =>
-                            containees.find(containee => containee.name === rat.target)
-                        ) as Containee[]
+                    didyoumean = containees.filter((_, idx) => ratings[idx] >= 0.2)
                 }
             }
         }
@@ -109,10 +111,10 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
     }
 
     return (netns &&
-        <Box sx={{ m: 0, flex: 1, overflow: 'auto' }}>
+        <ViewScroller>
             <div ref={ref} /* so we can take a snapshot */>
                 <Metadata />
-                <Box sx={{ m: 1 }}>
+                <CardMargin>
                     <NetnsDetailCard
                         netns={netns}
                         filterLo={!showLoopbacks}
@@ -123,18 +125,18 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
                         // React Router's hooks, see PrimaryRoute.
                         view={(match?.params as { [key: string]: string })['view']}
                     />
-                </Box>
+                </CardMargin>
             </div>
-        </Box >)
+        </ViewScroller>)
         || (<Ghost m={1}>
             <div ref={ref}>
-                <Typography variant="body1" color="textSecondary" sx={{ mb: 2 }}>
+                <IxTypography format="body-paragraph" textColor="secondary" style={{ marginBottom: 'var(--si-sys-sizing-spacing-y-60, 16px)' }}>
                     <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                     unknown network namespace identifier (inode number),
                     pod, container, or stand-alone process name.
-                </Typography>
+                </IxTypography>
                 {(didyoumean.length &&
-                    <Typography variant="body1" color="textSecondary">
+                    <IxTypography format="body-paragraph" textColor="secondary">
                         Did you mean…?
                         <SeeAlsoList>
                             {didyoumean.map(containee =>
@@ -147,13 +149,11 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
                                 </li>
                             )}
                         </SeeAlsoList>
-                    </Typography>) || null}
-                <Typography variant="body1" color="textSecondary" sx={{ mb: 2 }}>
+                    </IxTypography>) || null}
+                <IxTypography format="body-paragraph" textColor="secondary" style={{ marginBottom: 'var(--si-sys-sizing-spacing-y-60, 16px)' }}>
                     Do you want to refresh? <RefreshButton />
-                </Typography>
+                </IxTypography>
             </div>
         </Ghost>)
 })
 NetnsDetails.displayName = "NetnsDetails"
-
-export default NetnsDetails

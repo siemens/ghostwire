@@ -5,7 +5,7 @@
 import { useMemo, useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { IxPane } from '@siemens/ix-react'
 import { iconQuestion } from '@siemens/ix-icons/icons'
 
@@ -20,11 +20,11 @@ import { useHelpState } from './helpstate'
 // Fills the content area of the pane: the search input keeps its natural
 // height, while only the table of contents or search results below it
 // scroll.
-const PaneContent = styled('div')(() => ({
+const PaneContent = styled('div')({
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
-}))
+})
 
 const PaneSearch = styled('div')(({ theme }) => ({
     flex: 'none',
@@ -59,14 +59,14 @@ export const HelpPane = () => {
     const { results, loading } = useHelpSearch(chapters, search, shortcodeText)
     const searching = searchWords(search).length > 0
 
-    const searchRef = useRef<HTMLInputElement | null>(null)
+    const searchRef = useRef<HTMLIxInputElement | null>(null)
     const listRef = useRef<HTMLDivElement | null>(null)
 
     useHotkeys(['/', 'ctrl+f'], (event) => {
         event.preventDefault()
         event.stopPropagation()
         setExpanded(true)
-        focusWhenVisible(searchRef.current)
+        focusWhenVisible(searchRef.current, input => void input.focusInput())
     }, { useKey: true }, [setExpanded])
 
     const handleNavigate = () => small && setExpanded(false)

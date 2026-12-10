@@ -2,17 +2,17 @@
 //
 // SPDX-License-Identifier: MIT
 
-import App from './App'
+import { App } from './App'
 import type { GhostwireAppConfig } from './config'
 
 /**
- * Returns the Ghostwire app component, configured with the specified MUI
- * themes and branding; missing configuration elements default to Ghostwire's
+ * Returns the Ghostwire app component, configured with the specified iX theme
+ * and branding; missing configuration elements default to Ghostwire's
  * defaults.
  *
  * ```tsx
  * const GhostwireApp = createGhostwireApp({
- *     themes: { light: { palette: { primary: { main: '#1565c0' } } } },
+ *     ixTheme: 'brand',
  *     branding: { name: 'Foobar' },
  * })
  * createRoot(container).render(<GhostwireApp />)

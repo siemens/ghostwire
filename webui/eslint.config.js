@@ -69,6 +69,19 @@ export default defineConfig([
         },
     },
     {
+        // Named exports only, so that modules and their users name things the
+        // same, except for the default exports Storybook requires of stories.
+        files: ['packages/ghostwire-ui/src/**/*.{ts,tsx}'],
+        ignores: ['**/*.stories.tsx', '**/*.d.ts'],
+        rules: {
+            'no-restricted-exports': ['error', {
+                restrictDefaultExports: {
+                    direct: true, named: true, defaultFrom: true, namedFrom: true, namespaceFrom: true,
+                },
+            }],
+        },
+    },
+    {
         // Playwright fixtures call "use", which isn't React's use hook.
         files: ['e2e/**/*.ts', 'playwright*.config.ts'],
         languageOptions: {

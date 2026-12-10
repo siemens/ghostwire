@@ -75,5 +75,3 @@ export const useImageLuminance = (src: string | null | undefined) => {
 
     return luminance && luminance.src === src ? luminance.value : undefined
 }
-
-export default useImageLuminance

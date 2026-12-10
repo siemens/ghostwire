@@ -5,7 +5,7 @@
 import { IxBadge, IxTooltip } from '@siemens/ix-react'
 
 import { NetnsIconUrl } from '../../icons/containees/Netns'
-import useId from '../../hooks/id/id'
+import { useId } from '../../hooks/id'
 
 export interface NetnsCountBadgeProps {
     /** number of network namespaces shown. */
@@ -41,5 +41,3 @@ export const NetnsCountBadge = ({ shown, total }: NetnsCountBadgeProps) => {
         <IxTooltip for={`#${id}`}>{description}</IxTooltip>
     </>
 }
-
-export default NetnsCountBadge

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import type { Meta, StoryObj } from '@storybook/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ChapterSkeleton } from './ChapterSkeleton'
 
@@ -18,6 +18,6 @@ type Story = StoryObj<typeof ChapterSkeleton>
 
 export const Basic: Story = {
     args: {
-        sx: { width: "20rem" },
+        style: { width: "20rem" },
     },
 }

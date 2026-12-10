@@ -1,12 +1,11 @@
-import HearingIcon from '@mui/icons-material/Hearing'
-import HwNicIcon from '../../../icons/nifs/HardwareNic'
-import VFNicIcon from '../../../icons/nifs/HardwareNicVF'
-import NicIcon from '../../../icons/nifs/Nic'
-import BridgeIcon from '../../../icons/nifs/Bridge'
-import BridgeInternalIcon from '../../../icons/nifs/BridgeInternal'
-import TunIcon from '../../../icons/nifs/Tun'
-import TapIcon from '../../../icons/nifs/Tap'
-import UpStateIcon from '../../../icons/operstates/Up'
+import { PromiscuousIcon } from '../../../icons/Promiscuous'
+import { HardwareNicIcon } from '../../../icons/nifs/HardwareNic'
+import { NicIcon } from '../../../icons/nifs/Nic'
+import { BridgeIcon } from '../../../icons/nifs/Bridge'
+import { BridgeInternalIcon } from '../../../icons/nifs/BridgeInternal'
+import { TunIcon } from '../../../icons/nifs/Tun'
+import { TapIcon } from '../../../icons/nifs/Tap'
+import { UpIcon } from '../../../icons/operstates/Up'
 import { NifBadge } from '../../../components/nifbadge'
 import { OperationalState, GHOSTWIRE_LABEL_ROOT } from '../../../models/gw'
 import { eth0, veth1Nif } from '../mockdata'
@@ -38,16 +37,16 @@ export const tap42 = { ...eth0, name: 'tap42', isPhysical: false, tuntapDetails:
 - optional *~alias name*: the name of a container engine-managed network, such
   as a Docker network name, otherwise the (user-assigned) Linux kernel network
   interface alias,
-- *type* of network interface (<HwNicIcon className="icon" />, <BridgeIcon className="icon" />, ...),
-- *operational state* (such as <UpStateIcon className="icon" />, ...),
-- when <HearingIcon className="icon" /> *promiscuous mode* is activated.
+- *type* of network interface (<HardwareNicIcon className="icon" />, <BridgeIcon className="icon" />, ...),
+- *operational state* (such as <UpIcon className="icon" />, ...),
+- when <PromiscuousIcon className="icon" /> *promiscuous mode* is activated.
 
 ## <NicIcon className="icon" /> Types
 
 On a very high level, Linux separates network interfaces into just two
 varieties:
 
-1. &#32;<HwNicIcon className="icon" /> **hardware/physical** network interfaces are
+1. &#32;<HardwareNicIcon className="icon" /> **hardware/physical** network interfaces are
    network interfaces **with a "hardware" driver**. To make this terminology
    slightly more awkward, this also encompasses "virtualized" – or rather,
    *emulated* – network cards, such as E1000, RTL8139, et cetera. (These network
@@ -59,10 +58,10 @@ varieties:
    virtual Ethernet "cable ends" (which only come in pairs), and overlay
    networks.
 
-### <HwNicIcon className="icon" /> (Not-So) Physical Network Interfaces
+### <HardwareNicIcon className="icon" /> (Not-So) Physical Network Interfaces
 
 &#x200b;<Brand/> marks hardware/physical network interfaces (including vNICs)
-with &#32;<HwNicIcon className="icon" />. Please note that <Brand/> does not
+with &#32;<HardwareNicIcon className="icon" />. Please note that <Brand/> does not
 differentiate different types of hardware network interfaces and simply uses a
 unified "cable" icon for identification.
 
@@ -72,7 +71,7 @@ unified "cable" icon for identification.
 
 <p/>
 
-The adorning <HwNicIcon className="icon" /> "NIC" icon however changes in case
+The adorning <HardwareNicIcon className="icon" /> "NIC" icon however changes in case
 of SR-IOV PFs and VFs, which brings us to our next topic.
 
 The [SR-IOV
@@ -112,7 +111,7 @@ on the type of virtual network interface:
 | <NifBadge nif={tap42} style={{whiteSpace: "nowrap"}} /> | **TAP** | a layer 2 TAP network interface. |
 | <NifBadge nif={tun0} style={{whiteSpace: "nowrap"}} /> | **TUN** | a layer 3 TUNnel network interface. |
 
-## <UpStateIcon className="icon" /> Operational State
+## <UpIcon className="icon" /> Operational State
 
 The so-called "operational state" indicates the real working state of a network
 interface, as opposed to the desired "administrative" state. <Brand/> only
@@ -126,7 +125,7 @@ depicts the operational state, as this is "where the rubber meets the road".
 | <NifBadge nif={{...eth0, operstate: OperationalState.Down}} style={{whiteSpace: "nowrap"}} /> | **down** | this network interface is unable to transfer any data. |
 | <NifBadge nif={{...eth0, operstate: OperationalState.LowerLayerDown}} style={{whiteSpace: "nowrap"}} /> | **lower&nbsp;layer down** | this network interface is stacked onto another network interface, and the underlying network interface currently is "down". |
 
-## <HearingIcon className="icon" /> Promiscuous Mode
+## <PromiscuousIcon className="icon" /> Promiscuous Mode
 
 A network interface operating in "promiscuous mode" passes all network traffic
 it receives to the network stack (virtual IP stack), instead of only the traffic
@@ -146,7 +145,7 @@ normally switched off on network interfaces, unless it is needed:
 <p/>
 
 &#x200b;<Brand/> marks network interfaces in promiscuous mode with
-&#32;<HearingIcon className="icon" />.
+&#32;<PromiscuousIcon className="icon" />.
 
 <Example p={2} style={{ display: 'inline-block' }}>
   <NifBadge nif={prometh0} />

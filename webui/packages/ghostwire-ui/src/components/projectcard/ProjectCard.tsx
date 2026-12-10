@@ -5,13 +5,19 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { Avatar, Card, CardContent, CardHeader, getLuminance, styled, type Theme, Tooltip, useTheme } from '@mui/material'
+import { type Theme, useTheme } from '@emotion/react'
+import styled from '@emotion/styled'
+import { IxTypography } from '@siemens/ix-react'
+import { Tooltip } from '../tooltip'
+import { Avatar } from '../avatar'
+import { Card } from '../card'
 
-import AppProjectIcon from '../../icons/groups/AppProject'
-import ComposerProjectIcon from '../../icons/groups/ComposerProject'
+import { AppProjectIcon } from '../../icons/groups/AppProject'
+import { ComposerProjectIcon } from '../../icons/groups/ComposerProject'
 
 import { ContainerFlavors, GHOSTWIRE_LABEL_ROOT, type Project, projectDescription } from '../../models/gw'
 import { useImageLuminance } from '../../hooks/imageluminance'
+import { luminance } from '../../utils/colors'
 
 import { ProjectContext } from './context'
 
@@ -28,7 +34,7 @@ const hasLowIconContrast = (theme: Theme, iconLuminance: number | undefined) => 
     if (iconLuminance === undefined) {
         return false
     }
-    const bgLuminance = getLuminance(theme.palette.background.default)
+    const bgLuminance = luminance(theme.palette.background.default)
     const contrast = (Math.max(iconLuminance, bgLuminance) + 0.05)
         / (Math.min(iconLuminance, bgLuminance) + 0.05)
     return contrast < MIN_ICON_CONTRAST
@@ -36,19 +42,20 @@ const hasLowIconContrast = (theme: Theme, iconLuminance: number | undefined) => 
 
 
 const ProjCard = styled(Card)(({ theme }) => ({
+    overflow: 'hidden',
     backgroundColor: theme.palette.background.default,
     borderStyle: 'dashed',
     borderWidth: 2,
 
-    '& .MuiAvatar-root': {
+    '& .project-avatar': {
         backgroundColor: theme.palette.project.avatar,
         color: theme.palette.project.avataricon,
     },
-    '&.flavor-ie-app .MuiAvatar-root': {
+    '&.flavor-ie-app .project-avatar': {
         backgroundColor: theme.palette.project.ieappavatar,
         color: theme.palette.project.ieappavataricon,
     },
-    '&.flavor-ie-app .MuiAvatar-root.ieapp-icon': {
+    '&.flavor-ie-app .project-avatar.ieapp-icon': {
         borderColor: theme.palette.divider,
         borderWidth: 1,
         borderStyle: "solid",
@@ -57,24 +64,32 @@ const ProjCard = styled(Card)(({ theme }) => ({
     // App icons too dark for the dark background get a light background
     // instead, and app icons too light for the light background a dark one,
     // sufficiently contrasting with these icons.
-    '&.flavor-ie-app .MuiAvatar-root.ieapp-icon.low-contrast': {
-        backgroundColor: theme.palette.mode === 'dark'
-            ? theme.palette.grey[300]
-            : theme.palette.grey[900],
+    '&.flavor-ie-app .project-avatar.ieapp-icon.low-contrast': {
+        backgroundColor: theme.palette.project.contrastingavatar,
     },
-    '& > .MuiCardContent-root': {
-        paddingTop: 0,
-        paddingBottom: theme.spacing(2),
-        paddingLeft: theme.spacing(2),
-        paddingRight: theme.spacing(2),
+    '& > .header': {
+        display: 'flex',
+        alignItems: 'center',
+        padding: theme.spacing(2),
     },
-    '& > .MuiCardContent-root > *': {
+    '& > .header > .avatar': {
+        display: 'flex',
+        flex: '0 0 auto',
+        marginRight: theme.spacing(2),
+    },
+    '& > .header > .title': {
+        flex: '1 1 auto',
+    },
+    '& > .content': {
+        padding: theme.spacing(0, 2, 3),
+    },
+    '& > .content > *': {
         margin: `${theme.spacing(2)} 0`,
     },
-    '& > .MuiCardContent-root > div:first-of-type': {
+    '& > .content > div:first-of-type': {
         marginTop: 0,
     },
-    '& > .MuiCardContent-root > div:last-of-type': {
+    '& > .content > div:last-of-type': {
         marginBottom: 0,
     },
 }))
@@ -99,7 +114,7 @@ export interface ProjectCardProps {
  * using `ProjectCard` components. The avatar icon depends on the flavor of the
  * project.
  */
-const ProjectCard = ({ project, children }: ProjectCardProps) => {
+export const ProjectCard = ({ project, children }: ProjectCardProps) => {
 
     const isIEApp = project.flavor === ContainerFlavors.IEAPP
     const ProjectIcon = isIEApp ? AppProjectIcon : ComposerProjectIcon
@@ -113,29 +128,29 @@ const ProjectCard = ({ project, children }: ProjectCardProps) => {
             variant="outlined"
             className={clsx(project.flavor !== '' && `flavor-${project.flavor}`)}
         >
-            <CardHeader
-                title={<>{project.name}{appTitle ? <> (<AppTitle>{appTitle}</AppTitle>)</> : ""}</>}
-                avatar={
+            <div className="header">
+                <div className="avatar">
                     <Tooltip title={projectDescription(project)}>
                         {(isIEApp && iconData)
                             ? <Avatar
-                                className={clsx('ieapp-icon', lowContrast && 'low-contrast')}
+                                className={clsx('project-avatar', 'ieapp-icon', lowContrast && 'low-contrast')}
                                 variant="rounded"
                                 src={iconData}
                             />
-                            : <Avatar variant="rounded"><ProjectIcon /></Avatar>
+                            : <Avatar className="project-avatar" variant="rounded"><ProjectIcon /></Avatar>
                         }
                     </Tooltip>
-                }
-            />
-            <CardContent>
+                </div>
+                <IxTypography className="title" format="body-paragraph">
+                    {project.name}{appTitle ? <> (<AppTitle>{appTitle}</AppTitle>)</> : ""}
+                </IxTypography>
+            </div>
+            <div className="content">
                 <ProjectContext.Provider value={project}>
                     {children}
                 </ProjectContext.Provider>
-            </CardContent>
+            </div>
         </ProjCard>
     )
 
 }
-
-export default ProjectCard

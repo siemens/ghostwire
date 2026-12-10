@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 import { type PrimitiveContainee, type NetworkNamespace, sortContaineesByName, containeesOfNetns, isPod, type Containee, groupContainees } from '../../models/gw'
 import { ContaineeBadge } from '../containeebadge'

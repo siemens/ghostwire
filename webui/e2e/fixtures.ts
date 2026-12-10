@@ -75,7 +75,7 @@ export const navigatorSection = (page: Page, label: string) =>
     navigator(page).getByRole('button', { name: label })
 
 /** Returns the containee filter input in the navigator pane. */
-export const containeeFilter = (page: Page) => page.getByPlaceholder('filter')
+export const containeeFilter = (page: Page) => page.getByRole('textbox', { name: 'filter' })
 
 /**
  * Refreshes the discovery via the application header button and waits for the
@@ -115,7 +115,7 @@ export const tocTitles = async (page: Page) => {
 /** Waits for the lazily loaded help chapter to have been fully rendered. */
 export const expectChapterRendered = async (page: Page) => {
     await expect(main(page).getByRole('heading').first()).toHaveText(/\S/)
-    await expect(main(page).locator('.MuiSkeleton-root')).toHaveCount(0)
+    await expect(main(page).locator('.bone')).toHaveCount(0)
 }
 
 /** Expects the table of contents to mark the specified chapter as current. */

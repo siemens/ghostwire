@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import type { PaletteMode } from '@mui/material/styles'
+import type { PaletteMode } from './theme'
 
 /**
  * Returns Ghostwire's own colors in the specified palette mode, where the iX
@@ -20,4 +20,6 @@ export const ghostwireColors = (mode: PaletteMode) => ({
     // too close to other wire colors or the same yellow as the caution color
     // of netkit wires.
     vxlan: mode === 'dark' ? '#c8915b' : '#8c6640',
+    // the page background when printing.
+    print: '#fff',
 })

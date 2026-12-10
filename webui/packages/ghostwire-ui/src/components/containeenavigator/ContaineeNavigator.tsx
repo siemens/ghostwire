@@ -6,31 +6,36 @@ import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from 
 import clsx from 'clsx'
 import { useAtom } from 'jotai'
 
-import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom'
-import { Avatar, Collapse, List, ListItem, ListItemAvatar, ListItemButton, ListSubheader, styled, type SvgIconProps, Tooltip, Typography } from '@mui/material'
+import styled from '@emotion/styled'
+import type { SvgIconProps } from '../svgicon'
+import { IxTypography } from '@siemens/ix-react'
+import { Tooltip } from '../tooltip'
+import { Avatar } from '../avatar'
+import { Collapse } from '../collapse'
+import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 
 import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
-import { ContaineeIcon } from '../../utils/containeeicon'
+import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { useContextualId } from '../idcontext'
 import { viewSegments } from '../primaryroute'
 import { ProcessGroupList } from '../containeebadge'
-import PrivilegedIcon from '../../icons/containeestates/Privileged'
-import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
-import AppProjectIcon from '../../icons/groups/AppProject'
-import ComposerProjectIcon from '../../icons/groups/ComposerProject'
-import K8sPodIcon from '../../icons/containees/K8sPod'
-import InitialIcon from '../../icons/containees/Initial'
-import ContainerIcon from '../../icons/containees/Container'
-import NetnsIcon from '../../icons/containees/Netns'
-import CommandLineIcon from '../../icons/ix/CommandLine'
-import ChevronRightIcon from '../../icons/ix/ChevronRight'
+import { PrivilegedIcon } from '../../icons/containeestates/Privileged'
+import { ElevatedIcon } from '../../icons/containeestates/Elevated'
+import { AppProjectIcon } from '../../icons/groups/AppProject'
+import { ComposerProjectIcon } from '../../icons/groups/ComposerProject'
+import { K8sPodIcon } from '../../icons/containees/K8sPod'
+import { InitialIcon } from '../../icons/containees/Initial'
+import { ContainerIcon } from '../../icons/containees/Container'
+import { NetnsIcon } from '../../icons/containees/Netns'
+import { CommandLineIcon } from '../../icons/ix/CommandLine'
+import { ChevronRightIcon } from '../../icons/ix/ChevronRight'
 import { navigatorCollapsedSectionsAtom } from '../../views/settings'
 import { type FilterPattern } from '../filterinput'
 
 import { containeeNavigatorSections, type ContaineeEntry, type GroupEntry, type NavigatorSection, type NavigatorSectionKind, podNamespaceAndName } from './entries'
 
 
-const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
+const ContaineeItem = styled(NavListLink)(({ theme }) => ({
     gap: theme.spacing(0.5),
     // indent the members of a group, with a guide line marking the group.
     '&.grouped': {
@@ -38,16 +43,22 @@ const ContaineeItem = styled(ListItemButton)<RouterLinkProps>(({ theme }) => ({
         paddingLeft: theme.spacing(1.5),
         borderLeft: `2px solid ${theme.palette.divider}`,
     },
-    '& .MuiListItemAvatar-root': {
+    '& > .avatar': {
         minWidth: theme.spacing(5),
+        flexShrink: 0,
     },
-    '&.privileged > .MuiSvgIcon-root': {
+    '&.privileged > .svgicon': {
         fill: theme.palette.containee.privileged.main,
     },
-    '&.elevated > .MuiSvgIcon-root': {
+    '&.elevated > .svgicon': {
         fill: theme.palette.containee.elevated.main,
     },
-})) as unknown as typeof ListItemButton
+    '& > .name': {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+    },
+}))
 
 const StatefulAvatar = styled(Avatar)(({ theme }) => {
     // Only the ring signals the state of a container or process, while the
@@ -61,16 +72,13 @@ const StatefulAvatar = styled(Avatar)(({ theme }) => {
     })
 
     return {
-        width: theme.spacing(4),
-        height: theme.spacing(4),
-
-        backgroundColor: theme.palette.containee.bindmount,
+        width: 'var(--si-sys-sizing-avatar-sm)',
+        height: 'var(--si-sys-sizing-avatar-sm)',
 
         // filled avatars of bind mounts and pods need icon colors contrasting
         // with their fill colors, which can be light or dark, depending on theme.
-        '&.MuiAvatar-colorDefault': {
-            color: theme.palette.getContrastText(theme.palette.containee.bindmount),
-        },
+        backgroundColor: theme.palette.containee.bindmount,
+        color: theme.palette.getContrastText(theme.palette.containee.bindmount),
 
         [`&.${containerStateString(ContainerState.Running)}`]: stateful(theme.palette.containee.running),
         [`&.${containerStateString(ContainerState.Restarted)}`]: stateful(theme.palette.containee.running),
@@ -79,16 +87,19 @@ const StatefulAvatar = styled(Avatar)(({ theme }) => {
 
         '&.pod': {
             backgroundColor: theme.palette.containee.pod,
-            color: theme.palette.getContrastText(theme.palette.containee.pod),
+            color: theme.palette.containee.podicon,
         },
     }
 })
 
-const GroupHeader = styled(ListSubheader)(({ theme }) => ({
+const GroupHeader = styled('li')(({ theme }) => ({
+    boxSizing: 'border-box',
+    listStyle: 'none',
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2),
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(1),
-    lineHeight: 'normal',
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1),
     ...theme.typography.subtitle2,
@@ -96,7 +107,7 @@ const GroupHeader = styled(ListSubheader)(({ theme }) => ({
     // not sticky, so let the background of the pane or card show through.
     backgroundColor: 'transparent',
 
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         fontSize: '1.25rem',
     },
     '& .name': {
@@ -106,21 +117,25 @@ const GroupHeader = styled(ListSubheader)(({ theme }) => ({
     },
 }))
 
-const SectionHeader = styled(ListItemButton)(({ theme }) => ({
+// Indents the entries of a section to line up with the section's type icon
+// after the chevron.
+const SectionList = styled(NavList)(({ theme }) => ({
+    paddingLeft: theme.spacing(2.5),
+}))
+
+const SectionHeader = styled(NavListButton)(({ theme }) => ({
     gap: theme.spacing(1),
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1),
     paddingLeft: theme.spacing(1),
     ...theme.typography.subtitle2,
 
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         fontSize: '1.25rem',
         color: theme.palette.text.secondary,
     },
     '& .chevron': {
-        transition: theme.transitions.create('transform', {
-            duration: theme.transitions.duration.shortest,
-        }),
+        transition: theme.transitions.create('transform'),
     },
     '&[aria-expanded="true"] .chevron': {
         transform: 'rotate(90deg)',
@@ -266,7 +281,6 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
     const containeeItem = ({ members }: ContaineeEntry, grouped: boolean = false) => {
         const containee = members[0]
         const processes = isProcessGroup(members) ? members : undefined
-        const CeeIcon = ContaineeIcon(containee)
         const netns = isPod(containee) ? containee.containers[0].netns : containee.netns
         const path = view && !nolink ? (inDetails ?
             `/${view}/${encodeURIComponent(containee.name)}` :
@@ -279,10 +293,10 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                         : containee.name
         const privileged = isPrivilegedContainer(containee)
             ? <PrivilegedIcon />
-            : isElevatedContainer(containee) ? <AutoFixHighIcon /> : ''
+            : isElevatedContainer(containee) ? <ElevatedIcon /> : ''
         const isCurrent = inDetails && members.some(member => member.name === current)
 
-        return <ListItem key={`${netns.netnsid}${containee.name}`} disablePadding>
+        return <NavListItem key={`${netns.netnsid}${containee.name}`}>
             <Tooltip
                 placement="right"
                 title={processes
@@ -290,10 +304,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                     : <>{containeeFullName(containee)}<br />{containeeDescription(containee)}</>}
             >
                 <ContaineeItem
-                    dense
                     to={path || ''}
-                    component={RouterLink}
-                    selected={isCurrent}
                     aria-current={isCurrent ? 'page' : undefined}
                     onClick={onNavigate}
                     className={clsx(
@@ -302,40 +313,41 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                         (isElevatedContainer(containee) && 'elevated'),
                     )}
                 >
-                    <ListItemAvatar>
+                    <span className="avatar">
                         <StatefulAvatar
                             className={clsx(
                                 containeeState(containee),
                                 isPod(containee) && 'pod',
                             )}
-                        ><CeeIcon /></StatefulAvatar>
-                    </ListItemAvatar>
+                        ><ContaineeTypeIcon containee={containee} /></StatefulAvatar>
+                    </span>
                     {privileged}
-                    <Typography noWrap>{name}</Typography>
+                    <IxTypography className="name" format="body-paragraph">{name}</IxTypography>
                 </ContaineeItem>
             </Tooltip>
-        </ListItem>
+        </NavListItem>
     }
 
     const groupItem = (entry: GroupEntry) =>
-        <ListItem key={entry.key} disablePadding sx={{ display: 'block' }}>
-            <List dense disablePadding aria-label={entry.name}>
-                <GroupHeader disableSticky>
+        <NavListItem key={entry.key}>
+            <NavList aria-label={entry.name}>
+                <GroupHeader>
                     {groupIcon(entry)}
                     <span className="name">{entry.kind === 'podnamespace' ? `${entry.name}/` : entry.name}</span>
                 </GroupHeader>
                 {entry.entries.map(member => containeeItem(member, true))}
-            </List>
-        </ListItem>
+            </NavList>
+        </NavListItem>
 
-    return <List ref={listRef} dense disablePadding aria-label="containees">
+    return <NavList ref={listRef} aria-label="containees">
         {sections.map(section => {
             const SectionIcon = sectionIcons[section.kind]
             const label = sectionLabels[section.kind]
             const expanded = isExpanded(section.kind)
             const id = `${sectionId}-${section.kind}`
-            return <ListItem key={section.kind} disablePadding sx={{ display: 'block' }}>
+            return <NavListItem key={section.kind}>
                 <SectionHeader
+                    type="button"
                     aria-expanded={expanded}
                     aria-controls={id}
                     onClick={() => toggle(section.kind)}
@@ -346,15 +358,13 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                     <span className="count">{section.count}</span>
                 </SectionHeader>
                 <Collapse in={expanded} unmountOnExit>
-                    {/* indent the section's entries to line up with the
-                        section's type icon after the chevron. */}
-                    <List id={id} dense disablePadding aria-label={label} sx={{ pl: 2.5 }}>
+                    <SectionList id={id} aria-label={label}>
                         {section.entries.map(entry => entry.kind === 'containee'
                             ? containeeItem(entry)
                             : groupItem(entry))}
-                    </List>
+                    </SectionList>
                 </Collapse>
-            </ListItem>
+            </NavListItem>
         })}
-    </List>
+    </NavList>
 }

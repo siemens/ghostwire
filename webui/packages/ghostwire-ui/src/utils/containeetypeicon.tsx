@@ -1,12 +1,58 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
-import { useMemo } from 'react'
-import { type SvgIconProps } from '@mui/material'
+import type { JSX } from 'react'
 
-import { type Containee } from '../models/gw'
-import { ContaineeIcon } from './containeeicon'
+import { SvgIcon, type SvgIconProps } from '../components/svgicon'
+import { ContainerFlavors, GHOSTWIRE_LABEL_ROOT, isBusybox, isContainer, isPod, PodFlavors, processComm, type Containee } from '../models/gw'
+
+import { NetnsIcon } from '../icons/containees/Netns'
+import { DockerIcon } from '../icons/containees/Docker'
+import { ContainerdIcon } from '../icons/containees/Containerd'
+import { IERuntimeIcon } from '../icons/containees/IERuntime'
+import { IEAppIcon } from '../icons/containees/IEApp'
+import { KindIcon } from '../icons/containees/Kind'
+import { PodIcon } from '../icons/containees/Pod'
+import { K8sPodIcon } from '../icons/containees/K8sPod'
+import { DockerManagedPluginIcon } from '../icons/containees/DockerManagedPlugin'
+import { InitialIcon } from '../icons/containees/Initial'
+import { PodmanIcon } from '../icons/containees/Podman'
+import { CRIIcon } from '../icons/containees/CRI'
+import { CommandLineIcon } from '../icons/ix/CommandLine'
+import { CaptureIcon } from '../icons/Capture'
+
+
+type TypeIcon = (props: SvgIconProps) => JSX.Element
+
+const podIcons: { [flavor: string]: TypeIcon } = {
+    [PodFlavors.K8SPOD]: K8sPodIcon,
+}
+
+const containerIcons: { [flavor: string]: TypeIcon } = {
+    [ContainerFlavors.DOCKER]: DockerIcon,
+    [ContainerFlavors.DOCKERPLUGIN]: DockerManagedPluginIcon,
+    [ContainerFlavors.CONTAINERD]: ContainerdIcon,
+    [ContainerFlavors.IERUNTIME]: IERuntimeIcon,
+    [ContainerFlavors.IEAPP]: IEAppIcon,
+    [ContainerFlavors.KIND]: KindIcon,
+    [ContainerFlavors.PODMAN]: PodmanIcon,
+    [ContainerFlavors.CRI]: CRIIcon,
+}
+
+const busyboxIcons: { [comm: string]: TypeIcon } = {
+    ['ash']: CommandLineIcon,
+    ['bash']: CommandLineIcon,
+    ['csh']: CommandLineIcon,
+    ['dash']: CommandLineIcon,
+    ['fish']: CommandLineIcon,
+    ['ksh']: CommandLineIcon,
+    ['sh']: CommandLineIcon,
+    ['tsh']: CommandLineIcon,
+    ['zsh']: CommandLineIcon,
+
+    ['dumpcap']: CaptureIcon,
+}
 
 export interface ContaineeTypeIconProps extends SvgIconProps {
     containee: Containee
@@ -15,13 +61,21 @@ export interface ContaineeTypeIconProps extends SvgIconProps {
 }
 
 /**
- * Renders the type icon of the specified containee.
+ * Renders the type icon of the specified containee, based on its type and
+ * flavor. IE app containers get their app-specific icon, if available and
+ * unless `forceStdIcon` is set. Stand-alone processes get specific icons for
+ * shells and packet capturing.
  */
 export const ContaineeTypeIcon = ({ containee, forceStdIcon, ...props }: ContaineeTypeIconProps) => {
-    const Icon = useMemo(() => ContaineeIcon(containee, forceStdIcon), [containee, forceStdIcon])
-    // Icon is a static icon component, or an IE app icon memoized per containee.
-    // eslint-disable-next-line react-hooks/static-components
+    const appIcon = !forceStdIcon && isContainer(containee)
+        && containee.labels[GHOSTWIRE_LABEL_ROOT + 'icon']
+    if (appIcon) {
+        return <SvgIcon {...props}><image href={appIcon} width="24px" height="24px" /></SvgIcon>
+    }
+    const Icon = isPod(containee) ? podIcons[containee.flavor] ?? PodIcon
+        : isContainer(containee) ? containerIcons[containee.flavor] ?? NetnsIcon
+            : containee.netns?.isInitial ? InitialIcon
+                : isBusybox(containee) ? busyboxIcons[processComm(containee)] ?? NetnsIcon
+                    : NetnsIcon
     return <Icon {...props} />
 }
-
-export default ContaineeTypeIcon

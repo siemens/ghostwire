@@ -35,6 +35,10 @@ export const mockAddresses = [
 export const crowdedNetns = Object.values(discovery.networkNamespaces)
     .find(netns => netns.containers.find(containee => containee.name.startsWith('mock_sharednet')))
 
+/** The network namespace with the most transport ports. */
+export const portsNetns = Object.values(discovery.networkNamespaces)
+    .reduce((most, netns) => netns.transportPorts.length > most.transportPorts.length ? netns : most)
+
 // Synthesized "network:none" container, as the mock discovery data lacks one.
 export const loOnlyContainerNetns = (() => {
     const protoContainer = Object.values(discovery.networkNamespaces)

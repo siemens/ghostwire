@@ -1,0 +1,24 @@
+/*
+ * (c) Siemens AG 2026
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+/*
+ * Adjusts the accent color of the iX community theme in both color schemas.
+ * As these rules go into a cascade layer after the "ix" layer of the iX
+ * styles, they take precedence over the community theme's own tokens. The
+ * whole web UI derives its colors from these tokens, and so do the iX
+ * components.
+ */
+@layer ix, app;
+
+@layer app {
+    [data-ix-theme=community][data-ix-color-schema=light] {
+        --si-sys-color-background-accent: #2e7d32;
+    }
+
+    [data-ix-theme=community][data-ix-color-schema=dark] {
+        --si-sys-color-background-accent: #81c784;
+    }
+}

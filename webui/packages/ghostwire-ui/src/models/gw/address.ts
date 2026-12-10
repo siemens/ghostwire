@@ -15,6 +15,9 @@ export type AddressFamily = (typeof AddressFamily)[keyof typeof AddressFamily]
 
 export type AddressFamilySet = AddressFamily[]
 
+/** Both IP address families, IPv4 and IPv6. */
+export const dualStack: AddressFamilySet = [AddressFamily.IPv4, AddressFamily.IPv6]
+
 /**
  * Returns the AddressFamily enumeration value corresponding with either the
  * "ipv4" or "ipv6" string value.
@@ -41,6 +44,25 @@ export interface IpAddress {
     validLifetime: number
     scope: number
 }
+
+/** Returns the address family of the specified IPv4 or IPv6 address text. */
+export const ipFamilyOf = (address: string) =>
+    address.includes(':') ? AddressFamily.IPv6 : AddressFamily.IPv4
+
+/** Returns the prefix length of a single host address of the specified family. */
+export const hostPrefixLen = (family: AddressFamily) =>
+    family === AddressFamily.IPv6 ? 128 : 32
+
+/**
+ * Returns the IP address of a single host with the specified address text,
+ * that is, with a full-length prefix. The address family defaults to the
+ * family of the address text.
+ */
+export const hostAddress = (address: string, family: AddressFamily = ipFamilyOf(address)) => ({
+    address,
+    family,
+    prefixlen: hostPrefixLen(family),
+} as IpAddress)
 
 /**
  * Sort order function for sorting IpAddress objects with the following

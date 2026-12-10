@@ -1,13 +1,14 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import clsx from 'clsx'
-import React, { type JSX, type ReactElement, useLayoutEffect, useState } from 'react'
+import React, { type JSX, type ReactElement, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
-import { styled, useTheme } from '@mui/material'
+import styled from '@emotion/styled'
 
 import { useContextualId } from '../idcontext'
+import { type PointerTooltip, usePointerTooltip } from '../tooltip'
 import { isRelationClassName, relationClassNameFromIds } from '../../utils/relclassname'
 
 
@@ -31,6 +32,8 @@ export interface Wire {
      * point-to-point connections, including multipoint-to-point connection.
      */
     nif2Id?: string
+    /** optional tooltip describing this wire, shown at the mouse pointer. */
+    tooltip?: string
 }
 
 /**
@@ -76,8 +79,8 @@ interface SwimlaneWire {
      * network interface.
      */
     reverse: boolean
-    /** TODO: tooltip to associate with this wire. */
-    tooltip: string
+    /** optional tooltip describing this wire. */
+    tooltip?: string
     /** 
      * when one or both network interfaces are down, the wire is considered to
      * be down, too.
@@ -130,6 +133,7 @@ const layoutWires = (wires: Wire[], nifContainerDomId: string): [SwimlaneWire[],
             nif2Element: document.getElementById(w.nif2Id!),
             kind: w.kind,
             operStateDown: w.operStateDown,
+            tooltip: w.tooltip,
         } as SwimlaneWire
         if (!swr.nif1Element || !swr.nif2Element) {
             return null
@@ -162,7 +166,6 @@ const layoutWires = (wires: Wire[], nifContainerDomId: string): [SwimlaneWire[],
             swr.fromInset = toInset
             swr.toInset = fromInset
         }
-        swr.tooltip = '' // TODO:
         return swr
     })
         // Remove any wires that we couldn't layout.
@@ -213,8 +216,8 @@ interface ExternalWire {
     from: number
     /** upper X inset of wire start. */
     fromInset: number
-    /** TODO: tooltip to associate with this wire. */
-    tooltip: string
+    /** optional tooltip describing this wire. */
+    tooltip?: string
     /** outgoing network interface is down. */
     operStateDown: boolean
 }
@@ -236,6 +239,7 @@ const layoutExternals = (wires: Wire[], nifContainerDomId: string): ExternalWire
             nifElement: document.getElementById(w.nif1Id),
             kind: w.kind,
             operStateDown: w.operStateDown,
+            tooltip: w.tooltip,
         } as ExternalWire
         if (!wr.nifElement) {
             return null
@@ -245,7 +249,6 @@ const layoutExternals = (wires: Wire[], nifContainerDomId: string): ExternalWire
         const nifRect = nifBoundingRect(wr.nifElement, refPosition)
         wr.from = (nifRect.top + nifRect.bottom) / 2
         wr.fromInset = refWidth - nifRect.right
-        wr.tooltip = '' // TODO:
         return wr
     }).filter(w => w) as ExternalWire[]
 }
@@ -275,13 +278,27 @@ const markerSpace = 'marker-'
 
 const netkitStripes = 'netkit-stripes'
 
+// Returns the mouse event handlers showing the tooltip of a wire, if any, at
+// the mouse pointer.
+const tooltipHandlers = (tooltip: string | undefined, pointerTooltip: PointerTooltip) => tooltip
+    ? {
+        onMouseEnter: (event: React.MouseEvent) => pointerTooltip.show(tooltip, event),
+        onMouseMove: (event: React.MouseEvent) => pointerTooltip.move(event),
+        onMouseLeave: () => pointerTooltip.hide(),
+    }
+    : {}
+
 /**
  * Renders the SVG path of a (virtual) wire connecting two network interfaces.
  *
  * @param slw layout information for wire.
  * @param laneWidth width of a single lane.
+ * @param pointerTooltip shows the tooltip of the wire, if any.
  */
-const TwoEndedWire = (slw: SwimlaneWire, laneWidth: number, domIdBase: string, wireClass: string, ghostwireClass: string) => {
+const TwoEndedWire = (
+    slw: SwimlaneWire, laneWidth: number, domIdBase: string,
+    wireClass: string, ghostwireClass: string, pointerTooltip: PointerTooltip,
+) => {
     const width = (slw.lane + 0.5) * laneWidth
     const radius = laneWidth / 2
     let path: string
@@ -336,6 +353,7 @@ l ${-(slw.toInset + width - radius)} 0`
             key={`ghostwire-${slw.nif1Element.id}-${slw.nif2Element.id}`}
             className={clsx(ghostwireClass, relation)}
             d={path}
+            {...tooltipHandlers(slw.tooltip, pointerTooltip)}
         />,
         <path
             key={`${slw.nif1Element.id}-${slw.nif2Element.id}`}
@@ -360,12 +378,13 @@ l ${-(slw.toInset + width - radius)} 0`
  * properly horizontally stretch beyond the gutter. @param laneWidth width of a
  * single "lane". @param domIdBase DOM element ID base string (=prefix),
  * required to correctly reference the correct marker ID. @param wireClass one
- * or more CSS class names to assign to the wire SVG element.
+ * or more CSS class names to assign to the wire SVG element. @param
+ * pointerTooltip shows the tooltip of the wire, if any.
  */
 const ExternallyFacingWire = (
     ew: ExternalWire, lanes: number, laneWidth: number,
     domIdBase: string,
-    wireClass: string, ghostwireClass: string,
+    wireClass: string, ghostwireClass: string, pointerTooltip: PointerTooltip,
 ) => {
 
     const width = (lanes + 0.5) * laneWidth
@@ -381,6 +400,7 @@ const ExternallyFacingWire = (
             key={`ghostwire-${ew.nifElement.id}-ext`}
             className={clsx(ghostwireClass, relation)}
             d={path}
+            {...tooltipHandlers(ew.tooltip, pointerTooltip)}
         />,
         <path
             key={`${ew.nifElement.id}-ext`}
@@ -568,6 +588,23 @@ export interface WiringProps {
     layoutToken: unknown
 }
 
+// The wire lanes are as wide as the iX spacing x-60, so they follow the iX
+// density, falling back to the spacing in the default iX density.
+const laneSpacing = '--si-sys-sizing-spacing-x-60'
+const defaultLaneWidth = 16
+
+/** The measured layout of the wires. */
+interface WiringLayout {
+    /** wires between two network interfaces, placed into swim lanes. */
+    p2pWires: SwimlaneWire[]
+    /** wires going to the outside. */
+    externalWires: ExternalWire[]
+    /** number of swim lanes. */
+    lanes: number
+    /** width of a single swim lane. */
+    laneWidth: number
+}
+
 /**
  * `Wiring` renders a wire "pane" as well as the wiring on top of it. The
  * wiring is described using `Wire` objects; basically, the wire objects
@@ -592,49 +629,43 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     const nifContainerDomId = useContextualId('breadboard-content')
     const domIdBase = useContextualId('')
 
-    const laneWidth = parseInt(useTheme().spacing(2))
+    const [layout, setLayout] = useState<WiringLayout>()
 
-    const [lanesCount, setLanesCount] = useState(1)
-    const [svgWires, setSvgWires] = useState([] as JSX.Element[])
+    // Hides the tooltip of a wire when unmounting, as the wire then won't
+    // tell anymore that the mouse pointer has left it.
+    const pointerTooltip = usePointerTooltip()
+    useEffect(() => () => pointerTooltip.hide(), [pointerTooltip])
 
-    // Separate outgoing wires from point-to-point wires: the latter need
-    // swim-lane layouting, while the former are just going off the grid...
-    const externalWires = wires.filter(w => !w.nif2Id)
-    const p2pWires = wires.filter(w => w.nif2Id)
-
-    // When the wiring information changes, we need to rerender the SVG wiring
-    // components. For this, we need to determine where the network interfaces
-    // have been rendered for display.
+    // Lays out the wires according to where the network interfaces have been
+    // rendered, whenever the wires change or the network interfaces might have
+    // moved, as signalled by a changed layout token.
     useLayoutEffect(() => {
-        const [p2pw, lc] = layoutWires(p2pWires, nifContainerDomId)
-        const extw = layoutExternals(externalWires, nifContainerDomId)
-
+        const nifContainer = document.getElementById(nifContainerDomId)
+        const laneWidth = (nifContainer
+            && parseFloat(getComputedStyle(nifContainer).getPropertyValue(laneSpacing)))
+            || defaultLaneWidth
+        // Point-to-point wires need swim-lane layouting, while outgoing wires
+        // are just going off the grid...
+        const [p2pWires, lanes] = layoutWires(wires.filter(w => w.nif2Id), nifContainerDomId)
+        const externalWires = layoutExternals(wires.filter(w => !w.nif2Id), nifContainerDomId)
         // Layout depends on measuring the rendered DOM, so state must be set here.
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setSvgWires(
-            sortHotJSXElements(
-                extw.map(ew => ExternallyFacingWire(ew, lc, laneWidth, domIdBase, 'wire', 'ghostwire'))
-                    .flat()
-                    .concat(
-                        p2pw.map(w => TwoEndedWire(w, laneWidth, domIdBase, 'wire', 'ghostwire'))
-                            .flat()
-                    ), hotWires, domIdBase)
-        )
-        // Add room for one extra lane room for external facing wires.
-        setLanesCount(lc + 2)
-        // Most of the following dependencies most probably don't make sense
-        // in a practical sense of things that really are going to change as
-        // opposed there is theoretical chance of things going to change and
-        // so we have to include them, because everyone knows it is best
-        // practise that things we know to not change will change and break
-        // ... except that in real life even things don't break all the time.
-        // How often do we expect classes and classes.wire to change?!!
-        // Seriously!
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [layoutToken,
-        // These are breaking our necks: p2pWires, externalWires, 
-        hotWires,
-        laneWidth, nifContainerDomId, domIdBase])
+        setLayout({ p2pWires, externalWires, lanes, laneWidth })
+    }, [wires, layoutToken, nifContainerDomId])
+
+    // Renders the laid out wires, with the hot wires last, so that they get
+    // drawn on top of all other wires; this doesn't need any new layout.
+    const svgWires = useMemo(() => layout
+        ? sortHotJSXElements([
+            ...layout.externalWires.flatMap(ew =>
+                ExternallyFacingWire(ew, layout.lanes, layout.laneWidth, domIdBase, 'wire', 'ghostwire', pointerTooltip)),
+            ...layout.p2pWires.flatMap(w =>
+                TwoEndedWire(w, layout.laneWidth, domIdBase, 'wire', 'ghostwire', pointerTooltip)),
+        ], hotWires, domIdBase)
+        : [], [layout, hotWires, domIdBase, pointerTooltip])
+
+    // Leaves room for one extra lane for the externally facing wires.
+    const width = layout ? (layout.lanes + 2) * layout.laneWidth : defaultLaneWidth
 
     // Render the rendered SVG wires. This additionally needs (start/end)
     // marker definitions to be also present. Now, SVG 1.x has a major design
@@ -645,7 +676,7 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     // of the same marker, one for down operstate, and another one for the
     // other operstates.
     return (
-        <WireArea className={className} width={lanesCount * laneWidth}>
+        <WireArea className={className} width={width}>
             <defs>
                 <pattern
                     id={`${domIdBase}${netkitStripes}`}

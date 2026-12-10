@@ -4,9 +4,9 @@
 
 import React from 'react'
 
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
-import OpenExternalIcon from '../../icons/ix/OpenExternal'
+import { OpenExternalIcon } from '../../icons/ix/OpenExternal'
 
 
 const NixWieWegHier = styled('span')(() => ({
@@ -19,14 +19,14 @@ const NixWieWegHier = styled('span')(() => ({
     },
     // Resize and reposition the external link icon so it fits into the
     // overall text flow and size.
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         fontSize: 'inherit',
         verticalAlign: 'middle',
     },
-    '& .MuiSvgIcon-root.before': {
+    '& .svgicon.before': {
         marginRight: '0.1em',
     },
-    '& .MuiSvgIcon-root.after': {
+    '& .svgicon.after': {
         marginLeft: '0.1em',
     },
 }))
@@ -59,5 +59,3 @@ export const ExtLink = ({ href, iconposition, children }: ExtLinkProps) => (
         >{children}</a>{iconposition === 'after' && <OpenExternalIcon className="after" />}
     </NixWieWegHier>
 )
-
-export default ExtLink

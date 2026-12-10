@@ -5,14 +5,16 @@
 import React from 'react'
 import clsx from 'clsx'
 
-import { Box, Button, styled, Tooltip } from '@mui/material'
+import type { CSSObject, Theme } from '@emotion/react'
+import styled from '@emotion/styled'
 
 import { containeeDescription, containeeState, ContainerState, containerStateString, type Containee, containeeFullName, isPrivilegedContainer, isElevatedContainer, isContainer, GHOSTWIRE_LABEL_ROOT, type Busybox, isProcessGroup, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { TargetCapture } from '../targetcapture'
+import { Tooltip } from '../tooltip'
 import { PrivilegedIcon } from '../../icons/containeestates/Privileged'
 import { IEAppDebuggableStateIcon } from '../../icons/containeestates/IEAppDebuggableState'
-import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
+import { ElevatedIcon } from '../../icons/containeestates/Elevated'
 
 
 // Obviously, there is quite some styling going on here in order to render
@@ -25,7 +27,8 @@ const CaptureButton = styled(TargetCapture)(({ theme }) => ({
     marginLeft: theme.spacing(0.5),
 }))
 
-const CeeBadge = styled(Button)(({ theme }) => ({
+// Styling common to passive containee badges and to badges acting as buttons.
+const containeeBadgeStyles = (theme: Theme): CSSObject => ({
     // General+basis badge styling...
     display: 'inline-block',
 
@@ -41,7 +44,6 @@ const CeeBadge = styled(Button)(({ theme }) => ({
     // ...ensure that we DON'T inherit any hanging indentations! :(
     textIndent: '0',
 
-    // line height of Material UI buttons...
     lineHeight: '1.75',
 
     // Ensures that the ::before pseudo element will show up.
@@ -93,46 +95,67 @@ const CeeBadge = styled(Button)(({ theme }) => ({
         backgroundColor: theme.palette.containee.privileged.main,
         color: `${theme.palette.containee.privileged.contrastText} !important`,
     },
-    '& svg.MuiSvgIcon-root:first-of-type': {
+    '& svg.svgicon:first-of-type': {
         paddingRight: '0.2em',
     },
-    '& .MuiSvgIcon-root + .MuiSvgIcon-root': {
+    '& .svgicon + .svgicon': {
         paddingLeft: 0,
         paddingRight: '0.2em',
     },
-    '& .endicon > svg.MuiSvgIcon-root': {
+    '& .endicon > svg.svgicon': {
         paddingLeft: '0.2em',
         paddingRight: 0,
     },
-    '&.elevated .MuiSvgIcon-root.kinginthebox': {
+    '&.elevated .svgicon.kinginthebox': {
         color: theme.palette.containee.elevated.main,
     },
 
     // Align the icons with the line box instead of the text's x-height, so
     // that they are vertically centered on the badge text.
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         verticalAlign: 'top',
     },
+})
 
-    // Ensure to use the proper button appearance when the badge acts as a
-    // button, but still subject to optionally enforcing a rectangular
-    // shape.
-    '&.button': {
-        color: theme.palette.text.secondary,
-        fontWeight: 'normal',
-        textTransform: 'none',
-        borderRadius: 0,
-        whiteSpace: 'nowrap',
+const CeeBadge = styled('div')(({ theme }) => containeeBadgeStyles(theme))
+
+// Containee badges acting as buttons are plain buttons instead of Siemens iX
+// buttons, keeping the badge look, so that they align with passive badges, yet
+// use the iX design tokens for their corner radius, text color, hover and
+// pressed backgrounds, as well as the keyboard focus ring, like iX buttons do.
+// Unless explicitly angled, badge buttons get rounded corners.
+const CeeButton = styled('button')(({ theme }) => ({
+    // Unlike other elements, buttons don't inherit the font and the letter and
+    // word spacing.
+    font: 'inherit',
+    letterSpacing: 'inherit',
+    wordSpacing: 'inherit',
+    ...containeeBadgeStyles(theme),
+    margin: 0,
+    verticalAlign: 'middle',
+    color: 'var(--si-sys-color-text-secondary)',
+    backgroundColor: 'transparent',
+    borderRadius: 0,
+    whiteSpace: 'nowrap',
+    cursor: 'pointer',
+    userSelect: 'none',
+    '&.rounded': {
+        borderRadius: 'var(--si-sys-sizing-border-radius-sm)',
     },
-    '&.button:hover': {
-        borderLeftWidth: 0,
+    '&.rounded::before': {
+        borderTopLeftRadius: 'var(--si-sys-sizing-border-radius-sm)',
+        borderBottomLeftRadius: 'var(--si-sys-sizing-border-radius-sm)',
     },
-    '&.button.rounded': {
-        borderRadius: theme.shape.borderRadius,
+    // Privileged containers keep their warning background.
+    '&:not(.privileged):hover': {
+        backgroundColor: 'var(--si-sys-color-background-hover)',
     },
-    '&.button.rounded::before': {
-        borderTopLeftRadius: theme.shape.borderRadius,
-        borderBottomLeftRadius: theme.shape.borderRadius,
+    '&:not(.privileged):active': {
+        backgroundColor: 'var(--si-sys-color-background-active)',
+    },
+    '&:focus-visible': {
+        outline: 'var(--si-sys-sizing-focus-ring-width) solid var(--si-sys-color-effects-focus)',
+        outlineOffset: 'var(--si-sys-sizing-focus-ring-offset)',
     },
 }))
 
@@ -153,8 +176,8 @@ export interface ContaineeBadgeProps {
     /** 
      * turns the badge into a clickable button that fires an onclick event
      * with the boxed entity object (container, process) the user has clicked.
-     * Unless squared is explicitly set, the badge will show rounded corners
-     * following the style language of Material Design for buttons.
+     * Unless angled is explicitly set, the badge will show rounded corners
+     * like Siemens iX buttons.
      */
     button?: boolean
     /** 
@@ -242,11 +265,11 @@ export const ContaineeBadge = ({
 
     const shark = capture && (!hideCapture
         ? <CaptureButton target={containee} />
-        : <Box sx={{width: '30px', display:'inline-block'}} />)
+        : <span style={{ width: '30px', display: 'inline-block' }} />)
 
     const kingOfBoxIcon = privileged
         ? <PrivilegedIcon className="kinginthebox" />
-        : elevated ? <AutoFixHighIcon className="kinginthebox" /> : ''
+        : elevated ? <ElevatedIcon className="kinginthebox" /> : ''
 
     const bugMeIcon = appdebuggable
         ? <IEAppDebuggableStateIcon className="iebugme" />
@@ -266,17 +289,17 @@ export const ContaineeBadge = ({
 
     const badge = (button &&
         <Badge>
-            <CeeBadge
-                variant="outlined"
+            <CeeButton
+                type="button"
                 className={classNames}
                 onClick={handleClick}
             >
                 <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{name}{endIcon && <span className="endicon">{endIcon}</span>}
-            </CeeBadge>
+            </CeeButton>
             {shark}
         </Badge>
     ) || <Badge>
-            <CeeBadge as="div" className={classNames}>
+            <CeeBadge className={classNames}>
                 <ContaineeTypeIcon containee={containee} className="typeicon" />{kingOfBoxIcon}{bugMeIcon}{name}{endIcon && <span className="endicon">{endIcon}</span>}
             </CeeBadge>
             {shark}
@@ -286,7 +309,7 @@ export const ContaineeBadge = ({
         ? <>{processGroupDescription(members)}<ProcessGroupList processes={members} /></>
         : containeeDescription(containee)
 
-    return notooltip ? badge : <Tooltip title={tooltip}>{badge}</Tooltip>
+    return <Tooltip title={notooltip ? undefined : tooltip}>{badge}</Tooltip>
 }
 
 // Show the command lines of only so many processes in a group, in order to not

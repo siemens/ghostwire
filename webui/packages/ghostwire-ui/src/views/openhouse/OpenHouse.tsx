@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -6,17 +6,21 @@ import React from 'react'
 
 import { useAtom } from 'jotai'
 
-import InfoIcon from '../../icons/ix/Info'
-import { Box, Typography } from '@mui/material'
+import styled from '@emotion/styled'
+import { IxTypography } from '@siemens/ix-react'
 
 import { useDiscovery } from '../../components/discovery'
-import { Ghost } from '../../components/ghost'
-import RefreshButton from '../../components/refreshbutton'
-import Metadata from '../../components/metadata'
-import { OpenPortTable } from '../../components/openporttable/OpenPortTable'
+import { Metadata } from '../../components/metadata'
+import { OpenPortTable } from '../../components/porttable'
 import { showIpFamiliesAtom } from '../settings'
+import { NothingDiscovered } from '../common'
 
-import OpenHouseIcon from '../../icons/views/OpenHouse'
+import { OpenHouseIcon } from '../../icons/views/OpenHouse'
+
+const OpenHouseView = styled('div')(({ theme }) => ({
+    margin: theme.spacing(1),
+    flex: 1,
+}))
 
 /**
  * Renders the discovered port forwardings and open ports from the host's
@@ -31,27 +35,20 @@ export const OpenHouse = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribut
     const netns = netnses.filter(netns => netns.isInitial).shift()
 
     return (
-        <Box sx={{ m: 1, flex: 1 }}>
+        <OpenHouseView>
             {(netnses.length !== 0 &&
                 <div ref={ref} /* so we can take a snapshot */>
                     <Metadata />
-                    <Typography variant="body1" color="textSecondary">
+                    <IxTypography format="body-paragraph" textColor="secondary">
                         <OpenHouseIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
                         Open & Forwarding Host Ports
-                    </Typography>
+                    </IxTypography>
                     {netns &&
                         <OpenPortTable netns={netns} families={showIpFamilies} />
                     }
                 </div>)
-                || (<Ghost m={1}>
-                    <Typography variant="body1" color="textSecondary" ref={ref}>
-                        <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                        nothing discovered yet, please refresh <RefreshButton />
-                    </Typography>
-                </Ghost>)}
-        </Box>
+                || <NothingDiscovered ref={ref} />}
+        </OpenHouseView>
     )
 })
 OpenHouse.displayName = "OpenHouse"
-
-export default OpenHouse

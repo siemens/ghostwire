@@ -1,0 +1,17 @@
+/*
+ * (c) Siemens AG 2026
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+/*
+ * Ghostwire's fonts in the iX community theme, which otherwise uses Arial and
+ * Courier New. The iX typography tokens of the community theme derive from
+ * these font families, and so do the fonts of the Ghostwire theme. Other iX
+ * themes, such as brand themes, keep their own fonts.
+ */
+[data-ix-theme=community][data-ix-color-schema] {
+    --theme-font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+    --si-ref-typography-font-family-sans: "Roboto", "Helvetica", "Arial", sans-serif;
+    --si-ref-typography-font-family-mono: 'Roboto Mono', monospace;
+}

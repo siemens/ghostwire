@@ -8,15 +8,15 @@ import clsx from 'clsx'
 import { AddressFamily, type IpAddress } from '../../models/gw'
 import { IpAddressAndPrefix, IpAddressLifetime } from './IpAddressAndPrefix'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
-import MacAddress from '../../icons/addresses/MacAddress'
-import Ipv4Address from '../../icons/addresses/Ipv4Address'
-import Ipv6Address from '../../icons/addresses/Ipv6Address'
+import { MacAddressIcon } from '../../icons/addresses/MacAddress'
+import { Ipv4AddressIcon as Ipv4Address } from '../../icons/addresses/Ipv4Address'
+import { Ipv6AddressIcon as Ipv6Address } from '../../icons/addresses/Ipv6Address'
 import { rgba } from '../../utils/rgba'
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 
 
 const AddressContainer = styled('span')(({ theme }) => ({
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         // tell the layout algo to hammer the icon to the text ceiling and
         // then position it relatively slightly more upwards so it appears
         // to be roughly centered to the text height...
@@ -62,7 +62,7 @@ const MAC = styled('span')(({ theme }) => ({
 
 // Map address families to their address family icons.
 const addressFamilyIcons = {
-    [AddressFamily.MAC]: MacAddress,
+    [AddressFamily.MAC]: MacAddressIcon,
     [AddressFamily.IPv4]: Ipv4Address,
     [AddressFamily.IPv6]: Ipv6Address,
 }
@@ -137,8 +137,7 @@ export const Address = (props: AddressProps) => {
     // property isn't an ordinary property as all(most) the others.
     //
     // Additionally, we need to spread additional properties passed into us by
-    // a Material-UI <Tooltip> component, see also:
-    // https://github.com/mui-org/material-ui/issues/20653#issuecomment-616715804.
+    // a <Tooltip> component, which adds its event handlers.
 
     const AddressIcon = ((!nofamilyicon || familyicon) && !route && addressFamilyIcons[address.family]) || undefined
     const isMAC = address.family === AddressFamily.MAC

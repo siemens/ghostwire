@@ -1,16 +1,16 @@
-import DoubleChevronLeftIcon from '../../../icons/ix/DoubleChevronLeft'
-import DoubleChevronRightIcon from '../../../icons/ix/DoubleChevronRight'
-import ChevronRightIcon from '../../../icons/ix/ChevronRight'
-import CommandLineIcon from '../../../icons/ix/CommandLine'
-import NetnsIcon from '../../../icons/containees/Netns'
-import ContainerIcon from '../../../icons/containees/Container'
-import InitialIcon from '../../../icons/containees/Initial'
-import K8sPodIcon from '../../../icons/containees/K8sPod'
-import ComposerProjectIcon from '../../../icons/groups/ComposerProject'
-import Privileged from '../../../icons/containeestates/Privileged'
-import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
-import CaseIcon from '../../../icons/Case'
-import RegexpIcon from '../../../icons/Regexp'
+import { DoubleChevronLeftIcon } from '../../../icons/ix/DoubleChevronLeft'
+import { DoubleChevronRightIcon } from '../../../icons/ix/DoubleChevronRight'
+import { ChevronRightIcon } from '../../../icons/ix/ChevronRight'
+import { CommandLineIcon } from '../../../icons/ix/CommandLine'
+import { NetnsIcon } from '../../../icons/containees/Netns'
+import { ContainerIcon } from '../../../icons/containees/Container'
+import { InitialIcon } from '../../../icons/containees/Initial'
+import { K8sPodIcon } from '../../../icons/containees/K8sPod'
+import { ComposerProjectIcon } from '../../../icons/groups/ComposerProject'
+import { PrivilegedIcon } from '../../../icons/containeestates/Privileged'
+import { ElevatedIcon } from '../../../icons/containeestates/Elevated'
+import { CaseIcon } from '../../../icons/Case'
+import { RegexpIcon } from '../../../icons/Regexp'
 import { NavigatorExample } from '../examples'
 
 # Containee Navigator
@@ -139,7 +139,7 @@ as do bind-mounted IP stacks without any processes.
 
 ## Privileged Docker Containers
 
-To foster better security awareness, <Brand/> shows an <Privileged
+To foster better security awareness, <Brand/> shows an <PrivilegedIcon
 className="icon" /> icon next to the name of a Docker container if it is
 privileged. Deploying containers as "privileged" should be avoided if possible
 and such containers instead be deployed with only the precise capabilities and
@@ -148,7 +148,7 @@ security options necessary, instead of the heavy-handed "privileged" setting.
 ## Capable Containers
 
 Non-privileged containers can be quite capable from the Linux capabilities they
-have been granted. <Brand/> shows an <AutoFixHighIcon className="icon" /> icon next to
+have been granted. <Brand/> shows an <ElevatedIcon className="icon" /> icon next to
 the name of any container that posseses capabilities not from the [Docker
 default
 capabilities](https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities).

@@ -53,11 +53,15 @@ test.describe('network interface information', () => {
     const ifaliased = 'br-da7d52599c0d'
     const ifalias = 'lost-in-space'
 
-    test('shows network names, but not as aliases', async ({ page }) => {
+    const expectNetworkNameWithoutAlias = async (page: Page) => {
         await gotoAndDiscover(page, '/n')
         const modal = await openNifInfoModal(page, networked)
         await expect(modal).toContainText(`container network${networkName}`)
         await expect(modal).not.toContainText('alias')
+    }
+
+    test('shows network names, but not as aliases', async ({ page }) => {
+        await expectNetworkNameWithoutAlias(page)
     })
 
     test('shows kernel aliases alongside network names', async ({ page }) => {
@@ -85,10 +89,7 @@ test.describe('network interface information', () => {
         test.use({ discoveryData: legacy })
 
         test('hides aliases synthesized from network names', async ({ page }) => {
-            await gotoAndDiscover(page, '/n')
-            const modal = await openNifInfoModal(page, networked)
-            await expect(modal).toContainText(`container network${networkName}`)
-            await expect(modal).not.toContainText('alias')
+            await expectNetworkNameWithoutAlias(page)
         })
 
         test('shows aliases not synthesized from network names', async ({ page }) => {

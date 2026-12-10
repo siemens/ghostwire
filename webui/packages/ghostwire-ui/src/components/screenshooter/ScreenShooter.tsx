@@ -5,7 +5,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 import { useAtom } from 'jotai'
-import { styled, useTheme } from '@mui/material'
+import { useTheme } from '@emotion/react'
+import styled from '@emotion/styled'
 import {
     IxButton,
     IxIcon,
@@ -20,7 +21,7 @@ import { snapshotDensityAtom } from '../../views/settings'
 import { ScreenshotIconUrl } from '../../icons/Screenshot'
 import { DensityIconUrl } from '../../icons/Density'
 import { domToPng } from 'modern-screenshot'
-import { useSnackbar } from 'notistack'
+import { notify } from '../../utils/notify'
 import { ScreenShooterModalContext } from './context'
 
 
@@ -99,8 +100,7 @@ export interface ScreenShooterProps {
  * with a spinning Download button until the image has been downloaded. Closing
  * the modal in the meantime discards the image.
  *
- * When an outer notistack SnackbarProvider is expected to be present, then
- * suckzess as well as errors will be reported accordingly to it.
+ * Successful captures as well as errors get posted as notifications.
  */
 export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShooterProps) => {
     const theme = useTheme()
@@ -114,8 +114,6 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
     // result of an ongoing capture, as captures cannot be aborted.
     const captureRef = useRef(0)
     const safeDensity = densities.find(({ value }) => Math.max(Math.floor(density), 1) <= value)?.value ?? 4
-
-    const { enqueueSnackbar } = useSnackbar() || {}
 
     // Setting an HTML element to capture shows the modal; closing or dismissing
     // the modal then resets the element to capture.
@@ -162,20 +160,15 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
             link.download = generateFilename(basename)
             link.href = dataurl
             link.click()
-            enqueueSnackbar?.(
-                'successfully captured image', {
-                variant: 'success',
-                autoHideDuration: 2000,
+            notify('successfully captured image', {
+                type: 'success',
+                autoCloseDelay: 2000,
             })
         } catch (err) {
             if (!isCurrent()) {
                 return
             }
-            if (enqueueSnackbar) {
-                enqueueSnackbar(String(err), { variant: 'error' })
-            } else {
-                console.error(String(err))
-            }
+            notify(String(err), { type: 'error' })
         } finally {
             if (isCurrent()) {
                 void modalRef.current?.closeModal('download')
@@ -236,5 +229,3 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
     )
 
 }
-
-export default ScreenShooter

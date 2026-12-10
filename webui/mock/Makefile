@@ -32,5 +32,5 @@ kinddown:
 	docker network rm kind
 
 mockdata:
-	npx ts-node -O '{"module": "commonjs"}' getmockdata.ts "/tmp/$$$$-mockdata.json" && mv -f "/tmp/$$$$-mockdata.json" ../packages/ghostwire-ui/src/models/gw/mock/mockdata.json
+	node getmockdata.ts "/tmp/$$$$-mockdata.json" && mv -f "/tmp/$$$$-mockdata.json" ../packages/ghostwire-ui/src/models/gw/mock/mockdata.json
 	echo "done moving to packages/ghostwire-ui/src/models/gw/mock/mockdata.json"

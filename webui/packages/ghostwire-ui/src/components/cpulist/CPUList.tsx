@@ -6,8 +6,9 @@ import { Fragment } from 'react'
 
 import clsx from 'clsx'
 
-import { styled, Tooltip } from '@mui/material'
-import CPUIcon from '../../icons/CPUAffinity'
+import styled from '@emotion/styled'
+import { Tooltip } from '../tooltip'
+import { CPUAffinityIcon } from '../../icons/CPUAffinity'
 import { rgba } from '../../utils/rgba'
 
 
@@ -15,7 +16,7 @@ const CPURangeList = styled('span')(({ theme }) => ({
     '&.nowrap, & .cpurange': {
         whiteSpace: 'nowrap',
     },
-    '&.cpulist > .MuiSvgIcon-root': {
+    '&.cpulist > .svgicon': {
         color: rgba(theme.palette.text.primary, 0.1),
         verticalAlign: 'text-top',
         position: 'relative',
@@ -45,7 +46,7 @@ export const CPUList = ({ cpus, showIcon, noWrap, tooltip, className }: CPUListP
     return !!cpus && (
         <Tooltip title={tooltip}>
             <CPURangeList className={clsx('cpulist', noWrap && 'nowrap', className)}>
-                {!!showIcon && <CPUIcon fontSize="small" />}
+                {!!showIcon && <CPUAffinityIcon fontSize="small" />}
                 {
                     cpus.map((cpurange, index) =>
                         <Fragment key={index}>
@@ -59,5 +60,3 @@ export const CPUList = ({ cpus, showIcon, noWrap, tooltip, className }: CPUListP
         </Tooltip>
     )
 }
-
-export default CPUList

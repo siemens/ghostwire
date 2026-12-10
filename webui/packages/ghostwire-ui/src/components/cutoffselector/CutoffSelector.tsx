@@ -74,5 +74,3 @@ export const CutoffSelector = ({ atom, element, elements: elems, em: ems, label,
         </IxSelect>
     )
 }
-
-export default CutoffSelector

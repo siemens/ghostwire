@@ -10,10 +10,10 @@
 
 // The public API of the Ghostwire UI library.
 
-export { default as App } from './app'
 export * from './app'
 export * from './components/brand'
 export * from './components/brandicon'
 export * from './components/branding'
 export * from './components/dynvars'
+export * from './components/svgicon'
 export * from './styles/themes'

@@ -4,6 +4,8 @@ import path from 'node:path'
 // Must match the containers in docker-compose.yaml.
 export const brand = 'Ghostwire E2E'
 export const containees = ['gw-e2e-alpha', 'gw-e2e-beta']
+const project = 'ghostwire-e2e'
+export const serviceContainee = `${project}-gostwire-1`
 export const forwardedPort = Number(process.env.GW_E2E_FORWARDED_PORT ?? 5098)
 
 const port = Number(process.env.GW_E2E_PORT ?? 5099)
@@ -27,7 +29,7 @@ const run = (cmd: string, args: string[]) => execFileSync(cmd, args, {
 })
 
 const compose = (...args: string[]) =>
-    run('docker', ['compose', '-p', 'ghostwire-e2e', '-f', composeFile, ...args])
+    run('docker', ['compose', '-p', project, '-f', composeFile, ...args])
 
 const waitForDiscovery = async (timeout: number) => {
     const deadline = Date.now() + timeout

@@ -5,12 +5,15 @@
 import React, { type JSX } from 'react'
 import clsx from 'clsx'
 
-import { Button, styled, type SvgIconProps } from '@mui/material'
-import HearingIcon from '@mui/icons-material/Hearing'
+import { type CSSObject } from '@emotion/react'
+import styled from '@emotion/styled'
+import type { Theme } from '@emotion/react'
+import type { SvgIconProps } from '../svgicon'
 
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
+import { PromiscuousIcon } from '../../icons/Promiscuous'
 
-import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, orderAddresses, SRIOVRole } from '../../models/gw'
+import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, nifKindDescription, orderAddresses, SRIOVRole, dualStack } from '../../models/gw'
 import { OperationalState } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
@@ -50,7 +53,7 @@ const HWNif = styled('span')(({ theme }) => ({
     display: 'inline-block',
     paddingRight: '0.2em',
     color: theme.palette.text.secondary,
-    '& > .MuiSvgIcon-root': {
+    '& > .svgicon': {
         verticalAlign: 'middle',
     },
 }))
@@ -59,7 +62,7 @@ const Promiscuous = styled('span')(({ theme }) => ({
     display: 'inline-block',
     paddingRight: '0.2em',
     color: theme.palette.text.secondary,
-    '& > .MuiSvgIcon-root': {
+    '& > .svgicon': {
         verticalAlign: 'middle',
     }
 }))
@@ -80,7 +83,9 @@ const FinCheckbox = styled(NifCheckbox)(() => ({
     }
 }))
 
-const Nif = styled(Button)(({ theme }) => ({
+// Styling common to passive network interface badges and to badges acting as
+// buttons.
+const nifBadgeStyles = (theme: Theme): CSSObject => ({
     // General+basis badge styling...
     display: 'inline-block',
     paddingTop: '0.1ex',
@@ -91,11 +96,10 @@ const Nif = styled(Button)(({ theme }) => ({
     borderWidth: '1px',
     borderStyle: 'solid',
 
-    // same alignment as a MUI button in case we render NifBadges as
-    // non-references as well as references in the same block.
+    // same alignment as buttons in case we render NifBadges as non-references
+    // as well as references in the same block.
     verticalAlign: 'middle',
 
-    // line height of Material UI buttons...
     lineHeight: '1.75',
 
     // Nothing more annoying than a bunch of veths with their proportional
@@ -106,15 +110,6 @@ const Nif = styled(Button)(({ theme }) => ({
     // differentiation...
     '& .name': { fontWeight: 600 },
     '& .alias': { fontStyle: 'italic' },
-
-    // Ensure to use the proper button appearance when linking to a
-    // network interface.
-    '&.reference': {
-        borderRadius: theme.shape.borderRadius,
-        fontWeight: 'normal',
-        textTransform: 'none',
-        color: theme.palette.text.primary, // ensure to keep the primary text color, instead of button color.
-    },
 
     '&.stretch': {
         width: '100%',
@@ -142,18 +137,50 @@ const Nif = styled(Button)(({ theme }) => ({
     // Reduce opacity of the type icons so that they become slightly a less
     // prominent size compared to the following text, but keep the operational
     // state indicators fully legible.
-    '& .MuiSvgIcon-root': {
+    '& .svgicon': {
         verticalAlign: 'middle',
         fillOpacity: '0.6',
     },
-    '& .MuiSvgIcon-root.operstate': {
+    '& .svgicon.operstate': {
         fillOpacity: 1,
     },
-    '& .MuiSvgIcon-root.hwnif': {
+    '& .svgicon.hwnif': {
     },
 
     '& .nif-alias-proxy-redirect': {
         // TODO: highlight
+    },
+})
+
+const Nif = styled('span')(({ theme }) => nifBadgeStyles(theme))
+
+// Badges of network interfaces with related interfaces act as buttons. Instead
+// of Siemens iX buttons, these are plain buttons that keep the badge look, so
+// that they align with passive badges, yet use the iX design tokens for their
+// corner radius, hover and pressed backgrounds, as well as the keyboard focus
+// ring, like iX buttons do.
+const NifButton = styled('button')(({ theme }) => ({
+    // Unlike other elements, buttons don't inherit the font and the letter and
+    // word spacing.
+    font: 'inherit',
+    letterSpacing: 'inherit',
+    wordSpacing: 'inherit',
+    ...nifBadgeStyles(theme),
+    margin: 0,
+    borderRadius: 'var(--si-sys-sizing-border-radius-sm)',
+    color: 'var(--si-sys-color-text-primary)',
+    backgroundColor: 'transparent',
+    cursor: 'pointer',
+    userSelect: 'none',
+    '&:hover': {
+        backgroundColor: 'var(--si-sys-color-background-hover)',
+    },
+    '&:active': {
+        backgroundColor: 'var(--si-sys-color-background-active)',
+    },
+    '&:focus-visible': {
+        outline: 'var(--si-sys-sizing-focus-ring-width) solid var(--si-sys-color-effects-focus)',
+        outlineOffset: 'var(--si-sys-sizing-focus-ring-offset)',
     },
 }))
 
@@ -180,25 +207,6 @@ const operStateIcons: { [key: string]: (props: SvgIconProps) => JSX.Element } = 
     [OperationalState.Up]: UpIcon,
 }
 
-const nifKindTips: { [key: string]: string } = {
-    'hw': '(virtual) hardware',
-    'pf': 'SR-IOV PF hardware',
-    'vf': 'SR-IOV VF hardware',
-
-    'lo': 'loopback',
-
-    'bridge': 'virtual bridge',
-    'dummy': 'all packets swallowing dummy',
-    'ipvlan': 'IPVLAN',
-    'macvlan': 'MACVLAN',
-    'netkit': 'BPF-programmable netkit',
-    'tap': 'layer 2 TAP',
-    'tun': 'layer 3 TUNnel',
-    'veth': 'virtual peer-to-peer Ethernet',
-    'vlan': 'virtual LAN',
-    'vxlan': 'VXLAN overlay',
-}
-
 export interface NifBadgeProps {
     /** network interface object describing a network interface in detail. */
     nif: NetworkInterface
@@ -213,6 +221,11 @@ export interface NifBadgeProps {
      * badge.
      */
     button?: boolean
+    /**
+     * optional additional properties of the badge button, such as an ID for
+     * attaching a dropdown to it, and the corresponding ARIA attributes.
+     */
+    buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>
     /** if true, disable the tooltip of this network interface badge. */
     notooltip?: boolean
     /** optionally show a capture button? */
@@ -244,10 +257,13 @@ export interface NifBadgeProps {
      */
     onClick?: (event: React.MouseEvent<HTMLElement>, nif: NetworkInterface) => void
     /**
-     * optional callback handler: when set, the callback will fire when the
-     * network interface case checked/unchecked.
+     * optional callback handler: when set, the callback will fire with the new
+     * checked state when the user checks or unchecks the capture checkbox of
+     * the network interface. As this checkbox is a Siemens iX toggle button
+     * that emits its new pressed state instead of a React change event, the
+     * callback gets passed the checked state only.
      */
-    onChange?: (event: React.ChangeEvent<HTMLInputElement>, nif: NetworkInterface) => void
+    onChange?: (checked: boolean, nif: NetworkInterface) => void
 }
 
 /**
@@ -296,6 +312,7 @@ export interface NifBadgeProps {
 export const NifBadge = ({
     nif,
     button,
+    buttonProps,
     anchor,
     className,
     style,
@@ -332,17 +349,9 @@ export const NifBadge = ({
         {name}{alias}{vid}
     </>
 
-    const families = fam || [AddressFamily.IPv4, AddressFamily.IPv6]
+    const families = fam || dualStack
 
-    const tooltipBase = (nifKindTips[
-        (nif.kind === 'tuntap' && nif.tuntapDetails?.mode)
-        || nif.kind
-        || (nif.sriovrole === SRIOVRole.PF && 'pf')
-        || (nif.sriovrole === SRIOVRole.VF && 'vf')
-        || (nif.isPhysical && 'hw')
-        || (nif.name === 'lo' && 'lo')
-        || ''
-    ])
+    const tooltipBase = nifKindDescription(nif)
     const tooltipInternalNetwork = (nif.labels[GHOSTWIRE_LABEL_ROOT + 'bridge/internal'] === 'True') ? 'internal ' : ''
     const withMacvlans = (tooltipBase && nif.macvlans && ' with additional MACVLAN interface(s)') || ''
     const withIpvlans = (tooltipBase && nif.ipvlans && ' with additional IPVLAN interface(s)') || ''
@@ -424,9 +433,9 @@ export const NifBadge = ({
         }
     }
 
-    const HandleNifChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const HandleNifChange = (checked: boolean) => {
         if (onChange) {
-            onChange(event, nif)
+            onChange(checked, nif)
         }
     }
 
@@ -450,18 +459,18 @@ export const NifBadge = ({
             }
             {nif.isPromiscuous &&
                 <Promiscuous className="nifbagdeicon">
-                    <HearingIcon />
+                    <PromiscuousIcon />
                 </Promiscuous>
             }
             {(button &&
-                <Nif
-                    variant="outlined"
+                <NifButton
+                    type="button"
+                    {...buttonProps}
                     className={clsx('reference', stretchBadgeClass, alignRightClass)}
                     onClick={handleBadgeClick}
-                >{content}{endIcon}</Nif>
+                >{content}{endIcon}</NifButton>
             ) ||
                 <Nif
-                    as="span"
                     className={clsx(nif.operstate.toLowerCase(), stretchBadgeClass, alignRightClass)}
                 >{content}{endIcon}</Nif>
             }

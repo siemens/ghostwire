@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { Box, Typography } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
 import { DynVarsProvider } from '../dynvars'
 import { useContextualId } from '../idcontext'
@@ -71,7 +71,7 @@ type Story = StoryObj<typeof NifBadge>
 export const Physical: Story = {}
 
 /**
- * A network interface put into promiscuous mode displays a lughole
+ * A network interface put into promiscuous mode displays a headset
  * (eavesdropper) icon.
  */
 export const Promiscuous: Story = {
@@ -93,7 +93,7 @@ export const OperationalStates: Story = {
         <Tiles>
             {opstateNifs.map(nif => (
                 <Tile key={nif.operstate}>
-                    <Typography variant="body2" color="textSecondary">{nif.operstate}:</Typography>
+                    <IxTypography format="body-paragraph" textColor="secondary">{nif.operstate}:</IxTypography>
                     <NifBadge nif={nif} />
                 </Tile>
             ))}
@@ -107,7 +107,7 @@ export const Kinds: Story = {
         <Tiles>
             {kindNifs.map(([description, nif]) => (
                 <Tile key={description}>
-                    <Typography variant="body2" color="textSecondary">{description}:</Typography>
+                    <IxTypography format="body-paragraph" textColor="secondary">{description}:</IxTypography>
                     <NifBadge nif={nif} />
                 </Tile>
             ))}
@@ -130,15 +130,15 @@ export const ButtonAndAnchors: Story = {
     },
     render: () => <>
         {Object.values(initialNetns.nifs).map(nif => (
-            <Box sx={{ py: 1 }} key={nif.name}>
+            <div style={{ padding: '8px 0' }} key={nif.name}>
                 <NifBadge nif={nif} anchor />
-            </Box>
+            </div>
         ))}
-        <Typography variant="body2" color="textSecondary" sx={{ mt: 2, height: '30ex' }}>
+        <IxTypography format="body-paragraph" textColor="secondary" style={{ marginTop: 'var(--si-sys-sizing-spacing-y-60, 16px)', height: '30ex' }}>
             Deliberate gap: scroll the anchor badges above out of view, then click
             the button badge below to scroll the "{nifHw.name}" anchor badge back
             into view.
-        </Typography>
+        </IxTypography>
         <ScrollingButtonBadge nif={nifHw} />
     </>,
 }
@@ -216,12 +216,12 @@ export const CaptureAlignedRight: Story = {
 /**
  * A plain network interface badge side-by-side to a button badge. The button
  * variant has rounded edges and reacts to hovering the mouse over it or
- * clicking it, not least with a ripple animation.
+ * clicking it.
  */
 export const PlainVersusButton: Story = {
     render: () => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <NifBadge nif={nifHw} /> ⟵ versus ⟶ <NifBadge nif={nifHw} button />
-        </Box>
+        </div>
     ),
 }

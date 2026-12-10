@@ -5,36 +5,37 @@
 import { useState } from 'react'
 
 import clsx from 'clsx'
-import { useSnackbar } from 'notistack'
 
 // CJS-only package: its default export doesn't survive Vite 8's CommonJS interop.
 import { useWebSocket } from 'react-use-websocket/dist/lib/use-websocket'
 
-import { Button, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
-import ErrorFilledIcon from '../../icons/ix/ErrorFilled'
-import HourglassStartIcon from '../../icons/ix/HourglassStart'
-import LabelIcon from '../../icons/ix/Label'
-import QuestionFilledIcon from '../../icons/ix/QuestionFilled'
-import SuccessFilledIcon from '../../icons/ix/SuccessFilled'
-import SuccessIcon from '../../icons/ix/Success'
+import styled from '@emotion/styled'
+import { iconSuccess } from '@siemens/ix-icons/icons'
+import { IxButton } from '@siemens/ix-react'
+import { ErrorFilledIcon } from '../../icons/ix/ErrorFilled'
+import { HourglassStartIcon } from '../../icons/ix/HourglassStart'
+import { LabelIcon } from '../../icons/ix/Label'
+import { QuestionFilledIcon } from '../../icons/ix/QuestionFilled'
+import { SuccessFilledIcon } from '../../icons/ix/SuccessFilled'
 import { type Service, shareContainers, sortServices } from '../../utils/neighborhood'
 import { ContaineeBadge } from '../containeebadge'
 import { rgba } from '../../utils/rgba'
-import { AddressFamily, type Containee, type Container, type IpAddress, isContainer, type JSONObject, orderAddresses } from '../../models/gw'
+import { type Containee, type Container, hostAddress, type IpAddress, isContainer, type JSONObject, orderAddresses } from '../../models/gw'
 import { basename } from '../../utils/basename'
 import { Address } from '../address'
-import { usePrimaryRoute } from '../primaryroute'
+import { CompactTable, TableScroller } from '../compacttable'
+import { useContaineeNavigation } from '../primaryroute'
+import { notify } from '../../utils/notify'
 
 
-const ServiceTable = styled(TableContainer)(({ theme }) => ({
-    '& .MuiTableCell-root': {
-        paddingLeft: theme.spacing(1),
-        paddingRight: theme.spacing(1),
+const ServiceTable = styled(TableScroller)(({ theme }) => ({
+    '& .ix-table > * > tr > *': {
+        paddingRight: 'var(--si-sys-sizing-spacing-x-40)',
     },
 
-    '& .MuiTableCell-root.middlecolumn': {
-        paddingLeft: theme.spacing(2),
-        paddingRight: theme.spacing(2),
+    '& .ix-table > * > tr > .middlecolumn': {
+        paddingLeft: 'var(--si-sys-sizing-spacing-x-60)',
+        paddingRight: 'var(--si-sys-sizing-spacing-x-60)',
     },
 
     '& .dnsname': {
@@ -57,14 +58,12 @@ const ServiceTable = styled(TableContainer)(({ theme }) => ({
 
     // display information about our own neighborhood service in a less
     // prominent way, compared to all other neighborhood service information.
-    '& .MuiTableRow-root.itsme .MuiTableCell-root': {
+    '& tr.itsme > td': {
         background: rgba(theme.palette.text.disabled, 0.05),
-    },
-    '& .itsme .MuiTableCell-root': {
         color: theme.palette.text.secondary,
     },
 
-    '& .MuiSvgIcon-root.dns': {
+    '& .svgicon.dns': {
         verticalAlign: 'text-top',
         position: 'relative',
         top: '0.15ex',
@@ -111,22 +110,22 @@ const QA = ({ className, qa }: { className?: string, qa: QualifiedServiceAddress
 }
 
 const QualAddress = styled(QA)(({ theme }) => ({
-    '& .MuiSvgIcon-root.quality': {
+    '& .svgicon.quality': {
         verticalAlign: 'text-top',
         position: 'relative',
         top: '-0.15ex',
     },
-    '&.unverified .MuiSvgIcon-root.quality': {
+    '&.unverified .svgicon.quality': {
         color: theme.palette.text.secondary,
     },
-    '&.verifying .MuiSvgIcon-root.quality': {
+    '&.verifying .svgicon.quality': {
         color: theme.palette.info.main,
         animation: 'spin 1s linear infinite',
     },
-    '&.verified .MuiSvgIcon-root.quality': {
+    '&.verified .svgicon.quality': {
         color: theme.palette.success.main,
     },
-    '&.invalid .MuiSvgIcon-root.quality': {
+    '&.invalid .svgicon.quality': {
         color: theme.palette.error.main,
     },
     '@keyframes spin': {
@@ -138,6 +137,30 @@ const QualAddress = styled(QA)(({ theme }) => ({
         },
     },
 }))
+
+interface DnsNamesProps {
+    /** service or container name. */
+    name: string
+    /** top-level domains of the networks, with '' for the plain name. */
+    tlds: string[]
+    /** the checked addresses of the fully qualified domain names. */
+    fqdnAddrs: FullyQualifiedServiceAddresses
+}
+
+// Renders the DNS names of a service or container in the specified networks,
+// together with their addresses, once checked.
+const DnsNames = ({ name, tlds, fqdnAddrs }: DnsNamesProps) => tlds.map(tld => {
+    const fqdn = name + (tld ? '.' + tld : '')
+    return <div key={fqdn}>
+        <div className={clsx('dnsname', !!tld && 'double-label')}>
+            <LabelIcon className="dns" fontSize="inherit" />{fqdn}
+        </div>
+        {!!fqdnAddrs[fqdn] && Object.values(fqdnAddrs[fqdn])
+            .sort((qa, qb) => orderAddresses(qa.address, qb.address))
+            .map(qa =>
+                <QualAddress className="qa" key={qa.address.address} qa={qa} />)}
+    </div>
+})
 
 export interface NeighboorhoodProps {
     services: Service[]
@@ -155,9 +178,7 @@ export interface NeighboorhoodProps {
 export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps) => {
     const seenby = (rawseenby || []).filter(cntr => isContainer(cntr))
 
-    // Reads the route only when navigating, so that this component doesn't
-    // re-render upon each location change, see PrimaryRoute.
-    const route = usePrimaryRoute()
+    const handleContaineeNavigation = useContaineeNavigation()
 
     const url = (window.location.protocol === "https:" ? "wss://" : "ws://")
         + window.location.host + basename + "/mobydig"
@@ -166,8 +187,6 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
 
     const seenbyName = (seenby.find(cntr => cntr !== undefined) as Container).name
     const [runCheck, setRunCheck] = useState(false)
-
-    const { enqueueSnackbar } = useSnackbar()
 
     const handleMessage = (event: MessageEvent) => {
         let msg: JSONObject
@@ -187,13 +206,8 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                     ...fqdnAddrs,
                     [fqdn]: { ...fqdnAddrs[fqdn] },
                 }
-                const fam = addr.includes(':') ? AddressFamily.IPv6 : AddressFamily.IPv4
                 updatedFqdnAddrs[fqdn][addr] = {
-                    address: {
-                        address: addr,
-                        family: fam,
-                        prefixlen: fam === AddressFamily.IPv6 ? 128 : 32,
-                    },
+                    address: hostAddress(addr),
                     quality: msg['quality'] as string,
                 } as QualifiedServiceAddress
                 return updatedFqdnAddrs
@@ -206,9 +220,9 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
         shouldReconnect: () => false,
         onMessage: handleMessage,
         onClose: () => setRunCheck(false),
-        onError: () => enqueueSnackbar(
+        onError: () => notify(
             'neighborhood check failed: websocket connection error',
-            { variant: 'error', preventDuplicate: true }),
+            { type: 'error', preventDuplicate: true }),
     }, runCheck)
 
     const handleCheck = () => {
@@ -216,35 +230,24 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
         setRunCheck(true)
     }
 
-    const handleContaineeNavigation = (containee: Containee) => {
-        const { base, detail } = route.view()
-        if (!base || !detail) {
-            return
-        }
-        // change route from existing detail view to new detail view.
-        route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
-    }
-
     return (services && services.length) ?
         <div>
-            <Button
-                variant="outlined"
-                startIcon={<SuccessIcon />}
+            <IxButton
+                variant="secondary"
+                icon={iconSuccess}
                 disabled={runCheck}
                 onClick={handleCheck}
-            >Check</Button>
-            <ServiceTable
-                sx={{ minHeight: 'calc(100% + 2px)', minWidth: 'calc(100% + 2px)' } /* hack: avoid unnecessary scrollbars in screenshots */}
-            >
-                <Table size="small">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell key="container">Neighbor Container</TableCell>
-                            <TableCell key="servicenames" className="middlecolumn">Service DNS Names</TableCell>
-                            <TableCell key="containernames">Container DNS Names</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
+            >Check</IxButton>
+            <ServiceTable>
+                <CompactTable>
+                    <thead>
+                        <tr>
+                            <th scope="col" key="container">Neighbor Container</th>
+                            <th scope="col" key="servicenames" className="middlecolumn">Service DNS Names</th>
+                            <th scope="col" key="containernames">Container DNS Names</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                         {services.toSorted((a, b) => sortServices(a, b))
                             .map((service,) => {
                                 const itsme = shareContainers(service.containers, seenby as Container[])
@@ -252,52 +255,31 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                                 return service.containers
                                     .toSorted((a, b) => a.name.localeCompare(b.name))
                                     .map((cntr, idx) =>
-                                        <TableRow key={`${service.name}-${cntr.name}`} className={clsx(itsme && 'itsme')}>
-                                            <TableCell key={cntr.name}>
+                                        <tr key={`${service.name}-${cntr.name}`} className={clsx(itsme && 'itsme')}>
+                                            <td key={cntr.name}>
                                                 <ContaineeBadge
                                                     containee={cntr}
                                                     button={!itsme}
                                                     onClick={handleContaineeNavigation}
                                                 />
-                                            </TableCell>
+                                            </td>
 
-                                            {idx === 0 && <TableCell key=":servicenames"
+                                            {idx === 0 && <td key=":servicenames"
                                                 rowSpan={service.containers.length}
                                                 className="middlecolumn"
                                             >
-                                                {!!service.name && tlds.map(tld => {
-                                                    const fqdn = service.name + (tld ? '.' + tld : '')
-                                                    return <div key={fqdn}>
-                                                        <div key={fqdn} className={clsx('dnsname', !!tld && 'double-label')}>
-                                                            <LabelIcon className="dns" fontSize="inherit" />{fqdn}
-                                                        </div>
-                                                        {!!fqdnAddrs[fqdn] && Object.values(fqdnAddrs[fqdn])
-                                                            .sort((qa, qb) => orderAddresses(qa.address, qb.address))
-                                                            .map(qa =>
-                                                                <QualAddress className="qa" key={qa.address.address} qa={qa} />)}
-                                                    </div>
-                                                })}
-                                            </TableCell>}
+                                                {!!service.name &&
+                                                    <DnsNames name={service.name} tlds={tlds} fqdnAddrs={fqdnAddrs} />}
+                                            </td>}
 
-                                            <TableCell key={`dns-names:${cntr.name}`}>
-                                                {tlds.map(tld => {
-                                                    const fqdn = cntr.name + (tld ? '.' + tld : '')
-                                                    return <div key={fqdn}>
-                                                        <div key={fqdn} className={clsx('dnsname', !!tld && 'double-label')}>
-                                                            <LabelIcon className="dns" fontSize="inherit" />{fqdn}
-                                                        </div>
-                                                        {!!fqdnAddrs[fqdn] && Object.values(fqdnAddrs[fqdn])
-                                                            .sort((qa, qb) => orderAddresses(qa.address, qb.address))
-                                                            .map(qa =>
-                                                                <QualAddress className="qa" key={qa.address.address} qa={qa} />)}
-                                                    </div>
-                                                })}
-                                            </TableCell>
-                                        </TableRow>)
+                                            <td key={`dns-names:${cntr.name}`}>
+                                                <DnsNames name={cntr.name} tlds={tlds} fqdnAddrs={fqdnAddrs} />
+                                            </td>
+                                        </tr>)
                             })}
-                    </TableBody>
-                </Table>
+                    </tbody>
+                </CompactTable>
             </ServiceTable>
         </div>
-        : <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }} />
+        : <div style={{ marginBottom: 'var(--si-sys-sizing-spacing-y-60, 16px)' }} />
 }

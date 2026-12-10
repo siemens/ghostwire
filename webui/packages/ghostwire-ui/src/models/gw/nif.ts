@@ -241,3 +241,39 @@ export const nifContainerNetworkName = (nif: NetworkInterface): string | undefin
  */
 export const nifDisplayAlias = (nif: NetworkInterface): string | undefined =>
     nifContainerNetworkName(nif) || nif.ifalias || undefined
+
+const nifKindDescriptions: { [key: string]: string } = {
+    'hw': '(virtual) hardware',
+    'pf': 'SR-IOV PF hardware',
+    'vf': 'SR-IOV VF hardware',
+
+    'lo': 'loopback',
+
+    'bridge': 'virtual bridge',
+    'dummy': 'all packets swallowing dummy',
+    'ipvlan': 'IPVLAN',
+    'macvlan': 'MACVLAN',
+    'netkit': 'BPF-programmable netkit',
+    'tap': 'layer 2 TAP',
+    'tun': 'layer 3 TUNnel',
+    'veth': 'virtual peer-to-peer Ethernet',
+    'vlan': 'virtual LAN',
+    'vxlan': 'VXLAN overlay',
+}
+
+/**
+ * Returns a short description of the kind of a network interface, such as
+ * "virtual peer-to-peer Ethernet" for a veth network interface, or an empty
+ * string for kinds without a description.
+ *
+ * @param nif network interface object.
+ */
+export const nifKindDescription = (nif: NetworkInterface) => nifKindDescriptions[
+    (nif.kind === 'tuntap' && nif.tuntapDetails?.mode)
+    || nif.kind
+    || (nif.sriovrole === SRIOVRole.PF && 'pf')
+    || (nif.sriovrole === SRIOVRole.VF && 'vf')
+    || (nif.isPhysical && 'hw')
+    || (nif.name === 'lo' && 'lo')
+    || ''
+] ?? ''

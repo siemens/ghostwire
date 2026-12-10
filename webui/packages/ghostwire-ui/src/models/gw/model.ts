@@ -2,12 +2,10 @@
 //
 // SPDX-License-Identifier: MIT
 
-import JSBI from 'jsbi'
-
 import { type PrimitiveContainee, type Busybox, type Container, containerState, type HostAddressBinding, ContaineeTypes, ContainerFlavors, type Pod, isContainer, type Project, type NetworkNamespaceOrProject } from './containee'
-import { type NetworkInterface, type NifDriverInfo, OperationalState, SRIOVRole, TapTunMode, type TapTunProcessor } from './nif'
+import { type NetworkInterface, type NifDriverInfo, OperationalState, SRIOVRole, TapTunMode } from './nif'
 import type { Process } from './process'
-import { AddressFamily, addressFamilyByName, type IpAddress } from './address'
+import { AddressFamily, addressFamilyByName, hostAddress, type IpAddress } from './address'
 import type { IpRoute } from './route'
 import type { NetworkNamespace, NetworkNamespaces } from './netns'
 import type { PortUser, TransportPort } from './ports'
@@ -39,6 +37,9 @@ export interface Discovery {
     metadata: { [key: string]: unknown }
 }
 
+// Returns the command line of a process as a list of arguments.
+const commandLine = (cmdline: JSONValue) => (cmdline as string).split(' ')
+
 export const fromjson = (jsondata: JSONObject) => {
     const disco = {
         networkNamespaces: {},
@@ -57,6 +58,14 @@ export const fromjson = (jsondata: JSONObject) => {
     const containeemap: { [key: string]: PrimitiveContainee } = {}
     const podmap: { [key: string]: Pod } = {}
     const projectmap: { [key: string]: Project } = {}
+
+    // Returns the processes from the specified JSON list of processes, such as
+    // using a port or serving a TAP/TUN, together with their containees.
+    const usersOf = (jprocs: JSONValue) => (jprocs as JSONObject[]).map(jproc => ({
+        cmdline: commandLine(jproc.cmdline),
+        containee: containeemap[jproc['container-idref'] as string],
+        pid: jproc.pid,
+    } as PortUser))
 
         ; (jsondata['network-namespaces'] as JSONObject[]).forEach(jnetns => {
             const newnetns = {
@@ -97,9 +106,9 @@ export const fromjson = (jsondata: JSONObject) => {
                         const proc: Process = {
                             pid: jcntr.pid as number,
                             pidnsid: jcntr.pidns as number,
-                            capbnd: JSBI.BigInt(jcntr.capbnd || 0), // safety fallback
+                            capbnd: BigInt((jcntr.capbnd as number | string | undefined) || 0), // safety fallback
                             name: jcntr.name as string,
-                            cmdline: (jcntr.cmdline as string).split(' '),
+                            cmdline: commandLine(jcntr.cmdline),
                             affinity: jcntr.affinity as number[][] | null,
                             policy: jcntr.policy as number | null,
                             priority: jcntr.priority as number | null,
@@ -116,25 +125,11 @@ export const fromjson = (jsondata: JSONObject) => {
                             etcHostname: dns['etc-hostname'] as string || "",
                             etcDomainname: dns.domainname as string || "",
                             utsHostname: dns['uts-hostname'] as string || "",
-                            etcHosts: (dns['etc-hosts'] as JSONObject[]).map(host => {
-                                const family = (host.address as string).includes(':') ? AddressFamily.IPv6 : AddressFamily.IPv4
-                                return {
-                                    name: host.name,
-                                    address: {
-                                        address: host.address,
-                                        family: family,
-                                        prefixlen: family === AddressFamily.IPv6 ? 128 : 32,
-                                    } as IpAddress,
-                                } as HostAddressBinding
-                            }),
-                            nameservers: (dns.nameservers as string[] || []).map(addr => {
-                                const family = addr.includes(':') ? AddressFamily.IPv6 : AddressFamily.IPv4
-                                return {
-                                    address: addr,
-                                    family: family,
-                                    prefixlen: family === AddressFamily.IPv6 ? 128 : 32,
-                                } as IpAddress
-                            }),
+                            etcHosts: (dns['etc-hosts'] as JSONObject[]).map(host => ({
+                                name: host.name,
+                                address: hostAddress(host.address as string),
+                            } as HostAddressBinding)),
+                            nameservers: (dns.nameservers as string[] || []).map(addr => hostAddress(addr)),
                             searchlist: dns.searchlist as string[] || [],
                         }
                         // Did we stumble upon the initial network namespace? Then
@@ -326,12 +321,7 @@ export const fromjson = (jsondata: JSONObject) => {
             // TAP/TUNs don't reference other network interfaces, but processes
             // ... but hey. we need to resolve this relation, too!
             if (jnif.tuntap) {
-                nif.tuntapDetails!.processors = ((jnif.tuntap as JSONObject).processors as JSONObject[]).map(
-                    proc => ({
-                        cmdline: (proc.cmdline as string).split(' '),
-                        containee: containeemap[proc['container-idref'] as string],
-                        pid: proc.pid,
-                    } as TapTunProcessor))
+                nif.tuntapDetails!.processors = usersOf((jnif.tuntap as JSONObject).processors)
             }
         }))
     // Only now read in the transport port related discovery information,
@@ -342,31 +332,18 @@ export const fromjson = (jsondata: JSONObject) => {
         // Read in the open transport-layer ports in this network namespace...
         netns.transportPorts = ['ipv4', 'ipv6'].map(addrfamily => {
             const family = addressFamilyByName(addrfamily)
-            const prefixlen = family === AddressFamily.IPv6 ? 128 : 32
             return ((jnetns['transport-ports'] as JSONObject)[addrfamily] as JSONObject[]).map(port => ({
                 state: port.state,
                 macroState: port.macrostate,
                 protocol: port.protocol,
-                localAddress: {
-                    address: port['local-address'],
-                    family: family,
-                    prefixlen: prefixlen,
-                } as IpAddress,
+                localAddress: hostAddress(port['local-address'] as string, family),
                 localPort: port['local-port'],
                 localServicename: port['local-servicename'],
-                remoteAddress: {
-                    address: port['remote-address'],
-                    family: family,
-                    prefixlen: prefixlen,
-                } as IpAddress,
+                remoteAddress: hostAddress(port['remote-address'] as string, family),
                 remotePort: port['remote-port'],
                 remoteServicename: port['remote-servicename'],
                 v4mapped: port.v4mapped,
-                users: (port.owners as JSONObject[]).map(owner => ({
-                    cmdline: (owner.cmdline as string).split(' '),
-                    containee: containeemap[owner['container-idref'] as string],
-                    pid: owner.pid,
-                } as PortUser)),
+                users: usersOf(port.owners),
             } as TransportPort))
         }
         ).flat()
@@ -377,35 +354,17 @@ export const fromjson = (jsondata: JSONObject) => {
         const netns = disco.networkNamespaces[jnetns.netnsid as number]
         netns.forwardedPorts = ['ipv4', 'ipv6'].map(addrfamily => {
             const family = addressFamilyByName(addrfamily)
-            const prefixlen = family === AddressFamily.IPv6 ? 128 : 32
-            return ((jnetns['forwarded-ports'] as JSONObject)[addrfamily] as JSONObject[]).map(port => {
-                const fwaddr = port['forward-ip']
-                const fwfam = (fwaddr as string).includes(':') ? AddressFamily.IPv6 : AddressFamily.IPv4
-                const fwprefixlen = fwfam === AddressFamily.IPv6 ? 128 : 32
-                return {
-                    protocol: port.protocol,
-                    address: {
-                        address: port['ip'],
-                        family: family,
-                        prefixlen: prefixlen,
-                    } as IpAddress,
-                    port: port['port'],
-                    servicename: port['servicename'],
-                    forwardedAddress: {
-                        address: fwaddr,
-                        family: fwfam,
-                        prefixlen: fwprefixlen,
-                    } as IpAddress,
-                    forwardedPort: port['forward-port'],
-                    forwardedServicename: port['forward-servicename'],
-                    netns: disco.networkNamespaces[port['netnsid'] as number],
-                    users: (port.owners as JSONObject[]).map(owner => ({
-                        cmdline: (owner.cmdline as string).split(' '),
-                        containee: containeemap[owner['container-idref'] as string],
-                        pid: owner.pid,
-                    } as PortUser)),
-                } as ForwardedPort
-            })
+            return ((jnetns['forwarded-ports'] as JSONObject)[addrfamily] as JSONObject[]).map(port => ({
+                protocol: port.protocol,
+                address: hostAddress(port['ip'] as string, family),
+                port: port['port'],
+                servicename: port['servicename'],
+                forwardedAddress: hostAddress(port['forward-ip'] as string),
+                forwardedPort: port['forward-port'],
+                forwardedServicename: port['forward-servicename'],
+                netns: disco.networkNamespaces[port['netnsid'] as number],
+                users: usersOf(port.owners),
+            } as ForwardedPort))
         }
         ).flat()
     })

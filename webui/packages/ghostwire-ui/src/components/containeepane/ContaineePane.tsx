@@ -7,8 +7,8 @@ import { useAtom } from 'jotai'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { Box, styled, Typography } from '@mui/material'
-import { IxPane } from '@siemens/ix-react'
+import styled from '@emotion/styled'
+import { IxPane, IxTypography } from '@siemens/ix-react'
 
 import { ContainerIconUrl } from '../../icons/containees/Container'
 import { type NetworkNamespaces } from '../../models/gw'
@@ -32,13 +32,13 @@ const PaneCount = styled('span')(({ theme }) => ({
 // Fills the content area of the pane: the containee filter keeps its natural
 // height, while only the containee list below it scrolls, so that containees
 // never end up hidden behind the filter.
-const PaneContent = styled('div')(() => ({
+const PaneContent = styled('div')({
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
-}))
+})
 
-const PaneFilter = styled(Box)(({ theme }) => ({
+const PaneFilter = styled('div')(({ theme }) => ({
     flex: 'none',
     padding: theme.spacing(0, 1, 1, 2),
 }))
@@ -111,14 +111,14 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: Co
             : total,
         [canFilter, filter, allnetns, showEmptyNetns, total])
 
-    const filterRef = useRef<HTMLDivElement | null>(null)
+    const filterRef = useRef<HTMLIxInputElement | null>(null)
     const listRef = useRef<HTMLDivElement | null>(null)
 
     useHotkeys(['/', 'ctrl+f'], (event) => {
         event.preventDefault()
         event.stopPropagation()
         setPaneExpanded(true)
-        focusWhenVisible(filterRef.current)
+        focusWhenVisible(filterRef.current, input => void input.focusInput())
     }, { useKey: true, enabled: canFilter }, [canFilter, setPaneExpanded])
 
     return <IxPane
@@ -147,7 +147,7 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: Co
                 <ErrorBoundary
                     resetKeys={[allnetns]}
                     fallbackRender={({ error }) =>
-                        <ErrorNotice sx={{ m: 1 }} title="containee list unavailable" error={error} />}
+                        <ErrorNotice margin={1} title="containee list unavailable" error={error} />}
                 >
                     <ContaineeNavigator
                         allnetns={allnetns}
@@ -157,14 +157,12 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: Co
                         pathname={pathname}
                     />
                     {canFilter && filter.pattern && shown === 0 &&
-                        <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1 }}>
+                        <IxTypography format="body-paragraph" textColor="secondary" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-60, 16px)' }}>
                             no containees match the filter
-                        </Typography>}
+                        </IxTypography>}
                 </ErrorBoundary>
             </PaneList>
         </PaneContent>
     </IxPane>
 })
 ContaineePane.displayName = 'ContaineePane'
-
-export default ContaineePane

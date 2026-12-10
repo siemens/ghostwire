@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 
-import { Box, Link } from '@mui/material'
+import styled from '@emotion/styled'
 
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
@@ -36,6 +36,18 @@ const CaptureMode = () => {
 // MDX "shortcode" component rendering the web app version.
 const AppVersion = () => <span>{useBranding().version}</span>
 
+const AboutView = styled('div')(({ theme }) => ({
+    margin: theme.spacing(2),
+    flex: 1,
+    overflow: 'auto',
+}))
+
+const LegalLinks = styled('ul')(({ theme }) => ({
+    ...theme.typography.body1,
+    // like the links in the about content.
+    '& a, & a:visited': { color: theme.palette.primary.main },
+}))
+
 export interface AboutProps {
     /**
      * optionally renders only the about content or only the legal links;
@@ -52,18 +64,16 @@ export interface AboutProps {
 export const About = ({ section }: AboutProps) => {
     const { about, links } = useBranding()
     return (
-        <Box sx={{ m: 2, flex: 1, overflow: 'auto' }}>
+        <AboutView>
             {section !== 'legal' &&
                 <Markdown mdx={about ?? AboutMDX} shortcodes={{ Brand, BrandIcon, AppVersion, DiscoveryMetadata, CaptureMode }} />}
             {section !== 'about' && links.length > 0 &&
-                <Box component="ul" aria-label="legal information" sx={{ typography: 'body1' }}>
+                <LegalLinks aria-label="legal information">
                     {links.map(({ label, href }) =>
                         <li key={href}>
-                            <Link href={href} target="_blank" rel="noopener noreferrer">{label}</Link>
+                            <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
                         </li>)}
-                </Box>}
-        </Box >
+                </LegalLinks>}
+        </AboutView>
     )
 }
-
-export default About

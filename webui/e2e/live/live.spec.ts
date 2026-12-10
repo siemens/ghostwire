@@ -2,7 +2,7 @@ import {
     aboutOverlay, expect, expectChapterRendered, expectCurrentChapter, gotoAndDiscover, main, menuItem,
     settingsOverlay, test, tocTitles,
 } from '../fixtures'
-import { brand, containees, forwardedPort } from './setup'
+import { brand, containees, forwardedPort, serviceContainee } from './setup'
 
 test.describe('live Ghostwire service', () => {
 
@@ -51,6 +51,15 @@ test.describe('live Ghostwire service', () => {
         await expect(main(page).getByRole('row')
             .filter({ has: page.getByRole('cell', { name: `:${forwardedPort}`, exact: true }) }))
             .toContainText(':8080')
+    })
+
+    test('marks the IPv4 port of the dual-stack service socket', async ({ page }) => {
+        // The service listens on [::]:5000, which also accepts IPv4 traffic.
+        await gotoAndDiscover(page, `/n/${serviceContainee}`)
+        const row = main(page).getByRole('row')
+            .filter({ has: page.getByRole('cell', { name: '0.0.0.0', exact: true }) })
+            .filter({ has: page.getByRole('cell', { name: ':5000', exact: true }) })
+        await expect(row.getByRole('cell', { name: 'IPv6', exact: true })).toBeVisible()
     })
 
     test('shows the discovery engine version', async ({ page }) => {

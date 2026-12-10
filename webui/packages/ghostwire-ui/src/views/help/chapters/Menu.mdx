@@ -1,18 +1,18 @@
-import WiringViewIcon from '../../../icons/views/Wiring'
-import OpenHouseIcon from '../../../icons/views/OpenHouse'
-import NetnsViewIcon from '../../../icons/views/Details'
-import ScreenshotIcon from '../../../icons/Screenshot'
-import QuestionIcon from '../../../icons/ix/Question'
-import SearchIcon from '../../../icons/ix/Search'
-import LightDarkIcon from '../../../icons/ix/LightDark'
-import CogwheelIcon from '../../../icons/ix/Cogwheel'
-import AboutIcon from '../../../icons/ix/About'
-import DoubleChevronLeftIcon from '../../../icons/ix/DoubleChevronLeft'
-import DoubleChevronRightIcon from '../../../icons/ix/DoubleChevronRight'
-import MoreMenuIcon from '../../../icons/ix/MoreMenu'
-import ReloadIcon from '../../../icons/ix/Reload'
-import RefreshIcon from '../../../icons/ix/Refresh'
-import NetnsIcon from '../../../icons/containees/Netns'
+import { WiringIcon } from '../../../icons/views/Wiring'
+import { OpenHouseIcon } from '../../../icons/views/OpenHouse'
+import { DetailsIcon } from '../../../icons/views/Details'
+import { ScreenshotIcon } from '../../../icons/Screenshot'
+import { QuestionIcon } from '../../../icons/ix/Question'
+import { SearchIcon } from '../../../icons/ix/Search'
+import { LightDarkIcon } from '../../../icons/ix/LightDark'
+import { CogwheelIcon } from '../../../icons/ix/Cogwheel'
+import { AboutIcon } from '../../../icons/ix/About'
+import { DoubleChevronLeftIcon } from '../../../icons/ix/DoubleChevronLeft'
+import { DoubleChevronRightIcon } from '../../../icons/ix/DoubleChevronRight'
+import { MoreMenuIcon } from '../../../icons/ix/MoreMenu'
+import { ReloadIcon } from '../../../icons/ix/Reload'
+import { RefreshIcon } from '../../../icons/ix/Refresh'
+import { NetnsIcon } from '../../../icons/containees/Netns'
 import { MenuBurgerIcon } from '../examples'
 
 # Menu and App Header
@@ -23,7 +23,7 @@ The application menu at the left side gives you quick access to the different
 views in <Brand/> into the discovered virtual communication inside container
 hosts:
 
-- &#32;<WiringViewIcon className="icon"/> **Wiring** shows <Brand/>'s trademark
+- &#32;<WiringIcon className="icon"/> **Wiring** shows <Brand/>'s trademark
   [wiring view](/help/wiring), graphically depicting how the (virtual) IP stacks
   are interconnected with each other.
 
@@ -32,7 +32,7 @@ hosts:
   simplified view of the host's open/listening ports as well as port forwardings
   from the host to containers (pods, et cetera).
 
-- &#32;<NetnsViewIcon className="icon"/> **Details** shows the [detailed
+- &#32;<DetailsIcon className="icon"/> **Details** shows the [detailed
   communication parameters](/help/details) of the (virtual) IP stacks, but
   without any graphical wires.
 

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { aboutOverlay, gotoAndDiscover, main, tocTitles } from '../fixtures'
 import { expect, test } from '../mocked/discovery'
-import { exampleBackgrounds, exampleTheme } from './overlay/exampletheme'
+import { exampleAccents, exampleBackgrounds, exampleTheme } from './overlay/exampletheme'
 
 // Tests the production build with the e2e/branded/overlay/config.tsx app
 // configuration, see playwright.config.ts.
@@ -36,9 +36,9 @@ test.describe('non-default theme and branding', () => {
         await expect(page.getByRole('banner')).toContainText(brand)
     })
 
-    // The iX application shell, including the settings and the modals,
-    // follows the iX theme, while the theme options apply to the MUI-based
-    // views, such as the headings and links in help chapters.
+    // Not only the iX application shell, including the settings and the
+    // modals, follows the iX theme, but also Ghostwire's own views, such as
+    // the headings and links in help chapters.
     const helpLink = async (page: Page) => {
         await page.goto('/help/navigator')
         const link = main(page).getByRole('link', { name: 'containees', exact: true }).first()
@@ -46,21 +46,21 @@ test.describe('non-default theme and branding', () => {
         return link
     }
 
-    test('applies the light theme options', async ({ page }) => {
-        await page.emulateMedia({ colorScheme: 'light' })
-        await expect(await helpLink(page)).toHaveCSS('color', 'rgb(106, 27, 154)')
-        await expect(main(page).getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(106, 27, 154)')
-        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(243, 229, 245)')
-    })
+    for (const colorScheme of ['light', 'dark'] as const) {
+        test(`applies the iX theme's colors in ${colorScheme} mode`, async ({ page }) => {
+            await page.emulateMedia({ colorScheme })
+            const accent = rgb(exampleAccents[colorScheme])
+            await expect(await helpLink(page)).toHaveCSS('color', accent)
+            await expect(main(page).getByRole('heading', { level: 1 })).toHaveCSS('color', accent)
+            await expect(page.locator('body')).toHaveCSS('background-color', rgb(exampleBackgrounds[colorScheme][0]))
+        })
+    }
 
-    test('applies the dark theme options', async ({ page }) => {
-        await page.emulateMedia({ colorScheme: 'dark' })
-        await expect(await helpLink(page)).toHaveCSS('color', 'rgb(206, 147, 216)')
-        // the dark theme options switch off colored headings.
-        const textColor = await page.locator('body').evaluate(body => getComputedStyle(body).color)
-        await expect(main(page).getByRole('heading', { level: 1 })).toHaveCSS('color', textColor)
-        // The dark background of the iX theme stays, as it isn't overridden.
-        await expect(page.locator('body')).toHaveCSS('background-color', rgb(exampleBackgrounds.dark[0]))
+    test('applies the iX theme\'s fonts', async ({ page }) => {
+        // the example theme keeps the fonts of the iX community theme, as
+        // Ghostwire's fonts apply only to the community theme itself.
+        await helpLink(page)
+        await expect(page.locator('body')).toHaveCSS('font-family', /^Arial,/)
     })
 
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -71,14 +71,16 @@ test.describe('non-default theme and branding', () => {
             // The background tokens of the example theme use light-dark(), so
             // they need to resolve for the color schema switched to, too.
             const switched = colorScheme === 'light' ? 'dark' : 'light'
-            for (const schema of [colorScheme, switched]) {
+            for (const schema of [colorScheme, switched] as const) {
                 await page.emulateMedia({ colorScheme: schema })
-                const background1 = rgb(exampleBackgrounds[schema][1])
-                // The iX application shell gets its colors from the iX theme...
+                const [background0, background1] = exampleBackgrounds[schema].map(rgb)
+                // The iX application shell gets its colors from the iX theme,
+                // and so do the cards using the iX design tokens directly...
                 await expect(page.locator('ix-application-header')).toHaveCSS('background-color', background1)
-                // ...while the MUI theme derives its colors from the iX
-                // theme's design tokens, such as the paper background of cards.
-                await expect(main(page).locator('.MuiCard-root').first()).toHaveCSS('background-color', background1)
+                await expect(main(page).locator('.card').first()).toHaveCSS('background-color', background1)
+                // ...as well as the Ghostwire theme deriving its colors from
+                // the iX theme's design tokens, such as the body background.
+                await expect(page.locator('body')).toHaveCSS('background-color', background0)
             }
         })
     }
@@ -106,7 +108,18 @@ test.describe('non-default theme and branding', () => {
         const header = page.locator('ix-application-header')
         const background1 = await header.evaluate(el => getComputedStyle(el).backgroundColor)
         expect(background1).not.toBe(rgb(exampleBackgrounds.dark[1]))
-        await expect(main(page).locator('.MuiCard-root').first()).toHaveCSS('background-color', background1)
+        await expect(main(page).locator('.card').first()).toHaveCSS('background-color', background1)
+        // the Ghostwire theme falls back to the community theme, too.
+        const background0 = await page.evaluate(() => {
+            const probe = document.createElement('div')
+            probe.style.backgroundColor = 'var(--si-sys-color-background-0)'
+            document.body.append(probe)
+            const color = getComputedStyle(probe).backgroundColor
+            probe.remove()
+            return color
+        })
+        expect(background0).not.toBe(rgb(exampleBackgrounds.dark[0]))
+        await expect(page.locator('body')).toHaveCSS('background-color', background0)
         expect(warnings).toContain(`Siemens iX theme "${exampleTheme}" not loaded, falling back to "community"`)
     })
 

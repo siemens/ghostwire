@@ -6,15 +6,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Provider, useAtomValue } from 'jotai'
 
-import { Typography } from '@mui/material'
+import { IxTypography } from '@siemens/ix-react'
 
-import { discoveryRefreshIntervalAtom } from '../discovery'
+import { discoveryRefreshIntervalAtom } from '../../views/settings'
 
-import Refresher from './Refresher'
+import { Refresher } from './Refresher'
 
 const Interval = () => {
     const refreshInterval = useAtomValue(discoveryRefreshIntervalAtom)
-    return <Typography>interval: {refreshInterval === null ? 'off' : `${refreshInterval}ms`}</Typography>
+    return <IxTypography format="body-paragraph">interval: {refreshInterval === null ? 'off' : `${refreshInterval}ms`}</IxTypography>
 }
 
 const meta: Meta<typeof Refresher> = {

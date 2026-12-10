@@ -2,22 +2,24 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { type ChangeEvent, memo, useState } from 'react'
+import { memo, useState } from 'react'
 
-import { Box, Checkbox, Fade, IconButton, styled, Tooltip } from '@mui/material'
-import { Paper } from '@mui/material'
-import FullScreenIcon from '../../icons/ix/FullScreen'
-import RouteIcon from '../../icons/ix/Route'
+import styled from '@emotion/styled'
+import { Tooltip } from '../tooltip'
+import { Card } from '../card'
+import { IxIconButton, IxIconToggleButton, IxTooltip } from '@siemens/ix-react'
+import { iconFullScreen, iconRoute } from '@siemens/ix-icons/icons'
 
-import { ContaineeBadge } from '../containeebadge'
-import { type PrimitiveContainee, containeeKey, netnsId, type NetworkNamespace, orderNifByName, type NetworkInterface, type AddressFamilySet, containeesOfNetns, sortContaineesByName, type Containee, groupContainees } from '../../models/gw'
+import { NetnsContaineeBadges } from '../netnscontaineebadges'
+import { type PrimitiveContainee, netnsId, type NetworkNamespace, orderNifByName, type NetworkInterface, type AddressFamilySet, type Containee } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { NifBadge } from '../nifbadge'
 import { NifNavigator } from '../nifnavigator'
-import CaptureMultiIcon from '../../icons/CaptureMulti'
-import CaptureMultiOnIcon from '../../icons/CaptureMultiOn'
+import { CaptureMultiIconUrl } from '../../icons/CaptureMulti'
+import { CaptureMultiOnIconUrl } from '../../icons/CaptureMultiOn'
 import { TargetCapture } from '../targetcapture'
 import { useDynVars } from '../dynvars'
+import { useId } from '../../hooks/id'
 
 
 // During development The (Capturing) Monolith can be enabled using
@@ -25,36 +27,12 @@ import { useDynVars } from '../dynvars'
 const forceMonolith = !!import.meta.env.VITE_APP_ENABLE_MONOLITH
 
 
-const NetnsPaper = styled(Paper)(({ theme }) => ({
+const NetnsPaper = styled(Card)(({ theme }) => ({
     // All information on a paper (card) for a network namespace gets the
     // usual inner padding between information and the paper edges.
     padding: theme.spacing(2),
     // when scrolled into view, keep some distance to the top edge.
     scrollMarginTop: theme.spacing(1),
-}))
-
-// Style the containees which are listed in form of badges along the top
-// edge of any network namespace card.
-const Containees = styled('div')(({ theme }) => ({
-    position: 'relative',
-    left: -theme.spacing(1),
-    marginBottom: theme.spacing(2),
-    display: 'flex',
-    flexWrap: 'wrap',
-    // Since CSS flex boxes don't offer "collapsible margins", we have to
-    // emulate them by offsetting the margins by half the desired spacing
-    // between the flex items (the containees). See also:
-    // https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Flexible_Box_Layout/Mastering_Wrapping_of_Flex_Items
-    margin: -theme.spacing(1),
-    // For correctly spacing the list of containees, we assume that the
-    // BoxedBadge components are immediate children of the containees
-    // "container"; thus, we don't care about the specific element type, but
-    // simply apply to the immediate children.
-    '& > *': {
-        flex: '0 0 auto',
-        margin: theme.spacing(1),
-        marginBottom: 0,
-    }
 }))
 
 // A two-column grid is used for rendering network interfaces: bridges end
@@ -94,8 +72,8 @@ const RoutingEtc = styled('div')(({ theme }) => ({
     borderStyle: `dotted`,
     borderColor: theme.palette.divider,
     borderRightWidth: 0,
-    borderTopLeftRadius: theme.spacing(1),
-    borderBottomLeftRadius: theme.spacing(1),
+    borderTopLeftRadius: theme.shape.borderRadius,
+    borderBottomLeftRadius: theme.shape.borderRadius,
 }))
 
 // Either a single network interface or a "placeholder" for a list of bridge
@@ -134,8 +112,8 @@ const Bridge = styled(Nif)(({ theme }) => ({
     borderTop: `1px solid ${theme.palette.divider}`,
     borderLeft: `1px solid ${theme.palette.divider}`,
     borderBottom: `1px solid ${theme.palette.divider}`,
-    borderTopLeftRadius: theme.spacing(1),
-    borderBottomLeftRadius: theme.spacing(1),
+    borderTopLeftRadius: theme.shape.borderRadius,
+    borderBottomLeftRadius: theme.shape.borderRadius,
     paddingTop: theme.spacing(1),
     paddingLeft: theme.spacing(1),
     paddingBottom: theme.spacing(1),
@@ -187,15 +165,31 @@ const StretchedNif = styled(NifNavigator)(() => ({
     width: '100%',
 }))
 
-const CardButtonBox = styled(Box)(({ theme }) => ({
+const CardButtonBox = styled('div')(({ theme }) => ({
     float: 'right',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--si-sys-sizing-spacing-x-20, 4px)',
     // Move the right-floated button partly back into the padding, as the
-    // button has a large "corona" and we thus get a more pleasing visual
+    // button has a "corona" and we thus get a more pleasing visual
     // alignment, especially with the tentant (boxed entity) badges along
     // the top of the network namespace card.
     position: 'relative',
-    top: theme.spacing(-1),
-    right: theme.spacing(-1),
+    top: theme.spacing(-0.5),
+    right: theme.spacing(-0.5),
+}))
+
+// The button for capturing from the selected network interfaces fades in when
+// starting to select network interfaces, and fades out again when done. While
+// hidden, users can neither click nor focus it.
+const CaptureSelected = styled('span')(({ theme }) => ({
+    opacity: 0,
+    visibility: 'hidden',
+    transition: theme.transitions.create(['opacity', 'visibility'], 'slow'),
+    '&.shown': {
+        opacity: 1,
+        visibility: 'visible',
+    },
 }))
 
 export interface NetnsPlainCardProps {
@@ -256,6 +250,9 @@ export interface NetnsPlainCardProps {
 export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContaineeZoom, families, className }: NetnsPlainCardProps) => {
 
     const netnsid = useContextualId(netnsId(netns))
+    const routingId = useId('netnsrouting-')
+    const zoomId = useId('netnszoom-')
+    const selectId = useId('netnsselect-')
 
     // Is capturing enabled in the UI?
     const { enableMonolith } = useDynVars()
@@ -273,9 +270,9 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
 
     // keep an up-to-date list of selected network interfaces in this network
     // namespace.
-    const handleNifChange = (event: React.ChangeEvent<HTMLInputElement>, nif: NetworkInterface) => {
+    const handleNifChange = (checked: boolean, nif: NetworkInterface) => {
         const idx = selectedNifs.indexOf(nif.name)
-        if (event.target.checked) {
+        if (checked) {
             if (idx >= 0) {
                 return
             }
@@ -379,11 +376,14 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
         }).flat()
         nifs.push(
             <RoutingEtc key="routing" style={{ gridRow: `1/${row + 1}` }}>
-                <Tooltip title="show routing">
-                    <IconButton onClick={handleRouting} size="large">
-                        <RouteIcon />
-                    </IconButton>
-                </Tooltip>
+                <IxIconButton
+                    id={routingId}
+                    variant="subtle-tertiary"
+                    icon={iconRoute}
+                    aria-label="show routing"
+                    onClick={handleRouting}
+                />
+                <IxTooltip for={`#${routingId}`}>show routing</IxTooltip>
             </RoutingEtc>)
         return nifs
     }
@@ -394,16 +394,12 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
         onNetnsZoom?.(netns)
     }
 
-    const handleMultiNic = (e: ChangeEvent<HTMLInputElement>) => {
-        setSelectNifs(!!e.target.checked)
-    }
-
     return (
         <NetnsPaper id={netnsid} className={className}>
-            <Box sx={{ position: 'relative' }}>
+            <div style={{ position: 'relative' }}>
                 <CardButtonBox>
-                    <Box sx={{ display: (enableMonolith || forceMonolith) ? 'inline-block' : 'none' }}>
-                        <Fade in={selectNifs} timeout={500}>
+                    <div style={{ display: (enableMonolith || forceMonolith) ? 'flex' : 'none', alignItems: 'center' }}>
+                        <CaptureSelected className={selectNifs ? 'shown' : undefined}>
                             <Tooltip title="start capture from selected network interfaces">
                                 <span>
                                     <TargetCapture
@@ -413,54 +409,47 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
                                     />
                                 </span>
                             </Tooltip>
-                        </Fade>
-                        <Tooltip
-                            title={!selectNifs
+                        </CaptureSelected>
+                        <IxIconToggleButton
+                            id={selectId}
+                            variant="subtle-tertiary"
+                            icon={selectNifs ? CaptureMultiOnIconUrl : CaptureMultiIconUrl}
+                            aria-label="select network interfaces for capture"
+                            pressed={selectNifs}
+                            onPressedChange={(event) => setSelectNifs(event.detail)}
+                        />
+                        <IxTooltip for={`#${selectId}`}>
+                            {!selectNifs
                                 ? "select network interfaces for capture"
                                 : "exit selecting network interfaces for capture"}
-                        >
-                            <Checkbox
-                                size="small"
-                                checked={selectNifs}
-                                icon={<CaptureMultiIcon />}
-                                checkedIcon={<CaptureMultiOnIcon />}
-                                onChange={handleMultiNic}
-                            />
-                        </Tooltip>
-                    </Box>
+                        </IxTooltip>
+                    </div>
                     {/* only render the zoom button when there's a callback for it ;) */}
-                    {onNetnsZoom &&
-                        <Tooltip title="show only this network namespace">
-                            <IconButton onClick={handleZoom} size="small">
-                                <FullScreenIcon />
-                            </IconButton>
-                        </Tooltip>}
+                    {onNetnsZoom && <>
+                        <IxIconButton
+                            id={zoomId}
+                            variant="subtle-tertiary"
+                            icon={iconFullScreen}
+                            aria-label="show only this network namespace"
+                            onClick={handleZoom}
+                        />
+                        <IxTooltip for={`#${zoomId}`}>show only this network namespace</IxTooltip>
+                    </>}
                 </CardButtonBox>
 
                 {/* render the containees of this network namespace, with
                     same-named stand-alone processes as single badges. */}
-                <Containees>
-                    {groupContainees(containeesOfNetns(netns).sort(sortContaineesByName))
-                        .map(members =>
-                            <ContaineeBadge
-                                containee={members[0]}
-                                members={members}
-                                key={containeeKey(members[0])}
-                                angled
-                                button
-                                capture
-                                hideCapture={selectNifs}
-                                endIcon={<FullScreenIcon />}
-                                onClick={onContaineeZoom as (_: Containee) => void}
-                            />)}
-                </Containees>
+                <NetnsContaineeBadges
+                    netns={netns}
+                    zoomable
+                    hideCapture={selectNifs}
+                    onZoom={onContaineeZoom as (_: Containee) => void}
+                />
 
                 {/* and finally render all the network interfaces in this namespace */}
                 <Nifs>{renderNifs()}</Nifs>
-            </Box>
+            </div>
         </NetnsPaper >
     );
 })
 NetnsPlainCard.displayName = 'NetnsPlainCard'
-
-export default NetnsPlainCard

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 
-import { type SvgIconProps } from '@mui/material'
+import type { SvgIconProps } from '../svgicon'
 
 import { type NetworkInterface } from '../../models/gw/nif'
 import { nifHWIcon } from './nifhwicons'
@@ -26,5 +26,3 @@ export const NifHWIcon = ({ nif, ...props }: NifHWIconProps) => {
     const { Icon } = nifHWIcon(nif)
     return <Icon {...props} />
 }
-
-export default NifHWIcon

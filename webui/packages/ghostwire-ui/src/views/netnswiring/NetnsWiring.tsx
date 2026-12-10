@@ -2,26 +2,15 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { useMemo } from 'react'
+import React from 'react'
 
 import { useLocation } from 'react-router-dom'
 
 import { useAtom } from 'jotai'
 
-import FilterIcon from '../../icons/ix/Filter'
-import InfoIcon from '../../icons/ix/Info'
-import { Box, Typography } from '@mui/material'
-
-import { useDiscovery } from '../../components/discovery'
-import { emptyNonContainerNetns, netnsMatchesFilter, orderNetnsByContainees } from '../../models/gw'
 import { NetnsBreadboard } from '../../components/netnsbreadboard'
-import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, showEmptyNetnsAtom, showIpFamiliesAtom, showLoopbackAtom } from '../settings'
-import { Ghost } from '../../components/ghost'
-import RefreshButton from '../../components/refreshbutton'
-import Metadata from '../../components/metadata'
-import { getFilterFn } from '../../components/filterinput'
-import { StripedNotice } from '../../components/stripednotice'
-
+import { showIpFamiliesAtom, showLoopbackAtom } from '../settings'
+import { highlightedNetnsId, NetnsOverview, useFilteredNetnses } from '../common'
 
 /**
  * Renders the wiring of all discovered network namespaces. In case, nothing
@@ -32,77 +21,29 @@ import { StripedNotice } from '../../components/stripednotice'
 export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttributes<HTMLDivElement>>((_props, ref) => {
 
     const [showLoopbacks] = useAtom(showLoopbackAtom)
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
     const [showIpFamilies] = useAtom(showIpFamiliesAtom)
 
-    const [filterPattern] = useAtom(filterPatternAtom)
-    const [filterCase] = useAtom(filterCaseSensitiveAtom)
-    const [filterRegexp] = useAtom(filterRegexpAtom)
-
-    const discovery = useDiscovery()
-    // The candidate network namespaces for containee filter pattern matching:
-    // the "show empty network namespaces" user setting has already been taken
-    // into account here. These candidates also are the baseline deciding
-    // whether an empty result is due to the filter pattern ("no matches") or
-    // due to nothing having been discovered yet ("please refresh").
-    //
-    // The network namespaces to actually render get additionally narrowed down
-    // by the containee filter pattern; this is exactly what the breadboard will
-    // show, without any further dropping downstream. They stay the same as
-    // long as the discovery and the settings stay the same, so that the
-    // memoized breadboard doesn't re-render when this view re-renders upon a
-    // location change, such as when opening an overlay.
-    const { candidateNetnses, netnses } = useMemo(() => {
-        const filterfn = getFilterFn({
-            pattern: filterPattern,
-            isCaseSensitive: filterCase,
-            isRegexp: filterRegexp,
-        })
-        const candidateNetnses = Object.values(discovery.networkNamespaces)
-            .filter(netns => showEmptyNetns || !emptyNonContainerNetns(netns))
-        const netnses = candidateNetnses
-            .filter(ns => netnsMatchesFilter(ns, filterfn))
-            .sort(orderNetnsByContainees)
-        return { candidateNetnses, netnses }
-    }, [discovery.networkNamespaces, showEmptyNetns, filterPattern, filterCase, filterRegexp])
+    // The network namespaces to show are exactly what the breadboard shows,
+    // without any further dropping downstream; they stay the same as long as
+    // the discovery and the settings stay the same, so that the memoized
+    // breadboard doesn't re-render when this view re-renders upon a location
+    // change, such as when opening an overlay.
+    const netnses = useFilteredNetnses()
 
     // Did the user navigate to a specific network namespace...? This view
     // reads the location for the breadboard, so that the breadboard doesn't
     // re-render upon every location change, see PrimaryRoute.
     const location = useLocation()
-    const highlight = parseInt(location.hash.match(/^#.*-netns-(\d+)$/)?.[1] ?? '') || undefined
 
     return (
-        <Box sx={{ m: 0, flex: 1, overflow: 'auto' }}>
-            {(netnses.length &&
-                <div ref={ref} /* so we can take a snapshot */>
-                    <Metadata />
-                    {!!filterPattern &&
-                        <StripedNotice>
-                            <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                            filtering applied
-                        </StripedNotice>}
-                    <NetnsBreadboard
-                        netns={netnses}
-                        filterLo={!showLoopbacks}
-                        families={showIpFamilies}
-                        highlight={highlight}
-                    />
-                </div>)
-                || (candidateNetnses.length &&
-                    <Typography sx={{ m: 1 }} variant="body1" color="textSecondary" ref={ref}>
-                        <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                        no matches, please check the filter settings in the sidebar.
-                    </Typography>)
-                || (<Ghost m={1}>
-                    <Typography variant="body1" color="textSecondary" ref={ref}>
-                        <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                        nothing discovered yet, please refresh <RefreshButton />
-                    </Typography>
-                </Ghost>)}
-        </Box>
+        <NetnsOverview ref={ref} netnses={netnses}>
+            <NetnsBreadboard
+                netns={netnses.shown}
+                filterLo={!showLoopbacks}
+                families={showIpFamilies}
+                highlight={highlightedNetnsId(location.hash)}
+            />
+        </NetnsOverview>
     )
 })
 NetnsWiring.displayName = "NetnsWiring"
-
-export default NetnsWiring

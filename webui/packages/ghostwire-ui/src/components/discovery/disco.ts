@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -13,36 +13,12 @@ const discoveryResultAtom = atom({
 } as DiscoveryResult)
 
 /**
- * Internal discovery error state; internally used to display a snackbar
- * message via the Discovery component. 
+ * Internal discovery error state; internally used to post a notification via
+ * the Discovery component. Each failed discovery sets a new error object, so
+ * that the Discovery component notifies about each failure, even with the same
+ * message as before.
  */
-export const discoveryErrorAtom = atom("")
-
-export const refreshIntervalKey = "gw.refresh.interval"
-
-// Unless users opt into automatic refreshing, they stay in control of when
-// discoveries (and thus host load) happen, so the default interval is null.
-const initialRefreshInterval = (() => {
-    try {
-        const interval = JSON.parse(localStorage.getItem(refreshIntervalKey) || 'null');
-        if (interval === null || (Number.isInteger(interval) && interval > 500)) {
-            return interval
-        }
-    } catch { /* empty */ }
-    return 5000;
-})()
-
-/** 
- * The discovery refresh interval state; `null` means the refresh is disabled.
- * The refresh interval is automatically synced to the local storage.
- */
-export const discoveryRefreshIntervalAtom = atom(
-    initialRefreshInterval,
-    (_get, set, interval: number | null) => {
-        set(discoveryRefreshIntervalAtom, interval)
-        localStorage.setItem(refreshIntervalKey, JSON.stringify(interval))
-    }
-)
+export const discoveryErrorAtom = atom<{ message: string } | null>(null)
 
 /** 
  * Discovery refresh status; setting the status to "true" triggers an ad-hoc
@@ -99,18 +75,15 @@ const fetchDiscoveryData = (set: Setter, query: string) => {
         })
         .catch((error) => {
             // Don't forget to reset the refreshing indication and then set the
-            // error result, so someone else can pick it up and send a toast to the
-            // snackbar. Before 10pm. And only less than six toasts. Just for
-            // testing eyesight.
+            // error result, so someone else can pick it up and send a toast.
+            // Before 10pm. And only less than six toasts. Just for testing
+            // eyesight.
             set(discoveryRefreshingAtom, false)
-            // Ugly hack to ensure that another error with exactly the same
-            // error message as the previous one will be shown and not optimized
-            // away, as set will otherwise do: reset the message and set it to
-            // the "new" value. This will cause only a single message to be
-            // shown.
-            set(discoveryErrorAtom, '')
-            set(discoveryErrorAtom,
-                'refreshing failed: ' + error.toString().replace(/^[Ee]rror: /, ''))
-            console.log(error)
+            set(discoveryErrorAtom, {
+                message: 'refreshing failed: ' + error.toString().replace(/^[Ee]rror: /, ''),
+            })
+            // a handled failure that the notification already tells users
+            // about, so only a warning for diagnosis.
+            console.warn(error)
         })
 }

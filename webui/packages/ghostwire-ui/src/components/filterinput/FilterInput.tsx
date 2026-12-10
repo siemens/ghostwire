@@ -1,14 +1,29 @@
-// (c) Siemens AG 2024
+// (c) Siemens AG 2024, 2026
 //
 // SPDX-License-Identifier: MIT
 
 import React, { useMemo, useState } from 'react'
+import { debounce } from '../../utils/debounce'
 
-import { Box, IconButton, TextField, ToggleButton, ToggleButtonGroup, debounce } from '@mui/material'
-import CaseIcon from '../../icons/Case'
-import RegexpIcon from '../../icons/Regexp'
-import ClearIcon from '../../icons/ix/Clear'
+import styled from '@emotion/styled'
+import { IxIconButton, IxIconToggleButton, IxInput } from '@siemens/ix-react'
+import { iconClear } from '@siemens/ix-icons/icons'
+
+import { CaseIconUrl } from '../../icons/Case'
+import { RegexpIconUrl } from '../../icons/Regexp'
+import { noSpellcheckRef } from '../../utils'
 import { type FilterPattern } from './filter'
+
+const FilterRow = styled('div')(() => ({
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: 'var(--si-sys-sizing-spacing-x-20, 4px)',
+    width: '100%',
+    '& > ix-input': {
+        flexGrow: 1,
+        minWidth: 0,
+    },
+}))
 
 export interface FilterInputProps {
     /**
@@ -34,16 +49,25 @@ export interface FilterInputProps {
     /** pattern change callback debounce wait in milliseconds. */
     debounceWait?: number
     /**
-     * an optional React reference (object) that will be set to the text input's
-     * HTML input field. 
+     * an optional React reference (object) that will be set to the iX input
+     * element of the filter pattern. As the iX input doesn't delegate its
+     * focus to its native input element, focus it using its `focusInput()`
+     * method instead of `focus()`.
      */
-    focusRef?: React.RefObject<HTMLDivElement | null>
+    focusRef?: React.RefObject<HTMLIxInputElement | null>
 }
 
+/**
+ * `FilterInput` renders a Siemens iX input for a filter pattern, with a button
+ * for clearing the pattern, as well as toggle buttons for case-sensitive
+ * matching and for interpreting the pattern as a regular expression. Invalid
+ * regular expressions get indicated.
+ */
 export const FilterInput = ({ filterPattern, onChange, debounceWait = 300, focusRef, onEnter }: FilterInputProps) => {
 
     const [pattern, setPattern] = useState('')
-    const [filterOptions, setFilterOptions] = useState<string[]>([])
+    const [isCaseSensitive, setCaseSensitive] = useState(false)
+    const [isRegexp, setRegexp] = useState(false)
 
     const [prevFilterPattern, setPrevFilterPattern] = useState<FilterPattern>()
     if (filterPattern?.pattern !== prevFilterPattern?.pattern
@@ -51,37 +75,21 @@ export const FilterInput = ({ filterPattern, onChange, debounceWait = 300, focus
         || filterPattern?.isRegexp !== prevFilterPattern?.isRegexp) {
         setPrevFilterPattern(filterPattern)
         setPattern(filterPattern?.pattern || '')
-        setFilterOptions((filterPattern?.isCaseSensitive ? ["case"] : []).concat(filterPattern?.isRegexp ? ["regexp"] : []))
+        setCaseSensitive(!!filterPattern?.isCaseSensitive)
+        setRegexp(!!filterPattern?.isRegexp)
     }
 
     const debouncedOnChange = useMemo(
-        () => debounce((pattern: string, options: string[]) => {
-            if (!onChange) {
-                return
-            }
-            onChange({
-                pattern: pattern,
-                isCaseSensitive: options.includes('case'),
-                isRegexp: options.includes('regexp'),
-            })
-        }, debounceWait),
+        () => debounce((fp: FilterPattern) => onChange?.(fp), debounceWait),
         [onChange, debounceWait])
 
-    const handleInput = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const newPattern = event.target.value
-        setPattern(newPattern)
-        debouncedOnChange(newPattern, filterOptions)
-    }
+    const inputRef = useMemo(() => noSpellcheckRef(focusRef), [focusRef])
 
-    const handleClear = () => {
-        const newPattern = ''
-        setPattern(newPattern)
-        debouncedOnChange(newPattern, filterOptions)
-    }
-
-    const handleOptions = (_event: React.MouseEvent<HTMLElement>, newopts: string[]) => {
-        setFilterOptions(newopts)
-        debouncedOnChange(pattern, newopts)
+    const change = (fp: FilterPattern) => {
+        setPattern(fp.pattern)
+        setCaseSensitive(fp.isCaseSensitive)
+        setRegexp(fp.isRegexp)
+        debouncedOnChange(fp)
     }
 
     const handleEnter = (event: React.KeyboardEvent) => {
@@ -95,7 +103,7 @@ export const FilterInput = ({ filterPattern, onChange, debounceWait = 300, focus
     // order to determine whether the regexp pattern is valid or not. We later
     // use this to control the text input field's error indication.
     let regexpError = false
-    if (filterOptions.includes('regexp')) {
+    if (isRegexp) {
         try {
             new RegExp(pattern)
         } catch {
@@ -103,45 +111,40 @@ export const FilterInput = ({ filterPattern, onChange, debounceWait = 300, focus
         }
     }
 
-    return <Box sx={{ display: "inline-flex", alignItems: "center", width: "100%" }}>
-        <TextField
+    return <FilterRow>
+        <IxInput
+            ref={inputRef}
             placeholder="filter"
             value={pattern}
-            size="small"
-            variant="standard"
-            sx={{ flexGrow: 1 }}
-            inputRef={focusRef}
-            error={regexpError}
-            onChange={handleInput}
+            // iX inputs indicate being invalid by this class.
+            className={regexpError ? 'ix-invalid' : undefined}
+            invalidText={regexpError ? 'invalid regular expression' : undefined}
+            onValueChange={(event) => change({ pattern: event.detail, isCaseSensitive, isRegexp })}
             onKeyDown={handleEnter}
-            slotProps={{
-                input: {
-                    spellCheck: false,
-                    endAdornment: <IconButton
-                        sx={{ visibility: pattern && 'visible' || 'hidden' }}
-                        onClick={handleClear}
-                        size="small"
-                        aria-label="clear filter"
-                    >
-                        <ClearIcon fontSize="small" />
-                    </IconButton>
-                },
-            }}
-        />
-        <ToggleButtonGroup
-            size="small"
-            sx={{ pl: 1 }}
-            onChange={handleOptions}
-            value={filterOptions}
         >
-            <ToggleButton value="case" aria-label="match case">
-                <CaseIcon />
-            </ToggleButton>
-            <ToggleButton value="regexp" aria-label="regular expression">
-                <RegexpIcon />
-            </ToggleButton>
-        </ToggleButtonGroup>
-    </Box>
+            <IxIconButton
+                slot="end"
+                variant="subtle-tertiary"
+                size="16"
+                icon={iconClear}
+                aria-label="clear filter"
+                style={{ visibility: pattern ? 'visible' : 'hidden' }}
+                onClick={() => change({ pattern: '', isCaseSensitive, isRegexp })}
+            />
+        </IxInput>
+        <IxIconToggleButton
+            variant="subtle-tertiary"
+            icon={CaseIconUrl}
+            aria-label="match case"
+            pressed={isCaseSensitive}
+            onPressedChange={(event) => change({ pattern, isCaseSensitive: event.detail, isRegexp })}
+        />
+        <IxIconToggleButton
+            variant="subtle-tertiary"
+            icon={RegexpIconUrl}
+            aria-label="regular expression"
+            pressed={isRegexp}
+            onPressedChange={(event) => change({ pattern, isCaseSensitive, isRegexp: event.detail })}
+        />
+    </FilterRow>
 }
-
-export default FilterInput

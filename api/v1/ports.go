@@ -35,6 +35,7 @@ type port struct {
 	RemoteServiceName string                `json:"remote-servicename"`
 	State             string                `json:"state"`
 	Macrostate        string                `json:"macrostate"`
+	IPv4Mapped        bool                  `json:"v4mapped"`
 	Owners            []owner               `json:"owners"`
 	NifRefs           []string              `json:"network-interface-idrefs"`
 }
@@ -78,6 +79,7 @@ func (p ports) MarshalJSON() ([]byte, error) {
 			RemoteServiceName: serviceName(prt.RemotePort, protocol),
 			State:             prt.State.String(),
 			Macrostate:        prt.SimplifiedState.String(),
+			IPv4Mapped:        prt.IPv4Mapped,
 			Owners:            owners,
 			NifRefs:           nifrefs,
 		})

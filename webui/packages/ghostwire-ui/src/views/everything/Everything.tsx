@@ -10,32 +10,23 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { useAtom } from 'jotai'
 
-import { Box, styled, Typography } from '@mui/material'
-import FilterIcon from '../../icons/ix/Filter'
-import InfoIcon from '../../icons/ix/Info'
+import styled from '@emotion/styled'
 
 import { CardTray } from '../../components/cardtray'
 import { NetnsDetailCard } from '../../components/netnsdetailcard'
 
-import { useDiscovery } from '../../components/discovery'
-import { emptyNonContainerNetns, isProject, netnsMatchesFilter, orderNetnsByContainees, sortedNetnsProjects } from '../../models/gw'
-import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, showEmptyNetnsAtom, showIpFamiliesAtom, showLoopbackAtom, showMACAtom } from '../settings'
-import { Ghost } from '../../components/ghost'
-import RefreshButton from '../../components/refreshbutton'
+import { isProject, orderNetnsByContainees, sortedNetnsProjects } from '../../models/gw'
+import { showIpFamiliesAtom, showLoopbackAtom, showMACAtom } from '../settings'
 
-import { createMuiShadow } from '../../utils/shadow'
-import ProjectCard from '../../components/projectcard/ProjectCard'
-import Metadata from '../../components/metadata'
-import { getFilterFn } from '../../components/filterinput'
-import { StripedNotice } from '../../components/stripednotice'
+import { ProjectCard } from '../../components/projectcard'
 import { ErrorNotice } from '../../components/errorfallback'
 import { viewSegments } from '../../components/primaryroute'
+import { highlightedNetnsId, NetnsOverview, useFilteredNetnses } from '../common'
 
 
 const MarkableNetnsDetailCard = styled(NetnsDetailCard)(({ theme }) => ({
     '&.highlight': {
-        boxShadow: createMuiShadow(theme.palette.routing.selected.dark, 0, 1, 5, 0, 0, 2, 2, 0, 0, 3, 1, -2),
-        border: `1px solid ${theme.palette.routing.selected.light}`,
+        border: `1px solid ${theme.palette.routing.selected}`,
     },
     '&.normal': {
         border: `1px solid ${theme.palette.background.paper}`,
@@ -74,111 +65,63 @@ GuardedNetnsDetailCard.displayName = 'GuardedNetnsDetailCard'
 export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttributes<HTMLDivElement>>((_props, ref) => {
 
     const [showLoopbacks] = useAtom(showLoopbackAtom)
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
     const [showMAC] = useAtom(showMACAtom)
     const [families] = useAtom(showIpFamiliesAtom)
 
-    const [filterPattern] = useAtom(filterPatternAtom)
-    const [filterCase] = useAtom(filterCaseSensitiveAtom)
-    const [filterRegexp] = useAtom(filterRegexpAtom)
-
     // Did the user navigate to a specific network namespace...?
     const location = useLocation()
-    const locmatch = location && location.hash.match(/^#.*-netns-(\d+)$/)
-    const netnsid = (locmatch && parseInt(locmatch[1])) || 0
+    const netnsid = highlightedNetnsId(location.hash)
     // The cards get the route segment of this view for their maximize
     // buttons, as they don't use React Router's hooks, see PrimaryRoute.
     const view = viewSegments(location.pathname).base
 
-    const discovery = useDiscovery()
-    // The candidate network namespaces for containee filter pattern matching:
-    // the "show empty network namespaces" user setting has already been taken
-    // into account here. These candidates also are the baseline deciding
-    // whether an empty result is due to the filter pattern ("no matches") or
-    // due to nothing having been discovered yet ("please refresh").
-    //
-    // The network namespaces to actually render get additionally narrowed down
-    // by the containee filter pattern; the project groups derived next cover
-    // only these matching network namespaces, without any further dropping
-    // downstream. The project groups stay the same as long as the discovery
-    // and the settings stay the same, as the project cards provide their
-    // projects to their descendants, which otherwise would all re-render when
-    // this view re-renders upon a location change.
-    const { candidateNetnses, netnses, netnsesAndProjs } = useMemo(() => {
-        const filterfn = getFilterFn({
-            pattern: filterPattern,
-            isCaseSensitive: filterCase,
-            isRegexp: filterRegexp,
-        })
-        const candidateNetnses = Object.values(discovery.networkNamespaces)
-            .filter(netns => showEmptyNetns || !emptyNonContainerNetns(netns))
-        const netnses = candidateNetnses
-            .filter(ns => netnsMatchesFilter(ns, filterfn))
-            .sort(orderNetnsByContainees)
-        return { candidateNetnses, netnses, netnsesAndProjs: sortedNetnsProjects(netnses) }
-    }, [discovery.networkNamespaces, showEmptyNetns, filterPattern, filterCase, filterRegexp])
+    // The project groups cover only the network namespaces to show, without
+    // any further dropping downstream. The project groups stay the same as
+    // long as the discovery and the settings stay the same, as the project
+    // cards provide their projects to their descendants, which otherwise would
+    // all re-render when this view re-renders upon a location change.
+    const netnses = useFilteredNetnses()
+    const netnsesAndProjs = useMemo(() => sortedNetnsProjects(netnses.shown), [netnses.shown])
 
     return (
-        <Box sx={{ m: 0, flex: 1, overflow: 'auto' }}>
-            {(netnses.length &&
-                <div ref={ref} /* so we can take a snapshot */>
-                    <Metadata />
-                    {!!filterPattern &&
-                        <StripedNotice>
-                            <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                            filtering applied
-                        </StripedNotice>}
-                    <CardTray>
-                        {netnsesAndProjs.map(netnsOrProj => {
-                            if (isProject(netnsOrProj)) {
-                                return <ProjectCard
-                                    key={netnsOrProj.name}
-                                    project={netnsOrProj}
-                                >
-                                    {Object.values(netnsOrProj.netnses)
-                                        .sort(orderNetnsByContainees)
-                                        .map(netns =>
-                                            <GuardedNetnsDetailCard
-                                                key={netns.netnsid}
-                                                className={netns.netnsid === netnsid ? 'highlight' : 'normal'}
-                                                netns={netns}
-                                                canMaximize
-                                                view={view}
-                                                filterLo={!showLoopbacks}
-                                                filterMAC={!showMAC}
-                                                families={families}
-                                            />)
-                                    }
-                                </ProjectCard>
-                            } else {
-                                return <GuardedNetnsDetailCard
-                                    key={netnsOrProj.netnsid}
-                                    className={netnsOrProj.netnsid === netnsid ? 'highlight' : 'normal'}
-                                    netns={netnsOrProj}
-                                    canMaximize
-                                    view={view}
-                                    filterLo={!showLoopbacks}
-                                    filterMAC={!showMAC}
-                                    families={families}
-                                />
+        <NetnsOverview ref={ref} netnses={netnses}>
+            <CardTray>
+                {netnsesAndProjs.map(netnsOrProj => {
+                    if (isProject(netnsOrProj)) {
+                        return <ProjectCard
+                            key={netnsOrProj.name}
+                            project={netnsOrProj}
+                        >
+                            {Object.values(netnsOrProj.netnses)
+                                .sort(orderNetnsByContainees)
+                                .map(netns =>
+                                    <GuardedNetnsDetailCard
+                                        key={netns.netnsid}
+                                        className={netns.netnsid === netnsid ? 'highlight' : 'normal'}
+                                        netns={netns}
+                                        canMaximize
+                                        view={view}
+                                        filterLo={!showLoopbacks}
+                                        filterMAC={!showMAC}
+                                        families={families}
+                                    />)
                             }
-                        })}
-                    </CardTray>
-                </div>)
-                || (candidateNetnses.length &&
-                    <Typography sx={{ m: 1 }} variant="body1" color="textSecondary" ref={ref}>
-                        <FilterIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                        no matches, please check the filter settings in the sidebar.
-                    </Typography>)
-                || (<Ghost m={1}>
-                    <Typography variant="body1" color="textSecondary" ref={ref}>
-                        <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                        nothing discovered yet, please refresh <RefreshButton />
-                    </Typography>
-                </Ghost>)}
-        </Box>
+                        </ProjectCard>
+                    } else {
+                        return <GuardedNetnsDetailCard
+                            key={netnsOrProj.netnsid}
+                            className={netnsOrProj.netnsid === netnsid ? 'highlight' : 'normal'}
+                            netns={netnsOrProj}
+                            canMaximize
+                            view={view}
+                            filterLo={!showLoopbacks}
+                            filterMAC={!showMAC}
+                            families={families}
+                        />
+                    }
+                })}
+            </CardTray>
+        </NetnsOverview>
     )
 })
 Everything.displayName = "Everything"
-
-export default Everything

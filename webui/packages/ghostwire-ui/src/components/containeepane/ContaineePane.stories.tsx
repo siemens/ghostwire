@@ -4,8 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Typography } from '@mui/material'
-import { IxPaneLayout } from '@siemens/ix-react'
+import { IxPaneLayout, IxTypography } from '@siemens/ix-react'
 
 import { discovery } from '../../models/gw/mock'
 
@@ -24,7 +23,7 @@ const meta: Meta<typeof ContaineePane> = {
     decorators: [
         (Story) => <IxPaneLayout style={{ height: '480px' }}>
             <Story />
-            <Typography slot="content" sx={{ p: 2 }}>(view)</Typography>
+            <IxTypography slot="content" format="body-paragraph" style={{ padding: 'var(--si-sys-sizing-spacing-y-60, 16px) var(--si-sys-sizing-spacing-x-60, 16px)' }}>(view)</IxTypography>
         </IxPaneLayout>,
     ],
     tags: ['autodocs'],

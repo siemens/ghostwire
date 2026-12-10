@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React from 'react'
+import React, { useMemo } from 'react'
 
-import { IconButton, InputAdornment, TextField } from '@mui/material'
+import { IxIcon, IxIconButton, IxInput } from '@siemens/ix-react'
+import { iconClear, iconSearch } from '@siemens/ix-icons/icons'
 
-import SearchIcon from '../../icons/ix/Search'
-import ClearIcon from '../../icons/ix/Clear'
+import { noSpellcheckRef } from '../../utils'
 
 export interface HelpSearchInputProps {
     /** search query. */
@@ -16,23 +16,28 @@ export interface HelpSearchInputProps {
     onChange: (query: string) => void
     /** optional callback when the Enter key is pressed. */
     onEnter?: () => void
-    /** optional React reference that gets set to the text input element. */
-    inputRef?: React.Ref<HTMLInputElement>
+    /**
+     * optional React reference that gets set to the iX input element. As the
+     * iX input doesn't delegate its focus to its native input element, focus
+     * it using its `focusInput()` method instead of `focus()`.
+     */
+    inputRef?: React.Ref<HTMLIxInputElement>
 }
 
 /**
- * `HelpSearchInput` renders a text input for searching the help, with a
- * button for clearing the search query.
+ * `HelpSearchInput` renders a Siemens iX input for searching the help, with a
+ * button for clearing the search query. The placeholder also serves as the
+ * accessible name of the input, as the iX input doesn't pass on an
+ * `aria-label` to its native input element.
  */
-export const HelpSearchInput = ({ value, onChange, onEnter, inputRef }: HelpSearchInputProps) =>
-    <TextField
+export const HelpSearchInput = ({ value, onChange, onEnter, inputRef }: HelpSearchInputProps) => {
+    const ref = useMemo(() => noSpellcheckRef(inputRef), [inputRef])
+    return <IxInput
+        ref={ref}
         placeholder="search help"
         value={value}
-        size="small"
-        variant="standard"
-        fullWidth
-        inputRef={inputRef}
-        onChange={(event) => onChange(event.target.value)}
+        style={{ width: '100%' }}
+        onValueChange={(event) => onChange(event.detail)}
         onKeyDown={(event) => {
             if (event.key === 'Enter' && onEnter) {
                 onEnter()
@@ -41,25 +46,16 @@ export const HelpSearchInput = ({ value, onChange, onEnter, inputRef }: HelpSear
                 onChange('')
             }
         }}
-        slotProps={{
-            htmlInput: {
-                'aria-label': 'search help',
-                spellCheck: false,
-            },
-            input: {
-                startAdornment: <InputAdornment position="start">
-                    <SearchIcon fontSize="small" />
-                </InputAdornment>,
-                endAdornment: <IconButton
-                    aria-label="clear search"
-                    sx={{ visibility: value ? 'visible' : 'hidden' }}
-                    onClick={() => onChange('')}
-                    size="small"
-                >
-                    <ClearIcon fontSize="small" />
-                </IconButton>,
-            },
-        }}
-    />
-
-export default HelpSearchInput
+    >
+        <IxIcon slot="start" name={iconSearch} size="16" aria-hidden="true" />
+        <IxIconButton
+            slot="end"
+            variant="subtle-tertiary"
+            size="16"
+            icon={iconClear}
+            aria-label="clear search"
+            style={{ visibility: value ? 'visible' : 'hidden' }}
+            onClick={() => onChange('')}
+        />
+    </IxInput>
+}

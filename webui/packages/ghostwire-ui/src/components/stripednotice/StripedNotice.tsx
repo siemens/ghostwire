@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { type ReactNode } from 'react'
-import { styled } from '@mui/material'
+import styled from '@emotion/styled'
 import { rgba } from '../../utils/rgba'
 
 const Container = styled('div')(({ theme }) => ({
@@ -47,5 +47,3 @@ export const StripedNotice = ({ children }: StripedNoticeProps) => {
         <Stripe />
     </Container>
 }
-
-export default StripedNotice

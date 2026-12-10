@@ -3,13 +3,13 @@
 // SPDX-License-Identifier: MIT
 
 import { useAtom } from 'jotai'
-import JSBI from 'jsbi'
 
-import { Box, SvgIcon, type SvgIconProps } from '@mui/material'
+import styled from '@emotion/styled'
+import { SvgIcon, type SvgIconProps } from '../../components/svgicon'
 
 import { ContaineeNavigator } from '../../components/containeenavigator'
 import { FilterInput, type FilterPattern } from '../../components/filterinput'
-import ContainerIcon from '../../icons/containees/Container'
+import { ContainerIcon } from '../../icons/containees/Container'
 import { ContainerState, GHOSTWIRE_LABEL_ROOT, type NetworkNamespaces } from '../../models/gw'
 import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom } from '../settings'
 import { containerBox, containerBoxProcess, initNetns, morbidNetns, pod, podBox, processNetns } from './mockdata'
@@ -21,7 +21,7 @@ const exampleNetns: NetworkNamespaces = [
     {
         ...morbidNetns, containers: [{
             ...containerBox,
-            ealdorman: { ...containerBoxProcess, capbnd: JSBI.leftShift(JSBI.BigInt(1), JSBI.BigInt(21)) },
+            ealdorman: { ...containerBoxProcess, capbnd: 1n << 21n },
             state: ContainerState.Paused,
             name: 'Patient_Penguin_1',
         }],
@@ -36,6 +36,18 @@ const exampleNetns: NetworkNamespaces = [
     },
     processNetns,
 ]
+
+const NavigatorHeading = styled('div')(({ theme }) => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    padding: theme.spacing(1.5, 2, 0),
+    ...theme.typography.subtitle2,
+}))
+
+const NavigatorFilter = styled('div')(({ theme }) => ({
+    padding: theme.spacing(0, 2, 1),
+}))
 
 /**
  * Renders a live example of the containee navigator with its filter, for use
@@ -53,15 +65,15 @@ export const NavigatorExample = () => {
         setRegexp(fp.isRegexp)
     }
 
-    return <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, pt: 1.5, typography: 'subtitle2' }}>
+    return <div>
+        <NavigatorHeading>
             <ContainerIcon fontSize="small" /> Containees
-        </Box>
-        <Box sx={{ px: 2, pb: 1 }}>
+        </NavigatorHeading>
+        <NavigatorFilter>
             <FilterInput filterPattern={filter} onChange={handleFilterChange} />
-        </Box>
+        </NavigatorFilter>
         <ContaineeNavigator nolink allnetns={exampleNetns} filter={filter} />
-    </Box>
+    </div>
 }
 
 /**

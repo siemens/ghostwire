@@ -11,12 +11,10 @@ import { useState } from 'react';
 let someId = 42
 
 // Returns a unique id using the given prefix or default of 'id-'.
-const useId = (prefix = 'id-') => {
+export const useId = (prefix = 'id-') => {
     // Only calculate a new id if useState really needs an initial state;
     // otherwise, skip it to keep things stable over the livetime of a single
     // component.
     const [ id ] = useState(() => prefix + (someId++).toString())
     return id
 };
-
-export default useId

@@ -35,6 +35,11 @@ const config: StorybookViteConfig = {
         '@storybook/addon-links',
     ],
 
+    // sort components by title, but keep the stories in their file order.
+    storySorts: [
+        (a, b) => a.title === b.title ? 0 : a.title.localeCompare(b.title, undefined, { numeric: true }),
+    ],
+
     docs: {
         defaultName: 'Description',
     },

@@ -6,11 +6,14 @@
 
 /*
  * The iX foundation and themes, without iX's global typography and link
- * styles that would otherwise interfere with the MUI components. As they go
- * into the "ix" cascade layer, unlayered styles, such as the global styles of
- * the MUI theme and the MUI components, take precedence over them, regardless
- * of specificity and order.
+ * styles that would otherwise interfere with Ghostwire's components, but with
+ * iX's HTML table styles and Ghostwire's fonts for the community theme. As
+ * they go into the "ix" cascade layer, unlayered styles, such as Ghostwire's
+ * global styles and the styles of its components, take precedence over them,
+ * regardless of specificity and order.
  */
 @import '@siemens/ix/css/foundation.css' layer(ix);
 @import '@siemens/ix/css/theme/community-light.css' layer(ix);
 @import '@siemens/ix/css/theme/community-dark.css' layer(ix);
+@import './community.css' layer(ix);
+@import './ixtable.css' layer(ix);

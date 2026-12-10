@@ -5,12 +5,14 @@
 import React, { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import { Box, Divider, GlobalStyles, styled } from '@mui/material'
-import { IxButton } from '@siemens/ix-react'
+import { Global } from '@emotion/react'
+import styled from '@emotion/styled'
+import { IxButton, IxDivider } from '@siemens/ix-react'
 import { iconChevronLeftSmall, iconChevronRightSmall } from '@siemens/ix-icons/icons'
 
 import { Markdown } from '../markdown'
 import { ChapterSkeleton } from '../chapterskeleton'
+import { alpha } from '../../utils/colors'
 import type { MDXComponents, MDXContent } from 'mdx/types'
 
 import { chapterRoute, type HelpSection, type HelpViewerChapter, useCurrentChapterIndex } from './chapters'
@@ -23,24 +25,18 @@ const HelpCanvas = styled('div')(() => ({
     overflow: 'auto', // let there be shcrollbarrs!
 }))
 
-const ChapterMarkdown = styled(Markdown)(({ theme }) => ({
-    '& .MuiSvgIcon-root.avatar': {
-        verticalAlign: 'middle',
-        fontSize: 'calc(175% + 2px)',
-        backgroundColor: theme.alpha(theme.palette.grey[400], 0.25),
-        padding: 4,
-        borderRadius: '50%',
-    },
-}))
-
 const Padding = styled('div')(({ theme }) => ({
     marginLeft: theme.spacing(2),
     marginRight: theme.spacing(2),
 
-    '& > hr': {
+    '& > ix-divider': {
         marginTop: theme.spacing(3),
         marginBottom: theme.spacing(1),
     },
+}))
+
+const SkeletonMargin = styled('div')(({ theme }) => ({
+    margin: theme.spacing(1),
 }))
 
 const ChapterNavigation = styled('nav')(({ theme }) => ({
@@ -260,24 +256,24 @@ export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highli
     }, [highlightKey, currentChapterIndex])
 
     return <HelpCanvas style={style} ref={canvas}>
-        <GlobalStyles styles={(theme) => ({
+        <Global styles={(theme) => ({
             [`::highlight(${searchHighlight})`]: {
-                backgroundColor: theme.alpha(theme.palette.warning.main, 0.4),
+                backgroundColor: alpha(theme.palette.warning.main, 0.4),
             },
         })} />
         <Padding>
             <div ref={content}>
-                <ChapterMarkdown
+                <Markdown
                     mdx={chapters[currentChapterIndex].chapter as MDXContent}
                     fallback={
-                        <Box sx={{ m: 1 }}>
-                            <ChapterSkeleton sx={{ width: '15rem' }} />
-                        </Box>
+                        <SkeletonMargin>
+                            <ChapterSkeleton style={{ width: '15rem' }} />
+                        </SkeletonMargin>
                     }
                     shortcodes={shortcodes}
                 />
             </div>
-            <Divider />
+            <IxDivider />
             <ChapterNavigation aria-label="chapters">
                 {chapterButton(currentChapterIndex - 1)}
                 {chapterButton(currentChapterIndex + 1)}
@@ -285,5 +281,3 @@ export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highli
         </Padding>
     </HelpCanvas>
 }
-
-export default HelpViewer
