@@ -25,7 +25,7 @@ export const TunTapDetails = ({ nif, className }: TunTapDetailsProps) => {
     }
     return (<div className={className || ''}>
         {tuntap.processors
-            .sort((proc1, proc2) => proc1.pid - proc2.pid)
+            .toSorted((proc1, proc2) => proc1.pid - proc2.pid)
             .map((proc) =>
                 <div key={`${nif.name}-${proc.pid}`} >
                     <Process
