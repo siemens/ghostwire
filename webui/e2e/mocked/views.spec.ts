@@ -126,6 +126,16 @@ test.describe('views', () => {
             await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toBeAttached()
         })
 
+        test('navigates to neighbor containers', async ({ page }) => {
+            await gotoAndDiscover(page, '/n')
+            const neighbor = netnsCard(page, netnsIdOf('mock_foo_1'))
+            const neighborhood = page.locator(`[id$="netns-${netnsIdOf('mock_bar_1')}-neighborhood"]`)
+            await neighborhood.scrollIntoViewIfNeeded()
+            await expect(neighbor).not.toBeInViewport()
+            await neighborhood.getByRole('button', { name: 'mock_foo_1' }).click()
+            await expect(neighbor).toBeInViewport()
+        })
+
         test('lists listening ports before connected ports', async ({ page }) => {
             await gotoAndDiscover(page, '/n')
             const ports = page.locator(`[id$="netns-${netnsIdOf('init (1)')}-ports"]`)

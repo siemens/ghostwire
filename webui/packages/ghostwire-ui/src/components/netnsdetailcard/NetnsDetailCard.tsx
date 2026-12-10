@@ -11,7 +11,7 @@ import FullScreenIcon from '../../icons/ix/FullScreen'
 import { CardSection } from '../cardsection'
 import { ContaineeBadge } from '../containeebadge'
 import { IconLink } from '../iconlink'
-import { AddressFamily, type AddressFamilySet, containeeKey, isPod, netnsId, type NetworkInterface, type NetworkNamespace, nifId, orderRoutes, routeKey, containeesOfNetns, RouteTableLocal, isContainer, isSandbox, sortContaineesByName, type Containee, type Container, groupContainees } from '../../models/gw'
+import { AddressFamily, type AddressFamilySet, containeeKey, netnsId, type NetworkInterface, type NetworkNamespace, nifId, orderRoutes, routeKey, containeesOfNetns, RouteTableLocal, isContainer, isSandbox, sortContaineesByName, type Containee, type Container, groupContainees } from '../../models/gw'
 import { NifTree } from '../niftree'
 import { Route } from '../route'
 import { useContextualId } from '../idcontext'
@@ -22,7 +22,7 @@ import { useAtom } from 'jotai'
 import { containeesCutoffAtom, forwardedPortsCutoffAtom, neighborhoodCutoffAtom, nifsCutoffAtom, portsCutoffAtom, routesCutoffAtom, showMultiBroadcastRoutesAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../../views/settings'
 import { Neighborhood } from '../neighborhood'
 import { neighborhoodServiceContainerCount, neighborhoodServices } from '../../utils/neighborhood'
-import { usePrimaryRoute } from '../primaryroute'
+import { useContaineeNavigation, usePrimaryRoute } from '../primaryroute'
 import { Card } from '../card'
 
 
@@ -256,24 +256,8 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
     }
 
     // When the user clicks on some containee button badge that is listed as a
-    // reference in one of the sections, then navigate to it. We have to
-    // differentiate between navigating within the full view, which is actually
-    // scrollinge into view, and navigating from one detail view to another
-    // detail view, where we change the route.
-    const handleContaineeNavigation = (containee: Containee) => {
-        const { base, detail } = route.view()
-        if (!base) {
-            return
-        }
-        if (detail) {
-            // change route from existing detail view to new detail view.
-            route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
-        }
-        // scroll within the overall view.
-        scrollIdIntoView(domIdBase + netnsId(
-            isPod(containee) ? containee.containers[0].netns
-                : containee.netns))
-    }
+    // reference in one of the sections, then navigate to it.
+    const handleContaineeNavigation = useContaineeNavigation()
 
     // When the user clicks on the containee button badges at the top of card as
     // opposed to referenced containee buttons in one of the sections, switch to

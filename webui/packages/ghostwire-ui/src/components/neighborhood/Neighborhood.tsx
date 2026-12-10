@@ -24,7 +24,7 @@ import { AddressFamily, type Containee, type Container, type IpAddress, isContai
 import { basename } from '../../utils/basename'
 import { Address } from '../address'
 import { CompactTable, TableScroller } from '../compacttable'
-import { usePrimaryRoute } from '../primaryroute'
+import { useContaineeNavigation } from '../primaryroute'
 import { notify } from '../../utils/notify'
 
 
@@ -154,9 +154,7 @@ export interface NeighboorhoodProps {
 export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps) => {
     const seenby = (rawseenby || []).filter(cntr => isContainer(cntr))
 
-    // Reads the route only when navigating, so that this component doesn't
-    // re-render upon each location change, see PrimaryRoute.
-    const route = usePrimaryRoute()
+    const handleContaineeNavigation = useContaineeNavigation()
 
     const url = (window.location.protocol === "https:" ? "wss://" : "ws://")
         + window.location.host + basename + "/mobydig"
@@ -211,15 +209,6 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
     const handleCheck = () => {
         setFqdnAddrs({})
         setRunCheck(true)
-    }
-
-    const handleContaineeNavigation = (containee: Containee) => {
-        const { base, detail } = route.view()
-        if (!base || !detail) {
-            return
-        }
-        // change route from existing detail view to new detail view.
-        route.navigate(`/${base}/${encodeURIComponent(containee.name)}`)
     }
 
     return (services && services.length) ?
