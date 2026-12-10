@@ -8,7 +8,7 @@ import { Tooltip } from '../tooltip'
 
 import { ContaineeDetails } from '../containeedetails'
 import { type AddressFamilySet, containeesOfNetns, isPod, isSandbox, type NetworkNamespace, sortContaineesByName } from '../../models/gw'
-import { ContaineeIcon } from '../../utils/containeeicon'
+import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 
 
 const Containees = styled('div')(({ theme }) => ({
@@ -38,7 +38,7 @@ const PodContainees = styled(Containees)(({ theme }) => ({
     }
 }))
 
-const PodIcon = styled('span')(({ theme }) => ({
+const PodIcon = styled(ContaineeTypeIcon)(({ theme }) => ({
     verticalAlign: 'middle',
     color: theme.palette.containee.pod,
 }))
@@ -76,7 +76,7 @@ export const DetailedContainees = ({ netns, families, showSandbox }: DetailedCon
             .sort(sortContaineesByName)
             .map(containee => isPod(containee) ?
                 <PodContainees key={containee.name}>
-                    <PodIcon as={ContaineeIcon(containee)} />{containee.name}
+                    <PodIcon containee={containee} />{containee.name}
                     {containee.containers
                         .filter(container => !container.sandbox || showSandbox)
                         .sort(sortContaineesByName)

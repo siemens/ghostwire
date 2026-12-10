@@ -15,7 +15,7 @@ import { Collapse } from '../collapse'
 import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 
 import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
-import { ContaineeIcon } from '../../utils/containeeicon'
+import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { useContextualId } from '../idcontext'
 import { viewSegments } from '../primaryroute'
 import { ProcessGroupList } from '../containeebadge'
@@ -281,7 +281,6 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
     const containeeItem = ({ members }: ContaineeEntry, grouped: boolean = false) => {
         const containee = members[0]
         const processes = isProcessGroup(members) ? members : undefined
-        const CeeIcon = ContaineeIcon(containee)
         const netns = isPod(containee) ? containee.containers[0].netns : containee.netns
         const path = view && !nolink ? (inDetails ?
             `/${view}/${encodeURIComponent(containee.name)}` :
@@ -320,7 +319,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                                 containeeState(containee),
                                 isPod(containee) && 'pod',
                             )}
-                        ><CeeIcon /></StatefulAvatar>
+                        ><ContaineeTypeIcon containee={containee} /></StatefulAvatar>
                     </span>
                     {privileged}
                     <IxTypography className="name" format="body-paragraph">{name}</IxTypography>
