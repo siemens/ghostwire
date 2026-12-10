@@ -5,8 +5,7 @@ import FullScreenIcon from "../../../icons/ix/FullScreen"
 import NetnsViewIcon from "../../../icons/views/Details"
 import ScreenshotIcon from '../../../icons/Screenshot'
 import { NetnsDetailCard } from "../../../components/netnsdetailcard"
-import { TransportPortTable } from "../../../components/transportporttable"
-import { ForwardPortTable } from "../../../components/forwardporttable"
+import { ForwardPortTable, TransportPortTable } from "../../../components/porttable"
 import { Route } from "../../../components/route"
 import { routeKey } from "../../../models/gw"
 import DefaultRouteIcon from "../../../icons/routes/DefaultRoute"
@@ -159,7 +158,9 @@ The columns of the port forwarding table are as follows:
   goes to.
 - **Forwarded to**, **Port**, and **Service**: where the traffic gets forwarded
   to instead.
-- **Group · Container · Process**: the process serving the forwarded traffic.
+- **Group · Container · Process**: the process serving the forwarded traffic,
+  together with its container and the composer project or pod of the container,
+  if any.
 
 In the example, Docker forwards the DNS queries of the processes in the
 container from port 53 to the ports `dockerd` listens on, see also the

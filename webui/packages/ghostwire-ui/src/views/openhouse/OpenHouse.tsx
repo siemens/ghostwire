@@ -14,7 +14,7 @@ import { useDiscovery } from '../../components/discovery'
 import { Ghost } from '../../components/ghost'
 import RefreshButton from '../../components/refreshbutton'
 import Metadata from '../../components/metadata'
-import { OpenPortTable } from '../../components/openporttable/OpenPortTable'
+import { OpenPortTable } from '../../components/porttable'
 import { showIpFamiliesAtom } from '../settings'
 
 import OpenHouseIcon from '../../icons/views/OpenHouse'

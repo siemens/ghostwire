@@ -6,6 +6,8 @@
 import styled from '@emotion/styled'
 import ProcessIcon from '../../icons/Process'
 
+import { command } from './command'
+
 const Details = styled('span')(({ theme }) => ({
     display: 'inline-block',
     whiteSpace: 'nowrap',
@@ -41,12 +43,6 @@ const PID = styled('span')(() => ({
     display: 'inline-block',
     verticalAlign: 'top',
 }))
-
-/** Return last path component of first command line element. */
-const command = (cmdline: string[]) => {
-    const name = cmdline[0].split('/')
-    return name[name.length - 1] + ' ' + cmdline.slice(1).join(' ')
-}
 
 export interface ProcessDetailsProps {
     cmdline: string[]

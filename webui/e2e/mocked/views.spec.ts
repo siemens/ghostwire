@@ -1,3 +1,5 @@
+import type { Locator, Page } from '@playwright/test'
+
 import {
     aboutOverlay, containeeFilter, discover, gotoAndDiscover, main, menuItem, menuToggle, navigator,
     navigatorSection, settingsOverlay,
@@ -5,6 +7,10 @@ import {
 import {
     discovery, expect, hiddenNetnsIds, netnsCard, netnsIdOf, shownNetnsIds, test,
 } from './discovery'
+
+/** Returns the texts of the cells in the body rows of the specified table(s). */
+const tableRows = async (table: Locator) =>
+    Promise.all((await table.locator('tbody tr').all()).map(row => row.locator('td').allTextContents()))
 
 test.describe('views', () => {
 
@@ -120,13 +126,106 @@ test.describe('views', () => {
             await expect(netnsCard(page, netnsIdOf('mock_bar_1'))).toBeAttached()
         })
 
+        test('lists listening ports before connected ports', async ({ page }) => {
+            await gotoAndDiscover(page, '/n')
+            const ports = page.locator(`[id$="netns-${netnsIdOf('init (1)')}-ports"]`)
+            // the remote ports of the transport ports with local port 5000.
+            await expect.poll(async () => (await tableRows(ports))
+                .filter(cells => cells[4] === ':5000')
+                .map(cells => cells[7])).toEqual(['', ':53748'])
+        })
+
+        test.describe('with forwarded ports', () => {
+
+            const hostNetnsId = netnsIdOf('init (1)')
+            const server = discovery['network-namespaces']
+                .flatMap((netns: { containers: object[] }) => netns.containers)
+                .find((containee: { name: string }) => containee.name === 'ghostwire_ghostwire_1')
+            const forwarding = (port: number, forwardPort: number, owners: object[]) => ({
+                protocol: 'tcp', ip: '0.0.0.0', port, servicename: '',
+                'forward-ip': '172.17.0.2', 'forward-port': forwardPort, 'forward-servicename': '',
+                netnsid: hostNetnsId, owners,
+            })
+            const discoveryData = structuredClone(discovery)
+            const hostNetns = discoveryData['network-namespaces'].find(
+                (netns: { netnsid: number }) => netns.netnsid === hostNetnsId)
+            hostNetns['forwarded-ports'].ipv4 = [
+                forwarding(9000, 80, [{ pid: server.pid, cmdline: server.cmdline, 'container-idref': server.id }]),
+                forwarding(8000, 443, []),
+            ]
+            test.use({ discoveryData })
+
+            const forwardedPorts = (page: Page) => page.locator(`[id$="netns-${hostNetnsId}-fwports"]`)
+
+            test('orders forwarded ports by their original ports', async ({ page }) => {
+                await gotoAndDiscover(page, '/n')
+                await expect.poll(async () => (await tableRows(forwardedPorts(page))).map(cells => cells[2]))
+                    .toEqual([':8000', ':9000'])
+            })
+
+            test('shows the projects of the processes serving forwarded ports', async ({ page }) => {
+                await gotoAndDiscover(page, '/n')
+                await expect(forwardedPorts(page).getByRole('row').filter({ hasText: ':9000' }).locator('td').last())
+                    .toHaveText(/^ghostwire · ghostwire_ghostwire_1 · /)
+            })
+
+        })
+
     })
 
-    test('lists open and forwarding host ports', async ({ page }) => {
-        await gotoAndDiscover(page, '/lochla')
-        await expect(main(page)).toContainText('Open & Forwarding Host Ports')
-        await expect(main(page).getByRole('cell', { name: 'ssh', exact: true }).first()).toBeVisible()
-        await expect(main(page).getByRole('cell', { name: 'ipp', exact: true }).first()).toBeVisible()
+    test.describe('host ports', () => {
+
+        test('lists open and forwarding host ports', async ({ page }) => {
+            await gotoAndDiscover(page, '/lochla')
+            await expect(main(page)).toContainText('Open & Forwarding Host Ports')
+            await expect(main(page).getByRole('cell', { name: 'ssh', exact: true }).first()).toBeVisible()
+            await expect(main(page).getByRole('cell', { name: 'ipp', exact: true }).first()).toBeVisible()
+        })
+
+        test('keeps the sort order when refreshing', async ({ page }) => {
+            await gotoAndDiscover(page, '/lochla')
+            const header = (name: string) => main(page).getByRole('columnheader', { name, exact: true }).first()
+            const protoPorts = async () => (await tableRows(main(page))).map(cells => [cells[0], cells[2]])
+            // descending ports, with ties in descending protocol order.
+            for (const name of ['Proto', 'Proto', 'Port', 'Port']) {
+                await header(name).getByRole('button').click()
+            }
+            const sorted = [
+                ['TCP', ':5000'], ['UDP', ':631'], ['TCP', ':631'], ['UDP', ':68'],
+                ['UDP', ':53'], ['TCP', ':53'], ['TCP', ':22'],
+            ]
+            await expect(header('Port')).toHaveAttribute('aria-sort', 'descending')
+            await expect.poll(protoPorts).toEqual(sorted)
+
+            await discover(page)
+            await expect(page.getByRole('banner').getByRole('button', { name: 'refresh', exact: true }))
+                .toBeEnabled()
+            await expect(header('Port')).toHaveAttribute('aria-sort', 'descending')
+            expect(await protoPorts()).toEqual(sorted)
+        })
+
+        test.describe('with a forwarded port without known users', () => {
+
+            const discoveryData = structuredClone(discovery)
+            const hostNetns = discoveryData['network-namespaces'].find(
+                (netns: { netnsid: number }) => netns.netnsid === netnsIdOf('init (1)'))
+            hostNetns['forwarded-ports'].ipv4 = [{
+                protocol: 'tcp', ip: '0.0.0.0', port: 8080, servicename: 'http-alt',
+                'forward-ip': '172.17.0.2', 'forward-port': 80, 'forward-servicename': 'http',
+                netnsid: hostNetns.netnsid, owners: [],
+            }]
+            test.use({ discoveryData })
+
+            test('sorts by users', async ({ page }) => {
+                await gotoAndDiscover(page, '/lochla')
+                const header = main(page).getByRole('columnheader', { name: 'Group · Container · Process' })
+                await header.getByRole('button').click()
+                await expect(header).toHaveAttribute('aria-sort', 'ascending')
+                await expect(main(page).locator('tbody tr').first()).toContainText('172.17.0.2')
+            })
+
+        })
+
     })
 
     test('shows app and discovery engine versions', async ({ page }) => {
