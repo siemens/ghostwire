@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 
 import { useAtom } from 'jotai'
 
-import useInterval from '../../hooks/interval'
+import { useInterval } from '../../hooks/interval'
 import { notify } from '../../utils/notify'
 
 import { 

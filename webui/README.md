@@ -346,11 +346,6 @@ This directory is a yarn workspace with two packages:
     - `markdown/` (formerly `muimarkdown/`)
     - `refresher/`
   - `hooks/id/`
-- The `packages/ghostwire-ui/src/hooks/interval/` hook is based on the code
-  snippet from
-  <https://overreacted.io/making-setinterval-declarative-with-react-hooks/>,
-  licensed under the MIT license, see:
-  <https://github.com/gaearon/overreacted.io/blob/master/LICENSE-code-snippets>.
 - The icons in `packages/ghostwire-ui/src/icons/ix/` are generated from the
   [Siemens iX icons](https://github.com/siemens/ix-icons), licensed under the
   MIT License.

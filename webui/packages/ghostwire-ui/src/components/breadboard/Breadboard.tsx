@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { useState, useRef, useMemo, type RefObject } from 'react'
+import React, { useState, useRef, useMemo } from 'react'
 
 import styled from '@emotion/styled'
 import { keyframes } from '@emotion/react'
-import useResizeObserver from 'beautiful-react-hooks/useResizeObserver'
 
+import { useResizeObserver } from '../../hooks/resizeobserver'
 import { useContextualId } from '../idcontext'
 import { type Wire, Wiring } from '../wiring'
 import { type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, OperationalState } from '../../models/gw'
@@ -311,18 +311,16 @@ export const Breadboard = ({ children, netns }: BreadboardProps) => {
         setGeneration(generation + 1)
     }
 
-    // beautiful react hooks to the (layouting) rescue, as they offer us a slick
-    // resize observer with integrated debouncing/throttling. We need to
-    // relayout the wires not only when the wiring changes, but also when
-    // network interfaces move around, such as when the user resizes the
+    // We need to relayout the wires not only when the wiring changes, but also
+    // when network interfaces move around, such as when the user resizes the
     // breadboard. In order to trigger layouting and subsequently rerendering
     // the wires in those circumstances, we simply derive a "layout token"
     // changing whenever the dimensions of the content change (as this then can
     // shuffle the wired network interfaces around) and we need to follow.
     const contentref = useRef<HTMLDivElement>(null)
-    const contentRect = useResizeObserver(contentref as RefObject<HTMLElement>, 100/*ms*/)
-    const layoutToken = contentRect
-        ? `${contentRect.width}x${contentRect.height}-${generation}`
+    const contentSize = useResizeObserver(contentref, 100/*ms*/)
+    const layoutToken = contentSize
+        ? `${contentSize.width}x${contentSize.height}-${generation}`
         : generation.toString()
 
     const contentMemo = useMemo(() => (

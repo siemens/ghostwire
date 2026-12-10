@@ -2306,21 +2306,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"beautiful-react-hooks@npm:^5.0.3":
-  version: 5.0.3
-  resolution: "beautiful-react-hooks@npm:5.0.3"
-  dependencies:
-    lodash.debounce: "npm:^4.0.8"
-    lodash.throttle: "npm:^4.1.1"
-  peerDependencies:
-    react: ">=18.2.0 <20.0.0"
-    react-dom: ">=18.2.0 <20.0.0"
-    react-router-dom: ">=5.0.0"
-    rxjs: ">=7.0.0"
-  checksum: 10c0/9aa88150258920f01501c4eb3e8780361894ee068f7383006734a2c53dacd7a4e33e1b5375ba3071ab3097190397e585cf29559f126e32d82b837015ccf14c7f
-  languageName: node
-  linkType: hard
-
 "boolbase@npm:^1.0.0":
   version: 1.0.0
   resolution: "boolbase@npm:1.0.0"
@@ -3418,7 +3403,6 @@ __metadata:
     "@types/react-transition-group": "npm:^4.4.12"
     "@types/string-similarity": "npm:^4"
     "@vitejs/plugin-react": "npm:^6.0.5"
-    beautiful-react-hooks: "npm:^5.0.3"
     clsx: "npm:^2.1.1"
     color-rgba: "npm:^3.1.1"
     github-slugger: "npm:^2.0.0"
@@ -3449,7 +3433,6 @@ __metadata:
     typographic-ellipses: "npm:^1.0.11"
     typographic-en-dashes: "npm:^1.0.1"
     typographic-quotes: "npm:^2.0.1"
-    usehooks-ts: "npm:^3.1.1"
     vite: "npm:^8.2.0"
     vite-plugin-svgr: "npm:^5.2.0"
   peerDependencies:
@@ -4111,20 +4094,6 @@ __metadata:
   dependencies:
     p-locate: "npm:^5.0.0"
   checksum: 10c0/d3972ab70dfe58ce620e64265f90162d247e87159b6126b01314dd67be43d50e96a50b517bce2d9452a79409c7614054c277b5232377de50416564a77ac7aad3
-  languageName: node
-  linkType: hard
-
-"lodash.debounce@npm:^4.0.8":
-  version: 4.0.8
-  resolution: "lodash.debounce@npm:4.0.8"
-  checksum: 10c0/762998a63e095412b6099b8290903e0a8ddcb353ac6e2e0f2d7e7d03abd4275fe3c689d88960eb90b0dde4f177554d51a690f22a343932ecbc50a5d111849987
-  languageName: node
-  linkType: hard
-
-"lodash.throttle@npm:^4.1.1":
-  version: 4.1.1
-  resolution: "lodash.throttle@npm:4.1.1"
-  checksum: 10c0/14628013e9e7f65ac904fc82fd8ecb0e55a9c4c2416434b1dd9cf64ae70a8937f0b15376a39a68248530adc64887ed0fe2b75204b2c9ec3eea1cb2d66ddd125d
   languageName: node
   linkType: hard
 
@@ -6430,17 +6399,6 @@ __metadata:
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
   checksum: 10c0/35e1179f872a53227bdf8a827f7911da4c37c0f4091c29b76b1e32473d1670ebe7bcd880b808b7549ba9a5605c233350f800ffab963ee4a4ee346ee983b6019b
-  languageName: node
-  linkType: hard
-
-"usehooks-ts@npm:^3.1.1":
-  version: 3.1.1
-  resolution: "usehooks-ts@npm:3.1.1"
-  dependencies:
-    lodash.debounce: "npm:^4.0.8"
-  peerDependencies:
-    react: ^16.8.0  || ^17 || ^18 || ^19 || ^19.0.0-rc
-  checksum: 10c0/8bbebf52b063f2e705eb27364f08ec2eff987b9e8d28d82a28248652dd89ef53cb514e1f2ee1cbc6ac6e083a8dce86310301c3e92a99902b98c32a26381202d7
   languageName: node
   linkType: hard
 

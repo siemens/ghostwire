@@ -71,6 +71,34 @@ test.describe('views', () => {
             await expect(page).toHaveURL(/\/w$/)
         })
 
+        test('re-lays out the wires when resizing', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const nifs = [
+                page.locator(`[id$="nif-${netnsIdOf('init (1)')}-veth331ca5e"]`),
+                page.locator(`[id$="nif-${netnsIdOf('mock_bar_1')}-eth0"]`),
+            ]
+            const wire = page.locator('path.wire[class*="veth331ca5e"]')
+            const centers = async () => Promise.all(nifs.map(async nif => {
+                const box = (await nif.boundingBox())!
+                return Math.round(box.y + box.height / 2)
+            }))
+            // the vertical offsets of the wire ends from the centers of the
+            // network interfaces it connects.
+            const offsets = async () => {
+                const [ends, box] = [await centers(), (await wire.boundingBox())!]
+                return [box.y - Math.min(...ends), box.y + box.height - Math.max(...ends)].map(Math.round)
+            }
+            await expect.poll(async () => (await offsets()).every(offset => Math.abs(offset) < 20)).toBe(true)
+            const wired = await offsets()
+            const before = await centers()
+
+            // reflows the network namespaces while staying at the large iX
+            // breakpoint, which would otherwise re-render the wires anyway.
+            await page.setViewportSize({ width: 1920, height: 720 })
+            await expect.poll(centers).not.toEqual(before)
+            await expect.poll(offsets).toEqual(wired)
+        })
+
     })
 
     test.describe('details', () => {
