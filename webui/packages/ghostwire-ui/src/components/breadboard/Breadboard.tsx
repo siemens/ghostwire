@@ -10,7 +10,7 @@ import { keyframes } from '@emotion/react'
 import { useResizeObserver } from '../../hooks/resizeobserver'
 import { useContextualId } from '../idcontext'
 import { type Wire, Wiring } from '../wiring'
-import { type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, OperationalState } from '../../models/gw'
+import { containeeFullName, firstContainee, type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, nifKindDescription, OperationalState } from '../../models/gw'
 import { isRelationClassName, passiveRelationClassName } from '../../utils/relclassname'
 import { rgba } from '../../utils/rgba'
 
@@ -137,6 +137,40 @@ export interface BreadboardProps {
 }
 
 /**
+ * Returns the name of a network interface at one end of a wire, together with
+ * its network namespace if the wire leads into another network namespace, and
+ * whether it is down. Network namespaces other than the initial one get named
+ * by their (lexicographically) first containee, as in navigation menus.
+ *
+ * @param nif network interface at this end of the wire.
+ * @param other network interface at the other end of the wire, if any.
+ */
+const wireEnd = (nif: NetworkInterface, other?: NetworkInterface) => {
+    let name = nif.name
+    if (other && other.netns !== nif.netns) {
+        const containee = firstContainee(nif.netns)
+        name += nif.netns.isInitial ? ' in the initial network namespace'
+            : containee ? ` in ${containeeFullName(containee)}`
+                : ` in network namespace ${nif.netns.netnsid}`
+    }
+    return nif.operstate === OperationalState.Down ? `${name} (down)` : name
+}
+
+/**
+ * Returns the tooltip of a wire, such as "MACVLAN: mv0 on eth0".
+ *
+ * @param kind description of the kind of wire.
+ * @param nif network interface the wire starts from.
+ * @param relation relation of the network interface to the other network
+ * interface, such as "on", if any.
+ * @param other network interface at the other end of the wire, if any.
+ */
+const wireTooltip = (kind: string, nif: NetworkInterface, relation?: string, other?: NetworkInterface) =>
+    relation && other
+        ? `${kind}: ${wireEnd(nif, other)} ${relation} ${wireEnd(other, nif)}`
+        : `${kind}: ${wireEnd(nif)}${relation ? ` ${relation}` : ''}`
+
+/**
  * "Extract" the wiring information from a single network namespace or (more
  * typical) from a set of network namespaces, thus from the discovered virtual
  * networking topology.
@@ -178,6 +212,7 @@ const extractWiring = (
                         operStateDown: (nif.operstate === OperationalState.Down) || (nif.pf.operstate === OperationalState.Down),
                         nif1Id: domIdBase + nifId(nif),
                         nif2Id: domIdBase + nifId(nif.pf),
+                        tooltip: wireTooltip(nifKindDescription(nif), nif, 'of PF', nif.pf),
                     } as Wire)
                 } else {
                     // It's either a non-SR-IOV network interface or a PF: show
@@ -186,6 +221,7 @@ const extractWiring = (
                         kind: '',
                         operStateDown: nif.operstate === OperationalState.Down,
                         nif1Id: domIdBase + nifId(nif),
+                        tooltip: wireTooltip(nifKindDescription(nif), nif, 'to the outside'),
                     } as Wire)
                 }
             } else switch (nif.kind) {
@@ -205,6 +241,7 @@ const extractWiring = (
                             operStateDown: (nif.operstate === OperationalState.Down) || (nif.peer.operstate === OperationalState.Down),
                             nif1Id: domIdBase + nifId(nif),
                             nif2Id: domIdBase + nifId(nif.peer),
+                            tooltip: wireTooltip(nifKindDescription(nif), nif, '⟷', nif.peer),
                         } as Wire)
                     }
                     break;
@@ -215,6 +252,7 @@ const extractWiring = (
                             operStateDown: (nif.operstate === OperationalState.Down) || (nif.macvlan.operstate === OperationalState.Down),
                             nif1Id: domIdBase + nifId(nif),
                             nif2Id: domIdBase + nifId(nif.macvlan),
+                            tooltip: wireTooltip(nifKindDescription(nif), nif, 'on', nif.macvlan),
                         } as Wire)
                     }
                     break;
@@ -225,6 +263,7 @@ const extractWiring = (
                             operStateDown: (nif.operstate === OperationalState.Down) || (nif.ipvlan.operstate === OperationalState.Down),
                             nif1Id: domIdBase + nifId(nif),
                             nif2Id: domIdBase + nifId(nif.ipvlan),
+                            tooltip: wireTooltip(nifKindDescription(nif), nif, 'on', nif.ipvlan),
                         } as Wire)
                     }
                     break;
@@ -234,6 +273,9 @@ const extractWiring = (
                         operStateDown: (nif.operstate === OperationalState.Down) || (nif.master?.operstate === OperationalState.Down),
                         nif1Id: domIdBase + nifId(nif),
                         nif2Id: domIdBase + nifId(nif.master!),
+                        tooltip: wireTooltip(
+                            nifKindDescription(nif) + (nif.vlanDetails ? ` ${nif.vlanDetails.vid}` : ''),
+                            nif, 'on', nif.master),
                     } as Wire)
                     break;
                 case 'vxlan':
@@ -242,6 +284,9 @@ const extractWiring = (
                         operStateDown: (nif.operstate === OperationalState.Down) || (nif.underlay?.operstate === OperationalState.Down),
                         nif1Id: domIdBase + nifId(nif),
                         nif2Id: domIdBase + nifId(nif.underlay!),
+                        tooltip: wireTooltip(
+                            nifKindDescription(nif) + (nif.vxlanDetails ? ` ID ${nif.vxlanDetails.vid}` : ''),
+                            nif, 'over', nif.underlay),
                     } as Wire)
                     break;
                 case 'dummy':
@@ -249,6 +294,7 @@ const extractWiring = (
                         kind: nif.kind,
                         operStateDown: nif.operstate === OperationalState.Down,
                         nif1Id: domIdBase + nifId(nif),
+                        tooltip: wireTooltip(nifKindDescription(nif), nif),
                     } as Wire)
                     break;
             }

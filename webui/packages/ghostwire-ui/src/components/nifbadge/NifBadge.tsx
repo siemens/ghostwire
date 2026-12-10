@@ -13,7 +13,7 @@ import type { SvgIconProps } from '../svgicon'
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
 import { PromiscuousIcon } from '../../icons/Promiscuous'
 
-import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, orderAddresses, SRIOVRole, dualStack } from '../../models/gw'
+import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, nifKindDescription, orderAddresses, SRIOVRole, dualStack } from '../../models/gw'
 import { OperationalState } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
@@ -207,25 +207,6 @@ const operStateIcons: { [key: string]: (props: SvgIconProps) => JSX.Element } = 
     [OperationalState.Up]: UpIcon,
 }
 
-const nifKindTips: { [key: string]: string } = {
-    'hw': '(virtual) hardware',
-    'pf': 'SR-IOV PF hardware',
-    'vf': 'SR-IOV VF hardware',
-
-    'lo': 'loopback',
-
-    'bridge': 'virtual bridge',
-    'dummy': 'all packets swallowing dummy',
-    'ipvlan': 'IPVLAN',
-    'macvlan': 'MACVLAN',
-    'netkit': 'BPF-programmable netkit',
-    'tap': 'layer 2 TAP',
-    'tun': 'layer 3 TUNnel',
-    'veth': 'virtual peer-to-peer Ethernet',
-    'vlan': 'virtual LAN',
-    'vxlan': 'VXLAN overlay',
-}
-
 export interface NifBadgeProps {
     /** network interface object describing a network interface in detail. */
     nif: NetworkInterface
@@ -370,15 +351,7 @@ export const NifBadge = ({
 
     const families = fam || dualStack
 
-    const tooltipBase = (nifKindTips[
-        (nif.kind === 'tuntap' && nif.tuntapDetails?.mode)
-        || nif.kind
-        || (nif.sriovrole === SRIOVRole.PF && 'pf')
-        || (nif.sriovrole === SRIOVRole.VF && 'vf')
-        || (nif.isPhysical && 'hw')
-        || (nif.name === 'lo' && 'lo')
-        || ''
-    ])
+    const tooltipBase = nifKindDescription(nif)
     const tooltipInternalNetwork = (nif.labels[GHOSTWIRE_LABEL_ROOT + 'bridge/internal'] === 'True') ? 'internal ' : ''
     const withMacvlans = (tooltipBase && nif.macvlans && ' with additional MACVLAN interface(s)') || ''
     const withIpvlans = (tooltipBase && nif.ipvlans && ' with additional IPVLAN interface(s)') || ''

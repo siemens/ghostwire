@@ -8,6 +8,22 @@ import {
     discovery, expect, hiddenNetnsIds, netnsCard, netnsIdOf, shownNetnsIds, test,
 } from './discovery'
 
+/**
+ * Returns a point in the viewport where the mouse pointer hovers the specified
+ * ghost wire, at least the specified length along the wire.
+ */
+const wirePoint = (ghostwire: Locator, from = 0) => ghostwire.evaluate((path: SVGPathElement, from: number) => {
+    const ctm = path.getScreenCTM()!
+    for (let at = from; at <= path.getTotalLength(); at += 4) {
+        const { x, y } = path.getPointAtLength(at)
+        const point = { x: x * ctm.a + y * ctm.c + ctm.e, y: x * ctm.b + y * ctm.d + ctm.f, at }
+        if (document.elementFromPoint(point.x, point.y) === path) {
+            return point
+        }
+    }
+    throw new Error('no point to hover the wire')
+}, from)
+
 /** Returns the texts of the cells in the body rows of the specified table(s). */
 const tableRows = async (table: Locator) =>
     Promise.all((await table.locator('tbody tr').all()).map(row => row.locator('td').allTextContents()))
@@ -86,6 +102,45 @@ test.describe('views', () => {
             await page.getByRole('banner').hover()
             await expect(wire).not.toHaveClass(/\bhot\b/)
             await expect.poll(drawnLast).toBe(false)
+        })
+
+        test('describes a hovered wire in a tooltip at the mouse pointer', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const tooltip = page.getByRole('tooltip').filter({ hasText: '⟷' })
+            const tip = tooltip.locator('dialog')
+            // expects the tooltip next to the specified point, usually above it,
+            // unless there isn't enough room.
+            const expectTooltipAt = async ({ x, y }: { x: number, y: number }) => {
+                await expect(tip).toBeVisible()
+                await expect.poll(async () => {
+                    const box = (await tip.boundingBox())!
+                    const gap = Math.max(
+                        box.x - x, x - (box.x + box.width),
+                        box.y - y, y - (box.y + box.height))
+                    return gap > 0 && gap < 20
+                }).toBe(true)
+            }
+
+            const veth = await wirePoint(page.locator('path.ghostwire[class*="veth331ca5e"]'))
+            await page.mouse.move(veth.x, veth.y)
+            await expect(tooltip).toHaveText(
+                'virtual peer-to-peer Ethernet: veth331ca5e in the initial network namespace ⟷ eth0 in mock_bar_1')
+            await expectTooltipAt(veth)
+
+            // follows the mouse pointer along the wire.
+            const along = await wirePoint(page.locator('path.ghostwire[class*="veth331ca5e"]'), veth.at + 40)
+            await page.mouse.move(along.x, along.y)
+            await expectTooltipAt(along)
+
+            // moves directly onto another wire.
+            const other = await wirePoint(page.locator('path.ghostwire[class*="vetha2c8d7c"]'))
+            await page.mouse.move(other.x, other.y)
+            await expect(tooltip).toHaveText(
+                'virtual peer-to-peer Ethernet: vetha2c8d7c in the initial network namespace ⟷ eth1 in mock_foo_1')
+            await expectTooltipAt(other)
+
+            await page.getByRole('banner').hover()
+            await expect(tip).toBeHidden()
         })
 
         test('re-lays out the wires when resizing', async ({ page }) => {

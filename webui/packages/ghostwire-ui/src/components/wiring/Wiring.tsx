@@ -3,11 +3,12 @@
 // SPDX-License-Identifier: MIT
 
 import clsx from 'clsx'
-import React, { type JSX, type ReactElement, useLayoutEffect, useMemo, useState } from 'react'
+import React, { type JSX, type ReactElement, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import styled from '@emotion/styled'
 
 import { useContextualId } from '../idcontext'
+import { type PointerTooltip, usePointerTooltip } from '../tooltip'
 import { isRelationClassName, relationClassNameFromIds } from '../../utils/relclassname'
 
 
@@ -31,6 +32,8 @@ export interface Wire {
      * point-to-point connections, including multipoint-to-point connection.
      */
     nif2Id?: string
+    /** optional tooltip describing this wire, shown at the mouse pointer. */
+    tooltip?: string
 }
 
 /**
@@ -76,8 +79,8 @@ interface SwimlaneWire {
      * network interface.
      */
     reverse: boolean
-    /** TODO: tooltip to associate with this wire. */
-    tooltip: string
+    /** optional tooltip describing this wire. */
+    tooltip?: string
     /** 
      * when one or both network interfaces are down, the wire is considered to
      * be down, too.
@@ -130,6 +133,7 @@ const layoutWires = (wires: Wire[], nifContainerDomId: string): [SwimlaneWire[],
             nif2Element: document.getElementById(w.nif2Id!),
             kind: w.kind,
             operStateDown: w.operStateDown,
+            tooltip: w.tooltip,
         } as SwimlaneWire
         if (!swr.nif1Element || !swr.nif2Element) {
             return null
@@ -162,7 +166,6 @@ const layoutWires = (wires: Wire[], nifContainerDomId: string): [SwimlaneWire[],
             swr.fromInset = toInset
             swr.toInset = fromInset
         }
-        swr.tooltip = '' // TODO:
         return swr
     })
         // Remove any wires that we couldn't layout.
@@ -213,8 +216,8 @@ interface ExternalWire {
     from: number
     /** upper X inset of wire start. */
     fromInset: number
-    /** TODO: tooltip to associate with this wire. */
-    tooltip: string
+    /** optional tooltip describing this wire. */
+    tooltip?: string
     /** outgoing network interface is down. */
     operStateDown: boolean
 }
@@ -236,6 +239,7 @@ const layoutExternals = (wires: Wire[], nifContainerDomId: string): ExternalWire
             nifElement: document.getElementById(w.nif1Id),
             kind: w.kind,
             operStateDown: w.operStateDown,
+            tooltip: w.tooltip,
         } as ExternalWire
         if (!wr.nifElement) {
             return null
@@ -245,7 +249,6 @@ const layoutExternals = (wires: Wire[], nifContainerDomId: string): ExternalWire
         const nifRect = nifBoundingRect(wr.nifElement, refPosition)
         wr.from = (nifRect.top + nifRect.bottom) / 2
         wr.fromInset = refWidth - nifRect.right
-        wr.tooltip = '' // TODO:
         return wr
     }).filter(w => w) as ExternalWire[]
 }
@@ -275,13 +278,27 @@ const markerSpace = 'marker-'
 
 const netkitStripes = 'netkit-stripes'
 
+// Returns the mouse event handlers showing the tooltip of a wire, if any, at
+// the mouse pointer.
+const tooltipHandlers = (tooltip: string | undefined, pointerTooltip: PointerTooltip) => tooltip
+    ? {
+        onMouseEnter: (event: React.MouseEvent) => pointerTooltip.show(tooltip, event),
+        onMouseMove: (event: React.MouseEvent) => pointerTooltip.move(event),
+        onMouseLeave: () => pointerTooltip.hide(),
+    }
+    : {}
+
 /**
  * Renders the SVG path of a (virtual) wire connecting two network interfaces.
  *
  * @param slw layout information for wire.
  * @param laneWidth width of a single lane.
+ * @param pointerTooltip shows the tooltip of the wire, if any.
  */
-const TwoEndedWire = (slw: SwimlaneWire, laneWidth: number, domIdBase: string, wireClass: string, ghostwireClass: string) => {
+const TwoEndedWire = (
+    slw: SwimlaneWire, laneWidth: number, domIdBase: string,
+    wireClass: string, ghostwireClass: string, pointerTooltip: PointerTooltip,
+) => {
     const width = (slw.lane + 0.5) * laneWidth
     const radius = laneWidth / 2
     let path: string
@@ -336,6 +353,7 @@ l ${-(slw.toInset + width - radius)} 0`
             key={`ghostwire-${slw.nif1Element.id}-${slw.nif2Element.id}`}
             className={clsx(ghostwireClass, relation)}
             d={path}
+            {...tooltipHandlers(slw.tooltip, pointerTooltip)}
         />,
         <path
             key={`${slw.nif1Element.id}-${slw.nif2Element.id}`}
@@ -360,12 +378,13 @@ l ${-(slw.toInset + width - radius)} 0`
  * properly horizontally stretch beyond the gutter. @param laneWidth width of a
  * single "lane". @param domIdBase DOM element ID base string (=prefix),
  * required to correctly reference the correct marker ID. @param wireClass one
- * or more CSS class names to assign to the wire SVG element.
+ * or more CSS class names to assign to the wire SVG element. @param
+ * pointerTooltip shows the tooltip of the wire, if any.
  */
 const ExternallyFacingWire = (
     ew: ExternalWire, lanes: number, laneWidth: number,
     domIdBase: string,
-    wireClass: string, ghostwireClass: string,
+    wireClass: string, ghostwireClass: string, pointerTooltip: PointerTooltip,
 ) => {
 
     const width = (lanes + 0.5) * laneWidth
@@ -381,6 +400,7 @@ const ExternallyFacingWire = (
             key={`ghostwire-${ew.nifElement.id}-ext`}
             className={clsx(ghostwireClass, relation)}
             d={path}
+            {...tooltipHandlers(ew.tooltip, pointerTooltip)}
         />,
         <path
             key={`${ew.nifElement.id}-ext`}
@@ -611,6 +631,11 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
 
     const [layout, setLayout] = useState<WiringLayout>()
 
+    // Hides the tooltip of a wire when unmounting, as the wire then won't
+    // tell anymore that the mouse pointer has left it.
+    const pointerTooltip = usePointerTooltip()
+    useEffect(() => () => pointerTooltip.hide(), [pointerTooltip])
+
     // Lays out the wires according to where the network interfaces have been
     // rendered, whenever the wires change or the network interfaces might have
     // moved, as signalled by a changed layout token.
@@ -633,11 +658,11 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     const svgWires = useMemo(() => layout
         ? sortHotJSXElements([
             ...layout.externalWires.flatMap(ew =>
-                ExternallyFacingWire(ew, layout.lanes, layout.laneWidth, domIdBase, 'wire', 'ghostwire')),
+                ExternallyFacingWire(ew, layout.lanes, layout.laneWidth, domIdBase, 'wire', 'ghostwire', pointerTooltip)),
             ...layout.p2pWires.flatMap(w =>
-                TwoEndedWire(w, layout.laneWidth, domIdBase, 'wire', 'ghostwire')),
+                TwoEndedWire(w, layout.laneWidth, domIdBase, 'wire', 'ghostwire', pointerTooltip)),
         ], hotWires, domIdBase)
-        : [], [layout, hotWires, domIdBase])
+        : [], [layout, hotWires, domIdBase, pointerTooltip])
 
     // Leaves room for one extra lane for the externally facing wires.
     const width = layout ? (layout.lanes + 2) * layout.laneWidth : defaultLaneWidth
