@@ -23,15 +23,16 @@ export const discoveryErrorAtom = atom<{ message: string } | null>(null)
 export const refreshIntervalKey = "gw.refresh.interval"
 
 // Unless users opt into automatic refreshing, they stay in control of when
-// discoveries (and thus host load) happen, so the default interval is null.
+// discoveries (and thus host load) happen, so the default interval is null,
+// also for invalid stored intervals.
 const initialRefreshInterval = (() => {
     try {
         const interval = JSON.parse(localStorage.getItem(refreshIntervalKey) || 'null');
-        if (interval === null || (Number.isInteger(interval) && interval > 500)) {
-            return interval
+        if (Number.isInteger(interval) && interval > 500) {
+            return interval as number
         }
     } catch { /* empty */ }
-    return 5000;
+    return null
 })()
 
 /** 

@@ -20,6 +20,23 @@ test.describe('discovery', () => {
         expect(discoveries).toHaveLength(1)
     })
 
+    for (const stored of ['"bogus"', 'garbage{', '250']) {
+        test(`does not discover automatically for the invalid stored refresh interval ${stored}`, async ({ page }) => {
+            await page.addInitScript(value => localStorage.setItem('gw.refresh.interval', value), stored)
+            const discoveries: string[] = []
+            page.on('request', req => {
+                if (new URL(req.url()).pathname === '/json') {
+                    discoveries.push(req.url())
+                }
+            })
+            await page.goto('/w')
+            await page.waitForLoadState('networkidle')
+            expect(discoveries).toHaveLength(0)
+            await expect(main(page)).toContainText('nothing discovered yet')
+            expect(await page.evaluate(() => localStorage.getItem('gw.refresh.interval'))).toBe('null')
+        })
+    }
+
     test('shows a spinner on the refresh button while a discovery takes long', async ({ page }) => {
         let respond = () => { }
         await page.route(url => url.pathname === '/json', async route => {
