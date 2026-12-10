@@ -5,12 +5,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { AddressFamily } from '../../models/gw'
-import { discovery, initialNetns } from '../../models/gw/mock'
+import { initialNetns, portsNetns } from '../../models/gw/mock'
 
 import { OpenPortTable } from './OpenPortTable'
-
-const portsNetns = Object.values(discovery.networkNamespaces)
-    .reduce((most, netns) => netns.transportPorts.length > most.transportPorts.length ? netns : most)
 
 const meta: Meta<typeof OpenPortTable> = {
     title: 'Ghostwire/OpenPortTable',

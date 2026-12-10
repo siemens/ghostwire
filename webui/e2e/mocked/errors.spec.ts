@@ -67,13 +67,19 @@ test.describe('error handling', () => {
 
         const loadErrorModal = (page: Page) => ixModal(page, "Content couldn't be loaded")
 
+        /** Opens the failing chapter and returns the modal about it failing to load. */
+        const openFailingChapter = async (page: Page) => {
+            await page.goto('/help/refresh')
+            const modal = loadErrorModal(page)
+            await expect(modal.getByRole('dialog')).toBeVisible()
+            return modal
+        }
+
         test('offers to retry', async ({ page }) => {
             let failing = true
             await page.route(chapterChunk, route => failing ? route.abort() : route.fallback())
 
-            await page.goto('/help/refresh')
-            const modal = loadErrorModal(page)
-            await expect(modal.getByRole('dialog')).toBeVisible()
+            const modal = await openFailingChapter(page)
             await expect(modal.getByRole('button', { name: 'Reload page' })).toBeFocused()
             await modal.getByRole('button', { name: 'Close modal' }).click()
             await expect(modal.getByRole('dialog')).toBeHidden()
@@ -88,9 +94,7 @@ test.describe('error handling', () => {
         test('retries from the modal, leaving the page usable', async ({ page }) => {
             await page.route(chapterChunk, route => route.abort(), { times: 1 })
 
-            await page.goto('/help/refresh')
-            const modal = loadErrorModal(page)
-            await expect(modal.getByRole('dialog')).toBeVisible()
+            const modal = await openFailingChapter(page)
             await modal.getByRole('button', { name: 'Retry' }).click()
             await expectChapterRendered(page)
             await expect(modal).toHaveCount(0)
@@ -101,9 +105,7 @@ test.describe('error handling', () => {
         test('offers to reload the page', async ({ page }) => {
             await page.route(chapterChunk, route => route.abort(), { times: 1 })
 
-            await page.goto('/help/refresh')
-            const modal = loadErrorModal(page)
-            await expect(modal.getByRole('dialog')).toBeVisible()
+            const modal = await openFailingChapter(page)
             const reloaded = page.waitForEvent('load')
             await modal.getByRole('button', { name: 'Reload page' }).click()
             await reloaded
