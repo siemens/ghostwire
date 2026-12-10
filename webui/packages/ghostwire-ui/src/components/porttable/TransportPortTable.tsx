@@ -6,11 +6,11 @@ import { useMemo } from 'react'
 
 import { ListeningIcon } from '../../icons/Listening'
 import ConnectedIcon from '../../icons/portstates/Connected'
-import { orderByState, type TransportPort } from '../../models/gw'
+import { dualStack, orderByState, type TransportPort } from '../../models/gw'
 import { SortableTable } from '../compacttable'
 
 import {
-    addressColumn, dualStack, type PortColumn, portColumn, portRowKey, portRows, type PortTableProps,
+    addressColumn, type PortColumn, portColumn, portRowKey, portRows, type PortTableProps,
     protocolColumn, serviceColumn, userColumn,
 } from './columns'
 

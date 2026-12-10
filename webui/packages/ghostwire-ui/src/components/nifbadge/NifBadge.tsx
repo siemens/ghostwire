@@ -13,7 +13,7 @@ import type { SvgIconProps } from '../svgicon'
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
 import { PromiscuousIcon } from '../../icons/Promiscuous'
 
-import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, orderAddresses, SRIOVRole } from '../../models/gw'
+import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, orderAddresses, SRIOVRole, dualStack } from '../../models/gw'
 import { OperationalState } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
@@ -368,7 +368,7 @@ export const NifBadge = ({
         {name}{alias}{vid}
     </>
 
-    const families = fam || [AddressFamily.IPv4, AddressFamily.IPv6]
+    const families = fam || dualStack
 
     const tooltipBase = (nifKindTips[
         (nif.kind === 'tuntap' && nif.tuntapDetails?.mode)

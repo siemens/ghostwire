@@ -7,7 +7,7 @@ import { useAtom, useSetAtom } from 'jotai'
 
 import { IxLayoutAuto, IxTypography } from '@siemens/ix-react'
 
-import { AddressFamily } from '../../models/gw'
+import { AddressFamily, dualStack } from '../../models/gw'
 import { CutoffSelector } from '../../components/cutoffselector'
 import {
     containeesCutoffAtom, forwardedPortsCutoffAtom, neighborhoodCutoffAtom,
@@ -20,7 +20,7 @@ import { RadioField, ToggleField } from './fields'
 import { type SettingsSection, settingsSections } from './sections'
 
 const IPV4 = [AddressFamily.IPv4].toString()
-const IPV4_IPV6 = [AddressFamily.IPv4, AddressFamily.IPv6].toString()
+const IPV4_IPV6 = dualStack.toString()
 const IPV6 = [AddressFamily.IPv6].toString()
 
 

@@ -4,12 +4,11 @@
 
 import { useMemo } from 'react'
 
-import type { AddressFamilySet, NetworkNamespace } from '../../models/gw'
+import { type AddressFamilySet, dualStack, type NetworkNamespace } from '../../models/gw'
 import { SortableTable } from '../compacttable'
 
 import {
-    dualStack, type OpenPort, openPortColumns, openPortId, openPortKey, portRowKey, portRows,
-    type PortTableProps,
+    type OpenPort, openPortColumns, openPortId, openPortKey, portRowKey, portRows, type PortTableProps,
 } from './columns'
 
 

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { AddressFamily, type AddressFamilySet, type PrimitiveContainee, containeeDescription, type Container, ContainerState, containerStateString, containeeDisplayName, isContainer, orderAddresses, hiddenLabel } from '../../models/gw'
+import { type AddressFamilySet, type PrimitiveContainee, containeeDescription, type Container, ContainerState, containerStateString, containeeDisplayName, isContainer, orderAddresses, hiddenLabel, dualStack } from '../../models/gw'
 import { Address } from '../address'
 import StoppedState from '../../icons/containeestates/StoppedState'
 import PausedState from '../../icons/containeestates/PausedState'
@@ -150,7 +150,7 @@ export interface ContaineeDetailsProps {
 export const ContaineeDetails = ({ containee, families: fams, className }: ContaineeDetailsProps) => {
     const [showNamespaceIds] = useAtom(showNamespaceIdsAtom)
 
-    const families = fams || [AddressFamily.IPv4, AddressFamily.IPv6]
+    const families = fams || dualStack
 
     // Only containees with processes have DNS configurations (and processes);
     // there's nothing to render for process-less bind-mounted sandboxes.

@@ -8,7 +8,7 @@ import styled from '@emotion/styled'
 import { IxIconButton, IxTooltip } from '@siemens/ix-react'
 import { iconInfo } from '@siemens/ix-icons/icons'
 
-import { AddressFamily, type AddressFamilySet, emptyContainerNetns, type PrimitiveContainee, type NetworkInterface, type NetworkNamespace, orderNifByName } from '../../models/gw'
+import { type AddressFamilySet, emptyContainerNetns, type PrimitiveContainee, type NetworkInterface, type NetworkNamespace, orderNifByName, dualStack } from '../../models/gw'
 import { Collapse } from '../collapse'
 import { NifBadge } from '../nifbadge'
 import { RelatedNif } from '../relatednif'
@@ -274,7 +274,7 @@ export interface NifTreeProps {
 export const NifTree = ({ netns, filterLo, filterMAC, families: fam, onNavigation, onContaineeNavigation }: NifTreeProps) => {
     const infoClass = useId('nifinfo-')
 
-    const families = fam || [AddressFamily.IPv4, AddressFamily.IPv6]
+    const families = fam || dualStack
 
     // List all network interfaces not acting as bridge ports.
     const toplevelnifs = Object.values(netns.nifs)

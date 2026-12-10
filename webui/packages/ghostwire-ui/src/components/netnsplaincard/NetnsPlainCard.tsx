@@ -9,10 +9,9 @@ import { Tooltip } from '../tooltip'
 import { Card } from '../card'
 import { IxIconButton, IxIconToggleButton, IxTooltip } from '@siemens/ix-react'
 import { iconFullScreen, iconRoute } from '@siemens/ix-icons/icons'
-import FullScreenIcon from '../../icons/ix/FullScreen'
 
-import { ContaineeBadge } from '../containeebadge'
-import { type PrimitiveContainee, containeeKey, netnsId, type NetworkNamespace, orderNifByName, type NetworkInterface, type AddressFamilySet, containeesOfNetns, sortContaineesByName, type Containee, groupContainees } from '../../models/gw'
+import { NetnsContaineeBadges } from '../netnscontaineebadges'
+import { type PrimitiveContainee, netnsId, type NetworkNamespace, orderNifByName, type NetworkInterface, type AddressFamilySet, type Containee } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { NifBadge } from '../nifbadge'
 import { NifNavigator } from '../nifnavigator'
@@ -34,24 +33,6 @@ const NetnsPaper = styled(Card)(({ theme }) => ({
     padding: theme.spacing(2),
     // when scrolled into view, keep some distance to the top edge.
     scrollMarginTop: theme.spacing(1),
-}))
-
-// Style the containees which are listed in form of badges along the top
-// edge of any network namespace card.
-const Containees = styled('div')(({ theme }) => ({
-    position: 'relative',
-    marginBottom: theme.spacing(2),
-    display: 'flex',
-    flexWrap: 'wrap',
-    // For correctly spacing the list of containees, we assume that the
-    // BoxedBadge components are immediate children of the containees
-    // "container"; thus, we don't care about the specific element type, but
-    // simply apply to the immediate children.
-    '& > *': {
-        flex: '0 0 auto',
-        margin: theme.spacing(1),
-        marginBottom: 0,
-    }
 }))
 
 // A two-column grid is used for rendering network interfaces: bridges end
@@ -458,21 +439,12 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
 
                 {/* render the containees of this network namespace, with
                     same-named stand-alone processes as single badges. */}
-                <Containees>
-                    {groupContainees(containeesOfNetns(netns).sort(sortContaineesByName))
-                        .map(members =>
-                            <ContaineeBadge
-                                containee={members[0]}
-                                members={members}
-                                key={containeeKey(members[0])}
-                                angled
-                                button
-                                capture
-                                hideCapture={selectNifs}
-                                endIcon={<FullScreenIcon />}
-                                onClick={onContaineeZoom as (_: Containee) => void}
-                            />)}
-                </Containees>
+                <NetnsContaineeBadges
+                    netns={netns}
+                    zoomable
+                    hideCapture={selectNifs}
+                    onZoom={onContaineeZoom as (_: Containee) => void}
+                />
 
                 {/* and finally render all the network interfaces in this namespace */}
                 <Nifs>{renderNifs()}</Nifs>

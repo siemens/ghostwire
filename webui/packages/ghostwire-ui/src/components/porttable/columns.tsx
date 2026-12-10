@@ -5,8 +5,8 @@
 import styled from '@emotion/styled'
 
 import {
-    AddressFamily, type AddressFamilySet, containeeDisplayName, type IpAddress, isContainer,
-    type NetworkNamespace, orderAddresses, type PortUser,
+    type AddressFamilySet, containeeDisplayName, type IpAddress, isContainer, type NetworkNamespace,
+    orderAddresses, type PortUser,
 } from '../../models/gw'
 import type { ForwardedPort } from '../../models/gw/forwardedports'
 import type { SortableColumn } from '../compacttable'
@@ -28,8 +28,6 @@ export interface PortTableProps {
     /** hide table completely if empty (after filtering) */
     hideEmpty?: boolean
 }
-
-export const dualStack: AddressFamilySet = [AddressFamily.IPv4, AddressFamily.IPv6]
 
 /**
  * A row of a port table shows a port together with one of its users, as

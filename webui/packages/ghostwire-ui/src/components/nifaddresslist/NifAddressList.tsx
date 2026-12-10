@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 
-import { type NetworkInterface } from '../../models/gw'
+import { type NetworkInterface, dualStack } from '../../models/gw'
 import { AddressFamily, type AddressFamilySet, orderAddresses } from '../../models/gw/address'
 import { Address } from '../address'
 
@@ -31,7 +31,7 @@ export interface NifAddressListProps {
 export const NifAddressList = ({ nif, filterMAC, families, className }: NifAddressListProps) => {
     const addrFamilies = [
         ...(filterMAC ? [] : [AddressFamily.MAC]),
-        ...(families || [AddressFamily.IPv4, AddressFamily.IPv6])
+        ...(families || dualStack)
     ]
     return (
         <div className={className}>

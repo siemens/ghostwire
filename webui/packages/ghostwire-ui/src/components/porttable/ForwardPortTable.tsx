@@ -4,9 +4,10 @@
 
 import { useMemo } from 'react'
 
+import { dualStack } from '../../models/gw'
 import { SortableTable } from '../compacttable'
 
-import { dualStack, openPortColumns, openPortKey, portRowKey, portRows, type PortTableProps } from './columns'
+import { openPortColumns, openPortKey, portRowKey, portRows, type PortTableProps } from './columns'
 
 
 // Orders by original port and address, then by the address forwarded to,

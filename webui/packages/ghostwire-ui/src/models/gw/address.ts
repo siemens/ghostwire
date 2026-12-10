@@ -15,6 +15,9 @@ export type AddressFamily = (typeof AddressFamily)[keyof typeof AddressFamily]
 
 export type AddressFamilySet = AddressFamily[]
 
+/** Both IP address families, IPv4 and IPv6. */
+export const dualStack: AddressFamilySet = [AddressFamily.IPv4, AddressFamily.IPv6]
+
 /**
  * Returns the AddressFamily enumeration value corresponding with either the
  * "ipv4" or "ipv6" string value.

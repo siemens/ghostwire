@@ -138,6 +138,30 @@ const QualAddress = styled(QA)(({ theme }) => ({
     },
 }))
 
+interface DnsNamesProps {
+    /** service or container name. */
+    name: string
+    /** top-level domains of the networks, with '' for the plain name. */
+    tlds: string[]
+    /** the checked addresses of the fully qualified domain names. */
+    fqdnAddrs: FullyQualifiedServiceAddresses
+}
+
+// Renders the DNS names of a service or container in the specified networks,
+// together with their addresses, once checked.
+const DnsNames = ({ name, tlds, fqdnAddrs }: DnsNamesProps) => tlds.map(tld => {
+    const fqdn = name + (tld ? '.' + tld : '')
+    return <div key={fqdn}>
+        <div className={clsx('dnsname', !!tld && 'double-label')}>
+            <LabelIcon className="dns" fontSize="inherit" />{fqdn}
+        </div>
+        {!!fqdnAddrs[fqdn] && Object.values(fqdnAddrs[fqdn])
+            .sort((qa, qb) => orderAddresses(qa.address, qb.address))
+            .map(qa =>
+                <QualAddress className="qa" key={qa.address.address} qa={qa} />)}
+    </div>
+})
+
 export interface NeighboorhoodProps {
     services: Service[]
     seenby?: Containee[]
@@ -244,33 +268,12 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                                                 rowSpan={service.containers.length}
                                                 className="middlecolumn"
                                             >
-                                                {!!service.name && tlds.map(tld => {
-                                                    const fqdn = service.name + (tld ? '.' + tld : '')
-                                                    return <div key={fqdn}>
-                                                        <div key={fqdn} className={clsx('dnsname', !!tld && 'double-label')}>
-                                                            <LabelIcon className="dns" fontSize="inherit" />{fqdn}
-                                                        </div>
-                                                        {!!fqdnAddrs[fqdn] && Object.values(fqdnAddrs[fqdn])
-                                                            .sort((qa, qb) => orderAddresses(qa.address, qb.address))
-                                                            .map(qa =>
-                                                                <QualAddress className="qa" key={qa.address.address} qa={qa} />)}
-                                                    </div>
-                                                })}
+                                                {!!service.name &&
+                                                    <DnsNames name={service.name} tlds={tlds} fqdnAddrs={fqdnAddrs} />}
                                             </td>}
 
                                             <td key={`dns-names:${cntr.name}`}>
-                                                {tlds.map(tld => {
-                                                    const fqdn = cntr.name + (tld ? '.' + tld : '')
-                                                    return <div key={fqdn}>
-                                                        <div key={fqdn} className={clsx('dnsname', !!tld && 'double-label')}>
-                                                            <LabelIcon className="dns" fontSize="inherit" />{fqdn}
-                                                        </div>
-                                                        {!!fqdnAddrs[fqdn] && Object.values(fqdnAddrs[fqdn])
-                                                            .sort((qa, qb) => orderAddresses(qa.address, qb.address))
-                                                            .map(qa =>
-                                                                <QualAddress className="qa" key={qa.address.address} qa={qa} />)}
-                                                    </div>
-                                                })}
+                                                <DnsNames name={cntr.name} tlds={tlds} fqdnAddrs={fqdnAddrs} />
                                             </td>
                                         </tr>)
                             })}
