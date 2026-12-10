@@ -203,6 +203,13 @@ The solution deployed by our Ghostwire UI is thus as follows:
   and `yarn e2e:live` against a real Ghostwire service; please see [End-to-End
   Tests](#end-to-end-tests) below.
 
+- to regenerate the icon components from their SVG sources: `yarn icons`;
+  please see [icons/README.md](icons/README.md). The SVG optimizer `svgo` used
+  here depends on a `css-what` with security advisories, so `package.json`
+  forces the fixed `css-what` 8.1 via `resolutions`. Drop this resolution as
+  soon as `@svgr/plugin-svgo` brings an `svgo` depending on `css-what` 8.1 or
+  later.
+
 ## End-to-End Tests
 
 The [Playwright](https://playwright.dev) end-to-end tests in `e2e/` come in two
