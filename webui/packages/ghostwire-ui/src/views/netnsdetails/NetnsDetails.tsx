@@ -21,6 +21,7 @@ import { Ghost } from '../../components/ghost'
 import { ContaineeBadge } from '../../components/containeebadge'
 import RefreshButton from '../../components/refreshbutton'
 import Metadata from '../../components/metadata';
+import { ViewScroller } from '../common'
 
 
 const SeeAlsoList = styled('ul')(({ theme }) => ({
@@ -32,11 +33,6 @@ const SeeAlsoList = styled('ul')(({ theme }) => ({
     },
 }))
 
-
-const ViewScroller = styled('div')({
-    flex: 1,
-    overflow: 'auto',
-})
 
 const CardMargin = styled('div')(({ theme }) => ({
     margin: theme.spacing(1),

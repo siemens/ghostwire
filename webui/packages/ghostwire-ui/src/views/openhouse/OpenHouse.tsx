@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -6,16 +6,14 @@ import React from 'react'
 
 import { useAtom } from 'jotai'
 
-import InfoIcon from '../../icons/ix/Info'
 import styled from '@emotion/styled'
 import { IxTypography } from '@siemens/ix-react'
 
 import { useDiscovery } from '../../components/discovery'
-import { Ghost } from '../../components/ghost'
-import RefreshButton from '../../components/refreshbutton'
 import Metadata from '../../components/metadata'
 import { OpenPortTable } from '../../components/porttable'
 import { showIpFamiliesAtom } from '../settings'
+import { NothingDiscovered } from '../common'
 
 import OpenHouseIcon from '../../icons/views/OpenHouse'
 
@@ -49,14 +47,7 @@ export const OpenHouse = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribut
                         <OpenPortTable netns={netns} families={showIpFamilies} />
                     }
                 </div>)
-                || (<Ghost m={1}>
-                    <div ref={ref}>
-                        <IxTypography format="body-paragraph" textColor="secondary">
-                            <InfoIcon color="inherit" style={{ verticalAlign: 'middle' }} />&nbsp;
-                            nothing discovered yet, please refresh <RefreshButton />
-                        </IxTypography>
-                    </div>
-                </Ghost>)}
+                || <NothingDiscovered ref={ref} />}
         </OpenHouseView>
     )
 })
