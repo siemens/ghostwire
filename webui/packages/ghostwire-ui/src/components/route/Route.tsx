@@ -6,7 +6,7 @@
 import styled from '@emotion/styled'
 import { Tooltip } from '../tooltip'
 
-import { AddressFamily, type IpAddress, type IpRoute, type NetworkInterface, RouteTableLocal } from '../../models/gw'
+import { hostPrefixLen, type IpAddress, type IpRoute, type NetworkInterface, RouteTableLocal } from '../../models/gw'
 import { Address } from '../address'
 import { NifBadge } from '../nifbadge'
 import RouteVia from '../../icons/routes/RouteVia'
@@ -85,7 +85,7 @@ export const Route = ({ route, onNavigation, className }: RouteProps) => {
     } else if (route.prefixlen === 0) {
         tooltip = 'default route'
         RouteIcon = DefaultRoute
-    } else if (route.prefixlen === (route.family === AddressFamily.IPv6 ? 128 : 32)) {
+    } else if (route.prefixlen === hostPrefixLen(route.family)) {
         tooltip = 'host route'
         RouteIcon = HostRoute
     } else if (!route.nexthop) {

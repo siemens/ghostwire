@@ -20,7 +20,7 @@ import SuccessFilledIcon from '../../icons/ix/SuccessFilled'
 import { type Service, shareContainers, sortServices } from '../../utils/neighborhood'
 import { ContaineeBadge } from '../containeebadge'
 import { rgba } from '../../utils/rgba'
-import { AddressFamily, type Containee, type Container, type IpAddress, isContainer, type JSONObject, orderAddresses } from '../../models/gw'
+import { type Containee, type Container, hostAddress, type IpAddress, isContainer, type JSONObject, orderAddresses } from '../../models/gw'
 import { basename } from '../../utils/basename'
 import { Address } from '../address'
 import { CompactTable, TableScroller } from '../compacttable'
@@ -182,13 +182,8 @@ export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps
                     ...fqdnAddrs,
                     [fqdn]: { ...fqdnAddrs[fqdn] },
                 }
-                const fam = addr.includes(':') ? AddressFamily.IPv6 : AddressFamily.IPv4
                 updatedFqdnAddrs[fqdn][addr] = {
-                    address: {
-                        address: addr,
-                        family: fam,
-                        prefixlen: fam === AddressFamily.IPv6 ? 128 : 32,
-                    },
+                    address: hostAddress(addr),
                     quality: msg['quality'] as string,
                 } as QualifiedServiceAddress
                 return updatedFqdnAddrs
