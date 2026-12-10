@@ -34,6 +34,19 @@ redocsify: ## generate the API docs in docs/api
 # When snapshot.debian.org is down (apt hangs on "Ign:" lines or fails with
 # 503/504), use "make deploy DEBIAN_SNAPSHOT=" to build from the live Debian
 # mirrors instead; package versions then aren't pinned, so for local use only.
+#
+# Before "docker compose up", any terminal input that piled up during the build
+# gets discarded, such as stray key presses or terminal focus reports, as it
+# would otherwise swallow the first Ctrl+C. Compose's interactive navigation
+# menu reads keys using github.com/eiannone/keyboard, which reads only upon
+# SIGIO, so it misses any input already pending when it takes over the
+# terminal. This input then gets read only together with the next key press,
+# typically the first Ctrl+C. When this input starts with an ESC, the whole lot
+# is taken to be a single unrecognized escape sequence, silently dropping the
+# Ctrl+C. Longer (re)builds make this likely, while their progress display hides
+# the echoed input. Switching the terminal into non-canonical mode without any
+# minimum count and timeout lets cat drain the pending input and then return
+# immediately; the original terminal settings get restored afterwards.
 deploy: ## deploy Gostwire service exposed on host port 5000
 	@$(GENAPIDOC)
 	( \
@@ -45,6 +58,7 @@ deploy: ## deploy Gostwire service exposed on host port 5000
 			$(if $(filter command line environment,$(origin DEBIAN_SNAPSHOT)),--build-arg DEBIAN_SNAPSHOT=$(DEBIAN_SNAPSHOT)) \
 			--build-context webappsrc=./webui \
 	)
+	@if [ -t 0 ]; then s=$$(stty -g); stty -icanon min 0 time 0; cat >/dev/null; stty "$$s"; fi
 	docker compose -p gostwire -f deployments/gostwire/docker-compose.yaml up
 
 undeploy: ## remove any Gostwire service deployment
