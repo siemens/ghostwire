@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 import { type RefObject, useEffect, useState } from 'react'
-import { debounce } from 'lodash'
+
+import { debounce } from '../../utils/debounce'
 
 export interface Size {
     width: number

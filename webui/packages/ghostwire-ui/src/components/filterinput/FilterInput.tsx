@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import React, { useMemo, useState } from 'react'
-import { debounce } from 'lodash'
+import { debounce } from '../../utils/debounce'
 
 import styled from '@emotion/styled'
 import { IxIconButton, IxIconToggleButton, IxInput } from '@siemens/ix-react'
