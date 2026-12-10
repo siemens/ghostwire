@@ -8,14 +8,13 @@ import { useMatch, useNavigate } from 'react-router-dom'
 
 import { useAtom } from 'jotai'
 
-import { findBestMatch } from 'string-similarity'
-
 import styled from '@emotion/styled'
 import { IxTypography } from '@siemens/ix-react';
 import InfoIcon from '../../icons/ix/Info'
 
 import { useDiscovery } from '../../components/discovery'
 import { type Containee, isPod, type NetworkNamespace } from '../../models/gw'
+import { similarity } from '../../utils/similarity'
 import { NetnsDetailCard } from '../../components/netnsdetailcard'
 import { showIpFamiliesAtom, showLoopbackAtom, showMACAtom } from '../settings'
 import { Ghost } from '../../components/ghost'
@@ -96,17 +95,14 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
             if (containees.length) {
                 // Determine the best match, but only accept it if it crosses a
                 // certain threshold.
-                const match = findBestMatch(tenantname, containees.map(tenant => tenant.name))
-                if (match.bestMatch.rating >= 0.8) {
-                    const bestMatch = containees[match.bestMatchIndex]
+                const ratings = containees.map(containee => similarity(tenantname, containee.name))
+                const bestMatchIndex = ratings.indexOf(Math.max(...ratings))
+                if (ratings[bestMatchIndex] >= 0.8) {
+                    const bestMatch = containees[bestMatchIndex]
                     netns = isPod(bestMatch) ? bestMatch.containers[0].netns
                         : bestMatch.netns
                 } else {
-                    didyoumean = match.ratings
-                        .filter((rat: { rating: number }) => rat.rating >= 0.2)
-                        .map((rat: { target: string }) =>
-                            containees.find(containee => containee.name === rat.target)
-                        ) as Containee[]
+                    didyoumean = containees.filter((_, idx) => ratings[idx] >= 0.2)
                 }
             }
         }
