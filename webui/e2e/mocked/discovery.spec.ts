@@ -33,9 +33,29 @@ test.describe('discovery', () => {
             await page.waitForLoadState('networkidle')
             expect(discoveries).toHaveLength(0)
             await expect(main(page)).toContainText('nothing discovered yet')
-            expect(await page.evaluate(() => localStorage.getItem('gw.refresh.interval'))).toBe('null')
+            await expect(page.locator('ix-dropdown-button[aria-label="auto-refresh off"]')).toBeAttached()
         })
     }
+
+    test('remembers the automatic refresh interval', async ({ page }) => {
+        let discoveries = 0
+        page.on('request', req => {
+            if (new URL(req.url()).pathname === '/json') {
+                discoveries++
+            }
+        })
+        await page.goto('/w')
+        await page.locator('ix-dropdown-button[aria-label="auto-refresh off"]').click()
+        await page.locator('ix-dropdown-item', { hasText: /^1s$/ }).click()
+        const interval = page.locator('ix-dropdown-button[aria-label="auto-refresh interval 1s"]')
+        await expect(interval).toBeAttached()
+        expect(await page.evaluate(() => localStorage.getItem('gw.refresh.interval'))).toBe('1000')
+
+        await page.reload()
+        discoveries = 0
+        await expect(interval).toBeAttached()
+        await expect.poll(() => discoveries).toBeGreaterThanOrEqual(2)
+    })
 
     test('shows a spinner on the refresh button while a discovery takes long', async ({ page }) => {
         let respond = () => { }

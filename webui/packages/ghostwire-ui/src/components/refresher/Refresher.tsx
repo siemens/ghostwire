@@ -9,7 +9,8 @@ import { useAtom } from 'jotai'
 import { IxDropdownButton, IxDropdownItem, IxIconButton, IxTooltip } from '@siemens/ix-react'
 import { iconRefresh, iconRefreshCancelled, iconReload } from '@siemens/ix-icons/icons'
 
-import { discoveryRefreshingAtom, discoveryRefreshIntervalAtom } from '../discovery'
+import { discoveryRefreshingAtom } from '../discovery'
+import { discoveryRefreshIntervalAtom } from '../../views/settings'
 import useId from '../../hooks/id/id'
 
 

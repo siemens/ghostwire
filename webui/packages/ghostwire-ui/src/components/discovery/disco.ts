@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -19,33 +19,6 @@ const discoveryResultAtom = atom({
  * message as before.
  */
 export const discoveryErrorAtom = atom<{ message: string } | null>(null)
-
-export const refreshIntervalKey = "gw.refresh.interval"
-
-// Unless users opt into automatic refreshing, they stay in control of when
-// discoveries (and thus host load) happen, so the default interval is null,
-// also for invalid stored intervals.
-const initialRefreshInterval = (() => {
-    try {
-        const interval = JSON.parse(localStorage.getItem(refreshIntervalKey) || 'null');
-        if (Number.isInteger(interval) && interval > 500) {
-            return interval as number
-        }
-    } catch { /* empty */ }
-    return null
-})()
-
-/** 
- * The discovery refresh interval state; `null` means the refresh is disabled.
- * The refresh interval is automatically synced to the local storage.
- */
-export const discoveryRefreshIntervalAtom = atom(
-    initialRefreshInterval,
-    (_get, set, interval: number | null) => {
-        set(discoveryRefreshIntervalAtom, interval)
-        localStorage.setItem(refreshIntervalKey, JSON.stringify(interval))
-    }
-)
 
 /** 
  * Discovery refresh status; setting the status to "true" triggers an ad-hoc
@@ -109,6 +82,8 @@ const fetchDiscoveryData = (set: Setter, query: string) => {
             set(discoveryErrorAtom, {
                 message: 'refreshing failed: ' + error.toString().replace(/^[Ee]rror: /, ''),
             })
-            console.log(error)
+            // a handled failure that the notification already tells users
+            // about, so only a warning for diagnosis.
+            console.warn(error)
         })
 }

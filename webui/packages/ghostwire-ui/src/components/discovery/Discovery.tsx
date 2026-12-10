@@ -9,10 +9,9 @@ import { useAtom } from 'jotai'
 import { useInterval } from '../../hooks/interval'
 import { notify } from '../../utils/notify'
 
-import { 
-    discoveryRefreshingAtom, discoveryRefreshIntervalAtom, discoveryErrorAtom, 
-    refreshIntervalKey,
-} from './disco'
+import { discoveryRefreshIntervalAtom } from '../../views/settings'
+
+import { discoveryRefreshingAtom, discoveryErrorAtom } from './disco'
 
 /**
  * The `Discovery` component is responsible for retrieving and updating
@@ -44,7 +43,6 @@ export const Discovery = () => {
         if (interval !== null) {
             setDiscoveryRefreshing(true)
         }
-        localStorage.setItem(refreshIntervalKey, JSON.stringify(interval))
     }, [interval, setDiscoveryRefreshing])
 
     useEffect(

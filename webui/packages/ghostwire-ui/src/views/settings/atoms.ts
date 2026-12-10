@@ -42,6 +42,9 @@ const navigatorExpandedKey = 'ghostwire.navigator.expanded'
 const navigatorCollapsedSectionsKey = 'ghostwire.navigator.collapsed'
 const helpTocExpandedKey = 'ghostwire.help.toc.expanded'
 
+// the historic key of the discovery refresh interval.
+const refreshIntervalKey = 'gw.refresh.interval'
+
 
 /**
  * Settings changes are persisted to local storage only in stores where this is
@@ -129,3 +132,15 @@ export const helpTocExpandedAtom = settingAtom(helpTocExpandedKey, true)
 // The kinds of containee sections the user collapsed in the containee
 // navigator.
 export const navigatorCollapsedSectionsAtom = settingAtom<string[]>(navigatorCollapsedSectionsKey, [])
+
+// The discovery refresh interval in milliseconds, or null when refreshing only
+// on request. Unless users opt into automatic refreshing, they stay in control
+// of when discoveries (and thus host load) happen, so the interval defaults to
+// null, also in place of invalid stored intervals.
+const storedRefreshIntervalAtom = settingAtom<number | null>(refreshIntervalKey, null)
+export const discoveryRefreshIntervalAtom = atom(
+    (get) => {
+        const interval = get(storedRefreshIntervalAtom)
+        return typeof interval === 'number' && Number.isInteger(interval) && interval > 500 ? interval : null
+    },
+    (_get, set, interval: number | null) => set(storedRefreshIntervalAtom, interval))

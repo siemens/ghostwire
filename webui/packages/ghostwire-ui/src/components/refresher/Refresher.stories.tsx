@@ -8,7 +8,7 @@ import { Provider, useAtomValue } from 'jotai'
 
 import { IxTypography } from '@siemens/ix-react'
 
-import { discoveryRefreshIntervalAtom } from '../discovery'
+import { discoveryRefreshIntervalAtom } from '../../views/settings'
 
 import Refresher from './Refresher'
 
