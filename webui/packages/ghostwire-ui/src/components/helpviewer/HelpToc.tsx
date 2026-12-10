@@ -67,5 +67,3 @@ export const HelpToc = ({ chapters, baseroute, sections, onNavigate }: HelpTocPr
         })}
     </NavList>
 }
-
-export default HelpToc

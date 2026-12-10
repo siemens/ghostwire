@@ -5,7 +5,7 @@
 import React, { useContext } from 'react'
 import type { MDXContent } from 'mdx/types'
 
-import GhostwireIcon from '../../icons/Ghostwire'
+import { GhostwireIcon } from '../../icons/Ghostwire'
 import type { SvgIconProps } from '../svgicon'
 import { useDynVars } from '../dynvars'
 

@@ -281,5 +281,3 @@ export const HelpViewer = ({ chapters, baseroute, shortcodes, onSections, highli
         </Padding>
     </HelpCanvas>
 }
-
-export default HelpViewer

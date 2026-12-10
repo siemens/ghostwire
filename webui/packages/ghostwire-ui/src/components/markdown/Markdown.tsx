@@ -277,5 +277,3 @@ export const Markdown = ({ mdx: Mdx, className, shortcodes, fallback }: Markdown
         </ErrorBoundary>
     )
 }
-
-export default Markdown

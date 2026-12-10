@@ -4,7 +4,7 @@
 
 import styled from '@emotion/styled'
 
-import FullScreenIcon from '../../icons/ix/FullScreen'
+import { FullScreenIcon } from '../../icons/ix/FullScreen'
 import {
     type Containee, containeeKey, containeesOfNetns, groupContainees, type NetworkNamespace,
     sortContaineesByName,

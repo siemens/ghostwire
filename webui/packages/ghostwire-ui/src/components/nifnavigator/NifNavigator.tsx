@@ -11,7 +11,7 @@ import { IxDropdown, IxDropdownItem } from '@siemens/ix-react'
 import { type AddressFamilySet, firstContainee, type NetworkInterface, nifDisplayAlias, nifId, orderNifByNameAndContainee } from '../../models/gw'
 import { NifBadge } from '../nifbadge'
 import { ContaineeBadge } from '../containeebadge'
-import useId from '../../hooks/id/id'
+import { useId } from '../../hooks/id'
 
 
 const AliasName = styled('span')(() => ({

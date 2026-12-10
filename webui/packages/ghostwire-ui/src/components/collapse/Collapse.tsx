@@ -116,5 +116,3 @@ export const Collapse = ({ in: inProp, className, children, ...transitionProps }
         </CollapseRoot>}
     </Transition>
 }
-
-export default Collapse

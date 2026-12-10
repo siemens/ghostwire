@@ -10,12 +10,12 @@ import styled from '@emotion/styled'
 import { IxTypography } from '@siemens/ix-react'
 
 import { useDiscovery } from '../../components/discovery'
-import Metadata from '../../components/metadata'
+import { Metadata } from '../../components/metadata'
 import { OpenPortTable } from '../../components/porttable'
 import { showIpFamiliesAtom } from '../settings'
 import { NothingDiscovered } from '../common'
 
-import OpenHouseIcon from '../../icons/views/OpenHouse'
+import { OpenHouseIcon } from '../../icons/views/OpenHouse'
 
 const OpenHouseView = styled('div')(({ theme }) => ({
     margin: theme.spacing(1),
@@ -52,5 +52,3 @@ export const OpenHouse = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribut
     )
 })
 OpenHouse.displayName = "OpenHouse"
-
-export default OpenHouse

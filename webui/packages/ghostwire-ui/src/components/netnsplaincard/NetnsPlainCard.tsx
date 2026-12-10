@@ -19,7 +19,7 @@ import { CaptureMultiIconUrl } from '../../icons/CaptureMulti'
 import { CaptureMultiOnIconUrl } from '../../icons/CaptureMultiOn'
 import { TargetCapture } from '../targetcapture'
 import { useDynVars } from '../dynvars'
-import useId from '../../hooks/id/id'
+import { useId } from '../../hooks/id'
 
 
 // During development The (Capturing) Monolith can be enabled using
@@ -453,5 +453,3 @@ export const NetnsPlainCard = memo(({ netns, onNavigation, onNetnsZoom, onContai
     );
 })
 NetnsPlainCard.displayName = 'NetnsPlainCard'
-
-export default NetnsPlainCard

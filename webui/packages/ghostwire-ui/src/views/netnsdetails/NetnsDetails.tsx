@@ -10,7 +10,7 @@ import { useAtom } from 'jotai'
 
 import styled from '@emotion/styled'
 import { IxTypography } from '@siemens/ix-react';
-import InfoIcon from '../../icons/ix/Info'
+import { InfoIcon } from '../../icons/ix/Info'
 
 import { useDiscovery } from '../../components/discovery'
 import { type Containee, isPod, type NetworkNamespace } from '../../models/gw'
@@ -19,8 +19,8 @@ import { NetnsDetailCard } from '../../components/netnsdetailcard'
 import { showIpFamiliesAtom, showLoopbackAtom, showMACAtom } from '../settings'
 import { Ghost } from '../../components/ghost'
 import { ContaineeBadge } from '../../components/containeebadge'
-import RefreshButton from '../../components/refreshbutton'
-import Metadata from '../../components/metadata';
+import { RefreshButton } from '../../components/refreshbutton'
+import { Metadata } from '../../components/metadata';
 import { ViewScroller } from '../common'
 
 
@@ -157,5 +157,3 @@ export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttri
         </Ghost>)
 })
 NetnsDetails.displayName = "NetnsDetails"
-
-export default NetnsDetails

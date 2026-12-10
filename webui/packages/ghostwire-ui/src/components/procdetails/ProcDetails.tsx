@@ -4,7 +4,7 @@
 
 
 import styled from '@emotion/styled'
-import ProcessIcon from '../../icons/Process'
+import { ProcessIcon } from '../../icons/Process'
 
 import { command } from './command'
 

@@ -24,7 +24,7 @@ import {
 import { iconQuestion } from '@siemens/ix-icons/icons'
 
 import { Discovery, useDiscovery } from '../components/discovery'
-import Refresher from '../components/refresher'
+import { Refresher } from '../components/refresher'
 
 import { WiringIconUrl } from '../icons/views/Wiring'
 import { DetailsIconUrl } from '../icons/views/Details'
@@ -54,7 +54,7 @@ import { NetnsCountBadge } from '../components/netnscountbadge'
 import { ContaineePane } from '../components/containeepane'
 import { PrimaryRouteProvider } from '../components/primaryroute'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
-import OpenHouse from '../views/openhouse/OpenHouse'
+import { OpenHouse } from '../views/openhouse'
 import { createGhostwireTheme } from './themes'
 import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
 import { resolveBranding, type GhostwireAppConfig } from './config'
@@ -553,7 +553,7 @@ export interface AppProps {
 // Jotai state provider, to keep state provision and app theme switching
 // separated. And we also place the router high up here, as well as the
 // branding.
-const App = ({ config = {} }: AppProps) => {
+export const App = ({ config = {} }: AppProps) => {
     const branding = useMemo(() => resolveBranding(config), [config])
     return (
         <BrandingProvider value={branding}>
@@ -565,5 +565,3 @@ const App = ({ config = {} }: AppProps) => {
         </BrandingProvider>
     )
 }
-
-export default App

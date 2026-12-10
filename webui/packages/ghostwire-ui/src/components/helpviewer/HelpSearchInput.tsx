@@ -59,5 +59,3 @@ export const HelpSearchInput = ({ value, onChange, onEnter, inputRef }: HelpSear
         />
     </IxInput>
 }
-
-export default HelpSearchInput

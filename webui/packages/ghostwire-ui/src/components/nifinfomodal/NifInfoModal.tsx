@@ -103,5 +103,3 @@ export const NifInfoModalProvider = ({ children }: NifInfoModalProviderProps) =>
         </NifInfoModalContext.Provider>
     )
 }
-
-export default NifInfoModalProvider

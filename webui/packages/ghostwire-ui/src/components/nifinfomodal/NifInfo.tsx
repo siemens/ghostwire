@@ -56,5 +56,3 @@ export const NifInfo = ({ nif, className }: NifInfoProps) => {
         </div>
     )
 }
-
-export default NifInfo

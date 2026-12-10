@@ -141,16 +141,12 @@ const svgIcon = (svgicon, { componentName, comment, dsticon, ix = false, url }) 
 ${svgIconImport}
 
 export const ${componentName} = (props: SvgIconProps) => ${wrappedJSX}
-
-export default ${componentName}
 `
         }
         return tpl`${comment}
 ${svgIconImport}
 
 export const ${componentName} = (props: SvgIconProps) => ${wrappedJSX}
-
-export default ${componentName}
 
 /** SVG data URL of this icon, such as for use in Siemens iX components. */
 export const ${componentName + 'Url'} = ${stringLiteral(url)}

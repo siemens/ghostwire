@@ -26,5 +26,3 @@ export const NifHWIcon = ({ nif, ...props }: NifHWIconProps) => {
     const { Icon } = nifHWIcon(nif)
     return <Icon {...props} />
 }
-
-export default NifHWIcon

@@ -144,5 +144,3 @@ export const Help = () => {
         </HydrateAtoms>
     </Provider>
 }
-
-export default Help

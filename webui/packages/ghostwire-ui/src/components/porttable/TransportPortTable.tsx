@@ -5,7 +5,7 @@
 import { useMemo } from 'react'
 
 import { ListeningIcon } from '../../icons/Listening'
-import ConnectedIcon from '../../icons/portstates/Connected'
+import { ConnectedIcon } from '../../icons/portstates/Connected'
 import { dualStack, orderByState, type TransportPort } from '../../models/gw'
 import { SortableTable } from '../compacttable'
 

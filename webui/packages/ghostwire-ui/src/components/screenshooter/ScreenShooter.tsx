@@ -229,5 +229,3 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
     )
 
 }
-
-export default ScreenShooter

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import App from './App'
+import { App } from './App'
 import type { GhostwireAppConfig } from './config'
 
 /**

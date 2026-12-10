@@ -7,7 +7,7 @@ import clsx from 'clsx'
 import styled from '@emotion/styled'
 import { Tooltip } from '../tooltip'
 import { type Process } from '../../models/gw/process'
-import RuntimeSettingsIcon from '../../icons/ix/RuntimeSettings'
+import { RuntimeSettingsIcon } from '../../icons/ix/RuntimeSettings'
 import { rgba } from '../../utils/rgba'
 
 
@@ -78,5 +78,3 @@ export const SchedulerInfo = ({ process, showNormal }: SchedulerInfoProps) => {
             </Tooltip>}
     </SchedInformation>
 }
-
-export default SchedulerInfo

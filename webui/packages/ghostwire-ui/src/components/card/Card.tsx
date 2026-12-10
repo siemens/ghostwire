@@ -43,5 +43,3 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  */
 export const Card = ({ className, ...props }: CardProps) =>
     <CardRoot className={clsx('card', className)} {...props} />
-
-export default Card

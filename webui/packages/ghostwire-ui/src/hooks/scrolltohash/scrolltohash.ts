@@ -25,5 +25,3 @@ export const useScrollToHash = (scroller: (id: string) => void) => {
         }
     }, [location, scroller])
 }
-
-export default useScrollToHash

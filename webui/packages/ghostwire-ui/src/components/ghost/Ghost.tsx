@@ -98,5 +98,3 @@ export const Ghost = ({ m, children }: GhostProps) => {
         :
         <Spacing m={m}>{children}</Spacing>
 }
-
-export default Ghost

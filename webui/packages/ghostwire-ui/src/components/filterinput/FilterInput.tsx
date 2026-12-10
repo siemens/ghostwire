@@ -148,5 +148,3 @@ export const FilterInput = ({ filterPattern, onChange, debounceWait = 300, focus
         />
     </FilterRow>
 }
-
-export default FilterInput

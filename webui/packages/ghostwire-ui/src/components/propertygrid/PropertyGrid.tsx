@@ -6,7 +6,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 import styled from '@emotion/styled'
 
-import ClearIcon from '../../icons/ix/Clear'
+import { ClearIcon } from '../../icons/ix/Clear'
 
 const Grid = styled('div')(({ theme }) => ({
     display: 'grid',

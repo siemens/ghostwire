@@ -67,5 +67,3 @@ export const ChapterSkeleton = ({ style }: ChapterSkeletonProps) => {
         <div className="bone text" />
     </Bones>
 }
-
-export default ChapterSkeleton

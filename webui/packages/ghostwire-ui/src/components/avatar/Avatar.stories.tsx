@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import ComposerProjectIcon from '../../icons/groups/ComposerProject'
+import { ComposerProjectIcon } from '../../icons/groups/ComposerProject'
 
 import { Avatar } from './Avatar'
 

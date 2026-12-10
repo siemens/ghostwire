@@ -8,7 +8,7 @@ import { NetnsPlainCard } from '../netnsplaincard'
 import { type Container, GHOSTWIRE_LABEL_ROOT, isContainer, loFiNetns, type Project, ProjectFlavors } from '../../models/gw'
 import { crowdedNetns } from '../../models/gw/mock'
 
-import ProjectCard from './ProjectCard'
+import { ProjectCard } from './ProjectCard'
 
 const netns = crowdedNetns!
 const containers = netns.containers.filter(cntr => isContainer(cntr)) as Container[]

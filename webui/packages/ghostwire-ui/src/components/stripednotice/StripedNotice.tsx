@@ -47,5 +47,3 @@ export const StripedNotice = ({ children }: StripedNoticeProps) => {
         <Stripe />
     </Container>
 }
-
-export default StripedNotice

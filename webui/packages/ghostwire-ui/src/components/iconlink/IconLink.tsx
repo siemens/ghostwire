@@ -7,7 +7,7 @@ import { Link, type To } from 'react-router-dom'
 import styled from '@emotion/styled'
 import { IxIcon, IxTooltip } from '@siemens/ix-react'
 
-import useId from '../../hooks/id/id'
+import { useId } from '../../hooks/id'
 
 // The look of a Siemens iX "subtle-tertiary" icon button with a 24px icon,
 // using the same iX design tokens as the iX icon buttons.
@@ -57,5 +57,3 @@ export const IconLink = ({ to, icon, label, className }: IconLinkProps) => {
         <IxTooltip for={`#${id}`}>{label}</IxTooltip>
     </>
 }
-
-export default IconLink

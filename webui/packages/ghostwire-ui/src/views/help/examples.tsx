@@ -9,7 +9,7 @@ import { SvgIcon, type SvgIconProps } from '../../components/svgicon'
 
 import { ContaineeNavigator } from '../../components/containeenavigator'
 import { FilterInput, type FilterPattern } from '../../components/filterinput'
-import ContainerIcon from '../../icons/containees/Container'
+import { ContainerIcon } from '../../icons/containees/Container'
 import { ContainerState, GHOSTWIRE_LABEL_ROOT, type NetworkNamespaces } from '../../models/gw'
 import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom } from '../settings'
 import { containerBox, containerBoxProcess, initNetns, morbidNetns, pod, podBox, processNetns } from './mockdata'

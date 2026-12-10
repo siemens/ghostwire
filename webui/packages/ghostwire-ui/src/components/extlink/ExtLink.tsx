@@ -6,7 +6,7 @@ import React from 'react'
 
 import styled from '@emotion/styled'
 
-import OpenExternalIcon from '../../icons/ix/OpenExternal'
+import { OpenExternalIcon } from '../../icons/ix/OpenExternal'
 
 
 const NixWieWegHier = styled('span')(() => ({
@@ -59,5 +59,3 @@ export const ExtLink = ({ href, iconposition, children }: ExtLinkProps) => (
         >{children}</a>{iconposition === 'after' && <OpenExternalIcon className="after" />}
     </NixWieWegHier>
 )
-
-export default ExtLink

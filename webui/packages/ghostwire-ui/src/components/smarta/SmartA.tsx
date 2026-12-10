@@ -35,5 +35,3 @@ export const SmartA = ({href, children, ...otherprops}: SmartAProps) => (
         ? <ExtLink href={href} {...otherprops}>{children}</ExtLink>
         : <Link to={href} {...otherprops}>{children}</Link>
 )
-
-export default SmartA

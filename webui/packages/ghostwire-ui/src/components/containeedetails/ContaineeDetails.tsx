@@ -4,17 +4,17 @@
 
 import { type AddressFamilySet, type PrimitiveContainee, containeeDescription, type Container, ContainerState, containerStateString, containeeDisplayName, isContainer, orderAddresses, hiddenLabel, dualStack } from '../../models/gw'
 import { Address } from '../address'
-import StoppedState from '../../icons/containeestates/StoppedState'
-import PausedState from '../../icons/containeestates/PausedState'
-import RunningState from '../../icons/containeestates/RunningState'
+import { StoppedStateIcon as StoppedState } from '../../icons/containeestates/StoppedState'
+import { PausedStateIcon as PausedState } from '../../icons/containeestates/PausedState'
+import { RunningStateIcon as RunningState } from '../../icons/containeestates/RunningState'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { useAtom } from 'jotai'
 import { showNamespaceIdsAtom } from '../../views/settings'
 import { capsnames } from '../../utils/capabilities'
-import Capability from '../capability/Capability'
+import { Capability } from '../capability'
 import styled from '@emotion/styled'
 import { SchedulerInfo } from '../schedinfo'
-import CPUList from '../cpulist'
+import { CPUList } from '../cpulist'
 import { Property, PropertyGrid } from '../propertygrid'
 
 

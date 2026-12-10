@@ -8,7 +8,7 @@ import { Provider } from 'jotai'
 
 import { IxTypography } from '@siemens/ix-react'
 
-import Refresher from '../refresher'
+import { Refresher } from '../refresher'
 import mockdata from '../../models/gw/mock/mockdata.json'
 
 import { Discovery } from './Discovery'

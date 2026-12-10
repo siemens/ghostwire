@@ -12,7 +12,7 @@ import { CardTray } from '../cardtray'
 import { NetnsPlainCard } from '../netnsplaincard'
 import { useContextualId } from '../idcontext'
 import { scrollIdIntoView } from '../../utils'
-import ProjectCard from '../projectcard/ProjectCard'
+import { ProjectCard } from '../projectcard'
 import { usePrimaryRoute } from '../primaryroute'
 
 const AccentableNetnsCard = styled(NetnsPlainCard)(({ theme }) => ({

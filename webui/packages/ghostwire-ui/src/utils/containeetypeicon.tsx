@@ -23,5 +23,3 @@ export const ContaineeTypeIcon = ({ containee, forceStdIcon, ...props }: Contain
     // eslint-disable-next-line react-hooks/static-components
     return <Icon {...props} />
 }
-
-export default ContaineeTypeIcon

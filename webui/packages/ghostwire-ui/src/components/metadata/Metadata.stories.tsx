@@ -11,7 +11,7 @@ import { Provider, useSetAtom } from 'jotai'
 import { discoveryRefreshingAtom } from '../discovery'
 import mockdata from '../../models/gw/mock/mockdata.json'
 
-import Metadata from './Metadata'
+import { Metadata } from './Metadata'
 
 const discoveryWithMetadata = {
     ...mockdata,

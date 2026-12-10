@@ -7,7 +7,7 @@ import clsx from 'clsx'
 
 import styled from '@emotion/styled'
 
-import ArrowDownIcon from '../../icons/ix/ArrowDown'
+import { ArrowDownIcon } from '../../icons/ix/ArrowDown'
 
 
 const Scroller = styled('div')({

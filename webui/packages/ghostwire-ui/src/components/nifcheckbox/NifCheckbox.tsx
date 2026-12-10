@@ -47,5 +47,3 @@ export const NifCheckbox = ({ className, nif, checked, onChange }: NifCheckboxPr
         onPressedChange={(event) => onChange(event.detail)}
     />
 }
-
-export default NifCheckbox

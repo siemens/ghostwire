@@ -28,5 +28,3 @@ export const NifIcon = ({ nif, considerPhysical, ...props }: NifIconProps) => {
     const { Icon } = nifIcon(nif, considerPhysical)
     return <Icon {...props} />
 }
-
-export default NifIcon

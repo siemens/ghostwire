@@ -130,5 +130,3 @@ export const Settings = ({ section }: SettingsProps) => {
         </div>
     )
 }
-
-export default Settings

@@ -66,7 +66,7 @@ const MetaRow = ({ name, value }: MetaRowProps) => {
  * discovery meta data. The expand/collapse state is made persistent in local
  * storage (and thus per "site").
  */
-const Metadata = () => {
+export const Metadata = () => {
     const discovery = useDiscovery()
     const [expanded, setExpanded] = useAtom(expandMetadataAtom)
 
@@ -132,5 +132,3 @@ const Metadata = () => {
         </Section>
     </div>
 }
-
-export default Metadata

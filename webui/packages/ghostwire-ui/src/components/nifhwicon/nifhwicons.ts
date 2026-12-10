@@ -6,9 +6,9 @@ import type { JSX } from 'react'
 
 import type { SvgIconProps } from '../svgicon'
 
-import HardwareNicIcon, { HardwareNicIconUrl } from '../../icons/nifs/HardwareNic'
-import HardwareNicPFIcon, { HardwareNicPFIconUrl } from '../../icons/nifs/HardwareNicPF'
-import HardwareNicVFIcon, { HardwareNicVFIconUrl } from '../../icons/nifs/HardwareNicVF'
+import { HardwareNicIcon, HardwareNicIconUrl } from '../../icons/nifs/HardwareNic'
+import { HardwareNicPFIcon, HardwareNicPFIconUrl } from '../../icons/nifs/HardwareNicPF'
+import { HardwareNicVFIcon, HardwareNicVFIconUrl } from '../../icons/nifs/HardwareNicVF'
 import { type NetworkInterface, SRIOVRole } from '../../models/gw/nif'
 
 /**

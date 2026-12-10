@@ -59,5 +59,3 @@ export const Avatar = ({ src, variant, className, children, ...otherProps }: Ava
             : children}
     </AvatarRoot>
 }
-
-export default Avatar

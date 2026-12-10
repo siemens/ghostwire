@@ -37,5 +37,3 @@ export const Capability = ({ name, plain }: CapabilityProps) => {
         ? <DefaultCap>{name}</DefaultCap>
         : <NonDefaultCap>{name}</NonDefaultCap>
 }
-
-export default Capability

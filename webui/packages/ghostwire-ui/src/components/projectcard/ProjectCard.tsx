@@ -12,8 +12,8 @@ import { Tooltip } from '../tooltip'
 import { Avatar } from '../avatar'
 import { Card } from '../card'
 
-import AppProjectIcon from '../../icons/groups/AppProject'
-import ComposerProjectIcon from '../../icons/groups/ComposerProject'
+import { AppProjectIcon } from '../../icons/groups/AppProject'
+import { ComposerProjectIcon } from '../../icons/groups/ComposerProject'
 
 import { ContainerFlavors, GHOSTWIRE_LABEL_ROOT, type Project, projectDescription } from '../../models/gw'
 import { useImageLuminance } from '../../hooks/imageluminance'
@@ -114,7 +114,7 @@ export interface ProjectCardProps {
  * using `ProjectCard` components. The avatar icon depends on the flavor of the
  * project.
  */
-const ProjectCard = ({ project, children }: ProjectCardProps) => {
+export const ProjectCard = ({ project, children }: ProjectCardProps) => {
 
     const isIEApp = project.flavor === ContainerFlavors.IEAPP
     const ProjectIcon = isIEApp ? AppProjectIcon : ComposerProjectIcon
@@ -154,5 +154,3 @@ const ProjectCard = ({ project, children }: ProjectCardProps) => {
     )
 
 }
-
-export default ProjectCard

@@ -17,7 +17,7 @@ import { VxlanDetails } from '../vxlandetails'
 import { NamespaceContainees } from '../namespacecontainees'
 import { TunTapDetails } from '../tuntapdetails'
 import { useNifInfoModal } from '../nifinfomodal'
-import useId from '../../hooks/id/id'
+import { useId } from '../../hooks/id'
 
 
 // Indent of (1) nif properties, addresses, etc.; (2) sub-level nifs.

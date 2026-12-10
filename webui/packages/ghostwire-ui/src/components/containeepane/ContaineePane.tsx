@@ -166,5 +166,3 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: Co
     </IxPane>
 })
 ContaineePane.displayName = 'ContaineePane'
-
-export default ContaineePane

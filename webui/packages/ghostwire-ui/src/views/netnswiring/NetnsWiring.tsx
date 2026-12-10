@@ -47,5 +47,3 @@ export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttrib
     )
 })
 NetnsWiring.displayName = "NetnsWiring"
-
-export default NetnsWiring

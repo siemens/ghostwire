@@ -8,7 +8,7 @@ import clsx from 'clsx'
 
 import styled from '@emotion/styled'
 import { Tooltip } from '../tooltip'
-import CPUIcon from '../../icons/CPUAffinity'
+import { CPUAffinityIcon as CPUIcon } from '../../icons/CPUAffinity'
 import { rgba } from '../../utils/rgba'
 
 
@@ -60,5 +60,3 @@ export const CPUList = ({ cpus, showIcon, noWrap, tooltip, className }: CPUListP
         </Tooltip>
     )
 }
-
-export default CPUList

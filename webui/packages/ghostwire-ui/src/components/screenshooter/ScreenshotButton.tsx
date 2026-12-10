@@ -7,7 +7,7 @@ import type { RefObject } from 'react'
 import { IxIconButton, IxTooltip } from '@siemens/ix-react'
 
 import { ScreenshotIconUrl } from '../../icons/Screenshot'
-import useId from '../../hooks/id/id'
+import { useId } from '../../hooks/id'
 import { useScreenShooterModal } from './context'
 
 export interface ScreenshotButtonProps {
@@ -34,5 +34,3 @@ export const ScreenshotButton = ({ target }: ScreenshotButtonProps) => {
         <IxTooltip for={`#${id}`}>download PNG screenshot</IxTooltip>
     </>
 }
-
-export default ScreenshotButton

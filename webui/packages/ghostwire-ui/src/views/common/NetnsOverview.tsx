@@ -6,11 +6,11 @@ import type { ReactNode, Ref } from 'react'
 
 import { IxTypography } from '@siemens/ix-react'
 
-import FilterIcon from '../../icons/ix/Filter'
-import InfoIcon from '../../icons/ix/Info'
+import { FilterIcon } from '../../icons/ix/Filter'
+import { InfoIcon } from '../../icons/ix/Info'
 import { Ghost } from '../../components/ghost'
-import Metadata from '../../components/metadata'
-import RefreshButton from '../../components/refreshbutton'
+import { Metadata } from '../../components/metadata'
+import { RefreshButton } from '../../components/refreshbutton'
 import { StripedNotice } from '../../components/stripednotice'
 
 import type { FilteredNetnses } from './filterednetnses'

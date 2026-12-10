@@ -77,5 +77,3 @@ export const About = ({ section }: AboutProps) => {
         </AboutView>
     )
 }
-
-export default About

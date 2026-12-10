@@ -5,8 +5,8 @@
 import type { JSX } from 'react'
 
 import styled from '@emotion/styled'
-import AppProjectIcon from '../../icons/groups/AppProject'
-import ComposerProjectIcon from '../../icons/groups/ComposerProject'
+import { AppProjectIcon } from '../../icons/groups/AppProject'
+import { ComposerProjectIcon } from '../../icons/groups/ComposerProject'
 import { ProcessDetails } from "../procdetails"
 import { useEnclosingProject } from '../projectcard'
 import { type PrimitiveContainee, containeeDisplayName, isContainer, ProjectFlavors } from "../../models/gw"

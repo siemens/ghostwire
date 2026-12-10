@@ -18,7 +18,7 @@ import { NetnsDetailCard } from '../../components/netnsdetailcard'
 import { isProject, orderNetnsByContainees, sortedNetnsProjects } from '../../models/gw'
 import { showIpFamiliesAtom, showLoopbackAtom, showMACAtom } from '../settings'
 
-import ProjectCard from '../../components/projectcard/ProjectCard'
+import { ProjectCard } from '../../components/projectcard'
 import { ErrorNotice } from '../../components/errorfallback'
 import { viewSegments } from '../../components/primaryroute'
 import { highlightedNetnsId, NetnsOverview, useFilteredNetnses } from '../common'
@@ -125,5 +125,3 @@ export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttribu
     )
 })
 Everything.displayName = "Everything"
-
-export default Everything

@@ -365,5 +365,3 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
     )
 })
 NetnsDetailCard.displayName = 'NetnsDetailCard'
-
-export default NetnsDetailCard

@@ -10,7 +10,7 @@ import { IxTypography } from '@siemens/ix-react'
 
 import { discoveryRefreshIntervalAtom } from '../../views/settings'
 
-import Refresher from './Refresher'
+import { Refresher } from './Refresher'
 
 const Interval = () => {
     const refreshInterval = useAtomValue(discoveryRefreshIntervalAtom)

@@ -9,13 +9,13 @@ import { IxIconButton, IxTooltip } from '@siemens/ix-react'
 import { iconReload } from '@siemens/ix-icons/icons'
 
 import { discoveryRefreshingAtom } from '../discovery'
-import useId from '../../hooks/id/id'
+import { useId } from '../../hooks/id'
 
 /**
  * Renders a small refresh icon button that triggers an ad-hoc discovery
  * refresh when clicked; clicks while a refresh is already ongoing are ignored.
  */
-const RefreshButton = () => {
+export const RefreshButton = () => {
 
     const id = useId('refreshbutton-')
     const [, setRefreshing] = useAtom(discoveryRefreshingAtom)
@@ -33,5 +33,3 @@ const RefreshButton = () => {
     </>
 
 }
-
-export default RefreshButton

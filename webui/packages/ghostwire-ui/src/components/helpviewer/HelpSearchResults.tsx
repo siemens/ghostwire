@@ -102,5 +102,3 @@ export const HelpSearchResults = ({ query, results, loading, baseroute, onNaviga
         </NavList>
     </>
 }
-
-export default HelpSearchResults

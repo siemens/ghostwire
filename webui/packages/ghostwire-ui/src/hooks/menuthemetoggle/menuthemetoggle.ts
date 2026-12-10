@@ -96,5 +96,3 @@ export const useMenuThemeToggle = (menuRef: RefObject<HTMLIxMenuElement | null>)
 
     return `Toggle theme (${current.label})`
 }
-
-export default useMenuThemeToggle
