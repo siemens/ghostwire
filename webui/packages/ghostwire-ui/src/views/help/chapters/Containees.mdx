@@ -8,15 +8,15 @@ export const debugme = {...containerBox, name: 'Bug_Me_1', flavor: ContainerFlav
   [GHOSTWIRE_LABEL_ROOT+'ieapp/debuggable']: '1',
 }}
 
-import { ContainerIcon as Container } from '../../../icons/containees/Container.tsx';
-import { CRIIcon as CRI } from '../../../icons/containees/CRI.tsx';
-import { DockerIcon as Docker } from '../../../icons/containees/Docker.tsx';
-import { DockerManagedPluginIcon as DockerPlugin } from '../../../icons/containees/DockerManagedPlugin.tsx';
-import { IERuntimeIcon as IERuntime } from '../../../icons/containees/IERuntime.tsx';
-import { PodmanIcon as Podman } from '../../../icons/containees/Podman.tsx';
+import { ContainerIcon } from '../../../icons/containees/Container.tsx';
+import { CRIIcon } from '../../../icons/containees/CRI.tsx';
+import { DockerIcon } from '../../../icons/containees/Docker.tsx';
+import { DockerManagedPluginIcon } from '../../../icons/containees/DockerManagedPlugin.tsx';
+import { IERuntimeIcon } from '../../../icons/containees/IERuntime.tsx';
+import { PodmanIcon } from '../../../icons/containees/Podman.tsx';
 
-import { ComposerProjectIcon as ComposerProject } from '../../../icons/containees/ComposerProject.tsx';
-import { IEAppIcon as IEApp } from '../../../icons/containees/IEApp.tsx';
+import { ComposerProjectIcon } from '../../../icons/containees/ComposerProject.tsx';
+import { IEAppIcon } from '../../../icons/containees/IEApp.tsx';
 import { K8sPodIcon as K8sPod } from '../../../icons/containees/K8sPod.tsx';
 
 # Containees
@@ -70,12 +70,12 @@ differentiates:
 
 | Symbol | Type of Container |
 | --- | --- |
-| <Docker/> | [Docker](https://docker.com)/[Moby](https://https://mobyproject.org/) |
-| <DockerPlugin/> | Docker managed plugin |
-| <CRI/> | CRI (Kubernetes Container Runtime Interface) |
-| <Podman/> | [podman](https://podman.io) |
-| <IERuntime/> | Siemens Industrial Edge runtime |
-| <Container/> | unknown container type |
+| <DockerIcon/> | [Docker](https://docker.com)/[Moby](https://https://mobyproject.org/) |
+| <DockerManagedPluginIcon/> | Docker managed plugin |
+| <CRIIcon/> | CRI (Kubernetes Container Runtime Interface) |
+| <PodmanIcon/> | [podman](https://podman.io) |
+| <IERuntimeIcon/> | Siemens Industrial Edge runtime |
+| <ContainerIcon/> | unknown container type |
 
 ## Container Groups
 
@@ -84,8 +84,8 @@ depending on the type of container group, together with the group name.
 
 | Symbol | Type of Container Group |
 | --- | --- |
-| <ComposerProject/> | (Docker) [compose](https://compose-spec.io/) project |
-| <IEApp/> | Siemens Industrial Edge App |
+| <ComposerProjectIcon/> | (Docker) [compose](https://compose-spec.io/) project |
+| <IEAppIcon/> | Siemens Industrial Edge App |
 | <K8sPod/> | Kubernetes Pod |
 
 > **Note:** <Brand/> supports only the Docker-compatible functionality of

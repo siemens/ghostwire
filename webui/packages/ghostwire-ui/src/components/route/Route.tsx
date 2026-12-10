@@ -9,14 +9,14 @@ import { Tooltip } from '../tooltip'
 import { hostPrefixLen, type IpAddress, type IpRoute, type NetworkInterface, RouteTableLocal } from '../../models/gw'
 import { Address } from '../address'
 import { NifBadge } from '../nifbadge'
-import { RouteViaIcon as RouteVia } from '../../icons/routes/RouteVia'
-import { DefaultRouteIcon as DefaultRoute } from '../../icons/routes/DefaultRoute'
-import { RouteIcon as SomeRoute } from '../../icons/routes/Route'
-import { DirectSubnetRouteIcon as DirectSubnetRoute } from '../../icons/routes/DirectSubnetRoute'
-import { HostRouteIcon as HostRoute } from '../../icons/routes/HostRoute'
-import { NoRouteIcon as NoRoute } from '../../icons/routes/NoRoute'
+import { RouteViaIcon } from '../../icons/routes/RouteVia'
+import { DefaultRouteIcon } from '../../icons/routes/DefaultRoute'
+import { RouteIcon } from '../../icons/routes/Route'
+import { DirectSubnetRouteIcon } from '../../icons/routes/DirectSubnetRoute'
+import { HostRouteIcon } from '../../icons/routes/HostRoute'
+import { NoRouteIcon } from '../../icons/routes/NoRoute'
 import { rgba } from '../../utils/rgba'
-import { RadioWavesIcon as MultiBroadcastRoute } from '../../icons/ix/RadioWaves'
+import { RadioWavesIcon } from '../../icons/ix/RadioWaves'
 import { useAtom } from 'jotai'
 import { showMultiBroadcastRoutesAtom } from '../../views/settings'
 
@@ -75,25 +75,25 @@ export const Route = ({ route, onNavigation, className }: RouteProps) => {
     // the tooltip title which reflects the type of route in text instead of a
     // graphical depiction, effectively complementing it.
     let tooltip: string
-    let RouteIcon
+    let RouteTypeIcon
     if (route.type === 'multicast' || route.type === 'broadcast') {
         tooltip = route.type + ' route'
-        RouteIcon = MultiBroadcastRoute
+        RouteTypeIcon = RadioWavesIcon
     } else if (!route.nif) {
         tooltip = 'nirvana route'
-        RouteIcon = NoRoute
+        RouteTypeIcon = NoRouteIcon
     } else if (route.prefixlen === 0) {
         tooltip = 'default route'
-        RouteIcon = DefaultRoute
+        RouteTypeIcon = DefaultRouteIcon
     } else if (route.prefixlen === hostPrefixLen(route.family)) {
         tooltip = 'host route'
-        RouteIcon = HostRoute
+        RouteTypeIcon = HostRouteIcon
     } else if (!route.nexthop) {
         tooltip = 'direct subnet route'
-        RouteIcon = DirectSubnetRoute
+        RouteTypeIcon = DirectSubnetRouteIcon
     } else {
         tooltip = 'route'
-        RouteIcon = SomeRoute
+        RouteTypeIcon = RouteIcon
     }
 
     // Handle clicks on the outgoing network interface, if there is any; we
@@ -112,7 +112,7 @@ export const Route = ({ route, onNavigation, className }: RouteProps) => {
             <Tooltip title={tooltip}>
                 <span>
                     {/* type of route icon and the route destination */}
-                    {RouteIcon && <RouteIcon className="routeicon" />}
+                    {RouteTypeIcon && <RouteTypeIcon className="routeicon" />}
                     <DestAddress
                         route
                         notooltip
@@ -125,7 +125,7 @@ export const Route = ({ route, onNavigation, className }: RouteProps) => {
             </Tooltip>
 
             {/* the next hop to take, if any. */}
-            <RouteVia className="routeicon" />
+            <RouteViaIcon className="routeicon" />
             {route.nexthop &&
                 <Tooltip title="next hop">
                     <NextHop

@@ -8,7 +8,7 @@ import clsx from 'clsx'
 import { AddressFamily, type IpAddress } from '../../models/gw'
 import { IpAddressAndPrefix, IpAddressLifetime } from './IpAddressAndPrefix'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
-import { MacAddressIcon as MacAddress } from '../../icons/addresses/MacAddress'
+import { MacAddressIcon } from '../../icons/addresses/MacAddress'
 import { Ipv4AddressIcon as Ipv4Address } from '../../icons/addresses/Ipv4Address'
 import { Ipv6AddressIcon as Ipv6Address } from '../../icons/addresses/Ipv6Address'
 import { rgba } from '../../utils/rgba'
@@ -62,7 +62,7 @@ const MAC = styled('span')(({ theme }) => ({
 
 // Map address families to their address family icons.
 const addressFamilyIcons = {
-    [AddressFamily.MAC]: MacAddress,
+    [AddressFamily.MAC]: MacAddressIcon,
     [AddressFamily.IPv4]: Ipv4Address,
     [AddressFamily.IPv6]: Ipv6Address,
 }

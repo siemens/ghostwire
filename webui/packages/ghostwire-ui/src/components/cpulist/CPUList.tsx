@@ -8,7 +8,7 @@ import clsx from 'clsx'
 
 import styled from '@emotion/styled'
 import { Tooltip } from '../tooltip'
-import { CPUAffinityIcon as CPUIcon } from '../../icons/CPUAffinity'
+import { CPUAffinityIcon } from '../../icons/CPUAffinity'
 import { rgba } from '../../utils/rgba'
 
 
@@ -46,7 +46,7 @@ export const CPUList = ({ cpus, showIcon, noWrap, tooltip, className }: CPUListP
     return !!cpus && (
         <Tooltip title={tooltip}>
             <CPURangeList className={clsx('cpulist', noWrap && 'nowrap', className)}>
-                {!!showIcon && <CPUIcon fontSize="small" />}
+                {!!showIcon && <CPUAffinityIcon fontSize="small" />}
                 {
                     cpus.map((cpurange, index) =>
                         <Fragment key={index}>

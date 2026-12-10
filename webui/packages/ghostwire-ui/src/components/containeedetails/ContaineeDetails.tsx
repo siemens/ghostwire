@@ -4,9 +4,9 @@
 
 import { type AddressFamilySet, type PrimitiveContainee, containeeDescription, type Container, ContainerState, containerStateString, containeeDisplayName, isContainer, orderAddresses, hiddenLabel, dualStack } from '../../models/gw'
 import { Address } from '../address'
-import { StoppedStateIcon as StoppedState } from '../../icons/containeestates/StoppedState'
-import { PausedStateIcon as PausedState } from '../../icons/containeestates/PausedState'
-import { RunningStateIcon as RunningState } from '../../icons/containeestates/RunningState'
+import { StoppedStateIcon } from '../../icons/containeestates/StoppedState'
+import { PausedStateIcon } from '../../icons/containeestates/PausedState'
+import { RunningStateIcon } from '../../icons/containeestates/RunningState'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { useAtom } from 'jotai'
 import { showNamespaceIdsAtom } from '../../views/settings'
@@ -113,10 +113,10 @@ const Capabilities = styled('div')(({ theme }) => ({
 
 
 const containeeStatusIcons = {
-    [ContainerState.Exited]: StoppedState,
-    [ContainerState.Paused]: PausedState,
-    [ContainerState.Restarted]: RunningState,
-    [ContainerState.Running]: RunningState,
+    [ContainerState.Exited]: StoppedStateIcon,
+    [ContainerState.Paused]: PausedStateIcon,
+    [ContainerState.Restarted]: RunningStateIcon,
+    [ContainerState.Running]: RunningStateIcon,
 }
 
 export interface ContaineeDetailsProps {
@@ -201,7 +201,7 @@ export const ContaineeDetails = ({ containee, families: fams, className }: Conta
             )}
     </DNSServers>
 
-    const Icon = containeeStatusIcons[cntr.state] || RunningState
+    const Icon = containeeStatusIcons[cntr.state] || RunningStateIcon
     const displayName = containeeDisplayName(containee)
     const plaincaps = !isContainer(containee)
     const caps = (cntr.ealdorman &&

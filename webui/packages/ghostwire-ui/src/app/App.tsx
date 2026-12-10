@@ -30,16 +30,16 @@ import { WiringIconUrl } from '../icons/views/Wiring'
 import { DetailsIconUrl } from '../icons/views/Details'
 import { OpenHouseIconUrl } from '../icons/views/OpenHouse'
 
-import { About as AboutView } from '../views/about'
-import { Help as HelpView, HelpPane, HelpStateProvider } from '../views/help'
+import { About } from '../views/about'
+import { Help, HelpPane, HelpStateProvider } from '../views/help'
 import {
-    Settings as SettingsView, type SettingsSection, settingsSections,
+    Settings, type SettingsSection, settingsSections,
     showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF,
     menuExpandedAtom,
 } from '../views/settings'
-import { Everything as EverythingView } from '../views/everything'
+import { Everything } from '../views/everything'
 import { NetnsWiring } from '../views/netnswiring'
-import { NetnsDetails as NetnsDetailsView } from '../views/netnsdetails'
+import { NetnsDetails } from '../views/netnsdetails'
 import { useScrollToHash } from '../hooks/scrolltohash'
 import { ixBreakpoint } from '../hooks/ixbreakpoint'
 import { useMenuThemeToggle } from '../hooks/menuthemetoggle'
@@ -316,7 +316,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 {settingsSections.map(({ key, tab }) =>
                     <IxTabItem key={key} tabKey={key} label={tab} />)}
             </IxTabs>
-            <SettingsView section={tabOf('settings') as SettingsSection} />
+            <Settings section={tabOf('settings') as SettingsSection} />
         </IxMenuSettings>
 
         <IxMenuAbout
@@ -332,7 +332,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 <IxTabItem tabKey="about" label="About" />
                 {links.length > 0 && <IxTabItem tabKey="legal" label="Legal Information" />}
             </IxTabs>
-            <AboutView section={tabOf('about') === 'legal' ? 'legal' : 'about'} />
+            <About section={tabOf('about') === 'legal' ? 'legal' : 'about'} />
         </IxMenuAbout>
     </IxMenu>
 }
@@ -431,12 +431,12 @@ const GhostwireApp = () => {
     // read the route in their event handlers only, see usePrimaryRoute.
     const routes = useMemo(() =>
         <Route element={<ContentLayout />}>
-            <Route path="/w/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
+            <Route path="/w/:slug" element={<NetnsDetails ref={snapshotRef} />} />
             <Route path="/w" element={<NetnsWiring ref={snapshotRef} />} />
-            <Route path="/n/:slug" element={<NetnsDetailsView ref={snapshotRef} />} />
-            <Route path="/n" element={<EverythingView ref={snapshotRef} />} />
+            <Route path="/n/:slug" element={<NetnsDetails ref={snapshotRef} />} />
+            <Route path="/n" element={<Everything ref={snapshotRef} />} />
             <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
-            <Route path="/help/*" element={<HelpView />} />
+            <Route path="/help/*" element={<Help />} />
             <Route path="*" element={<Navigate replace to="/w" />} />
         </Route>, [])
 
