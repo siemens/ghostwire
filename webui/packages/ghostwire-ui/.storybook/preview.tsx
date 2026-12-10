@@ -28,7 +28,8 @@ import { TooltipProvider } from '../src/components/tooltip'
 // https://github.com/storybookjs/storybook/blob/514890e4cdd4e344c43f3dd03e03e9aaa626b7d9/code/core/src/theming/create.ts#L20
 // and Themes interface type:
 // https://github.com/storybookjs/storybook/blob/514890e4cdd4e344c43f3dd03e03e9aaa626b7d9/code/core/src/theming/create.ts#L7
-import { ensure, themes, ThemeProvider as SbThemeProvider } from 'storybook/theming'
+import { themes } from 'storybook/theming'
+import { ensure, ThemeProvider as SbThemeProvider } from 'storybook/theming/emotion'
 
 // Same themes as the app. As these themes derive from the iX design tokens,
 // create them only when needed, after the iX themes' CSS has been loaded.
@@ -67,11 +68,6 @@ const ixThemesLoaded = async () => {
 }
 
 export const parameters: Parameters = {
-    options: {
-        // sort components by title, but keep the stories in their file order.
-        storySort: (a: { title: string }, b: { title: string }) =>
-            a.title === b.title ? 0 : a.title.localeCompare(b.title, undefined, { numeric: true }),
-    },
     docs: {
         theme: themes.normal, // use same theme as the surrounding parts
         // args often are huge cyclic discovery model graphs: never serialize them.

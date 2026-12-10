@@ -28,6 +28,8 @@ export interface SvgIconProps extends Omit<SVGProps<SVGSVGElement>, 'color' | 'f
     fontSize?: SvgIconSize
     /** icon color, defaults to "inherit". */
     color?: SvgIconColor
+    /** view box of the icon's SVG elements, defaults to "0 0 24 24". */
+    viewBox?: string
 }
 
 // icon sizes as iX design tokens.
