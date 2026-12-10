@@ -2,40 +2,19 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { type ReactNode } from 'react'
-
 import styled from '@emotion/styled'
-import ClearIcon from '../../icons/ix/Clear'
 
 import { type NetworkInterface, nifContainerNetworkName } from '../../models/gw'
 import { Address } from '../address'
+import { Property, PropertyGrid } from '../propertygrid'
 import { nifAddressGroups, nifKind } from './nifinfotext'
 
-// nif details are a grid (table) of key-value pairs; even if some values are
-// arrays consisting of multiple values themselves, but we won't notice at this
-// level.
-const Details = styled('div')(({ theme }) => ({
-    display: 'grid',
-    gridTemplateColumns: 'minmax(auto, max-content) minmax(50%, auto)', // https://stackoverflow.com/a/62163763
-    columnGap: theme.spacing(2),
-    rowGap: theme.spacing(0),
-}))
-
-const Property = styled('div')(({ theme }) => ({
-    gridColumn: '1 / 2',
-    color: theme.palette.text.secondary,
-    minHeight: '24px', // ensures consistent height when no icon in value.
-    alignSelf: 'baseline',
-    whiteSpace: 'nowrap',
-}))
-
-const Value = styled('div')({
-    gridColumn: '2 / 3',
-    minHeight: '24px', // ensures consistent height when no icon in value.
-    alignSelf: 'baseline',
-    overflowWrap: 'break-word',
-
-    '& > .svgicon': { verticalAlign: 'middle' },
+// nif details are a grid of property names and values, keeping the names on
+// a single line.
+const Details = styled(PropertyGrid)({
+    '& > .property-name': {
+        whiteSpace: 'nowrap',
+    },
 })
 
 export interface NifInfoProps {
@@ -53,41 +32,26 @@ export const NifInfo = ({ nif, className }: NifInfoProps) => {
     const kind = nifKind(nif)
     const containerNetworkName = nifContainerNetworkName(nif)
 
-    // Render a single property with value row in the property grid.
-    let row = 0
-    const prop = (name: string, value: ReactNode) => {
-        if (!value) {
-            value = <ClearIcon fontSize="inherit" color="disabled" />
-        }
-        row++
-        return [
-            <Property key={`k${row}`} style={{ gridRow: `${row}/${row + 1}` }}>
-                {name}
-            </Property>,
-            <Value key={`v${row}`} style={{ gridRow: `${row}/${row + 1}` }}>
-                {value}
-            </Value>
-        ]
-    }
-
     return (
         <div className={className}>
             <Details>
-                {prop('interface name', nif.name)}
-                {nif.altnames?.flatMap(altname => prop('alternate name', altname))}
-                {nif.ifalias && prop('alias', nif.ifalias)}
-                {containerNetworkName && prop('container network', containerNetworkName)}
-                {prop('type/kind', kind)}
-                {prop('driver', nif.driverinfo.driver)}
-                {prop('driver version', nif.driverinfo.version)}
-                {prop('firmware version', nif.driverinfo.fwversion !== 'N/A' && nif.driverinfo.fwversion)}
-                {prop('ext ROM version', nif.driverinfo.eromversion)}
-                {prop('bus', nif.driverinfo.businfo)}
-                {nifAddressGroups(nif).flatMap(({ name, addresses }) =>
-                    prop(addresses.length > 1 ? `${name}es` : name, addresses.length > 0 && addresses.map(addr =>
-                        <div key={`${addr.address}/${addr.prefixlen}`}>
-                            <Address address={addr} notooltip nofamilyicon />
-                        </div>)))}
+                <Property name="interface name">{nif.name}</Property>
+                {nif.altnames?.map(altname => <Property key={altname} name="alternate name">{altname}</Property>)}
+                {nif.ifalias && <Property name="alias">{nif.ifalias}</Property>}
+                {containerNetworkName && <Property name="container network">{containerNetworkName}</Property>}
+                <Property name="type/kind">{kind}</Property>
+                <Property name="driver">{nif.driverinfo.driver}</Property>
+                <Property name="driver version">{nif.driverinfo.version}</Property>
+                <Property name="firmware version">{nif.driverinfo.fwversion !== 'N/A' && nif.driverinfo.fwversion}</Property>
+                <Property name="ext ROM version">{nif.driverinfo.eromversion}</Property>
+                <Property name="bus">{nif.driverinfo.businfo}</Property>
+                {nifAddressGroups(nif).map(({ name, addresses }) =>
+                    <Property key={name} name={addresses.length > 1 ? `${name}es` : name}>
+                        {addresses.length > 0 && addresses.map(addr =>
+                            <div key={`${addr.address}/${addr.prefixlen}`}>
+                                <Address address={addr} notooltip nofamilyicon />
+                            </div>)}
+                    </Property>)}
             </Details>
         </div>
     )
