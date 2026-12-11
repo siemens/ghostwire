@@ -22,6 +22,12 @@ const Details = styled('span')(({ theme }) => ({
         top: '0.2ex',
         color: theme.palette.text.disabled,
     },
+    // Unlike the other icons, app icons have no inset in their view box, and
+    // their solid shapes need more room in order to not crowd their neighbors.
+    '& .svgicon.appicon': {
+        marginLeft: '0.1em',
+        marginRight: '0.25em',
+    },
 }))
 
 const DetailsOfProcess = styled('span')(() => ({
