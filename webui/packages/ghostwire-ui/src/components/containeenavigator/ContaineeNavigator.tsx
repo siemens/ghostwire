@@ -14,7 +14,7 @@ import { Avatar } from '../avatar'
 import { Collapse } from '../collapse'
 import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 
-import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isIndustrialEdgeDevice, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
+import { type Containee, containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, devContainerName, isBusybox, isElevatedContainer, isIndustrialEdgeDevice, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { useContextualId } from '../idcontext'
 import { viewSegments } from '../primaryroute'
@@ -26,13 +26,14 @@ import { ComposerProjectIcon } from '../../icons/groups/ComposerProject'
 import { K8sPodIcon } from '../../icons/containees/K8sPod'
 import { InitialIcon } from '../../icons/containees/Initial'
 import { ContainerIcon } from '../../icons/containees/Container'
+import { DevContainerIcon } from '../../icons/containees/DevContainer'
 import { NetnsIcon } from '../../icons/containees/Netns'
 import { CommandLineIcon } from '../../icons/ix/CommandLine'
 import { ChevronRightIcon } from '../../icons/ix/ChevronRight'
 import { navigatorCollapsedSectionsAtom } from '../../views/settings'
 import { type FilterPattern } from '../filterinput'
 
-import { containeeNavigatorSections, type ContaineeEntry, type GroupEntry, type NavigatorSection, type NavigatorSectionKind, podNamespaceAndName } from './entries'
+import { containeeNavigatorSections, type ContaineeEntry, type ContaineeNavigatorEntry, type DevContainerEntry, type GroupEntry, type NavigatorSection, type NavigatorSectionKind, podNamespaceAndName } from './entries'
 
 
 const ContaineeItem = styled(NavListLink)(({ theme }) => ({
@@ -57,6 +58,11 @@ const ContaineeItem = styled(NavListLink)(({ theme }) => ({
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
+    },
+    // the container names of devcontainers step back behind their devcontainer
+    // names.
+    '& > .name .containername': {
+        color: theme.palette.text.secondary,
     },
 }))
 
@@ -170,6 +176,7 @@ const sectionLabels: Record<NavigatorSectionKind, string> = {
     projects: 'Compose Projects & Apps',
     pods: 'Kubernetes Pods',
     containers: 'Standalone Containers',
+    devcontainers: 'Devcontainers',
     processes: 'Processes',
     bindmounts: 'Bind Mounts',
 }
@@ -179,6 +186,7 @@ const sectionIcons: Record<NavigatorSectionKind, ComponentType<SvgIconProps>> = 
     projects: ComposerProjectIcon,
     pods: K8sPodIcon,
     containers: ContainerIcon,
+    devcontainers: DevContainerIcon,
     processes: CommandLineIcon,
     bindmounts: NetnsIcon,
 }
@@ -193,13 +201,24 @@ const ieSectionIcons: Partial<Record<NavigatorSectionKind, ComponentType<SvgIcon
     projects: AppProjectIcon,
 }
 
+// Returns the individual containee entries of a navigator entry, including the
+// devcontainer of a devcontainer entry.
+const containeeEntries = (entry: ContaineeNavigatorEntry): ContaineeEntry[] =>
+    entry.kind === 'containee' ? [entry]
+        : entry.kind === 'devcontainer' ? [entry.devcontainer, ...entry.entries]
+            : entry.entries
+
 const entryHasContainee = (entry: ContaineeEntry, name: string) =>
     entry.members.some(containee => containee.name === name)
 
 const hasContainee = (section: NavigatorSection, name: string) =>
-    section.entries.some(entry => entry.kind === 'containee'
-        ? entryHasContainee(entry, name)
-        : entry.entries.some(member => entryHasContainee(member, name)))
+    section.entries.some(entry => containeeEntries(entry).some(member => entryHasContainee(member, name)))
+
+const containeeNetns = (containee: Containee) =>
+    isPod(containee) ? containee.containers[0].netns : containee.netns
+
+const entryKey = ({ members }: ContaineeEntry) =>
+    `${containeeNetns(members[0]).netnsid}${members[0].name}`
 
 const groupIcon = (entry: GroupEntry) =>
     entry.kind === 'podnamespace' ? <K8sPodIcon />
@@ -241,14 +260,20 @@ export interface ContaineeNavigatorProps {
 /**
  * The `ContaineeNavigator` renders navigation links to all discovered
  * containees, in collapsible sections by the kind of containee: host, composer
- * projects and apps, Kubernetes pods, standalone containers, processes, and
- * bind mounts. On Industrial Edge devices, the section of the composer projects
- * is named "Apps" and shows the app icon. Inside the sections, the containees
- * are in the same order as the wiring and details views show them, grouped by
- * projects and Kubernetes namespaces. Same-named stand-alone processes attached
- * to the same network namespace share a single entry, such as "bash ×3". The
- * collapsed sections are remembered; while filtering, as well as for the
- * containee of the current view, collapsed sections temporarily expand.
+ * projects and apps, Kubernetes pods, standalone containers, devcontainers,
+ * processes, and bind mounts. On Industrial Edge devices, the section of the
+ * composer projects is named "Apps" and shows the app icon. Inside the
+ * sections, the containees are in the same order as the wiring and details
+ * views show them, grouped by projects and Kubernetes namespaces. Same-named
+ * stand-alone processes attached to the same network namespace share a single
+ * entry, such as "bash ×3". The collapsed sections are remembered; while
+ * filtering, as well as for the containee of the current view, collapsed
+ * sections temporarily expand.
+ *
+ * Devcontainers are sorted by their devcontainer names, which precede their
+ * dimmed container names. The other containers of a devcontainer's composer
+ * project, such as sidecar services, are nested below the devcontainer, while
+ * the tooltip of the devcontainer tells the project.
  *
  * The containee names are adorned by their containee type icons. The icons
  * indicate the containee states by their background color. In views of a
@@ -303,10 +328,14 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
             ?.scrollIntoView({ block: 'nearest' })
     }, [current, sections])
 
-    const containeeItem = ({ members }: ContaineeEntry, grouped: boolean = false) => {
+    // Returns the link to a containee, or to the same-named stand-alone
+    // processes of a network namespace, indented if grouped; the tooltip of a
+    // devcontainer additionally tells its composer project, if any.
+    const containeeLink = ({ members }: ContaineeEntry, grouped: boolean = false, project?: string) => {
         const containee = members[0]
         const processes = isProcessGroup(members) ? members : undefined
-        const netns = isPod(containee) ? containee.containers[0].netns : containee.netns
+        const netns = containeeNetns(containee)
+        const devName = devContainerName(containee)
         const path = view && !nolink ? (inDetails ?
             `/${view}/${encodeURIComponent(containee.name)}` :
             `/${view}#${domIdBase + netnsId(netns)}`)
@@ -315,43 +344,58 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
             : isPod(containee) && grouped ? podNamespaceAndName(containee, true)[1]
                 : isPod(containee) ? podNamespaceAndName(containee)[1]
                     : isBusybox(containee) ? containeeDisplayName(containee)
-                        : containee.name
+                        : devName ? <>«{devName}» <span className="containername">{containee.name}</span></>
+                            : containee.name
         const privileged = isPrivilegedContainer(containee)
             ? <PrivilegedIcon />
             : isElevatedContainer(containee) ? <ElevatedIcon /> : ''
         const isCurrent = inDetails && members.some(member => member.name === current)
 
-        return <NavListItem key={`${netns.netnsid}${containee.name}`}>
-            <Tooltip
-                placement="right"
-                title={processes
-                    ? <>{name}<br />{processGroupDescription(processes)}<ProcessGroupList processes={processes} /></>
-                    : <>{containeeFullName(containee)}<br />{containeeDescription(containee)}</>}
+        return <Tooltip
+            placement="right"
+            title={processes
+                ? <>{name}<br />{processGroupDescription(processes)}<ProcessGroupList processes={processes} /></>
+                : <>
+                    {containeeFullName(containee)}<br />{containeeDescription(containee)}
+                    {project && <><br />in compose project {project}</>}
+                </>}
+        >
+            <ContaineeItem
+                to={path || ''}
+                aria-current={isCurrent ? 'page' : undefined}
+                onClick={onNavigate}
+                className={clsx(
+                    grouped && 'grouped',
+                    (isPrivilegedContainer(containee) && 'privileged') ||
+                    (isElevatedContainer(containee) && 'elevated'),
+                )}
             >
-                <ContaineeItem
-                    to={path || ''}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    onClick={onNavigate}
-                    className={clsx(
-                        grouped && 'grouped',
-                        (isPrivilegedContainer(containee) && 'privileged') ||
-                        (isElevatedContainer(containee) && 'elevated'),
-                    )}
-                >
-                    <span className="avatar">
-                        <StatefulAvatar
-                            className={clsx(
-                                containeeState(containee),
-                                isPod(containee) && 'pod',
-                            )}
-                        ><ContaineeTypeIcon containee={containee} /></StatefulAvatar>
-                    </span>
-                    {privileged}
-                    <IxTypography className="name" format="body-paragraph">{name}</IxTypography>
-                </ContaineeItem>
-            </Tooltip>
-        </NavListItem>
+                <span className="avatar">
+                    <StatefulAvatar
+                        className={clsx(
+                            containeeState(containee),
+                            isPod(containee) && 'pod',
+                        )}
+                    ><ContaineeTypeIcon containee={containee} /></StatefulAvatar>
+                </span>
+                {privileged}
+                <IxTypography className="name" format="body-paragraph">{name}</IxTypography>
+            </ContaineeItem>
+        </Tooltip>
     }
+
+    const containeeItem = (entry: ContaineeEntry, grouped: boolean = false) =>
+        <NavListItem key={entryKey(entry)}>{containeeLink(entry, grouped)}</NavListItem>
+
+    // A devcontainer with the other containees of its composer project nested
+    // below it.
+    const devContainerItem = (entry: DevContainerEntry) =>
+        <NavListItem key={entryKey(entry.devcontainer)}>
+            {containeeLink(entry.devcontainer, false, entry.project)}
+            {entry.entries.length > 0 && <NavList aria-label={entry.project}>
+                {entry.entries.map(member => containeeItem(member, true))}
+            </NavList>}
+        </NavListItem>
 
     const groupItem = (entry: GroupEntry) =>
         <NavListItem key={entry.key}>
@@ -384,9 +428,9 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
                 </SectionHeader>
                 <Collapse in={expanded} unmountOnExit>
                     <SectionList id={id} aria-label={label}>
-                        {section.entries.map(entry => entry.kind === 'containee'
-                            ? containeeItem(entry)
-                            : groupItem(entry))}
+                        {section.entries.map(entry => entry.kind === 'containee' ? containeeItem(entry)
+                            : entry.kind === 'devcontainer' ? devContainerItem(entry)
+                                : groupItem(entry))}
                     </SectionList>
                 </Collapse>
             </NavListItem>

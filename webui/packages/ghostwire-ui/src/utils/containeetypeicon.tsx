@@ -6,9 +6,10 @@ import type { JSX } from 'react'
 import clsx from 'clsx'
 
 import { SvgIcon, type SvgIconProps } from '../components/svgicon'
-import { ContainerFlavors, GHOSTWIRE_LABEL_ROOT, isBusybox, isContainer, isPod, PodFlavors, processComm, type Containee } from '../models/gw'
+import { ContainerFlavors, devContainerName, GHOSTWIRE_LABEL_ROOT, isBusybox, isContainer, isPod, PodFlavors, processComm, type Containee } from '../models/gw'
 
 import { NetnsIcon } from '../icons/containees/Netns'
+import { DevContainerIcon } from '../icons/containees/DevContainer'
 import { DockerIcon } from '../icons/containees/Docker'
 import { ContainerdIcon } from '../icons/containees/Containerd'
 import { IERuntimeIcon } from '../icons/containees/IERuntime'
@@ -65,8 +66,9 @@ export interface ContaineeTypeIconProps extends SvgIconProps {
  * Renders the type icon of the specified containee, based on its type and
  * flavor. IE app containers get their app-specific icon, if available and
  * unless `forceStdIcon` is set; app-specific icons additionally have the CSS
- * class "appicon". Stand-alone processes get specific icons for shells and
- * packet capturing.
+ * class "appicon". Devcontainers, including GitHub codespaces, get the
+ * devcontainer icon instead of the icons of their container engines. Stand-alone processes get
+ * specific icons for shells and packet capturing.
  */
 export const ContaineeTypeIcon = ({ containee, forceStdIcon, className, ...props }: ContaineeTypeIconProps) => {
     const appIcon = !forceStdIcon && isContainer(containee)
@@ -76,10 +78,11 @@ export const ContaineeTypeIcon = ({ containee, forceStdIcon, className, ...props
             <image href={appIcon} width="24px" height="24px" />
         </SvgIcon>
     }
-    const Icon = isPod(containee) ? podIcons[containee.flavor] ?? PodIcon
-        : isContainer(containee) ? containerIcons[containee.flavor] ?? NetnsIcon
-            : containee.netns?.isInitial ? InitialIcon
-                : isBusybox(containee) ? busyboxIcons[processComm(containee)] ?? NetnsIcon
-                    : NetnsIcon
+    const Icon = devContainerName(containee) ? DevContainerIcon
+        : isPod(containee) ? podIcons[containee.flavor] ?? PodIcon
+            : isContainer(containee) ? containerIcons[containee.flavor] ?? NetnsIcon
+                : containee.netns?.isInitial ? InitialIcon
+                    : isBusybox(containee) ? busyboxIcons[processComm(containee)] ?? NetnsIcon
+                        : NetnsIcon
     return <Icon className={className} {...props} />
 }

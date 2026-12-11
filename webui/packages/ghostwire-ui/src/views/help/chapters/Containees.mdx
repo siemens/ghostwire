@@ -1,12 +1,13 @@
 import { ContaineeBadge } from '../../../components/containeebadge'
 import { standaloneBox, containerBox, containerBoxProcess, pod, boundBox, shellBoxes, nodeBox } from '../mockdata'
-import { GHOSTWIRE_LABEL_ROOT, ContainerFlavors } from '../../../models/gw'
+import { GHOSTWIRE_LABEL_ROOT, ContainerFlavors, DEVCONTAINER_NAME_LABEL } from '../../../models/gw'
 export const priv = {...containerBox, name: 'Privileged_Pinhead_1', labels: {[GHOSTWIRE_LABEL_ROOT+'container/privileged']: ''}}
 export const cbp = {...containerBoxProcess, capbnd: 1n << 21n}
 export const elev = {...containerBox, name: 'Capable_Captain_1', ealdorman: cbp, leaders: [cbp]}
 export const debugme = {...containerBox, name: 'Bug_Me_1', flavor: ContainerFlavors.IEAPP, labels: {
   [GHOSTWIRE_LABEL_ROOT+'ieapp/debuggable']: '1',
 }}
+export const devbox = {...containerBox, name: 'nostalgic_shannon', labels: {[DEVCONTAINER_NAME_LABEL]: 'ghostwire'}}
 
 import { ContainerIcon } from '../../../icons/containees/Container.tsx';
 import { CRIIcon } from '../../../icons/containees/CRI.tsx';
@@ -14,6 +15,7 @@ import { DockerIcon } from '../../../icons/containees/Docker.tsx';
 import { DockerManagedPluginIcon } from '../../../icons/containees/DockerManagedPlugin.tsx';
 import { IERuntimeIcon } from '../../../icons/containees/IERuntime.tsx';
 import { PodmanIcon } from '../../../icons/containees/Podman.tsx';
+import { DevContainerIcon } from '../../../icons/containees/DevContainer.tsx';
 
 import { ComposerProjectIcon } from '../../../icons/containees/ComposerProject.tsx';
 import { IEAppIcon } from '../../../icons/containees/IEApp.tsx';
@@ -43,6 +45,7 @@ able to detect any trace of them anymore.
 | <ContaineeBadge containee={elev} /> | a container with Linux capabilities other than or in addition to [Docker's default capabilities for containers](https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities). |
 | <ContaineeBadge containee={pod} /> | a **pod** is a group of containers sharing the same virtual IP stack. Clicking on a pod badge navigates to a detailed view of the network namespace associated with this particular pod. |
 | <ContaineeBadge containee={debugme} /> | a **debuggable Industrial Edge App**. This information is shown only for IE runtimes of version 1.8 or later. |
+| <ContaineeBadge containee={devbox} /> | a **[devcontainer](https://containers.dev/)**, named after its local workspace folder in guillemets, followed by its container name; GitHub codespaces are named after their codespace names instead. |
 | <ContaineeBadge containee={boundBox} /> | a **process-less network namespace** that has been bound to a file system path in order to prevent the namespace from getting garbage collected. Such "bind-mounted" namespaces can serve both more permanent tasks in some segmented network setups, as well as temporarily appear while a container engine is configuring the networking of a new container and the container's initial process hasn't even started yet. As usual, clicking on this box navigates to a detailed view of the bind-mounted network namespace. |
 
 > **Note:** multiple containees can share the same virtual IP stack (network
@@ -75,6 +78,7 @@ differentiates:
 | <CRIIcon/> | CRI (Kubernetes Container Runtime Interface) |
 | <PodmanIcon/> | [podman](https://podman.io) |
 | <IERuntimeIcon/> | Siemens Industrial Edge runtime |
+| <DevContainerIcon/> | [devcontainer](https://containers.dev/), including GitHub codespaces, regardless of its container engine |
 | <ContainerIcon/> | unknown container type |
 
 ## Container Groups

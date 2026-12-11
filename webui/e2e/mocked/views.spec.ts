@@ -747,6 +747,73 @@ test.describe('views', () => {
 
         })
 
+        test.describe('with devcontainers', () => {
+
+            // a stand-alone devcontainer, as well as a codespace in the
+            // "packetflix" compose project, together with the
+            // ghostwire_ghostwire_1 container moved into this project as a
+            // sidecar service.
+            const devLabels: Record<string, Record<string, string>> = {
+                'nostalgic_shannon': { 'lxkns.devcontainer.name': 'ghostwire' },
+                'packetflix_packetflix_1': { 'lxkns.codespace.name': 'fluffy-giggle-4711' },
+                'ghostwire_ghostwire_1': { 'com.docker.compose.project': 'packetflix' },
+            }
+            const discoveryData = structuredClone(discovery)
+            discoveryData['network-namespaces']
+                .flatMap((netns: { containers: unknown[] }) => netns.containers)
+                .forEach((cntr: { name: string, labels: Record<string, string> }) => {
+                    cntr.labels = { ...cntr.labels, ...devLabels[cntr.name] }
+                })
+            test.use({ discoveryData })
+
+            const devcontainers = (page: Page) => navigator(page).getByRole('list', { name: 'Devcontainers' })
+
+            test('sections devcontainers after standalone containers, with their sidecars nested', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                await expect(navigator(page).getByRole('button')).toHaveText([
+                    /^Host\s*1$/,
+                    /^Apps\s*12$/,
+                    /^Kubernetes Pods\s*12$/,
+                    /^Standalone Containers\s*2$/,
+                    /^Devcontainers\s*3$/,
+                ])
+                await expect(devcontainers(page).getByRole('link')).toHaveText([
+                    /«fluffy-giggle-4711» packetflix_packetflix_1/,
+                    /^ghostwire_ghostwire_1$/,
+                    /«ghostwire» nostalgic_shannon/,
+                ])
+                // the sidecar is nested below its devcontainer, without any
+                // compose project header.
+                await expect(devcontainers(page).getByRole('list', { name: 'packetflix' }).getByRole('link'))
+                    .toHaveText([/ghostwire_ghostwire_1/])
+                await expect(devcontainers(page).locator(icon('groups/ComposerProject'))).toHaveCount(0)
+                await expect(devcontainers(page).locator(icon('containees/DevContainer'))).toHaveCount(2)
+
+                await devcontainers(page).getByRole('link', { name: /fluffy-giggle-4711/ }).hover()
+                await expect(page.getByRole('tooltip').filter({ hasText: 'fluffy-giggle-4711' }))
+                    .toContainText('in compose project packetflix')
+
+                await expect(netnsCard(page, netnsIdOf('nostalgic_shannon')))
+                    .toContainText('«ghostwire» nostalgic_shannon')
+            })
+
+            test('filters by devcontainer name', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                await containeeFilter(page).fill('fluffy')
+                await expect(navigator(page).getByRole('link')).toHaveText([/packetflix_packetflix_1/])
+                await expect(netnsCard(page, netnsIdOf('packetflix_packetflix_1'))).toBeVisible()
+            })
+
+            test('groups sidecars by their compose project when their devcontainer is filtered out', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                await containeeFilter(page).fill('ghostwire_ghostwire')
+                await expect(devcontainers(page).getByRole('list', { name: 'packetflix' }).getByRole('link'))
+                    .toHaveText([/ghostwire_ghostwire_1/])
+                await expect(devcontainers(page).locator(icon('groups/ComposerProject'))).toHaveCount(1)
+            })
+
+        })
+
         test('remembers collapsed sections, expanding them for filter matches', async ({ page }) => {
             const pods = navigatorSection(page, 'Kubernetes Pods')
             const coredns = navigator(page).getByRole('link').filter({ hasText: 'coredns' })

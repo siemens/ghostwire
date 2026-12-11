@@ -18,8 +18,8 @@
 _Linux_ hosts – and can be deployed as a REST service or consumed as a Go
 module. It comes with its unique container engine discovery that auto-discovers
 multiple container engines in hosts, including engines _inside containers_.
-Ghostwire not only understands containers, but also Composer projects and
-Kubernetes pods.
+Ghostwire not only understands containers, but also Composer projects,
+Kubernetes pods, and devcontainers.
 
 Currently supported container engines are:
 - [containerd](https://containerd.io), 

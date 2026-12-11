@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
 import { DynVarsProvider } from '../dynvars'
-import { type Containee, ContainerFlavors, ContainerState } from '../../models/gw'
+import { CODESPACE_NAME_LABEL, type Containee, ContainerFlavors, ContainerState, DEVCONTAINER_NAME_LABEL } from '../../models/gw'
 import { boundBox, containerBox, nodeBox, pod, shellBoxes, standaloneBox } from '../../views/help/mockdata'
 
 import { ContaineeBadge } from './ContaineeBadge'
@@ -21,6 +21,8 @@ const types: Containee[] = [
     { ...containerBox, name: 'managed_plugin', flavor: ContainerFlavors.DOCKERPLUGIN },
     { ...containerBox, name: 'edge-iot-core', flavor: ContainerFlavors.IERUNTIME },
     { ...containerBox, name: 'ieapp', flavor: ContainerFlavors.IEAPP },
+    { ...containerBox, name: 'nostalgic_shannon', labels: { [DEVCONTAINER_NAME_LABEL]: 'ghostwire' } },
+    { ...containerBox, name: 'eager_hopper', labels: { [CODESPACE_NAME_LABEL]: 'fluffy-giggle-4711' } },
     pod,
 ]
 
