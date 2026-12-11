@@ -274,7 +274,9 @@ branding can be configured at build time.
 The web UI in `webui/` is a yarn workspace consisting of:
 
 - `packages/ghostwire-ui`: the `ghostwire-ui` library with all components,
-  views, models, hooks, icons, the themes, and `createGhostwireApp`,
+  views, models, hooks, icons, the themes, and `createGhostwireApp`, as well
+  as the help kit `ghostwire-ui/help` and the icons `ghostwire-ui/icons` for
+  writing [help chapters](#help-chapters),
 - `packages/app`: the OSS web app, which builds into `webui/build` for embedding
   into the service binary.
 
@@ -290,12 +292,14 @@ const config: GhostwireAppConfig = {
         icon: FooIcon,             // React component taking SvgIconProps, see below
         favicon: fooFaviconUrl,    // replaces the favicon at runtime
         about: FooAbout,           // MDX content replacing the about content
-        links: [                   // legal links at the end of the about view
+        links: [                   // legal links in a "Legal Information" tab
             { label: 'Imprint', href: 'https://example.org/imprint' },
             { label: 'Open Source Software Notices', href: 'https://example.org/oss' },
         ],
+        // aboutTabs: [...],       // all About tabs instead of about and links
         version: '1.2.3',          // defaults to VITE_REACT_APP_GIT_VERSION
     },
+    help: { chapters: fooHelp },   // help chapters replacing the upstream ones
     ixTheme: 'community',          // name of the iX theme, see below
 }
 
@@ -342,7 +346,9 @@ Please see [iX Themes](#ix-themes) for what an iX theme needs to define.
 About content can use the `<Brand/>`, `<BrandIcon/>`, `<AppVersion/>`,
 `<DiscoveryMetadata/>`, and `<CaptureMode/>` shortcodes; please see
 `packages/ghostwire-ui/src/views/about/About.mdx` for the default about
-content.
+content. Please see [About Tabs](#about-tabs) for further tabs of the About
+dialog, such as license terms, and [Help Chapters](#help-chapters) for the
+integrated help.
 
 > [!NOTE] The brand name and icon passed in by the Gostwire service via its
 > `--brand` and `--brandicon` CLI flags take precedence over the build-time
@@ -392,9 +398,10 @@ VITE_APP_CONFIG=overlay/config.tsx yarn build
 ```
 
 The e2e test overlay in `webui/e2e/branded/overlay/` is a complete example,
-including its own iX theme and page shell; the
-`branded` Playwright project builds and tests it (`make e2e`), and the
-"Ghostwire/App Theming and Branding" Storybook story shows it.
+including its own iX theme, page shell, About tabs, and help chapter with
+living examples; the `branded` Playwright project builds and tests it (`make
+e2e`), and the "Ghostwire/App Theming and Branding" Storybook story shows its
+theme and branding.
 
 In container image builds, the `Dockerfile` copies an optional `webappoverlay`
 build context into `overlay/` inside the web UI sources, and passes the
@@ -485,6 +492,178 @@ Optionally, in the light color schema the reference design token
 `--si-ref-color-main-green-600` colors the "running" state indicators, which
 otherwise use `color-background-success`.
 
+### About Tabs
+
+The About dialog shows tabs, each with MDX content followed by links opening in
+new tabs. By default, the tabs are derived from the branding:
+
+| Tab | Key | Content |
+| --- | --- | --- |
+| About | `about` | `branding.about`, or otherwise the default about content |
+| Legal Information | `legal` | `branding.links`, only if there are any |
+
+Instead, `branding.aboutTabs` configures the complete, ordered list of tabs
+with any labels, taking precedence over `about` and `links`. For instance,
+license terms and open source software notices shown inside the app remain
+readable without internet access, unlike external links:
+
+```tsx
+import { defaultAboutTabs, type GhostwireAppConfig } from 'ghostwire-ui'
+
+import License from './License.mdx'
+import OSSNotices from './OSSNotices.mdx'
+
+const config: GhostwireAppConfig = {
+    branding: {
+        // ...
+        aboutTabs: [
+            ...defaultAboutTabs,
+            { key: 'license', label: 'License', content: License },
+            { key: 'oss', label: 'Open Source Software', content: OSSNotices },
+            {
+                key: 'legal', label: 'Legal Information', links: [
+                    { label: 'Imprint', href: 'https://example.org/imprint' },
+                ],
+            },
+        ],
+    },
+}
+```
+
+Each tab has:
+
+- `key`: a unique, URL-safe key consisting of letters, digits, `-`, and `_`.
+  The first tab is shown at `/about`, the others at `/about/<key>`, so that
+  links and the browser history can open them; unknown keys fall back to the
+  first tab, and the menu reopens the About dialog with the tab last shown.
+- `label`: the tab label.
+- `content` (optional): MDX content, with the same shortcodes as the about
+  content.
+- `links` (optional): links listed after the content.
+
+`defaultAboutTabs` are the upstream tabs, that is, the "About" tab with the
+default about content, which is also available as `defaultAboutContent`. So a
+downstream build decides itself whether to keep, reorder, or relabel them.
+Misconfigured tabs – no tabs, duplicate or not URL-safe keys, or tabs with
+neither content nor links – get logged as a console error, and the About dialog
+then shows the tabs derived from `about` and `links` instead.
+
+### Help Chapters
+
+The integrated help consists of MDX chapters, shown with a table of contents
+and a full-text search, and loaded only when shown. By default, the help shows
+the upstream chapters, where the first chapter is titled with the brand name.
+Instead, `help.chapters` configures the complete, ordered list of chapters. The
+first chapter is the help's landing page, opened by the menu's "Help" item and
+by links to `/help`, such as in the default about content.
+
+```tsx
+import type { GhostwireAppConfig } from 'ghostwire-ui'
+import { defaultHelpChapters, type HelpChapter, lazyHelpChapter } from 'ghostwire-ui/help'
+
+const chapters: HelpChapter[] = [
+    {
+        title: 'Foo',
+        slug: 'foo',
+        chapter: lazyHelpChapter(() => import('./help/Foo.mdx')),
+        source: () => import('./help/Foo.mdx?raw'),
+    },
+    // reuses the upstream chapters still applying.
+    ...defaultHelpChapters.filter(({ slug }) => slug === 'nifs'),
+]
+
+const config: GhostwireAppConfig = { branding: { /* ... */ }, help: { chapters } }
+```
+
+Each chapter has:
+
+- `title`: the chapter title shown in the table of contents, the chapter
+  navigation, and the search results; alternatively, a function returning the
+  title for the brand name, such as `brand => brand`.
+- `slug`: a unique, URL-safe slug consisting of letters, digits, `-`, and `_`.
+  The chapter is shown at `/help/<slug>`, so chapters link to each other using
+  such routes, such as `[network interfaces](/help/nifs)`; unknown slugs show
+  the first chapter.
+- `chapter`: the chapter contents. `lazyHelpChapter(() => import('./Foo.mdx'))`
+  loads the chapter's MDX module only when the chapter gets shown, and loads it
+  again when retrying after a failure. The import must use a literal path, so
+  that the bundler can resolve it.
+- `source` (optional): loads the chapter's MDX source for the search, using
+  Vite's `?raw` suffix; chapters without source don't get searched.
+
+`defaultHelpChapters` are the upstream chapters in their order, so a downstream
+build decides itself whether to keep, drop, reorder, or mix them with its own
+chapters. Their slugs are `gw` (the introduction titled with the brand name),
+`menu`, `navigator`, `refresh`, `badge`, `tech`, `wiring`, `lochla`,
+`details`, `nifs`, `containees`, `capture`, and `settings`. As the upstream
+chapters link to each other, links to chapters left out show the first chapter
+instead. Misconfigured chapters – no chapters, duplicate or not URL-safe slugs,
+or chapters without title or contents – get logged as a console error, and the
+help then shows the upstream chapters instead.
+
+All chapters can use the shortcodes `<Brand/>`, `<BrandIcon/>`, `<Example>`
+(a card around a living example, with an optional padding `p` in theme spacing
+units), and `<FakeAppBar>` (a fake application header with the brand icon and
+name, followed by its children). The help renders its chapters with its own
+well-defined settings, such as hiding loopback network interfaces and showing
+both IPv4 and IPv6, so that living examples look the same regardless of the
+user's settings.
+
+#### Help Kit and Living Examples
+
+Instead of static screenshots, chapters show "living" examples, rendered by the
+same components as the views. The help kit `ghostwire-ui/help` exports:
+
+| Exports | Description |
+| --- | --- |
+| `HelpChapter`, `lazyHelpChapter`, `defaultHelpChapters` | the help chapters, see above. |
+| `Brand`, `BrandIcon`, `Example`, `FakeAppBar` | the shortcodes, see above. |
+| `WiringExample` | the wiring of the network namespaces passed in `netns`, grouped into composer projects and Industrial Edge apps like the wiring view, but without navigating. |
+| `NavigatorExample` | the containee navigator with its filter, for the network namespaces passed in `netns`, defaulting to a selection of example containees. |
+| `MenuBurgerIcon` | the icon of the button opening the application menu on small screens. |
+| `Breadboard`, `Card`, `CardTray`, `ContaineeBadge`, `ForwardPortTable`, `NetnsDetailCard`, `NetnsPlainCard`, `NifBadge`, `OpenPortTable`, `ProjectCard`, `Route`, `TargetCapture`, `TransportPortTable` | components for composing living examples; `TargetCapture` with `demo` shows its capture button without starting captures. |
+| `fromjson`, `ContainerFlavors`, `ContainerState`, `OperationalState`, `GHOSTWIRE_LABEL_ROOT`, `routeKey`, `NetworkNamespace`, … | the discovery model with its types, enumerations, constants, and helpers. |
+| `initNetns`, `morbidNetns`, `containerBox`, `veth1Nif`, … | the mock data of the upstream chapters. |
+
+The icons `ghostwire-ui/icons` export all icons of the web UI as `<Name>Icon`
+components, such as `WiringIcon` and `NetnsIcon`, and the Ghostwire icons also
+as `<Name>IconUrl` data URLs for iX components; in chapters, the `icon` class
+sizes icons to the surrounding text, such as `<WiringIcon className="icon"/>`.
+
+Living examples can be rendered from the mock data, such as `{ ...containerBox,
+name: 'Foo_1' }`, or from a discovery, such as a sanitized discovery captured
+from a deployment, in the same way as `webui/mock/` captures the upstream mock
+data from the `/json` endpoint of a Gostwire service. `fromjson` turns the
+discovery JSON data into the model:
+
+```mdx
+import { fromjson, NavigatorExample, WiringExample } from 'ghostwire-ui/help'
+import { WiringIcon } from 'ghostwire-ui/icons'
+import discoveryJSON from './discovery.json'
+
+export const discovery = fromjson(discoveryJSON)
+
+# <WiringIcon className="icon"/> Apps and Networks
+
+<Brand/> shows the apps together with their virtual networks:
+
+<Example p={2}>
+  <WiringExample netns={discovery.networkNamespaces} />
+</Example>
+```
+
+The help chapter of the e2e test overlay in `webui/e2e/branded/overlay/help/`
+renders such living examples from a small discovery of an Industrial Edge
+device, while the upstream chapters in
+`packages/ghostwire-ui/src/views/help/chapters/` show many more living
+examples.
+
+As for typing, MDX chapters themselves don't get type-checked. TypeScript
+modules importing `.mdx` and `?raw` modules need no further typing, as
+importing from `ghostwire-ui` or `ghostwire-ui/help` brings in the library's
+ambient module declarations: MDX modules default-export their content
+component, and `?raw` modules their source text (from `vite/client`).
+
 ### Own Web App Using the Library
 
 A downstream web app with its own `package.json` depends on the `ghostwire-ui`
@@ -535,7 +714,8 @@ createRoot(document.getElementById('root')!).render(<App />)
 Its `index.html` page shell must meet the [page shell
 requirements](#page-shell-requirements).
 
-The example web app in `examples/downstream/webui/` is built by CI.
+The example web app in `examples/downstream/webui/`, including its own help
+chapter with a living example, is built by CI.
 
 #### Git Dependency (Pinned Tag)
 

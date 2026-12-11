@@ -227,7 +227,8 @@ suites, which can also be run from the repository root using `make e2e` and
     of failing or hanging discoveries;
   - the example downstream build with the configuration overlay in
     `e2e/branded/overlay/` on port 4174, tested by the specs in `e2e/branded/`:
-    its iX theme, fonts, branding, favicon, page shell, and about content.
+    its iX theme, fonts, branding, favicon, page shell, About tabs, and help
+    chapters with living examples.
 
 - `yarn e2e:live` tests what only a real Ghostwire service shows (see
   `playwright.live.config.ts` and `e2e/live/`). It needs Docker: it builds the
@@ -297,7 +298,8 @@ This directory is a yarn workspace with two packages:
       note that we don't package the SVG icon source files directly, but instead
       use only their SVG paths and cleanly re-package them. See `yarn icons` as
       well as the top-level `icon/` directory for details. `icons/ix/` contains
-      the generated Siemens iX icons.
+      the generated Siemens iX icons, and the generated `icons/index.ts`
+      exports all icons as `ghostwire-ui/icons`.
     - `models/gw/` – Ghostwire's information model, ready for easy navigation
       because it has the JSON textual references resolved into JS object
       references. Also contains the conversion from JSON into the final and

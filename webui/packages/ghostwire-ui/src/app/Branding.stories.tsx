@@ -17,7 +17,7 @@ import { BrandIcon } from '../components/brandicon'
 import { BrandingProvider, useBrandName } from '../components/branding'
 import { SvgIcon, type SvgIconProps } from '../components/svgicon'
 import { IX_DEFAULT_THEME } from '../styles/themes'
-import { About } from '../views/about'
+import { About, resolveAboutTabs } from '../views/about'
 
 import { resolveBranding, type GhostwireAppConfig } from './config'
 import { createGhostwireTheme } from './themes'
@@ -68,8 +68,8 @@ const BrandedHeader = () => (
 )
 
 /**
- * Renders the application header and about view of the Ghostwire app in the
- * configured iX theme, for the current light or dark mode, and with the
+ * Renders the application header and the about tabs of the Ghostwire app in
+ * the configured iX theme, for the current light or dark mode, and with the
  * configured branding. The iX theme applies only to the rendered elements,
  * while the Ghostwire theme gets created using `createGhostwireTheme`.
  */
@@ -87,7 +87,7 @@ const Showcase = ({ config }: { config: GhostwireAppConfig }) => {
                         <IxButton variant="primary">primary</IxButton>&nbsp;
                         <IxButton variant="secondary">secondary</IxButton>
                     </ButtonRow>
-                    <About />
+                    {resolveAboutTabs(branding).map(tab => <About key={tab.key} tab={tab} />)}
                 </Backdrop>
             </ThemeProvider>
         </BrandingProvider>

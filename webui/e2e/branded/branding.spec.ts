@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test'
 
-import { aboutOverlay, gotoAndDiscover, main, tocTitles } from '../fixtures'
+import {
+    aboutOverlay, expectChapterRendered, expectCurrentChapter, gotoAndDiscover, main, menuItem, navigator,
+    navigatorSection, tocTitles,
+} from '../fixtures'
 import { expect, test } from '../mocked/discovery'
 import { exampleAccents, exampleBackgrounds, exampleTheme } from './overlay/exampletheme'
 
@@ -123,27 +126,124 @@ test.describe('non-default theme and branding', () => {
         expect(warnings).toContain(`Siemens iX theme "${exampleTheme}" not loaded, falling back to "community"`)
     })
 
-    test('shows the about content, version, and legal links', async ({ page }) => {
-        await gotoAndDiscover(page, '/about')
-        const about = aboutOverlay(page)
-        await expect(about.getByRole('heading', { name: `About ${brand}`, exact: true })).toBeVisible()
-        await expect(about.getByRole('heading', { name: brand, exact: true })).toBeVisible()
-        await expect(about).toContainText('An example downstream distribution')
-        await expect(about).toContainText('web app version: 9.8.7-example')
-        await about.getByRole('tab', { name: 'Legal Information' }).click()
-        await expect(page).toHaveURL(/\/about\/legal$/)
-        const links = about.getByRole('list', { name: 'legal information' }).getByRole('link')
-        await expect(links).toHaveText(['Imprint', 'Open Source Software Notices'])
-        await expect(links.first()).toHaveAttribute('href', 'https://example.org/imprint')
+    test.describe('About tabs', () => {
 
-        await page.goto('/about/legal')
-        await expect(about.getByRole('tab', { name: 'Legal Information', selected: true })).toBeVisible()
-        await expect(links).toHaveText(['Imprint', 'Open Source Software Notices'])
+        const tab = (page: Page, name: string, selected?: boolean) =>
+            aboutOverlay(page).getByRole('tab', { name, exact: true, selected })
+
+        test('shows the configured tabs in order, with their contents and links', async ({ page }) => {
+            await gotoAndDiscover(page, '/about')
+            const about = aboutOverlay(page)
+            await expect(about.getByRole('heading', { name: `About ${brand}`, exact: true })).toBeVisible()
+            await expect(about.getByRole('tab')).toHaveText(['Overview', 'License', 'Imprint & Notices', 'Ghostwire About'])
+            await expect(tab(page, 'Overview', true)).toBeVisible()
+            await expect(about.getByRole('heading', { name: brand, exact: true })).toBeVisible()
+            await expect(about).toContainText('An example downstream distribution')
+            await expect(about).toContainText('web app version: 9.8.7-example')
+
+            await tab(page, 'License').click()
+            await expect(page).toHaveURL(/\/about\/license$/)
+            await expect(about.getByRole('heading', { name: 'License', exact: true })).toBeVisible()
+            await expect(about).toContainText(`${brand} is an example of license terms shown inside the app`)
+
+            await tab(page, 'Imprint & Notices').click()
+            await expect(page).toHaveURL(/\/about\/legal$/)
+            const links = about.getByRole('list', { name: 'Imprint & Notices' }).getByRole('link')
+            await expect(links).toHaveText(['Imprint', 'Open Source Software Notices'])
+            await expect(links.first()).toHaveAttribute('href', 'https://example.org/imprint')
+            await expect(links.first()).toHaveAttribute('target', '_blank')
+
+            // the reused upstream about tab.
+            await tab(page, 'Ghostwire About').click()
+            await expect(page).toHaveURL(/\/about\/upstream-about$/)
+            await expect(about.getByRole('heading', { name: 'In a Nutshell' })).toBeVisible()
+        })
+
+        test('deep-links to tabs, falling back to the first tab', async ({ page }) => {
+            for (const [path, name] of [
+                ['/about/license', 'License'],
+                ['/about/legal', 'Imprint & Notices'],
+                ['/about/upstream-about', 'Ghostwire About'],
+            ]) {
+                await page.goto(path)
+                await expect(tab(page, name, true)).toBeVisible()
+            }
+            await page.goto('/about/nonsense')
+            await expect(page).toHaveURL(/\/about$/)
+            await expect(tab(page, 'Overview', true)).toBeVisible()
+        })
+
+        test('reopens with the last shown tab', async ({ page }) => {
+            await page.goto('/w')
+            await menuItem(page, 'About & legal information').click()
+            await expect(page).toHaveURL(/\/about$/)
+            await tab(page, 'License').click()
+            await expect(page).toHaveURL(/\/about\/license$/)
+            await page.getByRole('button', { name: 'Close About' }).click()
+            await expect(page).toHaveURL(/\/w$/)
+            await menuItem(page, 'About & legal information').click()
+            await expect(page).toHaveURL(/\/about\/license$/)
+            await expect(tab(page, 'License', true)).toBeVisible()
+        })
+
     })
 
-    test('brands the help', async ({ page }) => {
-        await page.goto('/help/gw')
-        expect((await tocTitles(page))[0]).toBe(brand)
+    test.describe('help chapters', () => {
+
+        const search = (page: Page) => page.getByRole('textbox', { name: 'search help' })
+        const results = (page: Page) => page.getByRole('list', { name: 'search results' })
+
+        test('opens the own first chapter from the menu', async ({ page }) => {
+            await page.goto('/w')
+            await menuItem(page, 'Help').click()
+            await expect(page).toHaveURL(/\/help\/start$/)
+            await expectChapterRendered(page)
+            await expect(main(page).getByRole('heading', { level: 1 })).toHaveText('Getting Started')
+            await expectCurrentChapter(page, 'Getting Started')
+        })
+
+        test('lands on the own first chapter from the about content', async ({ page }) => {
+            await page.goto('/about')
+            await aboutOverlay(page).getByRole('link', { name: 'help', exact: true }).click()
+            await expect(page).toHaveURL(/\/help\/start$/)
+            await expectChapterRendered(page)
+            await expectCurrentChapter(page, 'Getting Started')
+        })
+
+        test('reuses the upstream chapters, titling the first one with the brand name', async ({ page }) => {
+            await page.goto('/help/gw')
+            const titles = await tocTitles(page)
+            expect(titles.slice(0, 3)).toEqual(['Getting Started', brand, 'Menu and App Header'])
+            await expectChapterRendered(page)
+            await expectCurrentChapter(page, brand)
+        })
+
+        test('searches the own chapter', async ({ page }) => {
+            await page.goto('/help/gw')
+            await search(page).fill('sanitized discovery')
+            const result = results(page).getByRole('list', { name: 'matches in Getting Started' }).getByRole('link')
+            await expect(result).toHaveCount(1)
+            await expect(result).toContainText('Apps and Their Networks')
+            await result.click()
+            await expect(page).toHaveURL(/\/help\/start#apps-and-their-networks$/)
+            await expect(main(page).getByRole('heading', { name: 'Apps and Their Networks', level: 2 })).toBeInViewport()
+        })
+
+        test('renders living examples from discovery data', async ({ page }) => {
+            await page.goto('/help/start')
+            await expectChapterRendered(page)
+            // the wiring example groups the Industrial Edge app into a card with
+            // the app's title and icon, wired to the "proxy-redirect" network.
+            const app = main(page).locator('.flavor-ie-app')
+            await expect(app).toContainText('netview (Example Netview App)')
+            await expect(app.locator('img')).toBeVisible()
+            await expect(main(page).locator('path.wire[class*="veth5d6e7f8"]')).toBeAttached()
+            // the navigator example lists the app in the "Apps" section of an
+            // Industrial Edge device.
+            await expect(navigatorSection(page, 'Apps')).toBeVisible()
+            await expect(navigator(page)).toContainText('netview-app-1')
+        })
+
     })
 
 })

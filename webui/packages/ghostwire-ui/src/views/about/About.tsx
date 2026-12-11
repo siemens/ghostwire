@@ -7,14 +7,9 @@ import styled from '@emotion/styled'
 
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
-import { useBranding } from '../../components/branding'
+import { type AboutTab, useBranding } from '../../components/branding'
 import { Markdown } from '../../components/markdown'
 import { useDiscovery } from "../../components/discovery"
-
-
-// As the "about" markdown text is very short, we don't import it lazily, but
-// directly and thus synchronously (for a suitable definition of "synchronous").
-import AboutMDX from './About.mdx'
 import { useDynVars } from '../../components/dynvars'
 
 // MDX "shortcode" component rendering the discovery data creator identifier and
@@ -42,38 +37,32 @@ const AboutView = styled('div')(({ theme }) => ({
     overflow: 'auto',
 }))
 
-const LegalLinks = styled('ul')(({ theme }) => ({
+const TabLinks = styled('ul')(({ theme }) => ({
     ...theme.typography.body1,
     // like the links in the about content.
     '& a, & a:visited': { color: theme.palette.primary.main },
 }))
 
+const shortcodes = { Brand, BrandIcon, AppVersion, DiscoveryMetadata, CaptureMode }
+
 export interface AboutProps {
-    /**
-     * optionally renders only the about content or only the legal links;
-     * otherwise, renders the about content followed by the legal links.
-     */
-    section?: 'about' | 'legal'
+    /** the tab of the About dialog to render. */
+    tab: AboutTab
 }
 
 /*
- * Render version and help information about this web application, using
- * either the default or the branding's about content, followed by any legal
- * links of the branding.
+ * Renders a tab of the About dialog: its MDX content, such as version and help
+ * information about this web application, followed by its links.
  */
-export const About = ({ section }: AboutProps) => {
-    const { about, links } = useBranding()
-    return (
-        <AboutView>
-            {section !== 'legal' &&
-                <Markdown mdx={about ?? AboutMDX} shortcodes={{ Brand, BrandIcon, AppVersion, DiscoveryMetadata, CaptureMode }} />}
-            {section !== 'about' && links.length > 0 &&
-                <LegalLinks aria-label="legal information">
-                    {links.map(({ label, href }) =>
-                        <li key={href}>
-                            <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
-                        </li>)}
-                </LegalLinks>}
-        </AboutView>
-    )
-}
+export const About = ({ tab: { label, content, links } }: AboutProps) => (
+    <AboutView>
+        {content && <Markdown mdx={content} shortcodes={shortcodes} />}
+        {!!links?.length &&
+            <TabLinks aria-label={label}>
+                {links.map(({ label, href }) =>
+                    <li key={href}>
+                        <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+                    </li>)}
+            </TabLinks>}
+    </AboutView>
+)

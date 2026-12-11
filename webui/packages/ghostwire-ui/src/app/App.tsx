@@ -30,8 +30,11 @@ import { WiringIconUrl } from '../icons/views/Wiring'
 import { DetailsIconUrl } from '../icons/views/Details'
 import { OpenHouseIconUrl } from '../icons/views/OpenHouse'
 
-import { About } from '../views/about'
-import { Help, HelpPane, HelpStateProvider } from '../views/help'
+import { About, useAboutTabs } from '../views/about'
+import {
+    Help, HelpChaptersProvider, HelpLanding, HelpPane, HelpStateProvider, resolveHelpChapters,
+    useHelpLandingRoute,
+} from '../views/help'
 import {
     Settings, type SettingsSection, settingsSections,
     showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF,
@@ -165,14 +168,15 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
     const navigate = useNavigate()
     const { pathname } = useLocation()
     const brandName = useBrandName()
-    const { links } = useBranding()
+    const aboutTabs = useAboutTabs()
+    const helpLandingRoute = useHelpLandingRoute()
     const [menuExpanded, setMenuExpanded] = useAtom(menuExpandedAtom)
 
     // The tabs of the overlays, where the first tab is shown by an overlay's
     // plain route.
     const overlayTabs: Record<Overlay, string[]> = {
         settings: settingsSections.map(section => section.key),
-        about: links.length > 0 ? ['about', 'legal'] : ['about'],
+        about: aboutTabs.map(tab => tab.key),
     }
     const overlayRoute = (which: Overlay, tab: string) =>
         tab === overlayTabs[which][0] ? `/${which}` : `/${which}/${tab}`
@@ -284,6 +288,8 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
 
     const at = (...patterns: string[]) => matchesAny(patterns, primary.pathname)
 
+    const aboutTab = aboutTabs.find(tab => tab.key === tabOf('about')) ?? aboutTabs[0]
+
     return <IxMenu
         ref={menuRef}
         enableToggleTheme
@@ -302,7 +308,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
             tooltip="Open & Forwarding Host Ports" active={at('/lochla')} />
         <MenuLink to="/n" icon={DetailsIconUrl} label="Details"
             tooltip="Network Namespace Details" active={at('/n', '/n/:slug')} />
-        <MenuLink to="/help/gw" icon={iconQuestion} label="Help" active={at('/help/*')} />
+        <MenuLink to={helpLandingRoute} icon={iconQuestion} label="Help" active={at('/help/*')} />
 
         <IxMenuSettings
             slot="ix-menu-settings"
@@ -329,10 +335,10 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 activeTabKey={tabOf('about')}
                 onTabChange={(event) => selectTab('about', event.detail)}
             >
-                <IxTabItem tabKey="about" label="About" />
-                {links.length > 0 && <IxTabItem tabKey="legal" label="Legal Information" />}
+                {aboutTabs.map(({ key, label }) =>
+                    <IxTabItem key={key} tabKey={key} label={label} />)}
             </IxTabs>
-            <About section={tabOf('about') === 'legal' ? 'legal' : 'about'} />
+            <About key={aboutTab.key} tab={aboutTab} />
         </IxMenuAbout>
     </IxMenu>
 }
@@ -436,6 +442,7 @@ const GhostwireApp = () => {
             <Route path="/n/:slug" element={<NetnsDetails ref={snapshotRef} />} />
             <Route path="/n" element={<Everything ref={snapshotRef} />} />
             <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
+            <Route path="/help" element={<HelpLanding />} />
             <Route path="/help/*" element={<Help />} />
             <Route path="*" element={<Navigate replace to="/w" />} />
         </Route>, [])
@@ -555,13 +562,16 @@ export interface AppProps {
 // branding.
 export const App = ({ config = {} }: AppProps) => {
     const branding = useMemo(() => resolveBranding(config), [config])
+    const helpChapters = useMemo(() => resolveHelpChapters(config.help?.chapters), [config])
     return (
         <BrandingProvider value={branding}>
-            <StateProvider>
-                <Router basename={basename}>
-                    <ThemedApp ixTheme={config.ixTheme} />
-                </Router>
-            </StateProvider>
+            <HelpChaptersProvider value={helpChapters}>
+                <StateProvider>
+                    <Router basename={basename}>
+                        <ThemedApp ixTheme={config.ixTheme} />
+                    </Router>
+                </StateProvider>
+            </HelpChaptersProvider>
         </BrandingProvider>
     )
 }

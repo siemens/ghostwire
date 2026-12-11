@@ -1,0 +1,359 @@
+{
+  "metadata": {
+    "creator-id": "example-netview",
+    "creator-version": "9.8.7",
+    "hostname": "example-device"
+  },
+  "network-namespaces": [
+    {
+      "netnsid": 4026531840,
+      "container-groups": [],
+      "containers": [
+        {
+          "id": "c-init",
+          "name": "systemd",
+          "type": "proc",
+          "pid": 1,
+          "pidns": 4026531836,
+          "cmdline": "/sbin/init",
+          "status": "running",
+          "dns": {
+            "etc-hosts": [],
+            "nameservers": [],
+            "searchlist": []
+          }
+        }
+      ],
+      "network-interfaces": [
+        {
+          "id": "n-lo0",
+          "name": "lo",
+          "index": 1,
+          "kind": "",
+          "operstate": "UNKNOWN",
+          "physical": false,
+          "loopback": true,
+          "promisc": false,
+          "driverinfo": {
+            "driver": ""
+          },
+          "addresses": {
+            "ipv4": [
+              {
+                "address": "127.0.0.1",
+                "family": 2,
+                "prefixlen": 8,
+                "scope": 0
+              }
+            ],
+            "ipv6": [],
+            "mac": "00:00:00:00:00:00"
+          }
+        },
+        {
+          "id": "n-eth0",
+          "name": "eth0",
+          "index": 2,
+          "kind": "",
+          "operstate": "UP",
+          "physical": true,
+          "loopback": false,
+          "promisc": false,
+          "driverinfo": {
+            "driver": "e1000e"
+          },
+          "addresses": {
+            "ipv4": [
+              {
+                "address": "192.0.2.10",
+                "family": 2,
+                "prefixlen": 24,
+                "scope": 0
+              }
+            ],
+            "ipv6": [],
+            "mac": "02:00:5e:10:00:0a"
+          }
+        },
+        {
+          "id": "n-br",
+          "name": "br-proxy",
+          "index": 5,
+          "kind": "bridge",
+          "operstate": "UP",
+          "physical": false,
+          "loopback": false,
+          "promisc": false,
+          "driverinfo": {
+            "driver": "bridge"
+          },
+          "addresses": {
+            "ipv4": [
+              {
+                "address": "172.20.0.1",
+                "family": 2,
+                "prefixlen": 16,
+                "scope": 0
+              }
+            ],
+            "ipv6": [],
+            "mac": "02:42:ac:14:00:01"
+          },
+          "labels": {
+            "gostwire/network/name": "proxy-redirect"
+          },
+          "alias": "proxy-redirect",
+          "slaves": [
+            {
+              "idref": "n-veth1"
+            },
+            {
+              "idref": "n-veth2"
+            }
+          ]
+        },
+        {
+          "id": "n-veth1",
+          "name": "veth1a2b3c4",
+          "index": 6,
+          "kind": "veth",
+          "operstate": "UP",
+          "physical": false,
+          "loopback": false,
+          "promisc": false,
+          "driverinfo": {
+            "driver": "veth"
+          },
+          "addresses": {
+            "ipv4": [],
+            "ipv6": [],
+            "mac": "00:00:00:00:00:00"
+          },
+          "master": {
+            "idref": "n-br"
+          },
+          "peer": {
+            "peer-idref": "n-rt-eth0"
+          }
+        },
+        {
+          "id": "n-veth2",
+          "name": "veth5d6e7f8",
+          "index": 8,
+          "kind": "veth",
+          "operstate": "UP",
+          "physical": false,
+          "loopback": false,
+          "promisc": false,
+          "driverinfo": {
+            "driver": "veth"
+          },
+          "addresses": {
+            "ipv4": [],
+            "ipv6": [],
+            "mac": "00:00:00:00:00:00"
+          },
+          "master": {
+            "idref": "n-br"
+          },
+          "peer": {
+            "peer-idref": "n-app-eth0"
+          }
+        }
+      ],
+      "routes": {
+        "ipv4": [],
+        "ipv6": []
+      },
+      "transport-ports": {
+        "ipv4": [],
+        "ipv6": []
+      },
+      "forwarded-ports": {
+        "ipv4": [],
+        "ipv6": []
+      }
+    },
+    {
+      "netnsid": 4026532300,
+      "container-groups": [],
+      "containers": [
+        {
+          "id": "c-runtime",
+          "name": "edge-iot-core",
+          "type": "docker",
+          "pid": 1200,
+          "pidns": 4026531836,
+          "cmdline": "/usr/bin/edge-iot-core",
+          "status": "running",
+          "dns": {
+            "etc-hosts": [],
+            "nameservers": [],
+            "searchlist": []
+          },
+          "labels": {}
+        }
+      ],
+      "network-interfaces": [
+        {
+          "id": "n-lo1",
+          "name": "lo",
+          "index": 1,
+          "kind": "",
+          "operstate": "UNKNOWN",
+          "physical": false,
+          "loopback": true,
+          "promisc": false,
+          "driverinfo": {
+            "driver": ""
+          },
+          "addresses": {
+            "ipv4": [
+              {
+                "address": "127.0.0.1",
+                "family": 2,
+                "prefixlen": 8,
+                "scope": 0
+              }
+            ],
+            "ipv6": [],
+            "mac": "00:00:00:00:00:00"
+          }
+        },
+        {
+          "id": "n-rt-eth0",
+          "name": "eth0",
+          "index": 7,
+          "kind": "veth",
+          "operstate": "UP",
+          "physical": false,
+          "loopback": false,
+          "promisc": false,
+          "driverinfo": {
+            "driver": "veth"
+          },
+          "addresses": {
+            "ipv4": [
+              {
+                "address": "172.20.0.2",
+                "family": 2,
+                "prefixlen": 16,
+                "scope": 0
+              }
+            ],
+            "ipv6": [],
+            "mac": "02:42:ac:14:00:02"
+          },
+          "peer": {
+            "peer-idref": "n-veth1"
+          }
+        }
+      ],
+      "routes": {
+        "ipv4": [],
+        "ipv6": []
+      },
+      "transport-ports": {
+        "ipv4": [],
+        "ipv6": []
+      },
+      "forwarded-ports": {
+        "ipv4": [],
+        "ipv6": []
+      }
+    },
+    {
+      "netnsid": 4026532400,
+      "container-groups": [],
+      "containers": [
+        {
+          "id": "c-app",
+          "name": "netview-app-1",
+          "type": "docker",
+          "pid": 1300,
+          "pidns": 4026531836,
+          "cmdline": "/usr/bin/netview-app-1",
+          "status": "running",
+          "dns": {
+            "etc-hosts": [],
+            "nameservers": [],
+            "searchlist": []
+          },
+          "labels": {
+            "com_mwp_conf_netview": "",
+            "com.docker.compose.project": "netview",
+            "gostwire/ieapp/title": "Example Netview App",
+            "gostwire/icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PHBhdGggZmlsbD0nIzZhMWI5YScgZD0nTTEyIDIgMiAyMmgyMHonLz48L3N2Zz4="
+          }
+        }
+      ],
+      "network-interfaces": [
+        {
+          "id": "n-lo2",
+          "name": "lo",
+          "index": 1,
+          "kind": "",
+          "operstate": "UNKNOWN",
+          "physical": false,
+          "loopback": true,
+          "promisc": false,
+          "driverinfo": {
+            "driver": ""
+          },
+          "addresses": {
+            "ipv4": [
+              {
+                "address": "127.0.0.1",
+                "family": 2,
+                "prefixlen": 8,
+                "scope": 0
+              }
+            ],
+            "ipv6": [],
+            "mac": "00:00:00:00:00:00"
+          }
+        },
+        {
+          "id": "n-app-eth0",
+          "name": "eth0",
+          "index": 9,
+          "kind": "veth",
+          "operstate": "UP",
+          "physical": false,
+          "loopback": false,
+          "promisc": false,
+          "driverinfo": {
+            "driver": "veth"
+          },
+          "addresses": {
+            "ipv4": [
+              {
+                "address": "172.20.0.3",
+                "family": 2,
+                "prefixlen": 16,
+                "scope": 0
+              }
+            ],
+            "ipv6": [],
+            "mac": "02:42:ac:14:00:03"
+          },
+          "peer": {
+            "peer-idref": "n-veth2"
+          }
+        }
+      ],
+      "routes": {
+        "ipv4": [],
+        "ipv6": []
+      },
+      "transport-ports": {
+        "ipv4": [],
+        "ipv6": []
+      },
+      "forwarded-ports": {
+        "ipv4": [],
+        "ipv6": []
+      }
+    }
+  ]
+}

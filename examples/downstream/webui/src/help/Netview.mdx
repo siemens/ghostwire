@@ -1,0 +1,20 @@
+import { ContaineeBadge, containerBox, initNetns, morbidNetns, WiringExample } from 'ghostwire-ui/help'
+import { WiringIcon } from 'ghostwire-ui/icons'
+
+# <WiringIcon className="icon"/> <Brand/>
+
+<Brand/> is an example downstream distribution of Ghostwire, with its own help
+chapters next to the upstream chapters it reuses.
+
+## Living Examples
+
+Instead of static screenshots, help chapters show living examples, such as the
+wiring of the container <ContaineeBadge containee={containerBox} /> to its
+host:
+
+<Example p={2}>
+  <WiringExample netns={[initNetns, morbidNetns]} />
+</Example>
+
+Living examples can also be rendered from discovery data using `fromjson`, such
+as from sanitized discovery data captured from a deployment.

@@ -1,0 +1,34 @@
+import { fromjson, NavigatorExample, WiringExample } from 'ghostwire-ui/help'
+import { WiringIcon } from 'ghostwire-ui/icons'
+import discoveryJSON from './discovery.json'
+
+export const discovery = fromjson(discoveryJSON)
+
+# <WiringIcon className="icon"/> Getting Started
+
+Welcome to <Brand/>, an example downstream distribution of Ghostwire with its
+own help chapters, such as this quick tour of an Industrial Edge device.
+
+## Apps and Their Networks
+
+<Brand/> shows the apps on a device together with the virtual networks
+connecting them, such as the "proxy-redirect" network. The following wiring is
+a living example, rendered from sanitized discovery data:
+
+<Example p={2}>
+  <WiringExample netns={discovery.networkNamespaces} />
+</Example>
+
+## Finding Apps
+
+The containee navigator lists the apps on the device; its filter finds apps by
+their names:
+
+<Example style={{ maxWidth: '22em' }}>
+  <NavigatorExample netns={discovery.networkNamespaces} />
+</Example>
+
+## More Help
+
+The following chapters are the upstream Ghostwire chapters, such as the
+chapter about [network interfaces](/help/nifs).

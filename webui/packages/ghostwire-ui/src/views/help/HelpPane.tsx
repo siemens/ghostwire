@@ -14,7 +14,8 @@ import { useBrandName } from '../../components/branding'
 import { usePaneExpanded } from '../../hooks/paneexpanded'
 import { focusWhenVisible } from '../../utils'
 import { helpTocExpandedAtom } from '../settings'
-import { helpBaseroute, useHelpChapters } from './chapters'
+import { helpBaseroute } from './chapters'
+import { useHelpChapters } from './helpchapters'
 import { useHelpState } from './helpstate'
 
 // Fills the content area of the pane: the search input keeps its natural

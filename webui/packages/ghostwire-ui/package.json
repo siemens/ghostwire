@@ -11,6 +11,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./help": "./src/help.ts",
+    "./icons": "./src/icons/index.ts",
     "./vite": {
       "types": "./vite.d.ts",
       "default": "./vite.js"

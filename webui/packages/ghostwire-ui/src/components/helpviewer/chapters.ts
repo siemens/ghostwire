@@ -27,6 +27,27 @@ export interface HelpViewerChapter {
     source?: () => Promise<{ default: string }>
 }
 
+/**
+ * A help chapter as configured for an app, such as one of the default help
+ * chapters or a downstream chapter. Unlike `HelpViewerChapter`, its slug is
+ * required, as other chapters and views link to the chapter using its route,
+ * and its title can depend on the brand name.
+ */
+export interface HelpChapter extends Omit<HelpViewerChapter, 'title' | 'slug'> {
+    /**
+     * chapter title, shown in the table of contents, the chapter navigation,
+     * and the search results; alternatively, a function returning the title
+     * for the brand name, such as `brand => brand` for a chapter titled with
+     * the brand name.
+     */
+    title: string | ((brand: string) => string)
+    /**
+     * unique, URL-safe chapter slug, such as "nifs"; the chapter is shown at
+     * "<baseroute>/<slug>", such as "/help/nifs".
+     */
+    slug: string
+}
+
 /** A section of a help chapter, as identified by its (h2) heading. */
 export interface HelpSection {
     /** DOM id of the section heading. */

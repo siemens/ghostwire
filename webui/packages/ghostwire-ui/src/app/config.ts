@@ -3,15 +3,29 @@
 // SPDX-License-Identifier: MIT
 
 import { defaultBranding, type Branding } from '../components/branding'
+import type { HelpChapter } from '../components/helpviewer'
+
+/** Configuration of the integrated help. */
+export interface GhostwireHelpConfig {
+    /**
+     * the help chapters, in order, completely replacing the default help
+     * chapters; the first chapter is the help's landing page. The default
+     * help chapters are available as `defaultHelpChapters` from
+     * `ghostwire-ui/help` for reuse.
+     */
+    chapters?: readonly HelpChapter[]
+}
 
 /**
  * Configuration of the Ghostwire app, allowing downstream builds to change
- * the iX theme and the branding. Any configuration elements left out default
- * to Ghostwire's defaults.
+ * the iX theme, the branding, and the help. Any configuration elements left
+ * out default to Ghostwire's defaults.
  */
 export interface GhostwireAppConfig {
     /** branding of the app. */
     branding?: Partial<Branding>
+    /** the integrated help. */
+    help?: GhostwireHelpConfig
     /**
      * name of the iX theme, defaulting to "community". The whole web UI
      * derives its colors and typography from the iX theme's design tokens, so

@@ -1,4 +1,5 @@
 export * from './chapters'
+export * from './lazychapter'
 export * from './search'
 export * from './useHelpSearch'
 export * from './HelpViewer'
