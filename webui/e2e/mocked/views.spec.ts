@@ -171,6 +171,37 @@ test.describe('views', () => {
             await expect.poll(offsets).toEqual(wired)
         })
 
+        test.describe('with a dummy network interface', () => {
+
+            const discoveryData = structuredClone(discovery)
+            const netns = discoveryData['network-namespaces']
+                .find((netns: { netnsid: number }) => netns.netnsid === netnsIdOf('mock_bar_1'))
+            const lo = netns['network-interfaces'].find((nif: { name: string }) => nif.name === 'lo')
+            netns['network-interfaces'].push({
+                ...structuredClone(lo),
+                id: 'nif-dummy0', index: 99, name: 'dummy0', kind: 'dummy', loopback: false,
+                addresses: { ipv4: [], ipv6: [], mac: '02:00:00:00:00:01' },
+            })
+            test.use({ discoveryData })
+
+            test('highlights the wire of a hovered dummy network interface and vice versa', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                const badge = page.locator(`[id$="nif-${netnsIdOf('mock_bar_1')}-dummy0"]`)
+                const wire = page.locator('path.wire[class*="dummy0"]')
+                await expect(wire).toBeAttached()
+
+                await badge.hover()
+                await expect(wire).toHaveClass(/\bhot\b/)
+                await page.getByRole('banner').hover()
+                await expect(wire).not.toHaveClass(/\bhot\b/)
+
+                const point = await wirePoint(page.locator('path.ghostwire[class*="dummy0"]'))
+                await page.mouse.move(point.x, point.y)
+                await expect(badge).toHaveClass(/\bhot\b/)
+            })
+
+        })
+
     })
 
     test.describe('details', () => {

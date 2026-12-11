@@ -308,6 +308,7 @@ export interface NifBadgeProps {
  * - IPVLAN network interface and its IPVLAN master.
  * - VXLAN overlay and its underlay.
  * - VLAN and its master, where hovering the master doesn't light up its VLANs.
+ * - dummy network interface (with its wire leading nowhere).
  *
  * TAP/TUN network interfaces don't get relation class names, as the wiring
  * doesn't show the processes serving them.
@@ -428,6 +429,9 @@ export const NifBadge = ({
                 relationClasses.push(relationClassName(domIdBase, nif))
                 break;
         }
+    }
+    if (nif.kind === 'dummy') { // ...wire leading nowhere.
+        relationClasses.push(relationClassName(domIdBase, nif))
     }
 
     const handleBadgeClick = (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
