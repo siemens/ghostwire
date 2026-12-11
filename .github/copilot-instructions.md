@@ -10,7 +10,7 @@ All `log/slog` calls must pass structured attributes instead of alternating key/
 
 When a `defer` statement calls a function that returns one or more values (such as an `error`), the return value(s) must be explicitly discarded rather than implicitly dropped, to satisfy linting rules. Wrap the call in a closure and assign the result(s) to `_`, for example use `defer func() { _ = session.Close() }()` instead of `defer session.Close()`.
 
-When registering session cleanup in Ginkgo test specs, use the compact form `DeferCleanup(sess.Close, ctx)`.
+When registering session cleanup in Ginkgo test specs, use the compact form `DeferCleanup(sess.Close)`. Never pass the spec's `ctx`, as in `DeferCleanup(sess.Close, ctx)`: Ginkgo cancels a node's context as soon as the node (such as the `It` or `BeforeAll`) finishes, before the cleanup runs. Without an explicit context argument, Ginkgo passes the cleanup node's own fresh context instead; otherwise, morbyd's cleanup would fail on the cancelled context, silently leaving the test containers running.
 
 ## Sets
 
