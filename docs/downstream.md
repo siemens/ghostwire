@@ -601,10 +601,17 @@ instead. Misconfigured chapters – no chapters, duplicate or not URL-safe slugs
 or chapters without title or contents – get logged as a console error, and the
 help then shows the upstream chapters instead.
 
-All chapters can use the shortcodes `<Brand/>`, `<BrandIcon/>`, `<Example>`
-(a card around a living example, with an optional padding `p` in theme spacing
-units), and `<FakeAppBar>` (a fake application header with the brand icon and
-name, followed by its children). The help renders its chapters with its own
+All chapters can use the shortcodes `<Brand/>`, `<BrandIcon/>`, `<Example>`,
+and `<FakeAppBar>` (a fake application header with the brand icon and name,
+followed by its children). `<Example>` renders a living example with an
+optional padding `p` in theme spacing units, either on a card, or with
+`variant="frame"` inside an outlined frame flush with the surrounding
+paragraphs. An optional `label` captions the frame in its top border, such as
+"Living example – hover and click to explore", and implies the frame variant.
+Frames suit interactive examples, such as `WiringExample`, `NavigatorExample`,
+detail cards, and sortable port tables, as these then show on the help's own
+background, like in the views: card trays inside frames are transparent. Cards
+instead suit static illustrations, such as single badges. The help renders its chapters with its own
 well-defined settings, such as hiding loopback network interfaces and showing
 both IPv4 and IPv6, so that living examples look the same regardless of the
 user's settings.
@@ -647,7 +654,7 @@ export const discovery = fromjson(discoveryJSON)
 
 <Brand/> shows the apps together with their virtual networks:
 
-<Example p={2}>
+<Example label="Living example – hover and click to explore" p={2}>
   <WiringExample netns={discovery.networkNamespaces} />
 </Example>
 ```

@@ -20,6 +20,21 @@ export interface ExampleProps extends HTMLAttributes<HTMLDivElement> {
     p?: string | number
     /** properties of the card. */
     card?: CardProps
+    /**
+     * "card" renders the example on an elevated card. "frame" renders the
+     * example directly on the help's background inside an outlined frame,
+     * flush with the surrounding paragraphs, for interactive examples bringing
+     * their own cards, such as `WiringExample`; inside frames, card trays are
+     * transparent. Defaults to "frame" if a label is given, otherwise to
+     * "card".
+     */
+    variant?: 'card' | 'frame'
+    /**
+     * optional caption in the top border of a frame, such as "Living example –
+     * hover and click to explore"; it also names the frame's group for
+     * assistive technologies.
+     */
+    label?: ReactNode
 }
 
 const ExampleMargin = styled('div')(({ theme }) => ({
@@ -30,6 +45,32 @@ const ExampleCard = styled(Card)({
     overflow: 'hidden',
 })
 
+// Unlike cards, frames are flush with the left and right edges of the
+// surrounding paragraphs.
+const FrameMargin = styled('div')(({ theme }) => ({
+    margin: theme.spacing(2, 0),
+}))
+
+// A fieldset's legend cuts into the fieldset's border without needing to know
+// the background behind it; additionally, a fieldset is a group named by its
+// legend.
+const Frame = styled('fieldset')(({ theme }) => ({
+    margin: 0,
+    padding: 0,
+    // fieldsets default to their minimum content size, which would keep wide
+    // examples from shrinking.
+    minInlineSize: 0,
+    border: `1px solid ${theme.palette.divider}`,
+    borderRadius: 'var(--si-sys-sizing-border-radius-sm)',
+    '--gw-cardtray-background': 'transparent',
+    '& > legend': {
+        ...theme.typography.caption,
+        color: theme.palette.text.secondary,
+        marginInlineStart: theme.spacing(1),
+        padding: theme.spacing(0, 0.5),
+    },
+}))
+
 const ExampleContent = styled('div', {
     shouldForwardProp: (prop) => prop !== 'p',
 })<{ p?: string | number }>(({ theme, p }) => ({
@@ -38,9 +79,23 @@ const ExampleContent = styled('div', {
 
 /**
  * Shortcode component rendering a card with the specified children inside it.
- * The card has a theme-based margin as well as internal padding.
+ * The card has a theme-based margin as well as internal padding. Alternatively,
+ * the "frame" variant renders the children inside an outlined frame with an
+ * optional caption, flush with the surrounding paragraphs.
  */
-export const Example = ({ children, p, card, ...otherprops }: ExampleProps) => {
+export const Example = ({ children, p, card, variant, label, ...otherprops }: ExampleProps) => {
+    if ((variant ?? (label === undefined ? 'card' : 'frame')) === 'frame') {
+        return (
+            <FrameMargin {...otherprops}>
+                <Frame>
+                    {label !== undefined && <legend>{label}</legend>}
+                    <ExampleContent p={p}>
+                        {children}
+                    </ExampleContent>
+                </Frame>
+            </FrameMargin>
+        )
+    }
     return (
         <ExampleMargin {...otherprops}>
             <ExampleCard {...card}>

@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { settingsSections } from '../../packages/ghostwire-ui/src/views/settings/sections'
 import {
@@ -185,6 +185,20 @@ test.describe('help', () => {
             await expect(toc(page)).toBeVisible()
         })
 
+    })
+
+    test('frames living examples flush with the paragraphs', async ({ page }) => {
+        await page.goto('/help/wiring')
+        await expectChapterRendered(page)
+        const frame = main(page).getByRole('group', { name: 'Living example – hover and click to explore' })
+        await expect(frame.locator('path.wire').first()).toBeAttached()
+
+        const edges = async (locator: Locator) => {
+            const box = (await locator.boundingBox())!
+            return [Math.round(box.x), Math.round(box.x + box.width)]
+        }
+        expect(await edges(frame)).toEqual(
+            await edges(main(page).locator('.md-p', { hasText: 'The wiring view shows the discovered' })))
     })
 
     test('follows in-chapter links to views', async ({ page }) => {

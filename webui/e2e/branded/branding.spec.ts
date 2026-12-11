@@ -69,7 +69,8 @@ test.describe('non-default theme and branding', () => {
     for (const colorScheme of ['light', 'dark'] as const) {
         test(`follows the configured iX theme in ${colorScheme} mode`, async ({ page }) => {
             await page.emulateMedia({ colorScheme })
-            await page.goto('/help/navigator')
+            // the chapter about network interfaces shows its examples on cards.
+            await page.goto('/help/nifs')
             await expect(page.locator('html')).toHaveAttribute('data-ix-theme', exampleTheme)
             // The background tokens of the example theme use light-dark(), so
             // they need to resolve for the color schema switched to, too.
@@ -106,7 +107,7 @@ test.describe('non-default theme and branding', () => {
             }
         })
         await page.emulateMedia({ colorScheme: 'dark' })
-        await page.goto('/help/navigator')
+        await page.goto('/help/nifs')
         await expect(page.locator('html')).toHaveAttribute('data-ix-theme', 'community')
         const header = page.locator('ix-application-header')
         const background1 = await header.evaluate(el => getComputedStyle(el).backgroundColor)
@@ -238,6 +239,17 @@ test.describe('non-default theme and branding', () => {
             await expect(app).toContainText('netview (Example Netview App)')
             await expect(app.locator('img')).toBeVisible()
             await expect(main(page).locator('path.wire[class*="veth5d6e7f8"]')).toBeAttached()
+            // the framed wiring shows on the help's own background, without
+            // any opaque card tray between the frame and the cards.
+            const frame = main(page).getByRole('group', { name: 'Living example – hover and click to explore' })
+            await expect(frame.locator('.flavor-ie-app')).toBeVisible()
+            expect(await frame.locator('.flavor-ie-app').evaluate(card => {
+                const backgrounds = []
+                for (let el = card.parentElement; el && el.tagName !== 'FIELDSET'; el = el.parentElement) {
+                    backgrounds.push(getComputedStyle(el).backgroundColor)
+                }
+                return backgrounds.filter(bg => bg !== 'rgba(0, 0, 0, 0)')
+            })).toEqual([])
             // the navigator example lists the app in the "Apps" section of an
             // Industrial Edge device.
             await expect(navigatorSection(page, 'Apps')).toBeVisible()
