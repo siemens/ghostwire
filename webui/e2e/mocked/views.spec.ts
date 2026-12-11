@@ -209,6 +209,44 @@ test.describe('views', () => {
 
         })
 
+        test.describe('with a proxy-redirect network', () => {
+
+            const discoveryData = structuredClone(discovery)
+            discoveryData['network-namespaces']
+                .flatMap((netns: { 'network-interfaces': unknown[] }) => netns['network-interfaces'])
+                .find((nif: { labels?: Record<string, string> }) =>
+                    nif.labels?.['gostwire/network/name'] === 'mock_othernetwork')
+                .labels['gostwire/network/name'] = 'proxy-redirect'
+            test.use({ discoveryData })
+
+            test('lets the wires and network interfaces of the network glow', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                const wire = (nif: string) => page.locator(`path.wire[class*="${nif}"]`)
+                await expect(page.locator('path.wire.glow')).toHaveCount(2)
+                await expect(wire('veth331ca5e')).toHaveClass(/\bglow\b/)
+                await expect(wire('vetha2c8d7c')).toHaveClass(/\bglow\b/)
+                await expect(wire('veth911ea5d')).not.toHaveClass(/\bglow\b/)
+
+                const glowingBadge = (containee: string, nif: string) =>
+                    page.locator(`[id$="nif-${netnsIdOf(containee)}-${nif}"] > .glow`)
+                for (const [containee, nif] of [
+                    ['init (1)', 'br-0e0c550e79bb'], ['init (1)', 'veth331ca5e'],
+                    ['mock_bar_1', 'eth0'], ['mock_foo_1', 'eth1'],
+                ]) {
+                    await expect(glowingBadge(containee, nif)).toHaveCount(1)
+                }
+                await expect(glowingBadge('init (1)', 'br-da7d52599c0d')).toHaveCount(0)
+                await expect(glowingBadge('mock_foo_1', 'eth0')).toHaveCount(0)
+
+                const point = await wirePoint(page.locator('path.ghostwire[class*="veth331ca5e"]'))
+                await page.mouse.move(point.x, point.y)
+                await expect(page.getByRole('tooltip').filter({ hasText: '⟷' })).toHaveText(
+                    'virtual peer-to-peer Ethernet of the proxy-redirect network: '
+                    + 'veth331ca5e in the initial network namespace ⟷ eth0 in mock_bar_1')
+            })
+
+        })
+
     })
 
     test.describe('details', () => {

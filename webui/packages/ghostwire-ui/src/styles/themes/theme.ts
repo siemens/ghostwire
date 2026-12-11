@@ -93,6 +93,7 @@ export interface Palette {
         veth: string
         vlan: string
         vxlan: string
+        glow: string // wires and network interfaces standing out, such as of the proxy-redirect network
     }
     sched: {
         nice: string // nice nice value color
@@ -314,6 +315,7 @@ export const createTheme = ({ colors, refColors, fonts }: IxTokens, mode: Palett
                 veth: color('color-data-categorical-3'),
                 vlan: color('color-data-categorical-12'),
                 vxlan: own.vxlan,
+                glow: color('color-text-accent'),
             },
             sched: {
                 nice: color('color-text-success'),

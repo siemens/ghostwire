@@ -246,6 +246,24 @@ export const nifContainerNetworkName = (nif: NetworkInterface): string | undefin
 export const nifDisplayAlias = (nif: NetworkInterface): string | undefined =>
     nifContainerNetworkName(nif) || nif.ifalias || undefined
 
+/**
+ * name of the Industrial Edge container network connecting the apps with the
+ * reverse proxy of the Industrial Edge runtime.
+ */
+export const PROXY_REDIRECT_NETWORK = 'proxy-redirect'
+
+/**
+ * Returns true if the network interface belongs to the Industrial Edge
+ * "proxy-redirect" network: either it is the network's bridge, a port of this
+ * bridge, or the peer of such a port, such as the network interface of an app
+ * container connected to the "proxy-redirect" network.
+ *
+ * @param nif network interface object.
+ */
+export const isProxyRedirectNif = (nif: NetworkInterface) =>
+    [nif, nif.master, nif.peer?.master].some(
+        n => !!n && nifContainerNetworkName(n) === PROXY_REDIRECT_NETWORK)
+
 const nifKindDescriptions: { [key: string]: string } = {
     'hw': '(virtual) hardware',
     'pf': 'SR-IOV PF hardware',

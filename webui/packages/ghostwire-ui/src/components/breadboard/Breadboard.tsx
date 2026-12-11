@@ -10,9 +10,10 @@ import { keyframes } from '@emotion/react'
 import { useResizeObserver } from '../../hooks/resizeobserver'
 import { useContextualId } from '../idcontext'
 import { type Wire, Wiring } from '../wiring'
-import { containeeFullName, firstContainee, type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, nifKindDescription, OperationalState } from '../../models/gw'
+import { containeeFullName, firstContainee, isProxyRedirectNif, type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, nifKindDescription, OperationalState, PROXY_REDIRECT_NETWORK } from '../../models/gw'
 import { isRelationClassName, passiveRelationClassName } from '../../utils/relclassname'
 import { rgba } from '../../utils/rgba'
+import { nifGlow } from '../nifbadge'
 
 
 // The dash array to use for drawing "hot wire" paths.
@@ -105,6 +106,17 @@ const KitchenTable = styled('div')(({ theme }) => ({
     // dims the other wires of a hot wire group.
     '& g.hot > path:not(.hot)': {
         stroke: theme.palette.divider,
+    },
+    // glowing wires and network interfaces glow in the hot color when hot, but
+    // not at all when dimmed.
+    '& path.glow.hot': {
+        color: theme.palette.wire.hot,
+    },
+    '& g.hot > path.glow:not(.hot)': {
+        filter: 'none',
+    },
+    '& .hot > .glow': {
+        boxShadow: nifGlow(theme.palette.wire.hot),
     },
 }))
 
@@ -236,12 +248,16 @@ const extractWiring = (
                 case 'veth':
                 case 'netkit':
                     if (nif.peer && !wires.has(nif.peer) && !wires.has(nif)) {
+                        const proxyRedirect = isProxyRedirectNif(nif)
                         wires.set(nif, {
                             kind: nif.kind,
                             operStateDown: (nif.operstate === OperationalState.Down) || (nif.peer.operstate === OperationalState.Down),
                             nif1Id: domIdBase + nifId(nif),
                             nif2Id: domIdBase + nifId(nif.peer),
-                            tooltip: wireTooltip(nifKindDescription(nif), nif, '⟷', nif.peer),
+                            tooltip: wireTooltip(
+                                nifKindDescription(nif) + (proxyRedirect ? ` of the ${PROXY_REDIRECT_NETWORK} network` : ''),
+                                nif, '⟷', nif.peer),
+                            glow: proxyRedirect,
                         } as Wire)
                     }
                     break;

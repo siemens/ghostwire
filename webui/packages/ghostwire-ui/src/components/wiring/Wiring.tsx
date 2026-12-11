@@ -34,6 +34,11 @@ export interface Wire {
     nif2Id?: string
     /** optional tooltip describing this wire, shown at the mouse pointer. */
     tooltip?: string
+    /**
+     * if true, the wire glows in order to stand out from the other wires, such
+     * as the wires of the Industrial Edge "proxy-redirect" network.
+     */
+    glow?: boolean
 }
 
 /**
@@ -86,6 +91,8 @@ interface SwimlaneWire {
      * be down, too.
      */
     operStateDown: boolean
+    /** glowing wire? */
+    glow?: boolean
 }
 
 /** Simple rectangle description. */
@@ -134,6 +141,7 @@ const layoutWires = (wires: Wire[], nifContainerDomId: string): [SwimlaneWire[],
             kind: w.kind,
             operStateDown: w.operStateDown,
             tooltip: w.tooltip,
+            glow: w.glow,
         } as SwimlaneWire
         if (!swr.nif1Element || !swr.nif2Element) {
             return null
@@ -220,6 +228,8 @@ interface ExternalWire {
     tooltip?: string
     /** outgoing network interface is down. */
     operStateDown: boolean
+    /** glowing wire? */
+    glow?: boolean
 }
 
 /**
@@ -240,6 +250,7 @@ const layoutExternals = (wires: Wire[], nifContainerDomId: string): ExternalWire
             kind: w.kind,
             operStateDown: w.operStateDown,
             tooltip: w.tooltip,
+            glow: w.glow,
         } as ExternalWire
         if (!wr.nifElement) {
             return null
@@ -357,7 +368,7 @@ l ${-(slw.toInset + width - radius)} 0`
         />,
         <path
             key={`${slw.nif1Element.id}-${slw.nif2Element.id}`}
-            className={clsx(wireClass, slw.kind, relation, down)}
+            className={clsx(wireClass, slw.kind, relation, down, slw.glow && 'glow')}
             style={slw.kind === 'netkit'
                 ? { '--netkit-stripes': `url(#${domIdBase}${netkitStripes}${down})` } as React.CSSProperties
                 : undefined}
@@ -404,7 +415,7 @@ const ExternallyFacingWire = (
         />,
         <path
             key={`${ew.nifElement.id}-ext`}
-            className={clsx(wireClass, 'external', relation, down)}
+            className={clsx(wireClass, 'external', relation, down, ew.glow && 'glow')}
             markerEnd={`url(#${domIdBase}${markerSpace}${kind}${down})`}
             d={path}
         />
@@ -456,6 +467,19 @@ const WireArea = styled('svg')(({ theme }) => ({
     },
     '& .wire.veth': {
         stroke: theme.palette.wire.veth,
+    },
+    // Glowing wires take on the glow color, unless down, and get a halo in
+    // their color. CSS filter functions, unlike SVG filter elements, size their
+    // filter region automatically to fit the halo, even of long and narrow
+    // wires. Netkit wires keep their stripes, as well as the kinds of wires
+    // following here keep their own colors.
+    '& .wire.glow': {
+        color: theme.palette.wire.glow,
+        stroke: 'currentColor',
+        filter: 'drop-shadow(0 0 1.5px currentColor) drop-shadow(0 0 3px currentColor)',
+    },
+    '& .wire.glow.down': {
+        filter: 'none',
     },
     '& .wire.netkit, & .wire.netkit.down': {
         // the pattern id is per wiring instance, so it's passed in per wire.

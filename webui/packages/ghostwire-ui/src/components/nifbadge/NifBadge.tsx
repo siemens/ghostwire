@@ -13,7 +13,7 @@ import type { SvgIconProps } from '../svgicon'
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
 import { PromiscuousIcon } from '../../icons/Promiscuous'
 
-import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, nifKindDescription, orderAddresses, SRIOVRole, dualStack } from '../../models/gw'
+import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, isProxyRedirectNif, type NetworkInterface, nifDisplayAlias, nifId, nifKindDescription, orderAddresses, SRIOVRole, dualStack } from '../../models/gw'
 import { OperationalState } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
@@ -21,6 +21,8 @@ import { passiveRelationClassName, relationClassName } from '../../utils/relclas
 import { TargetCapture } from '../targetcapture'
 import { NifCheckbox } from '../nifcheckbox'
 import { NifIcon } from '../nificon'
+
+import { nifGlow } from './glow'
 
 
 // The outer span holding together an optional "hardware" NIC icon as well
@@ -147,8 +149,10 @@ const nifBadgeStyles = (theme: Theme): CSSObject => ({
     '& .svgicon.hwnif': {
     },
 
-    '& .nif-alias-proxy-redirect': {
-        // TODO: highlight
+    // network interfaces of the Industrial Edge "proxy-redirect" network glow
+    // like their wires, keeping their operational state outlines.
+    '&.glow': {
+        boxShadow: nifGlow(theme.palette.wire.glow),
     },
 })
 
@@ -312,6 +316,9 @@ export interface NifBadgeProps {
  *
  * TAP/TUN network interfaces don't get relation class names, as the wiring
  * doesn't show the processes serving them.
+ *
+ * The network interfaces of the Industrial Edge "proxy-redirect" network, that
+ * is, the network's bridge, its ports, and their peers, glow like their wires.
  */
 export const NifBadge = ({
     nif,
@@ -377,6 +384,7 @@ export const NifBadge = ({
     const stretchBadgeClass = stretch ? 'stretch' : ''
     const alignRightClass = alignRight ? 'alignright' : ''
     const aliasClass = displayAlias ? `nif-alias-${displayAlias}` : ''
+    const glowClass = isProxyRedirectNif(nif) ? 'glow' : ''
 
     // In order to support the hover functionality in wiring views, where the
     // use can hover over any part of a wire and connected network interfaces
@@ -473,12 +481,12 @@ export const NifBadge = ({
                 <NifButton
                     type="button"
                     {...buttonProps}
-                    className={clsx('reference', stretchBadgeClass, alignRightClass)}
+                    className={clsx('reference', stretchBadgeClass, alignRightClass, glowClass)}
                     onClick={handleBadgeClick}
                 >{content}{endIcon}</NifButton>
             ) ||
                 <Nif
-                    className={clsx(nif.operstate.toLowerCase(), stretchBadgeClass, alignRightClass)}
+                    className={clsx(nif.operstate.toLowerCase(), stretchBadgeClass, alignRightClass, glowClass)}
                 >{content}{endIcon}</Nif>
             }
             {(capture || nifCheck) && !alignRight &&
