@@ -302,12 +302,15 @@ export interface NifBadgeProps {
  * first in the generated class name. Relation class names are generated only
  * in these situations:
  * - "physical" network interface (which has a relation to the external
- *   "world").
+ *   "world"), and SR-IOV VF with its PF.
  * - veth or netkit pair.
  * - MACVLAN network interface and its MACVLAN master.
  * - IPVLAN network interface and its IPVLAN master.
- * - VXLAN.
- * - TODO: TAPTUN.
+ * - VXLAN overlay and its underlay.
+ * - VLAN and its master, where hovering the master doesn't light up its VLANs.
+ *
+ * TAP/TUN network interfaces don't get relation class names, as the wiring
+ * doesn't show the processes serving them.
  */
 export const NifBadge = ({
     nif,
