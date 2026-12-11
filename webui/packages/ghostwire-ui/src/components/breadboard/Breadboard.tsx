@@ -10,7 +10,7 @@ import { keyframes } from '@emotion/react'
 import { useResizeObserver } from '../../hooks/resizeobserver'
 import { useContextualId } from '../idcontext'
 import { type Wire, Wiring } from '../wiring'
-import { containeeFullName, firstContainee, isProxyRedirectNif, type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, nifKindDescription, OperationalState, PROXY_REDIRECT_NETWORK } from '../../models/gw'
+import { isProxyRedirectNif, type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, netnsName, nifId, nifKindDescription, OperationalState, PROXY_REDIRECT_NETWORK } from '../../models/gw'
 import { isRelationClassName, passiveRelationClassName } from '../../utils/relclassname'
 import { rgba } from '../../utils/rgba'
 import { nifGlow } from '../nifbadge'
@@ -160,10 +160,7 @@ export interface BreadboardProps {
 const wireEnd = (nif: NetworkInterface, other?: NetworkInterface) => {
     let name = nif.name
     if (other && other.netns !== nif.netns) {
-        const containee = firstContainee(nif.netns)
-        name += nif.netns.isInitial ? ' in the initial network namespace'
-            : containee ? ` in ${containeeFullName(containee)}`
-                : ` in network namespace ${nif.netns.netnsid}`
+        name += ` in ${netnsName(nif.netns)}`
     }
     return nif.operstate === OperationalState.Down ? `${name} (down)` : name
 }

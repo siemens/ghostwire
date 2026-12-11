@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 import type { IpAddress } from './address'
+import { isContainer, ProjectFlavors } from './containee'
 import { GHOSTWIRE_LABEL_ROOT } from './model'
-import { firstContainee, type NetworkNamespace } from './netns'
+import { firstContainee, type NetworkNamespace, netnsName } from './netns'
 import type { PortUser } from './ports'
 
 /**
@@ -263,6 +264,48 @@ export const PROXY_REDIRECT_NETWORK = 'proxy-redirect'
 export const isProxyRedirectNif = (nif: NetworkInterface) =>
     [nif, nif.master, nif.peer?.master].some(
         n => !!n && nifContainerNetworkName(n) === PROXY_REDIRECT_NETWORK)
+
+const aliasSuffix = (nif: NetworkInterface) => {
+    const alias = nifDisplayAlias(nif)
+    return alias ? ` (~${alias})` : ''
+}
+
+/**
+ * Returns a description of the other end of a veth or netkit network
+ * interface, that is, its peer network interface: the peer's name and alias,
+ * the bridge it is a port of, the network namespace it is in, and the composer
+ * project or Industrial Edge app of the container in this network namespace,
+ * such as "eth0 in mock_bar_1 of compose project mock". Returns undefined if
+ * the network interface has no peer.
+ *
+ * @param nif network interface object.
+ */
+export const nifPeerDescription = (nif: NetworkInterface) => {
+    const peer = nif.peer
+    if (!peer) {
+        return undefined
+    }
+    let description = peer.name + aliasSuffix(peer)
+    if (peer.operstate === OperationalState.Down) {
+        description += ' (down)'
+    }
+    if (peer.master?.kind === 'bridge') {
+        description += ` on bridge ${peer.master.name}${aliasSuffix(peer.master)}`
+    }
+    if (peer.netns === nif.netns) {
+        return description + ' in the same network namespace'
+    }
+    description += ` in ${netnsName(peer.netns)}`
+    const containee = firstContainee(peer.netns)
+    const project = isContainer(containee) ? containee.project : undefined
+    if (project) {
+        const title = project.containers[0]?.labels[GHOSTWIRE_LABEL_ROOT + 'ieapp/title']
+        description += project.flavor === ProjectFlavors.IEAPP
+            ? ` of app ${project.name}${title ? ` (${title})` : ''}`
+            : ` of compose project ${project.name}`
+    }
+    return description
+}
 
 const nifKindDescriptions: { [key: string]: string } = {
     'hw': '(virtual) hardware',

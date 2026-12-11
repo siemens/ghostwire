@@ -150,6 +150,19 @@ test.describe('views', () => {
             await expect(tip).toBeHidden()
         })
 
+        test('describes the other end of a veth in the tooltip of its network interface', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const tooltip = page.getByRole('tooltip').filter({ hasText: 'peer-to-peer Ethernet network interface' })
+
+            await page.locator(`[id$="nif-${netnsIdOf('init (1)')}-veth331ca5e"]`).hover()
+            await expect(tooltip).toContainText('⟷ eth0 in mock_bar_1 of compose project mock')
+
+            await page.locator(`[id$="nif-${netnsIdOf('mock_bar_1')}-eth0"]`).hover()
+            // the peer information follows the IP addresses.
+            await expect(tooltip).toHaveText(new RegExp(
+                '\\d⟷ veth331ca5e on bridge br-0e0c550e79bb \\(~mock_othernetwork\\) in the initial network namespace$'))
+        })
+
         test('re-lays out the wires when resizing', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
             const nifs = [

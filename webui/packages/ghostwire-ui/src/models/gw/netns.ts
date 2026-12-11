@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { ContainerFlavors, devContainerName, isBusybox, isContainer, type Pod, type PrimitiveContainee, processContaineeName, type Project, sortContaineesByName } from './containee'
+import { containeeFullName, ContainerFlavors, devContainerName, isBusybox, isContainer, type Pod, type PrimitiveContainee, processContaineeName, type Project, sortContaineesByName } from './containee'
 import type { ForwardedPort } from './forwardedports'
 import type { NetworkInterfaces } from './nif'
 import type { TransportPort } from './ports'
@@ -63,6 +63,22 @@ export const isNetworkNamespace = (netns: unknown): netns is NetworkNamespace =>
 export const firstContainee = (netns: NetworkNamespace) => {
     const containee = [...netns.containers].sort(sortContaineesByName)[0]
     return (isContainer(containee) && containee.pod) || containee
+}
+
+/**
+ * Returns a name for a network namespace, as used in tooltips: "the initial
+ * network namespace", otherwise the full name of its (lexicographically) first
+ * containee, as in navigation menus, or "network namespace" with its ID in
+ * case it has no containees.
+ *
+ * @param netns network namespace object.
+ */
+export const netnsName = (netns: NetworkNamespace) => {
+    if (netns.isInitial) {
+        return 'the initial network namespace'
+    }
+    const containee = firstContainee(netns)
+    return containee ? containeeFullName(containee) : `network namespace ${netns.netnsid}`
 }
 
 /**

@@ -52,8 +52,11 @@ process. This zoom-in functionality is also indicated by the
 
 **Hover your mouse over a network interface** <NifBadge nif={veth2Nif}/> to see
 a tool tip showing a short description as well as the IP addresses assigned to
-this network interface. Additionally, all related network interfaces and their
-connecting "wires" will light up.
+this network interface. For "VETH" and "netkit" type network interfaces, the
+tool tip then additionally tells the other end: the peer network interface with its
+bridge, if any, as well as the container (or process) using the peer, together
+with the composer project or app of this container. Additionally, all related
+network interfaces and their connecting "wires" will light up.
 
 ## Navigate to Connected Network Interfaces
 
