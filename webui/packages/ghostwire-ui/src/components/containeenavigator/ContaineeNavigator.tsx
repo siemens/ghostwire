@@ -60,6 +60,12 @@ const ContaineeItem = styled(NavListLink)(({ theme }) => ({
     },
 }))
 
+const AVATAR_SIZE = 'var(--si-sys-sizing-avatar-sm)'
+// width of the state ring, in px.
+const RING_WIDTH = 2
+// minimum gap between the state ring and an app icon, in px.
+const APP_ICON_GAP = 2
+
 const StatefulAvatar = styled(Avatar)(({ theme }) => {
     // Only the ring signals the state of a container or process, while the
     // icon keeps the normal text color.
@@ -67,13 +73,20 @@ const StatefulAvatar = styled(Avatar)(({ theme }) => {
         color: theme.palette.text.primary,
         backgroundColor: "inherit",
         borderColor: color,
-        borderWidth: 2,
+        borderWidth: RING_WIDTH,
         borderStyle: "solid",
     })
 
     return {
-        width: 'var(--si-sys-sizing-avatar-sm)',
-        height: 'var(--si-sys-sizing-avatar-sm)',
+        width: AVATAR_SIZE,
+        height: AVATAR_SIZE,
+
+        // App icons often fill their whole square, so their corners would
+        // touch the state ring; clip them to a circle keeping a small gap to
+        // the ring instead, independent of the icon size.
+        '& > .appicon': {
+            clipPath: `circle(calc(${AVATAR_SIZE} / 2 - ${RING_WIDTH + APP_ICON_GAP}px))`,
+        },
 
         // filled avatars of bind mounts and pods need icon colors contrasting
         // with their fill colors, which can be light or dark, depending on theme.
