@@ -1,8 +1,14 @@
-import { fromjson, NavigatorExample, WiringExample } from 'ghostwire-ui/help'
+import { fromjson, NavigatorExample, NifBadge, WiringExample } from 'ghostwire-ui/help'
 import { WiringIcon } from 'ghostwire-ui/icons'
 import discoveryJSON from './discovery.json'
 
 export const discovery = fromjson(discoveryJSON)
+
+export const appAlone = Object.values(discovery.networkNamespaces)
+  .filter(netns => netns.netnsid === 4026531840 || netns.netnsid === 4026532400)
+
+export const appNif = Object.values(discovery.networkNamespaces[4026532400].nifs)
+  .find(nif => nif.name === 'eth0')
 
 # <WiringIcon className="icon"/> Getting Started
 
@@ -17,6 +23,16 @@ a living example, rendered from sanitized discovery data:
 
 <Example label="Living example – hover and click to explore" p={2}>
   <WiringExample netns={discovery.networkNamespaces} />
+</Example>
+
+## An App on Its Own
+
+Each app connects to the "proxy-redirect" network through its own network
+interface, such as <NifBadge nif={appNif} />. Showing only the device and a
+single app makes the app's connection stand out:
+
+<Example label="Living example – hover and click to explore a single app" p={2}>
+  <WiringExample netns={appAlone} />
 </Example>
 
 ## Finding Apps

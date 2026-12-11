@@ -13,6 +13,7 @@ import { Breadboard } from '../../components/breadboard'
 import { CardTray } from '../../components/cardtray'
 import { ContaineeNavigator } from '../../components/containeenavigator'
 import { FilterInput, type FilterPattern } from '../../components/filterinput'
+import { IdContext } from '../../components/idcontext'
 import { NetnsPlainCard } from '../../components/netnsplaincard'
 import { ProjectCard } from '../../components/projectcard'
 import { ContainerIcon } from '../../icons/containees/Container'
@@ -69,7 +70,8 @@ export interface NavigatorExampleProps {
 
 /**
  * Renders a live example of the containee navigator with its filter, for use
- * in the help.
+ * in the help. The example gets its own DOM element identifier context, also
+ * outside an `Example`.
  */
 export const NavigatorExample = ({ netns = exampleNetns }: NavigatorExampleProps) => {
     const [pattern, setPattern] = useAtom(filterPatternAtom)
@@ -83,15 +85,17 @@ export const NavigatorExample = ({ netns = exampleNetns }: NavigatorExampleProps
         setRegexp(fp.isRegexp)
     }
 
-    return <div>
-        <NavigatorHeading>
-            <ContainerIcon fontSize="small" /> Containees
-        </NavigatorHeading>
-        <NavigatorFilter>
-            <FilterInput filterPattern={filter} onChange={handleFilterChange} />
-        </NavigatorFilter>
-        <ContaineeNavigator nolink allnetns={netns} filter={filter} />
-    </div>
+    return <IdContext>
+        <div>
+            <NavigatorHeading>
+                <ContainerIcon fontSize="small" /> Containees
+            </NavigatorHeading>
+            <NavigatorFilter>
+                <FilterInput filterPattern={filter} onChange={handleFilterChange} />
+            </NavigatorFilter>
+            <ContaineeNavigator nolink allnetns={netns} filter={filter} />
+        </div>
+    </IdContext>
 }
 
 export interface WiringExampleProps {
@@ -114,6 +118,10 @@ export interface WiringExampleProps {
  * network namespaces and containees. As in the wiring view, the help's
  * settings hide loopback network interfaces as well as network namespaces
  * without any containers and only a loopback network interface.
+ *
+ * The example gets its own DOM element identifier context, also outside an
+ * `Example`, so that several wiring examples on the same page can show the
+ * same network namespaces.
  */
 export const WiringExample = ({ netns, families }: WiringExampleProps) => {
     const [showLoopbacks] = useAtom(showLoopbackAtom)
@@ -134,15 +142,17 @@ export const WiringExample = ({ netns, families }: WiringExampleProps) => {
         />
 
     return (
-        <Breadboard netns={netnses}>
-            <CardTray>
-                {netnsesAndProjs.map(netnsOrProj => isProject(netnsOrProj)
-                    ? <ProjectCard key={netnsOrProj.name} project={netnsOrProj}>
-                        {Object.values(netnsOrProj.netnses).sort(orderNetnsByContainees).map(card)}
-                    </ProjectCard>
-                    : card(netnsOrProj))}
-            </CardTray>
-        </Breadboard>
+        <IdContext>
+            <Breadboard netns={netnses}>
+                <CardTray>
+                    {netnsesAndProjs.map(netnsOrProj => isProject(netnsOrProj)
+                        ? <ProjectCard key={netnsOrProj.name} project={netnsOrProj}>
+                            {Object.values(netnsOrProj.netnses).sort(orderNetnsByContainees).map(card)}
+                        </ProjectCard>
+                        : card(netnsOrProj))}
+                </CardTray>
+            </Breadboard>
+        </IdContext>
     )
 }
 

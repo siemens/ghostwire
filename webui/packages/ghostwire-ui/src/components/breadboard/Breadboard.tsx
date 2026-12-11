@@ -501,7 +501,8 @@ export const Breadboard = ({ children, netns }: BreadboardProps) => {
             <WiringPane
                 wires={wires}
                 hotWires={hotWireClasses}
-                layoutToken={layoutToken} />
+                layoutToken={layoutToken}
+                container={contentref} />
         </KitchenTable>
     )
 }

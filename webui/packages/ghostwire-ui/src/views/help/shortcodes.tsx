@@ -9,6 +9,7 @@ import styled from '@emotion/styled'
 import { BrandIcon } from '../../components/brandicon'
 import { useBrandName } from '../../components/branding'
 import { Card, type CardProps } from '../../components/card'
+import { IdContext } from '../../components/idcontext'
 
 export interface ExampleProps extends HTMLAttributes<HTMLDivElement> {
     /** the example to show. */
@@ -82,6 +83,11 @@ const ExampleContent = styled('div', {
  * The card has a theme-based margin as well as internal padding. Alternatively,
  * the "frame" variant renders the children inside an outlined frame with an
  * optional caption, flush with the surrounding paragraphs.
+ *
+ * Each example gets its own DOM element identifier context, so that several
+ * examples on the same page showing the same network namespaces don't mix up
+ * their wiring or navigation, neither with each other nor with badges in the
+ * surrounding prose.
  */
 export const Example = ({ children, p, card, variant, label, ...otherprops }: ExampleProps) => {
     if ((variant ?? (label === undefined ? 'card' : 'frame')) === 'frame') {
@@ -90,7 +96,7 @@ export const Example = ({ children, p, card, variant, label, ...otherprops }: Ex
                 <Frame>
                     {label !== undefined && <legend>{label}</legend>}
                     <ExampleContent p={p}>
-                        {children}
+                        <IdContext>{children}</IdContext>
                     </ExampleContent>
                 </Frame>
             </FrameMargin>
@@ -100,7 +106,7 @@ export const Example = ({ children, p, card, variant, label, ...otherprops }: Ex
         <ExampleMargin {...otherprops}>
             <ExampleCard {...card}>
                 <ExampleContent p={p}>
-                    {children}
+                    <IdContext>{children}</IdContext>
                 </ExampleContent>
             </ExampleCard>
         </ExampleMargin>

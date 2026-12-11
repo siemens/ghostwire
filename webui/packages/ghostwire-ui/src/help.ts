@@ -26,11 +26,13 @@ export {
     MenuBurgerIcon, NavigatorExample, type NavigatorExampleProps, WiringExample, type WiringExampleProps,
 } from './views/help/examples'
 
-// Components for living examples.
+// Components for living examples; IdContext scopes the DOM element
+// identifiers of custom example compositions outside an Example.
 export { Breadboard, type BreadboardProps } from './components/breadboard'
 export { Card, type CardProps } from './components/card'
 export { CardTray, type CardTrayProps } from './components/cardtray'
 export { ContaineeBadge, type ContaineeBadgeProps } from './components/containeebadge'
+export { IdContext, type IdContextProps } from './components/idcontext'
 export { NetnsDetailCard, type NetnsDetailCardProps } from './components/netnsdetailcard'
 export { NetnsPlainCard, type NetnsPlainCardProps } from './components/netnsplaincard'
 export { NifBadge, type NifBadgeProps } from './components/nifbadge/NifBadge'

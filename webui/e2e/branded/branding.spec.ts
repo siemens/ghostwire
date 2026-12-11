@@ -235,15 +235,14 @@ test.describe('non-default theme and branding', () => {
             await expectChapterRendered(page)
             // the wiring example groups the Industrial Edge app into a card with
             // the app's title and icon, wired to the "proxy-redirect" network.
-            const app = main(page).locator('.flavor-ie-app')
+            const frame = main(page).getByRole('group', { name: 'Living example – hover and click to explore', exact: true })
+            const app = frame.locator('.flavor-ie-app')
             await expect(app).toContainText('netview (Example Netview App)')
             await expect(app.locator('img')).toBeVisible()
-            await expect(main(page).locator('path.wire[class*="veth5d6e7f8"]')).toBeAttached()
+            await expect(frame.locator('path.wire[class*="veth5d6e7f8"]')).toBeAttached()
             // the framed wiring shows on the help's own background, without
             // any opaque card tray between the frame and the cards.
-            const frame = main(page).getByRole('group', { name: 'Living example – hover and click to explore' })
-            await expect(frame.locator('.flavor-ie-app')).toBeVisible()
-            expect(await frame.locator('.flavor-ie-app').evaluate(card => {
+            expect(await app.evaluate(card => {
                 const backgrounds = []
                 for (let el = card.parentElement; el && el.tagName !== 'FIELDSET'; el = el.parentElement) {
                     backgrounds.push(getComputedStyle(el).backgroundColor)
@@ -254,6 +253,66 @@ test.describe('non-default theme and branding', () => {
             // Industrial Edge device.
             await expect(navigatorSection(page, 'Apps')).toBeVisible()
             await expect(navigator(page)).toContainText('netview-app-1')
+        })
+
+        // Several wiring examples on the same page share network namespaces,
+        // and a network interface badge in the prose precedes the second
+        // example; each example nevertheless wires its own network interfaces.
+        test('wires each of several living examples to its own network interfaces', async ({ page }) => {
+            await page.goto('/help/start')
+            await expectChapterRendered(page)
+            const frames = main(page).getByRole('group', { name: /^Living example – hover and click to explore/ })
+            await expect(frames).toHaveCount(2)
+            // the app's network interface shows in the prose and in both
+            // examples, each time with its own DOM element ID.
+            const appNifs = main(page).locator('[id$="nif-4026532400-eth0"]')
+            await expect(appNifs).toHaveCount(3)
+            expect(new Set(await appNifs.evaluateAll(els => els.map(el => el.id))).size).toBe(3)
+
+            for (const [index, wires] of [[0, 3], [1, 2]] as const) {
+                const frame = frames.nth(index)
+                await expect(frame.locator('svg path.wire')).toHaveCount(wires)
+                // each wire starts within its own wiring and its ends are
+                // level with the centers of the network interfaces it
+                // connects in the same example.
+                await expect(async () => {
+                    expect(await frame.evaluate(frame => {
+                        const frameBox = frame.getBoundingClientRect()
+                        const center = (el: Element) => {
+                            const box = el.getBoundingClientRect()
+                            return (box.top + box.bottom) / 2
+                        }
+                        return [...frame.querySelectorAll<SVGPathElement>('svg path.wire')].flatMap(wire => {
+                            const relation = [...wire.classList].find(cls => cls.includes('rel-nif-'))!
+                            const ctm = wire.getScreenCTM()!
+                            const [start, end] = [0, wire.getTotalLength()]
+                                .map(at => wire.getPointAtLength(at).matrixTransform(ctm))
+                            const svgBox = wire.ownerSVGElement!.getBoundingClientRect()
+                            const misplaced: string[] = []
+                            if (start.y < svgBox.top || start.y > svgBox.bottom
+                                || start.x < frameBox.left || start.x > frameBox.right) {
+                                misplaced.push(`${relation} starts outside of its wiring`)
+                            }
+                            const nifs = [...frame.getElementsByClassName(relation)]
+                                .filter(el => !(el instanceof SVGElement))
+                            const ends = (wire.classList.contains('external') ? [start.y] : [start.y, end.y])
+                                .sort((a, b) => a - b)
+                            const centers = nifs.map(center).sort((a, b) => a - b)
+                            if (centers.length !== ends.length
+                                || ends.some((y, idx) => Math.abs(y - centers[idx]) > 3)) {
+                                misplaced.push(`${relation} ends at ${ends} instead of ${centers}`)
+                            }
+                            return misplaced
+                        })
+                    })).toEqual([])
+                }).toPass()
+            }
+
+            // hovering the app's network interface in the second example
+            // highlights its wire only in the second example.
+            await frames.nth(1).locator('[id$="nif-4026532400-eth0"]').hover()
+            await expect(frames.nth(1).locator('path.wire.hot')).toHaveCount(1)
+            await expect(frames.nth(0).locator('path.wire.hot')).toHaveCount(0)
         })
 
     })

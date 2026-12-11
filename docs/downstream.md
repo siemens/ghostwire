@@ -616,6 +616,15 @@ well-defined settings, such as hiding loopback network interfaces and showing
 both IPv4 and IPv6, so that living examples look the same regardless of the
 user's settings.
 
+Each `<Example>` gets its own DOM element identifier context, and so do
+`WiringExample` and `NavigatorExample` also outside an `<Example>`. Several
+living examples on the same page thus keep their wiring, highlighting, and
+navigation to themselves, even when showing the same network namespaces, such
+as the whole device in one example and a single app of it in another. Badges
+in the prose outside examples, such as `<NifBadge>`, stay in the page's
+default context, so they neither interfere with examples nor navigate into
+them.
+
 #### Help Kit and Living Examples
 
 Instead of static screenshots, chapters show "living" examples, rendered by the
@@ -625,10 +634,11 @@ same components as the views. The help kit `ghostwire-ui/help` exports:
 | --- | --- |
 | `HelpChapter`, `lazyHelpChapter`, `defaultHelpChapters` | the help chapters, see above. |
 | `Brand`, `BrandIcon`, `Example`, `FakeAppBar` | the shortcodes, see above. |
-| `WiringExample` | the wiring of the network namespaces passed in `netns`, grouped into composer projects and Industrial Edge apps like the wiring view, but without navigating. |
-| `NavigatorExample` | the containee navigator with its filter, for the network namespaces passed in `netns`, defaulting to a selection of example containees. |
+| `WiringExample` | the wiring of the network namespaces passed in `netns`, grouped into composer projects and Industrial Edge apps like the wiring view, but without navigating; brings its own DOM element identifier context. |
+| `NavigatorExample` | the containee navigator with its filter, for the network namespaces passed in `netns`, defaulting to a selection of example containees; brings its own DOM element identifier context. |
 | `MenuBurgerIcon` | the icon of the button opening the application menu on small screens. |
 | `Breadboard`, `Card`, `CardTray`, `ContaineeBadge`, `ForwardPortTable`, `NetnsDetailCard`, `NetnsPlainCard`, `NifBadge`, `OpenPortTable`, `ProjectCard`, `Route`, `TargetCapture`, `TransportPortTable` | components for composing living examples; `TargetCapture` with `demo` shows its capture button without starting captures. |
+| `IdContext` | a separate DOM element identifier context for its children. As `Example` already brings one, chapters need `IdContext` only for compositions placed outside an `Example`, such as a `Breadboard` with cards directly in a chapter, or for separating several compositions inside the same `Example` that show the same network namespaces. |
 | `fromjson`, `ContainerFlavors`, `ContainerState`, `OperationalState`, `GHOSTWIRE_LABEL_ROOT`, `routeKey`, `NetworkNamespace`, … | the discovery model with its types, enumerations, constants, and helpers. |
 | `initNetns`, `morbidNetns`, `containerBox`, `veth1Nif`, … | the mock data of the upstream chapters. |
 

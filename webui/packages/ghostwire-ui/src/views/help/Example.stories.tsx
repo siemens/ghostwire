@@ -5,10 +5,23 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { NetnsPlainCard } from '../../components/netnsplaincard'
+import type { NetworkNamespace } from '../../models/gw'
 
 import { WiringExample } from './examples'
-import { initNetns, morbidNetns } from './mockdata'
+import { containerBox, eth0, initNetns, morbidNetns } from './mockdata'
 import { Example } from './shortcodes'
+
+// A container with a hardware network interface passed into it, such as the
+// isolated fieldbus network interface of a virtual PLC.
+const isolatedNicNetns: NetworkNamespace = {
+    ...morbidNetns,
+    netnsid: 815,
+    isInitial: false,
+    containers: [],
+    nifs: {},
+}
+isolatedNicNetns.containers.push({ ...containerBox, name: 'Virtual_PLC_1', netns: isolatedNicNetns })
+isolatedNicNetns.nifs[1] = { ...eth0, name: 'profinet0', index: 1, netns: isolatedNicNetns }
 
 // A paragraph around the example, showing the frame being flush with it.
 const paragraph = <p style={{ margin: '8px 0' }}>
@@ -64,4 +77,22 @@ export const WiringOnCard: Story = {
         p: 2,
         children: <WiringExample netns={[initNetns, morbidNetns]} />,
     },
+}
+
+/**
+ * Several wiring examples on the same page wire their own network interfaces,
+ * even when sharing network namespaces, as each example gets its own DOM
+ * element identifier context. Here, the second example additionally shows a
+ * container with a hardware network interface passed into it.
+ */
+export const SeveralWiringExamples: Story = {
+    render: () => <>
+        <Example label="Living example – hover and click to explore" p={2}>
+            <WiringExample netns={[initNetns, morbidNetns]} />
+        </Example>
+        {paragraph}
+        <Example label="Living example – the same, with an isolated network interface" p={2}>
+            <WiringExample netns={[initNetns, morbidNetns, isolatedNicNetns]} />
+        </Example>
+    </>,
 }
