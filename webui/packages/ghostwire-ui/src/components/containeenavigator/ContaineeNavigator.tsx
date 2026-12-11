@@ -14,7 +14,7 @@ import { Avatar } from '../avatar'
 import { Collapse } from '../collapse'
 import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 
-import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
+import { containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, isBusybox, isElevatedContainer, isIndustrialEdgeDevice, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { useContextualId } from '../idcontext'
 import { viewSegments } from '../primaryroute'
@@ -170,6 +170,16 @@ const sectionIcons: Record<NavigatorSectionKind, ComponentType<SvgIconProps>> = 
     bindmounts: NetnsIcon,
 }
 
+// On Industrial Edge devices, the composer projects are the Industrial Edge
+// apps.
+const ieSectionLabels: Partial<Record<NavigatorSectionKind, string>> = {
+    projects: 'Apps',
+}
+
+const ieSectionIcons: Partial<Record<NavigatorSectionKind, ComponentType<SvgIconProps>>> = {
+    projects: AppProjectIcon,
+}
+
 const entryHasContainee = (entry: ContaineeEntry, name: string) =>
     entry.members.some(containee => containee.name === name)
 
@@ -219,12 +229,13 @@ export interface ContaineeNavigatorProps {
  * The `ContaineeNavigator` renders navigation links to all discovered
  * containees, in collapsible sections by the kind of containee: host, composer
  * projects and apps, Kubernetes pods, standalone containers, processes, and
- * bind mounts. Inside the sections, the containees are in the same order as
- * the wiring and details views show them, grouped by projects and Kubernetes
- * namespaces. Same-named stand-alone processes attached to the same network
- * namespace share a single entry, such as "bash ×3". The collapsed sections
- * are remembered; while filtering, as well as for the containee of the
- * current view, collapsed sections temporarily expand.
+ * bind mounts. On Industrial Edge devices, the section of the composer projects
+ * is named "Apps" and shows the app icon. Inside the sections, the containees
+ * are in the same order as the wiring and details views show them, grouped by
+ * projects and Kubernetes namespaces. Same-named stand-alone processes attached
+ * to the same network namespace share a single entry, such as "bash ×3". The
+ * collapsed sections are remembered; while filtering, as well as for the
+ * containee of the current view, collapsed sections temporarily expand.
  *
  * The containee names are adorned by their containee type icons. The icons
  * indicate the containee states by their background color. In views of a
@@ -244,6 +255,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
     const sections = useMemo(
         () => containeeNavigatorSections(allnetns, filterEmpty, filter),
         [allnetns, filterEmpty, filter])
+    const onIED = useMemo(() => isIndustrialEdgeDevice(allnetns), [allnetns])
 
     // Collapsed sections temporarily expand while filtering, as well as when
     // containing the containee of the current view, unless the user collapses
@@ -341,8 +353,8 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
 
     return <NavList ref={listRef} aria-label="containees">
         {sections.map(section => {
-            const SectionIcon = sectionIcons[section.kind]
-            const label = sectionLabels[section.kind]
+            const SectionIcon = (onIED && ieSectionIcons[section.kind]) || sectionIcons[section.kind]
+            const label = (onIED && ieSectionLabels[section.kind]) || sectionLabels[section.kind]
             const expanded = isExpanded(section.kind)
             const id = `${sectionId}-${section.kind}`
             return <NavListItem key={section.kind}>

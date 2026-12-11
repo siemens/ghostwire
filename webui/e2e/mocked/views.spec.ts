@@ -28,6 +28,13 @@ const wirePoint = (ghostwire: Locator, from = 0) => ghostwire.evaluate((path: SV
 const tableRows = async (table: Locator) =>
     Promise.all((await table.locator('tbody tr').all()).map(row => row.locator('td').allTextContents()))
 
+/**
+ * Returns a selector for the icon with the specified name, which is the path of
+ * the icon component module relative to the icons directory, such as
+ * "groups/AppProject".
+ */
+const icon = (name: string) => `svg[data-icon="${name}"]`
+
 test.describe('views', () => {
 
     test('redirect the root to the wiring view', async ({ page }) => {
@@ -665,17 +672,41 @@ test.describe('views', () => {
             await expect(navigator(page)).toBeHidden()
         })
 
-        test('sections containees by their kinds', async ({ page }) => {
+        test('sections containees by their kinds, with apps on Industrial Edge devices', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
             await expect(navigator(page).getByRole('button')).toHaveText([
                 /^Host\s*1$/,
-                /^Compose Projects & Apps\s*14$/,
+                /^Apps\s*14$/,
                 /^Kubernetes Pods\s*12$/,
                 /^Standalone Containers\s*3$/,
             ])
-            const projects = navigator(page).getByRole('list', { name: 'Compose Projects & Apps' })
+            await expect(navigatorSection(page, 'Apps').locator(icon('groups/AppProject'))).toHaveCount(1)
+            const projects = navigator(page).getByRole('list', { name: 'Apps' })
             await expect(projects.getByRole('list', { name: 'mock' }).getByRole('link')
                 .filter({ hasText: 'mock_bar_1' })).toBeVisible()
+        })
+
+        test.describe('without an Industrial Edge runtime', () => {
+
+            const discoveryData = structuredClone(discovery)
+            discoveryData['network-namespaces']
+                .flatMap((netns: { containers: { name: string }[] }) => netns.containers)
+                .find((cntr: { name: string }) => cntr.name === 'edge-iot-core').name = 'iot-core'
+            test.use({ discoveryData })
+
+            test('names the projects section after compose projects and apps', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                await expect(navigator(page).getByRole('button')).toHaveText([
+                    /^Host\s*1$/,
+                    /^Compose Projects & Apps\s*14$/,
+                    /^Kubernetes Pods\s*12$/,
+                    /^Standalone Containers\s*3$/,
+                ])
+                const projects = navigatorSection(page, 'Compose Projects & Apps')
+                await expect(projects.locator(icon('groups/ComposerProject'))).toHaveCount(1)
+                await expect(projects.locator(icon('groups/AppProject'))).toHaveCount(0)
+            })
+
         })
 
         test('remembers collapsed sections, expanding them for filter matches', async ({ page }) => {
@@ -705,7 +736,7 @@ test.describe('views', () => {
         })
 
         test('expands the collapsed section of the current containee', async ({ page }) => {
-            const projects = navigatorSection(page, 'Compose Projects & Apps')
+            const projects = navigatorSection(page, 'Apps')
             await gotoAndDiscover(page, '/w')
             await projects.click()
             await expect(projects).toHaveAttribute('aria-expanded', 'false')

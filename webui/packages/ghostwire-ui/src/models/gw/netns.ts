@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { isBusybox, isContainer, type Pod, type PrimitiveContainee, processContaineeName, type Project, sortContaineesByName } from './containee'
+import { ContainerFlavors, isBusybox, isContainer, type Pod, type PrimitiveContainee, processContaineeName, type Project, sortContaineesByName } from './containee'
 import type { ForwardedPort } from './forwardedports'
 import type { NetworkInterfaces } from './nif'
 import type { TransportPort } from './ports'
@@ -123,6 +123,15 @@ export const netnsMatchesFilter = (netns: NetworkNamespace, matchfn: (name: stri
         || (isBusybox(cntee) && matchfn(processContaineeName(cntee))))
     || netns.pods.some(pod => matchfn(pod.name))
     || (!!netns.project && matchfn(netns.project.name))
+
+/**
+ * Returns true if the given network namespaces have the Industrial Edge
+ * runtime container attached, that is, if the discovery is of an Industrial
+ * Edge device.
+ */
+export const isIndustrialEdgeDevice = (netnses: NetworkNamespaces) =>
+    Object.values(netnses).some(netns => netns.containers.some(containee =>
+        isContainer(containee) && containee.flavor === ContainerFlavors.IERUNTIME))
 
 /**
  * Returns true, if the given network namespace only has a single and lonely

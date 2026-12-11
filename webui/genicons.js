@@ -69,6 +69,11 @@ const ixIcons = [
  * name, rendering the specified SVG, to be written to the specified
  * destination file.
  *
+ * The component renders its icon with a "data-icon" attribute naming the icon
+ * by its destination path relative to the icons directory and without
+ * extension, such as "groups/AppProject", so that tests can locate icons
+ * independent of their SVG shapes.
+ *
  * As Siemens iX icons come in different sizes, their SvgIcon components keep
  * the original viewBox. And as the iX icon component colors all iX icon
  * shapes using the current color, their SvgIcon components drop all fill
@@ -122,8 +127,10 @@ const svgIcon = (svgicon, { componentName, comment, dsticon, ix = false, url }) 
         // - we're passing the properties to the <SvgIcon>.
         const viewBox = ix && jsx.openingElement.attributes.find(
             attr => attr.type === 'JSXAttribute' && attr.name.name === 'viewBox')?.value?.value
+        const iconName = path.relative(destdir, dsticon).replace(/\.tsx$/, '').split(path.sep).join('/')
         const wrappedJSX = jsxElement(
             jsxOpeningElement(jsxIdentifier('SvgIcon'), [
+                jsxAttribute(jsxIdentifier('data-icon'), stringLiteral(iconName)),
                 ...(viewBox ? [jsxAttribute(jsxIdentifier('viewBox'), stringLiteral(viewBox))] : []),
                 jsxSpreadAttribute(identifier('props')),
             ]),
