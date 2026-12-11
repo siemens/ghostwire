@@ -106,9 +106,13 @@ export interface TunTapDetails {
 export interface VxlanDetails {
     vid: number
     arpProxy: boolean
-    //remote: TODO:
+    /** remote unicast or multicast group IP address, if any. */
+    remote?: string
+    /** destination UDP port. */
     remotePort: number
-    //source: TODO:
+    /** local source IP address, if any. */
+    source?: string
+    /** source UDP port range; 0 when using the kernel's default range. */
     sourcePortLow: number
     sourcePortHigh: number
 }

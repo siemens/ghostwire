@@ -38,3 +38,16 @@ export const ArpProxy: Story = {
         },
     },
 }
+
+export const AddressesAndPorts: Story = {
+    args: {
+        nif: {
+            ...vxlan,
+            vxlanDetails: {
+                vid: 42, arpProxy: false,
+                remote: '2001:db8::1', remotePort: 4789,
+                source: '2001:db8::2', sourcePortLow: 32768, sourcePortHigh: 61000,
+            },
+        },
+    },
+}

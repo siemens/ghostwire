@@ -281,6 +281,34 @@ test.describe('views', () => {
 
         })
 
+        test.describe('with VXLAN addresses', () => {
+
+            const discoveryData = structuredClone(discovery)
+            const vxlaner = discoveryData['network-namespaces']
+                .find((netns: { netnsid: number }) => netns.netnsid === netnsIdOf('mock_vxlaner_1'))
+            const vxlan = vxlaner['network-interfaces']
+                .find((nif: { name: string }) => nif.name === 'vxtestlan').vxlan
+            vxlan.remote = { remote_ipv6: '2001:db8::1' }
+            vxlan.source = { source_ipv6: '2001:db8::2' }
+            vxlan['source-portrange'] = { low: 32768, high: 61000 }
+            test.use({ discoveryData })
+
+            test('shows the remote and local addresses and ports', async ({ page }) => {
+                await gotoAndDiscover(page, '/n')
+                const details = netnsCard(page, netnsIdOf('mock_vxlaner_1'))
+                await expect(details).toContainText('VXLAN remote: [2001:db8::1]:4789')
+                await expect(details).toContainText('VXLAN local: 2001:db8::2')
+                await expect(details).toContainText('VXLAN source ports: 32768–61000')
+
+                // without remote and local addresses, and the default source ports.
+                const unknown = netnsCard(page, netnsIdOf('init (1)'))
+                await expect(unknown).toContainText('VXLAN ID: 12346')
+                await expect(unknown).toContainText('VXLAN remote port: 4789')
+                await expect(unknown).not.toContainText(/VXLAN (local|source ports):/)
+            })
+
+        })
+
     })
 
     test.describe('host ports', () => {

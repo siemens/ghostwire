@@ -40,6 +40,13 @@ export interface Discovery {
 // Returns the command line of a process as a list of arguments.
 const commandLine = (cmdline: JSONValue) => (cmdline as string).split(' ')
 
+// Returns the IPv4 or IPv6 address of a VXLAN remote or source address object,
+// such as {"remote_ipv4": "192.0.2.1"}, if any.
+const vxlanAddress = (jaddr: JSONValue | undefined, kind: 'remote' | 'source') => {
+    const addrs = jaddr as JSONObject | undefined
+    return (addrs?.[`${kind}_ipv4`] || addrs?.[`${kind}_ipv6`] || undefined) as string | undefined
+}
+
 export const fromjson = (jsondata: JSONObject) => {
     const disco = {
         networkNamespaces: {},
@@ -223,7 +230,9 @@ export const fromjson = (jsondata: JSONObject) => {
                     nif.vxlanDetails = {
                         vid: vxlan.vid as number,
                         arpProxy: vxlan['arp-proxy'] as boolean,
+                        remote: vxlanAddress(vxlan.remote, 'remote'),
                         remotePort: vxlan['remote-port'] as number,
+                        source: vxlanAddress(vxlan.source, 'source'),
                         sourcePortLow: portrange.low as number,
                         sourcePortHigh: portrange.high as number,
                     }
