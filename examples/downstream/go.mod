@@ -82,7 +82,7 @@ require (
 	github.com/thediveo/netdb v1.1.4 // indirect
 	github.com/thediveo/nufftables v0.10.1 // indirect
 	github.com/thediveo/osrelease v1.1.0 // indirect
-	github.com/thediveo/procfsroot v1.1.0 // indirect
+	github.com/thediveo/procfsroot v1.1.1 // indirect
 	github.com/thediveo/spaserve v1.0.5 // indirect
 	github.com/thediveo/testily v0.11.0 // indirect
 	github.com/thediveo/whalewatcher/v2 v2.1.1 // indirect

@@ -84,7 +84,7 @@ const config: GhostwireAppConfig = {
         },
         {
             key: 'zones', label: 'Zones', tooltip: 'Network Namespace Zones', icon: NetnsIconUrl, component: Zones,
-            placement: { after: 'w' },
+            placement: { after: 'w' }, navigator: true, snapshot: true,
         },
     ],
 }

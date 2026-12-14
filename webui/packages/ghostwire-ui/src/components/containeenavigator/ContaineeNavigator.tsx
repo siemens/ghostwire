@@ -17,7 +17,7 @@ import { NavList, NavListButton, NavListItem, NavListLink } from '../navlist'
 import { type Containee, containeeDescription, containeeDisplayName, containeeFullName, containeeState, ContainerFlavors, ContainerState, containerStateString, devContainerName, isBusybox, isElevatedContainer, isIndustrialEdgeDevice, isPod, isPrivilegedContainer, isProcessGroup, netnsId, type NetworkNamespaces, processContaineeName, processGroupDescription } from '../../models/gw'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
 import { useContextualId } from '../idcontext'
-import { viewSegments } from '../primaryroute'
+import { containeeRoute, viewSegments } from '../primaryroute'
 import { ProcessGroupList } from '../containeebadge'
 import { PrivilegedIcon } from '../../icons/containeestates/Privileged'
 import { ElevatedIcon } from '../../icons/containeestates/Elevated'
@@ -241,6 +241,12 @@ export interface ContaineeNavigatorProps {
     filter?: FilterPattern
     /** disables links; for help usage only */
     nolink?: boolean
+    /**
+     * links to the detail views of the containees instead of linking to the
+     * containees within the current view, such as in the additional views of
+     * downstream builds.
+     */
+    linkToDetails?: boolean
     /** optional callback after the user navigated to a containee. */
     onNavigate?: () => void
     /**
@@ -283,11 +289,14 @@ export interface ContaineeNavigatorProps {
  * When filtering out empty network namespaces is specified, then the navigator
  * will not show any containees of such empty network namespaces.
  */
-export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNavigate, pathname }: ContaineeNavigatorProps) => {
+export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, linkToDetails, onNavigate, pathname }: ContaineeNavigatorProps) => {
 
     const domIdBase = useContextualId('')
 
-    const { base: view, detail: current } = viewSegments(pathname ?? '')
+    const { base: view, detail } = viewSegments(pathname ?? '')
+    // Below the routes of views linking to the detail views, the detail is no
+    // containee.
+    const current = linkToDetails ? undefined : detail
     const inDetails = !!current
 
     const sections = useMemo(
@@ -336,7 +345,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, onNa
         const processes = isProcessGroup(members) ? members : undefined
         const netns = containeeNetns(containee)
         const devName = devContainerName(containee)
-        const path = view && !nolink ? (inDetails ?
+        const path = linkToDetails ? containeeRoute(containee) : view && !nolink ? (inDetails ?
             `/${view}/${encodeURIComponent(containee.name)}` :
             `/${view}#${domIdBase + netnsId(netns)}`)
             : (nolink ? undefined : '.')

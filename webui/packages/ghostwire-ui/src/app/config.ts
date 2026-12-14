@@ -40,6 +40,16 @@ export type GhostwireViewPlacement =
     | { after: string, before?: never }
 
 /**
+ * Properties passed to the components of additional views: views offering the
+ * header's screenshot button (`snapshot`) attach the passed ref to the element
+ * to capture.
+ */
+export interface GhostwireViewProps {
+    /** reference to the element to take screenshots of, if enabled. */
+    ref?: React.Ref<HTMLDivElement>
+}
+
+/**
  * An additional primary view of downstream builds, shown at the route
  * `/<key>`, together with its item in the application menu.
  */
@@ -61,8 +71,12 @@ export interface GhostwireView {
      * `NetnsIconUrl` from `ghostwire-ui/icons`.
      */
     icon: string
-    /** component rendering the view's content. */
-    component: React.ComponentType
+    /**
+     * component rendering the view's content. Inside the view, containee
+     * badges and the other components navigating to containees switch to the
+     * containees' detail views.
+     */
+    component: React.ComponentType<GhostwireViewProps>
     /**
      * optional placement of the view's menu item, such as `{ after: 'w' }`;
      * defaults to before the help. Views placed relative to the same view keep
@@ -70,6 +84,18 @@ export interface GhostwireView {
      * view move together with it.
      */
     placement?: GhostwireViewPlacement
+    /**
+     * shows the containee navigator pane with the containee filter next to the
+     * view, like next to the wiring and details views; the navigator links to
+     * the detail views of the containees. Views get the filter using
+     * `useContaineeFilter`.
+     */
+    navigator?: boolean
+    /**
+     * offers the header's screenshot button for the view; the view's component
+     * gets passed a `ref` to attach to the element to take screenshots of.
+     */
+    snapshot?: boolean
 }
 
 /**

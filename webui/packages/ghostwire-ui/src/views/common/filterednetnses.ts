@@ -56,6 +56,40 @@ export const useFilteredNetnses = (): FilteredNetnses => {
     }, [discovery.networkNamespaces, showEmptyNetns, filterPattern, filterCase, filterRegexp])
 }
 
+/** The containee filter of the containee navigator. */
+export interface ContaineeFilter {
+    /** the filter pattern, empty when not filtering. */
+    pattern: string
+    /** is a filter pattern set? */
+    filtering: boolean
+    /**
+     * returns true if the network namespace matches the filter in the same
+     * way as in the wiring and details views, that is, the name of one of its
+     * containees or its composer project; without a filter pattern, all
+     * network namespaces match.
+     */
+    matches: (netns: NetworkNamespace) => boolean
+}
+
+/**
+ * Returns the containee filter of the containee navigator, so that views can
+ * filter their contents in the same way as the wiring and details views do.
+ */
+export const useContaineeFilter = (): ContaineeFilter => {
+    const [pattern] = useAtom(filterPatternAtom)
+    const [isCaseSensitive] = useAtom(filterCaseSensitiveAtom)
+    const [isRegexp] = useAtom(filterRegexpAtom)
+
+    return useMemo(() => {
+        const filterfn = getFilterFn({ pattern, isCaseSensitive, isRegexp })
+        return {
+            pattern,
+            filtering: !!pattern,
+            matches: (netns: NetworkNamespace) => !pattern || netnsMatchesFilter(netns, filterfn),
+        }
+    }, [pattern, isCaseSensitive, isRegexp])
+}
+
 /**
  * Returns the identifier of the network namespace the specified location hash
  * navigates to, if any.

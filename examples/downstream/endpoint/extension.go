@@ -5,17 +5,11 @@
 package endpoint
 
 import (
-	"encoding/json"
-	"log/slog"
 	"net/http"
 
 	gostwire "github.com/siemens/ghostwire/v2"
-	apiv1 "github.com/siemens/ghostwire/v2/api/v1"
-	"github.com/siemens/ghostwire/v2/decorator/ieappicon"
 	"github.com/spf13/cobra"
-	"github.com/thediveo/lxkns/containerizer"
 	"github.com/thediveo/lxkns/model"
-	"github.com/thediveo/nonstd/xslog"
 )
 
 // HelloExtensionKey is the name of the top-level member of the “/json”
@@ -36,31 +30,12 @@ type HelloNetns struct {
 	Processes int `json:"processes"`
 }
 
-// ExtendJSON reimplements the upstream “/json” endpoint, adding the
-// [HelloExtension] data to the discovery results as their top-level
-// [HelloExtensionKey] member; it is an app.RouteOverride. As it runs the
-// discovery itself, it doesn't call the upstream handler.
-func ExtendJSON(_ http.HandlerFunc, _ *cobra.Command, cizer containerizer.Containerizer) http.HandlerFunc {
-	return func(w http.ResponseWriter, req *http.Request) {
-		// Same as upstream: optionally discover the app icons of IE apps.
-		labels := map[string]string{}
-		if ieappicons, ok := req.URL.Query()["ieappicons"]; ok {
-			labels[ieappicon.IEAppDiscoveryLabel] = ieappicons[0]
-		}
-		result := gostwire.Discover(req.Context(), cizer, labels)
-		extended := struct {
-			apiv1.DiscoveryResult
-			Hello HelloExtension `json:"example.org/hello"`
-		}{
-			DiscoveryResult: apiv1.NewDiscoveryResult(result),
-			Hello:           newHelloExtension(result),
-		}
-		w.Header().Set("Content-Type", "application/json")
-		// The API v1 discovery result marshals correctly only by pointer.
-		if err := json.NewEncoder(w).Encode(&extended); err != nil {
-			slog.Error("cannot encode extended discovery result", xslog.Error(err))
-		}
-	}
+// ExtendDiscovery returns the [HelloExtension] data of the specified
+// discovery result, which the upstream “/json” endpoint adds to the discovery
+// results as their top-level [HelloExtensionKey] member; it is an
+// app.DiscoveryExtender.
+func ExtendDiscovery(_ *http.Request, _ *cobra.Command, result gostwire.DiscoveryResult) (any, error) {
+	return newHelloExtension(result), nil
 }
 
 // newHelloExtension returns the HelloExtension data of the specified

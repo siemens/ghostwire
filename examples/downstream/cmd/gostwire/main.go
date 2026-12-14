@@ -23,9 +23,9 @@ func main() {
 		app.WithBrand(webui.Brand),
 		app.WithUI(webui.FS()),
 		app.WithRoutes(endpoint.Register),
-		// overrides of the same route wrap each other in order, so the
-		// response header gets added to the extended discovery results.
-		app.WithRouteOverride(app.RoutePluginJSON, endpoint.ExtendJSON),
+		app.WithDiscoveryExtension(endpoint.HelloExtensionKey, endpoint.ExtendDiscovery),
+		// calls the upstream handler, so the discovery results keep their
+		// extension data.
 		app.WithRouteOverride(app.RoutePluginJSON, endpoint.OverrideJSON),
 	)
 }

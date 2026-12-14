@@ -6,8 +6,11 @@ package app
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"testing/fstest"
 
 	"github.com/gorilla/mux"
@@ -238,6 +241,105 @@ var _ = Describe("composing the service", func() {
 					WithoutRoutes(RoutePluginJSON),
 				},
 				`cannot both override and remove route plugin "json"`),
+		)
+
+	})
+
+	Context("extending the discovery results", func() {
+
+		extension := func(data any, err error) DiscoveryExtender {
+			return func(*http.Request, *cobra.Command, gostwire.DiscoveryResult) (any, error) {
+				return data, err
+			}
+		}
+
+		getJSON := func(url string) (string, map[string]any) {
+			GinkgoHelper()
+			status, body := get(url)
+			Expect(status).To(Equal(http.StatusOK))
+			var result map[string]any
+			Expect(json.Unmarshal([]byte(body), &result)).To(Succeed())
+			return body, result
+		}
+
+		It("adds the extension data in order, omitting failing extensions", func() {
+			addr, logs := startServiceWith([]Option{
+				WithName("foo"),
+				WithDiscoveryExtension("example.org/foo",
+					func(req *http.Request, cmd *cobra.Command, result gostwire.DiscoveryResult) (any, error) {
+						return map[string]any{
+							"query":   req.URL.Query().Get("foo"),
+							"cmd":     cmd.Name(),
+							"netnses": len(result.Netns),
+						}, nil
+					}),
+				WithDiscoveryExtension("example.org/failing", extension(nil, errors.New("D'oh!"))),
+				WithDiscoveryExtension("example.org/nothing", extension(nil, nil)),
+				WithDiscoveryExtension("example.org/unmarshallable", extension(make(chan int), nil)),
+				WithDiscoveryExtension("example.org/ignored", nil),
+				WithDiscoveryExtension("example.org/bar", extension([]int{42}, nil)),
+			})
+			body, result := getJSON("http://" + addr + "/json?ieappicons=off&foo=bar")
+			Expect(result).To(HaveKeyWithValue("network-namespaces", Not(BeEmpty())))
+			Expect(result).To(HaveKeyWithValue("example.org/foo", SatisfyAll(
+				HaveKeyWithValue("query", "bar"),
+				HaveKeyWithValue("cmd", "foo"),
+				HaveKeyWithValue("netnses", BeNumerically(">", 0)),
+			)))
+			Expect(result).To(HaveKeyWithValue("example.org/bar", ConsistOf(BeNumerically("==", 42))))
+			Expect(result).NotTo(HaveKey("example.org/failing"))
+			Expect(result).NotTo(HaveKey("example.org/nothing"))
+			Expect(result).NotTo(HaveKey("example.org/unmarshallable"))
+			Expect(result).NotTo(HaveKey("example.org/ignored"))
+			Expect(strings.Index(body, `"example.org/foo":`)).To(
+				BeNumerically("<", strings.Index(body, `"example.org/bar":`)))
+			Expect(logs.String()).To(SatisfyAll(
+				MatchRegexp(`msg="cannot extend discovery result" key=example.org/failing err=D'oh!`),
+				MatchRegexp(`msg="cannot marshal discovery result extension" key=example.org/unmarshallable`),
+			))
+		})
+
+		It("keeps the extensions when an override calls the upstream handler", func() {
+			addr, _ := startServiceWith([]Option{
+				WithDiscoveryExtension("example.org/foo", extension("foo", nil)),
+				WithRouteOverride(RoutePluginJSON, func(upstream http.HandlerFunc, _ *cobra.Command, _ containerizer.Containerizer) http.HandlerFunc {
+					return func(w http.ResponseWriter, req *http.Request) {
+						w.Header().Set("X-Override", "outer")
+						upstream(w, req)
+					}
+				}),
+			})
+			resp := Successful(http.Get("http://" + addr + "/json?ieappicons=off"))
+			body := Successful(io.ReadAll(resp.Body))
+			Expect(resp.Body.Close()).To(Succeed())
+			Expect(resp.StatusCode).To(Equal(http.StatusOK))
+			Expect(resp.Header.Get("X-Override")).To(Equal("outer"))
+			var result map[string]any
+			Expect(json.Unmarshal(body, &result)).To(Succeed())
+			Expect(result).To(HaveKeyWithValue("example.org/foo", "foo"))
+		})
+
+		DescribeTable("refusing to start with invalid discovery extension keys",
+			func(opts []Option, expected string) {
+				rootCmd := NewRootCmd(opts...)
+				rootCmd.SetContext(context.Background())
+				rootCmd.SetArgs([]string{"--http", "127.0.0.1:0"})
+				rootCmd.SetOut(GinkgoWriter)
+				rootCmd.SetErr(GinkgoWriter)
+				Expect(rootCmd.Execute()).To(MatchError(ContainSubstring(expected)))
+			},
+			Entry("empty key",
+				[]Option{WithDiscoveryExtension("", extension(nil, nil))},
+				`discovery extension without key`),
+			Entry("upstream key",
+				[]Option{WithDiscoveryExtension("network-namespaces", extension(nil, nil))},
+				`discovery extension key "network-namespaces" is an upstream member of the discovery results`),
+			Entry("duplicate key",
+				[]Option{
+					WithDiscoveryExtension("example.org/foo", extension(nil, nil)),
+					WithDiscoveryExtension("example.org/foo", extension(nil, nil)),
+				},
+				`duplicate discovery extension key "example.org/foo"`),
 		)
 
 	})

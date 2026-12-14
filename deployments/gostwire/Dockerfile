@@ -185,6 +185,7 @@ RUN go mod download
 COPY api/ ./api/
 COPY cmd/ ./cmd/
 COPY decorator/ ./decorator/
+COPY edgecore/ ./edgecore/
 COPY innetns/ ./innetns/
 COPY internal/ ./internal/
 COPY meta/ ./meta/

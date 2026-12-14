@@ -66,6 +66,7 @@ The available options are:
 | `WithRoutes(fn)` | `fn(router, cmd, containerizer)` registers additional HTTP handlers with the [gorilla/mux](https://github.com/gorilla/mux) router; can be passed multiple times. |
 | `WithRouteOverride(plugin, fn)` | `fn(upstream, cmd, containerizer)` returns the handler to use instead of the upstream handler of the route served by the named route plugin, see [HTTP Endpoints](#http-endpoints). |
 | `WithoutRoutes(plugins...)` | removes the upstream routes served by the named route plugins, see [HTTP Endpoints](#http-endpoints). |
+| `WithDiscoveryExtension(key, fn)` | adds the data returned by `fn(req, cmd, result)` as the top-level member `key` to the `/json` discovery results; can be passed multiple times, see [Extending the Discovery Results](#extending-the-discovery-results). |
 
 Instead of `app.Main` (which handles SIGINT/SIGTERM/SIGQUIT and the exit code),
 downstream main packages can also use `app.Run(ctx, opts...)` or
@@ -169,45 +170,40 @@ which applies the same origin checks as the upstream endpoints, including the
 ### Extending the Discovery Results
 
 Downstream builds can add their own data to the discovery results of the
-`/json` endpoint by overriding it. As an override gets passed only the upstream
-handler, but not the discovery result, it reimplements the endpoint, embedding
-the API v1 discovery result together with the additional data in its own
-top-level member. Its name should be prefixed by a domain, such as
+`/json` endpoint using `app.WithDiscoveryExtension(key, fn)`: after the
+discovery, the upstream `/json` handler calls `fn` with the request (such as
+for its query parameters), the root command (such as for its CLI flags), and
+the discovery result, and adds the returned data as the top-level member `key`
+of the discovery results. The key should be prefixed by a domain, such as
 `example.org/foo`, so that it can't clash with upstream members:
 
 ```go
-func ExtendJSON(_ http.HandlerFunc, _ *cobra.Command, cizer containerizer.Containerizer) http.HandlerFunc {
-    return func(w http.ResponseWriter, req *http.Request) {
-        // same as upstream: optionally discover the app icons of IE apps.
-        labels := map[string]string{}
-        if ieappicons, ok := req.URL.Query()["ieappicons"]; ok {
-            labels[ieappicon.IEAppDiscoveryLabel] = ieappicons[0]
-        }
-        result := gostwire.Discover(req.Context(), cizer, labels)
-        extended := struct {
-            apiv1.DiscoveryResult
-            Foo Foo `json:"example.org/foo"`
-        }{
-            DiscoveryResult: apiv1.NewDiscoveryResult(result),
-            Foo:             newFoo(result),
-        }
-        w.Header().Set("Content-Type", "application/json")
-        if err := json.NewEncoder(w).Encode(&extended); err != nil { // by pointer!
-            slog.Error("cannot encode discovery result", xslog.Error(err))
-        }
-    }
+func ExtendDiscovery(req *http.Request, cmd *cobra.Command, result gostwire.DiscoveryResult) (any, error) {
+    return newFoo(result), nil
 }
 
 // main package:
-app.WithRouteOverride(app.RoutePluginJSON, ExtendJSON)
+app.WithDiscoveryExtension("example.org/foo", ExtendDiscovery)
 ```
 
-The discovery result must be encoded by pointer, as the API v1 types marshal
-correctly only when addressable. The additional data should refer to the
-network namespaces using their IDs (inode numbers), as in the `netnsid` members
-of the discovery results, which the web UI's discovery model also uses; the
-`id` members, such as `netns-4026531840`, are identifiers local to a single
-discovery result.
+- **Multiple extensions:** `app.WithDiscoveryExtension` can be passed multiple
+  times; the `/json` handler then calls the extenders in the order given, after
+  a single discovery, adding one member per extender.
+- **Upstream behavior is kept:** query parameters such as `ieappicons` keep
+  working, as the upstream handler still runs the discovery.
+- **Failing extenders don't fail the discovery:** an extender returning an
+  error gets logged, and its member is omitted, as is a member with nil data or
+  data not marshalling into JSON.
+- **Invalid keys fail the start:** empty and duplicate keys, as well as the
+  keys of the upstream members `metadata`, `network-namespaces`, and
+  `pid-namespaces`, make the service fail to start.
+- **Overrides:** an override of `app.RoutePluginJSON` keeps the extensions only
+  when calling the upstream handler, such as when adding a response header.
+
+The additional data should refer to the network namespaces using their IDs
+(inode numbers), as in the `netnsid` members of the discovery results, which the
+web UI's discovery model also uses; the `id` members, such as
+`netns-4026531840`, are identifiers local to a single discovery result.
 
 For string data attached to containers or network interfaces, decorators can
 alternatively set container or network interface labels, which the discovery
@@ -216,6 +212,20 @@ details, except for the labels of Ghostwire, turtlefinder, whalewatcher, and
 lxkns. Any other additional data needs [discovery
 extensions](#discovery-extensions) in the web UI, as the web UI otherwise
 ignores it.
+
+On Industrial Edge devices, the
+[`edgecore`](https://pkg.go.dev/github.com/siemens/ghostwire/v2/edgecore)
+package locates the core runtime container `edge-iot-core` in the discovery
+result, and reads the files inside it, resolving symbolic links inside the
+container instead of the host:
+
+```go
+if core := edgecore.Container(result.Engines); core != nil {
+    fsys := edgecore.RootFS(core.PID)
+    confs, err := fs.ReadDir(fsys, "etc/nginx/conf.d")
+    // ...
+}
+```
 
 The example downstream module adds the number of processes attached to each
 network namespace in `examples/downstream/endpoint/extension.go`, and shows
@@ -568,7 +578,8 @@ VITE_APP_CONFIG=overlay/config.tsx yarn build
 
 The e2e test overlay in `webui/e2e/branded/overlay/` is a complete example,
 including its own iX theme, page shell, About tabs, help chapter with living
-examples, as well as a discovery extension with its own view; the `branded`
+examples, as well as a discovery extension with its own views, one of them with
+the containee navigator, screenshots, and its own sub-routes; the `branded`
 Playwright project builds and tests it (`make e2e`), and the "Ghostwire/App
 Theming and Branding" Storybook story shows its theme and branding.
 
@@ -806,7 +817,7 @@ same components as the views. The help kit `ghostwire-ui/help` exports:
 | `WiringExample` | the wiring of the network namespaces passed in `netns`, grouped into composer projects and Industrial Edge apps like the wiring view, but without navigating; brings its own DOM element identifier context. |
 | `NavigatorExample` | the containee navigator with its filter, for the network namespaces passed in `netns`, defaulting to a selection of example containees; brings its own DOM element identifier context. |
 | `MenuBurgerIcon` | the icon of the button opening the application menu on small screens. |
-| `Breadboard`, `Card`, `CardTray`, `ContaineeBadge`, `ForwardPortTable`, `NetnsDetailCard`, `NetnsPlainCard`, `NifBadge`, `OpenPortTable`, `ProjectCard`, `Route`, `TargetCapture`, `TransportPortTable` | components for composing living examples; `TargetCapture` with `demo` shows its capture button without starting captures. |
+| `Breadboard`, `Card`, `CardTray`, `ContaineeBadge`, `ForwardPortTable`, `NetnsDetailCard`, `NetnsPlainCard`, `NifBadge`, `OpenPortTable`, `ProjectCard`, `Route`, `TargetCapture`, `TransportPortTable` | components for composing living examples; `TargetCapture` with `demo` shows its capture button without starting captures. `ghostwire-ui` exports them for [views](#building-views), too. |
 | `IdContext` | a separate DOM element identifier context for its children. As `Example` already brings one, chapters need `IdContext` only for compositions placed outside an `Example`, such as a `Breadboard` with cards directly in a chapter, or for separating several compositions inside the same `Example` that show the same network namespaces. |
 | `fromjson`, `ContainerFlavors`, `ContainerState`, `OperationalState`, `GHOSTWIRE_LABEL_ROOT`, `routeKey`, `NetworkNamespace`, … | the discovery model with its types, enumerations, constants, and helpers. |
 | `initNetns`, `morbidNetns`, `containerBox`, `veth1Nif`, … | the mock data of the upstream chapters. |
@@ -948,6 +959,13 @@ Each view has:
   either an upstream view – `w` (Wiring), `lochla` (Host Ports), `n`
   (Details), and `help` (Help) – or another additional view. Without
   placement, the menu item goes before the help.
+- `navigator` (optional): shows the containee navigator pane with the
+  containee filter next to the view, like next to the wiring and details
+  views. The navigator links to the detail views of the containees, and the
+  view filters its contents using `useContaineeFilter()`, see below.
+- `snapshot` (optional): offers the header's screenshot button for the view.
+  The view's component gets passed a `ref` property (`GhostwireViewProps`),
+  which it attaches to the element to take screenshots of.
 
 Views placed relative to the same view keep their configured order, so views
 without placement follow the upstream views in the order given. Views placed
@@ -959,6 +977,82 @@ Misconfigured views – duplicate, reserved, or not URL-safe keys, views without
 label, icon, or component, or with placements relative to unknown views,
 themselves, or in a circle – get logged as a console error, and the web UI
 then shows no additional views.
+
+#### Building Views
+
+`ghostwire-ui` exports the building blocks of views, which the upstream views
+are made of, too:
+
+- the components `ContaineeBadge`, `NifBadge`, `TargetCapture`,
+  `OpenPortTable`, `TransportPortTable`, `ForwardPortTable`, `ProjectCard`,
+  `NetnsPlainCard`, `NetnsDetailCard`, `Card`, `CardTray`, `Breadboard`, `Route`
+  (an IP route, not a router route), and `IdContext`,
+- `NothingDiscovered`, the notice that nothing has been discovered yet, with a
+  refresh button,
+- the discovery model with its types and helpers, as well as `useDiscovery()`
+  and `useDiscoveryExtension()`.
+
+In views, these components behave as in the upstream views:
+
+- `ContaineeBadge` with `button` calls its `onClick` handler, such as the one
+  returned by `useShowContainee()`; the components navigating to containees
+  by themselves, such as the related network interfaces in a
+  `NetnsDetailCard`, switch to the containees' detail views.
+- `TargetCapture` (without `demo`) links to capturing using Edgeshark's
+  `packetflix:` links, if the service enables capturing.
+- `NifBadge` shows its tooltip, including the other end of a veth, also
+  outside a `Breadboard`.
+
+For navigating to containees, `useShowContainee()` returns a handler
+`(containee, view?)` showing the detail view (`'n'`, the default) or the
+wiring view (`'w'`) of a containee, and `containeeRoute(containee, view?)`
+returns the route of these views, such as for links that can also be opened in
+a new tab:
+
+```tsx
+import {
+    ContaineeBadge, containeeRoute, firstContainee, type GhostwireViewProps, Link, NothingDiscovered,
+    useContaineeFilter, useDiscovery, useDiscoveryExtension, useParams, useShowContainee,
+} from 'ghostwire-ui'
+
+export const FooZones = ({ ref }: GhostwireViewProps) => {
+    const discovery = useDiscovery()
+    const foo = useDiscoveryExtension(fooExtension)
+    const filter = useContaineeFilter()
+    const showContainee = useShowContainee()
+    const zone = useParams()['*'] // such as "dmz" at /foo/dmz
+    if (Object.keys(discovery.networkNamespaces).length === 0) {
+        return <NothingDiscovered ref={ref} />
+    }
+    const zones = [...(foo?.zones ?? [])]
+        .filter(([netns, netnsZone]) => filter.matches(netns) && (!zone || netnsZone === zone))
+    return <div ref={ref}>
+        {zones.map(([netns, netnsZone]) => {
+            const containee = firstContainee(netns)
+            return containee && <p key={netns.netnsid}>
+                <ContaineeBadge containee={containee} button onClick={showContainee} /> {netnsZone}{' '}
+                <Link to={containeeRoute(containee, 'w')}>wiring</Link>
+            </p>
+        })}
+    </div>
+}
+```
+
+`useContaineeFilter()` returns the containee filter of the navigator: its
+`pattern`, whether it is `filtering`, and `matches(netns)`, telling whether a
+network namespace matches the filter in the same way as in the wiring and
+details views.
+
+For routing, `ghostwire-ui` re-exports `Link`, `useNavigate`, `useParams`, and
+`useLocation` of the app's React Router. Views use them instead of depending on
+`react-router-dom` themselves, which, like `jotai`, is a dependency of
+`ghostwire-ui` instead of a peer dependency. Views get the routes below their
+own route `/<key>` using `useParams()['*']`. As the app shows the view below
+the settings and About overlays, `useLocation()` and `useParams()` return the
+location of the view, also while an overlay is open. Should a downstream web
+app nevertheless depend on `react-router-dom` or `jotai` itself, the
+`ghostwireUI()` Vite plugin preset makes sure that the app gets only a single
+copy of each.
 
 ### Own Web App Using the Library
 

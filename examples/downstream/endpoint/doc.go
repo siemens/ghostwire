@@ -1,9 +1,9 @@
 /*
 Package endpoint provides an example additional HTTP endpoint
 “/api/v1/hello” that runs a Gostwire discovery and returns the number of
-containers found. Additionally, it overrides the upstream “/json” endpoint
-twice: [ExtendJSON] reimplements it, adding example discovery extension data
-to the discovery results, and [OverrideJSON] adds a response header before
-calling the handler it overrides.
+containers found. Additionally, [ExtendDiscovery] adds example discovery
+extension data to the discovery results of the upstream “/json” endpoint, and
+[OverrideJSON] overrides this endpoint, adding a response header before calling
+the upstream handler.
 */
 package endpoint

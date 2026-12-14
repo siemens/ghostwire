@@ -4,16 +4,18 @@ A minimal example of a downstream Go module composing its own Gostwire service
 from the upstream [`cmd/gostwire/app`](../../cmd/gostwire/app) package, adding:
 
 - an additional decorator labelling all containers (`decorator/hello`),
-- an additional HTTP endpoint `/api/v1/hello`, as well as overrides of the
-  upstream `/json` endpoint, adding a response header and discovery extension
-  data with the number of processes attached to each network namespace
-  (`endpoint`),
+- an additional HTTP endpoint `/api/v1/hello`, discovery extension data added
+  to the upstream `/json` endpoint with the number of processes attached to
+  each network namespace, as well as an override of the `/json` endpoint
+  adding a response header (`endpoint`),
 - a web app with its own `package.json`, theme overrides, branding, a help
   chapter with a living example, as well as a discovery extension parsing the
-  additional data with a "Processes" view showing it, using the `ghostwire-ui`
-  library via `portal:` (`webui`); its Go package embeds the web app's build
-  when built with the `ownwebui` build tag, and otherwise serves the upstream
-  web UI,
+  additional data with a "Processes" view showing it next to the containee
+  navigator, filtered by the navigator's filter, with a screenshot button and
+  containee badges leading to the containees' details, using the
+  `ghostwire-ui` library via `portal:` (`webui`); its Go package embeds the web
+  app's build when built with the `ownwebui` build tag, and otherwise serves
+  the upstream web UI,
 - its own `Dockerfile`, building the image with the example's own web app
   embedded, instead of using the upstream `Dockerfile`.
 

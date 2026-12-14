@@ -65,6 +65,11 @@ func serve(cmd *cobra.Command, cfg *config) error {
 	if err := cfg.checkRoutes(routePlugins()); err != nil {
 		return err
 	}
+	if err := cfg.checkDiscoveryExtensions(); err != nil {
+		return err
+	}
+	// Route handler plugins find the configuration via the command's context.
+	cmd.SetContext(withConfig(cmd.Context(), cfg))
 	versionAttrs := []any{slog.String("version", cfg.version)}
 	if cfg.version != gostwire.SemVersion {
 		versionAttrs = append(versionAttrs, slog.String("ghostwire", gostwire.SemVersion))

@@ -22,6 +22,8 @@ import (
 	"github.com/thediveo/whalewatcher/v2/watcher"
 	"github.com/thediveo/whalewatcher/v2/watcher/moby"
 
+	"github.com/siemens/ghostwire/v2/edgecore"
+
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	. "github.com/thediveo/success"
@@ -69,8 +71,8 @@ var _ = Describe("IE App icons", Ordered, func() {
 			discover.WithContainerizer(cizer),
 			discover.WithLabel(IEAppDiscoveryLabel, ""))
 		Expect(allns.Containers).NotTo(BeEmpty())
-		corePID := edgeCoreContainerPID([]*model.ContainerEngine{allns.Containers[0].Engine})
-		Expect(corePID).To(Equal(model.PIDType(Successful(fakecore.PID(ctx)))))
+		Expect(edgecore.Container([]*model.ContainerEngine{allns.Containers[0].Engine})).To(
+			HaveField("PID", model.PIDType(Successful(fakecore.PID(ctx)))))
 	})
 
 	It("loads an App Icon", func(ctx context.Context) {

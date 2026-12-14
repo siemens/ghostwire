@@ -247,8 +247,8 @@ github.com/thediveo/nufftables v0.10.1 h1:jnRTun4JYWShsq4zj3nCg1HehOiuHPy1EaLEdi
 github.com/thediveo/nufftables v0.10.1/go.mod h1:Jc9PPdPhnY0QU4SeroZLh707taojzMrq+uXWkdyr59c=
 github.com/thediveo/osrelease v1.1.0 h1:plYFN8nW72xEUU/aouRjuzmxOf9pYoo2fzEdb5gyKtU=
 github.com/thediveo/osrelease v1.1.0/go.mod h1:Nb7NLK2gU8adGMzaLYSC9lYk9vBT75EMR5poEYvmLiE=
-github.com/thediveo/procfsroot v1.1.0 h1:Hm5r+eqgEiv+tihqyY/O/Ugsw0uii85UAcxQXos/AsY=
-github.com/thediveo/procfsroot v1.1.0/go.mod h1:eTIV6+uOg+7Idaz3ewusMveF5xuGe5JHIvDbX2TeJR0=
+github.com/thediveo/procfsroot v1.1.1 h1:zmLRh7xIIDSYNxydlnHoOY1YTA5l8bn9blac/Q0JpK0=
+github.com/thediveo/procfsroot v1.1.1/go.mod h1:eTIV6+uOg+7Idaz3ewusMveF5xuGe5JHIvDbX2TeJR0=
 github.com/thediveo/safe v0.9.1 h1:qkJMH2rFAC+JkpYSZRzrkOkW+J+4vquOD6iVEn7iFVU=
 github.com/thediveo/safe v0.9.1/go.mod h1:1E2DtH939PSWXk+ztMcSsgDtpYfGaYgmMqHSKQ3WxrU=
 github.com/thediveo/spacetest v0.15.1 h1:obcPTaFNw38m2w32ihyhNLVanllP4zI7IL867sQB8jg=

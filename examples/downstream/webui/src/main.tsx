@@ -50,7 +50,7 @@ const App = createGhostwireApp({
     views: [
         {
             key: 'hello', label: 'Processes', tooltip: 'Processes per Network Namespace',
-            icon: iconBarchart, component: Processes,
+            icon: iconBarchart, component: Processes, navigator: true, snapshot: true,
         },
     ],
 })

@@ -118,5 +118,17 @@ Or they can be removed using [WithoutRoutes], so that their paths can be
 reimplemented using [WithRoutes]. Overriding or removing route plugins that
 don't exist makes the service fail to start, so that upstream route changes
 don't go unnoticed.
+
+# Discovery Extensions
+
+Downstream builds add their own data to the discovery results of the “/json”
+endpoint using [WithDiscoveryExtension], without overriding the endpoint: the
+upstream handler calls the [DiscoveryExtender] functions after the discovery,
+adding their data as further top-level members of the discovery results.
+
+	app.WithDiscoveryExtension("example.org/foo",
+		func(req *http.Request, cmd *cobra.Command, result gostwire.DiscoveryResult) (any, error) {
+			return newFoo(result), nil
+		})
 */
 package app

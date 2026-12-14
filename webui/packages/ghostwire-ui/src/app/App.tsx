@@ -58,12 +58,12 @@ import { BrandingProvider, useBranding, useBrandName } from '../components/brand
 import { ScreenShooter, ScreenshotButton } from '../components/screenshooter'
 import { NetnsCountBadge } from '../components/netnscountbadge'
 import { ContaineePane } from '../components/containeepane'
-import { PrimaryRouteProvider } from '../components/primaryroute'
+import { DetailsNavigationContext, PrimaryRouteProvider } from '../components/primaryroute'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
 import { OpenHouse } from '../views/openhouse'
 import { createGhostwireTheme } from './themes'
 import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
-import { resolveBranding, type GhostwireAppConfig } from './config'
+import { resolveBranding, type GhostwireAppConfig, type GhostwireView } from './config'
 import { menuOrder, type UpstreamMenuKey } from './menuorder'
 import { resolveViews, useViews, ViewsProvider } from './views'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
@@ -396,20 +396,24 @@ const HeaderItems = styled('div')(() => ({
 
 /**
  * Lays out the primary views next to the containee navigator pane, which is
- * shown only in the wiring and details views, and next to the help pane with
- * the table of contents in the help view.
+ * shown only in the wiring and details views, as well as in additional views
+ * asking for it, and next to the help pane with the table of contents in the
+ * help view.
  */
 const ContentLayout = () => {
     const { pathname } = useLocation()
     const discovery = useDiscovery()
-    const showNavigator = matchesAny(navigatorViews, pathname)
+    const views = useViews()
+    const inNavigatorView = views.some(({ key, navigator }) => navigator && matchPath(`/${key}/*`, pathname))
+    const showNavigator = inNavigatorView || matchesAny(navigatorViews, pathname)
     const showHelpToc = matchesAny(helpViews, pathname)
     return <HelpStateProvider>
         <IxPaneLayout style={{ height: '100%' }}>
             {showNavigator && <ContaineePane
                 allnetns={discovery.networkNamespaces}
-                canFilter={matchesAny(overviews, pathname)}
+                canFilter={inNavigatorView || matchesAny(overviews, pathname)}
                 pathname={pathname}
+                linkToDetails={inNavigatorView}
             />}
             {showHelpToc && <HelpPane />}
             <ContentArea slot="content">
@@ -431,6 +435,19 @@ const ContentLayout = () => {
         </IxPaneLayout>
     </HelpStateProvider>
 }
+
+/**
+ * Renders an additional view, where containee navigation switches to the
+ * detail views of containees; views offering screenshots get passed the
+ * reference to attach to the element to take screenshots of.
+ */
+const AdditionalView = ({ view: { component: View, snapshot }, snapshotRef }: {
+    view: GhostwireView
+    snapshotRef: React.Ref<HTMLDivElement>
+}) =>
+    <DetailsNavigationContext.Provider value={true}>
+        {snapshot ? <View ref={snapshotRef} /> : <View />}
+    </DetailsNavigationContext.Provider>
 
 /**
  * The `GhostwireApp` component renders the general app layout without thinking
@@ -479,13 +496,17 @@ const GhostwireApp = () => {
             <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
             <Route path="/help" element={<HelpLanding />} />
             <Route path="/help/*" element={<Help />} />
-            {views.map(({ key, component: View }) =>
-                <Route key={key} path={`/${key}/*`} element={<View />} />)}
+            {views.map(view =>
+                <Route key={view.key} path={`/${view.key}/*`}
+                    element={<AdditionalView view={view} snapshotRef={snapshotRef} />} />)}
             <Route path="*" element={<Navigate replace to="/w" />} />
         </Route>, [views])
 
     // When to show the integrated snapshot functionality?
-    const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
+    const snapshotViews = useMemo(
+        () => views.filter(view => view.snapshot).map(view => `/${view.key}/*`),
+        [views])
+    const enableSnapshot = matchesAny([...navigatorViews, '/lochla', ...snapshotViews], primary.pathname)
 
     useScrollToHash(scrollIdIntoView)
 

@@ -50,7 +50,7 @@ require (
 	github.com/thediveo/notwork v1.14.1
 	github.com/thediveo/nufftables v0.10.1
 	github.com/thediveo/osrelease v1.1.0
-	github.com/thediveo/procfsroot v1.1.0
+	github.com/thediveo/procfsroot v1.1.1
 	github.com/thediveo/safe v0.9.1
 	github.com/thediveo/spacetest v0.15.1
 	github.com/thediveo/spaserve v1.0.5
