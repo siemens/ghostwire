@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 
 import { createGhostwireApp, SvgIcon, type SvgIconProps } from 'ghostwire-ui'
 import { defaultHelpChapters, type HelpChapter, lazyHelpChapter } from 'ghostwire-ui/help'
+import { iconBarchart } from '@siemens/ix-icons/icons'
 
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
@@ -15,6 +16,9 @@ import '@fontsource/roboto/700.css'
 import '@fontsource/roboto-mono/400.css'
 
 import './theme.css'
+
+import { helloExtension } from './helloextension'
+import { Processes } from './Processes'
 
 const ExampleIcon = (props: SvgIconProps) =>
     <SvgIcon {...props}><path d="M12 2 2 22h20z" /></SvgIcon>
@@ -40,6 +44,15 @@ const App = createGhostwireApp({
         ],
     },
     help: { chapters: helpChapters },
+    // parses the example service's additional discovery data, and shows it in
+    // an additional view.
+    discovery: { extensions: [helloExtension] },
+    views: [
+        {
+            key: 'hello', label: 'Processes', tooltip: 'Processes per Network Namespace',
+            icon: iconBarchart, component: Processes,
+        },
+    ],
 })
 
 createRoot(document.getElementById('root')!).render(

@@ -1,2 +1,4 @@
-# The Go module build context does not need the web app.
+# The Go module build context does not need the web app, only the Go package
+# embedding its build.
 webui/
+!webui/*.go

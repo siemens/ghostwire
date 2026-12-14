@@ -193,7 +193,7 @@ The solution deployed by our Ghostwire UI is thus as follows:
 - to build with different themes and branding: `VITE_APP_CONFIG=<config
   module> yarn build`, optionally with `VITE_APP_INDEX_HTML=<page shell>`;
   please see [Downstream
-  Distributions](../docs/downstream.md#web-ui-themes-and-branding).
+  Distributions](../docs/downstream.md#web-ui-themes-branding-and-extensions).
 
 - to lint and type-check: `yarn lint` and `yarn typecheck`, which covers the
   packages as well as the end-to-end tests; `yarn typecheck:e2e` checks only

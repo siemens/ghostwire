@@ -1,2 +1,3 @@
 export * from './Discovery'
-export { useDiscovery, discoveryRefreshingAtom } from './disco'
+export { useDiscovery, useDiscoveryExtension, discoveryRefreshingAtom, discoveryExtensionsAtom } from './disco'
+export { resolveDiscoveryExtensions } from './extensions'

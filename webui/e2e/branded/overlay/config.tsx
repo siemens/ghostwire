@@ -3,12 +3,14 @@
 // SPDX-License-Identifier: MIT
 
 // An example app configuration overlay with a non-default iX theme, branding,
-// About tabs, and help chapters, built using
+// About tabs, and help chapters, as well as a discovery extension with its own
+// view, built using
 // VITE_APP_CONFIG=e2e/branded/overlay/config.tsx, together with its own page
 // shell using VITE_APP_INDEX_HTML=e2e/branded/overlay/index.html.
 
 import { defaultAboutTabs, type BrandingLink, type GhostwireAppConfig } from 'ghostwire-ui'
 import { defaultHelpChapters, type HelpChapter, lazyHelpChapter } from 'ghostwire-ui/help'
+import { NetnsIconUrl } from 'ghostwire-ui/icons'
 
 import communityLight from '@siemens/ix/css/theme/community-light.css?raw'
 import communityDark from '@siemens/ix/css/theme/community-dark.css?raw'
@@ -18,6 +20,9 @@ import License from './License.mdx'
 import { exampleAccents, exampleBackgrounds, exampleTheme } from './exampletheme'
 import { ExampleIcon } from './ExampleIcon'
 import favicon from './favicon.svg?url'
+import { Zones } from './Zones'
+import { zonesExtension } from './zonesextension'
+import { ZoneSummary } from './ZoneSummary'
 
 // Loads the example iX theme, derived from the iX community theme by renaming
 // it and overriding its background and accent tokens. Like the Siemens Design
@@ -69,6 +74,19 @@ const config: GhostwireAppConfig = {
     },
     help: { chapters: helpChapters },
     ixTheme: exampleTheme,
+    discovery: { extensions: [zonesExtension] },
+    // the zone summary comes first here, but gets placed after the zones view
+    // it's placed relative to, which in turn gets placed after the wiring view.
+    views: [
+        {
+            key: 'zone-summary', label: 'Zone Summary', icon: NetnsIconUrl, component: ZoneSummary,
+            placement: { after: 'zones' },
+        },
+        {
+            key: 'zones', label: 'Zones', tooltip: 'Network Namespace Zones', icon: NetnsIconUrl, component: Zones,
+            placement: { after: 'w' },
+        },
+    ],
 }
 
 export default config

@@ -4,13 +4,21 @@
 
 import { atom, useAtom, type Setter } from 'jotai'
 
-import { type Discovery as DiscoveryResult, fromjson } from '../../models/gw'
+import {
+    type Discovery as DiscoveryResult, type DiscoveryExtension, discoveryExtension, fromjson,
+} from '../../models/gw'
 import { showIEAppIconsAtom } from '../../views/settings'
 
 /** Internal discovery result state; can be used only via useDiscovery(). */
 const discoveryResultAtom = atom({
     networkNamespaces: {}
 } as DiscoveryResult)
+
+/**
+ * The discovery extensions parsing their data in the discovery results, as
+ * configured for the app.
+ */
+export const discoveryExtensionsAtom = atom<readonly DiscoveryExtension<unknown>[]>([])
 
 /**
  * Internal discovery error state; internally used to post a notification via
@@ -32,7 +40,7 @@ export const discoveryRefreshingAtom = atom(
         if (arg as boolean && !refreshing) {
             const discoverIEAppIcons = get(showIEAppIconsAtom)
             set(discoveryRefreshingAtom, true)
-            fetchDiscoveryData(set, discoverIEAppIcons ? 'ieappicons' : '')
+            fetchDiscoveryData(set, discoverIEAppIcons ? 'ieappicons' : '', get(discoveryExtensionsAtom))
         }
     }
 )
@@ -46,11 +54,21 @@ export const useDiscovery = () => {
     return discovery
 }
 
+/**
+ * Use the data of the specified discovery extension in a react component; it
+ * always belongs to the same discovery result as returned by useDiscovery().
+ * Returns undefined if the discovery API results didn't contain the
+ * extension's data, the extension failed parsing it, the extension isn't
+ * configured for the app, or there's no discovery result yet.
+ */
+export const useDiscoveryExtension = <T,>(extension: DiscoveryExtension<T>) =>
+    discoveryExtension(useDiscovery(), extension)
+
 // Fetch the namespace+process discovery data from the server, postprocess
 // the JSON result, and finally update the discovery data state with the new
 // information about all namespaces, adding information about the previous
 // discovery state.
-const fetchDiscoveryData = (set: Setter, query: string) => {
+const fetchDiscoveryData = (set: Setter, query: string, extensions: readonly DiscoveryExtension<unknown>[]) => {
     fetch('json' + (query ? '?' + query : '')) // relies on base href!
         .then(httpresult => {
             // Nota bene: we keep the refreshing state still "on" while we're
@@ -68,7 +86,7 @@ const fetchDiscoveryData = (set: Setter, query: string) => {
                 throw Error('malformed discovery API response', { cause: e })
             })
         })
-        .then(jsondata => fromjson(jsondata))
+        .then(jsondata => fromjson(jsondata, extensions))
         .then(discovery => {
             set(discoveryRefreshingAtom, false)
             set(discoveryResultAtom, discovery)

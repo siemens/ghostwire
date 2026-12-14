@@ -59,6 +59,9 @@ UI to serve using [WithUI]. [github.com/siemens/ghostwire/v2/webui.FS] returns
 the web UI that the upstream Dockerfile builds and embeds using the “webui”
 build tag; without this build tag, it returns the “webui/build” directory
 relative to the current working directory instead, such as for development.
+Downstream builds using their own Dockerfile instead embed their own web UI
+build in their own package, as the Ghostwire module fetched from the Go module
+proxy doesn't contain any web UI build to embed.
 Without [WithUI], the service serves only its HTTP endpoints.
 
 # Decorators

@@ -1,0 +1,22 @@
+# The build context of the example's own Dockerfile is the repository root, see
+# the Dockerfile; this file takes precedence over the repository's .dockerignore.
+.git/
+.github/
+.vscode/
+.emptyctx/
+/lsallnifs
+/gostwire
+/gostdump
+coverage.*
+__debug_bin
+decorator/ieappicon/tests/
+scripts/
+# Of the upstream web UI, only the webui Go package and the ghostwire-ui library
+# linked via portal: are needed.
+webui/
+!webui/*.go
+!webui/packages/ghostwire-ui/
+examples/downstream/webui/.yarn/
+**/node_modules/
+**/build/
+**/*.tsbuildinfo

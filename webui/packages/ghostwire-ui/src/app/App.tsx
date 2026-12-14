@@ -13,6 +13,7 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { basename } from '../utils/basename'
 
 import { Provider as StateProvider, useAtom } from 'jotai'
+import { useHydrateAtoms } from 'jotai/utils'
 
 import { ThemeProvider } from '@emotion/react'
 import styled from '@emotion/styled'
@@ -23,7 +24,9 @@ import {
 } from '@siemens/ix-react'
 import { iconQuestion } from '@siemens/ix-icons/icons'
 
-import { Discovery, useDiscovery } from '../components/discovery'
+import {
+    Discovery, discoveryExtensionsAtom, resolveDiscoveryExtensions, useDiscovery,
+} from '../components/discovery'
 import { Refresher } from '../components/refresher'
 
 import { WiringIconUrl } from '../icons/views/Wiring'
@@ -48,7 +51,7 @@ import { ixBreakpoint } from '../hooks/ixbreakpoint'
 import { useMenuThemeToggle } from '../hooks/menuthemetoggle'
 import { useMediaQuery } from '../hooks/mediaquery'
 import { scrollIdIntoView } from '../utils'
-import { emptyNonContainerNetns, type NetworkNamespace } from '../models/gw'
+import { emptyNonContainerNetns, type DiscoveryExtension, type NetworkNamespace } from '../models/gw'
 import { BrandIcon } from '../components/brandicon'
 
 import { BrandingProvider, useBranding, useBrandName } from '../components/branding'
@@ -61,6 +64,8 @@ import { OpenHouse } from '../views/openhouse'
 import { createGhostwireTheme } from './themes'
 import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
 import { resolveBranding, type GhostwireAppConfig } from './config'
+import { menuOrder, type UpstreamMenuKey } from './menuorder'
+import { resolveViews, useViews, ViewsProvider } from './views'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
 import { TooltipProvider } from '../components/tooltip'
@@ -136,6 +141,23 @@ interface MenuLinkProps {
     active: boolean
 }
 
+// A view's item in the application menu, active at the specified routes.
+type MenuEntry = Omit<MenuLinkProps, 'active'> & { activeAt: string[] }
+
+// The items of the upstream views in the application menu.
+const upstreamMenuEntries = (helpLandingRoute: string): Record<UpstreamMenuKey, MenuEntry> => ({
+    w: { to: '/w', icon: WiringIconUrl, label: 'Wiring', activeAt: ['/w', '/w/:slug'] },
+    lochla: {
+        to: '/lochla', icon: OpenHouseIconUrl, label: 'Host Ports',
+        tooltip: 'Open & Forwarding Host Ports', activeAt: ['/lochla'],
+    },
+    n: {
+        to: '/n', icon: DetailsIconUrl, label: 'Details',
+        tooltip: 'Network Namespace Details', activeAt: ['/n', '/n/:slug'],
+    },
+    help: { to: helpLandingRoute, icon: iconQuestion, label: 'Help', activeAt: ['/help/*'] },
+})
+
 // An application menu item navigating to the specified route, which also can
 // be opened in a new tab, et cetera.
 const MenuLink = ({ to, icon, label, tooltip, active }: MenuLinkProps) => {
@@ -170,7 +192,21 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
     const brandName = useBrandName()
     const aboutTabs = useAboutTabs()
     const helpLandingRoute = useHelpLandingRoute()
+    const views = useViews()
     const [menuExpanded, setMenuExpanded] = useAtom(menuExpandedAtom)
+
+    // The items of the upstream and additional views in their menu order.
+    const menuEntries = useMemo(() => {
+        const entries = new Map<string, MenuEntry>([
+            ...Object.entries(upstreamMenuEntries(helpLandingRoute)),
+            ...views.map(({ key, label, tooltip, icon }): [string, MenuEntry] =>
+                [key, { to: `/${key}`, icon, label, tooltip, activeAt: [`/${key}/*`] }]),
+        ])
+        return menuOrder(views).flatMap(key => {
+            const entry = entries.get(key)
+            return entry ? [{ key, ...entry }] : []
+        })
+    }, [views, helpLandingRoute])
 
     // The tabs of the overlays, where the first tab is shown by an overlay's
     // plain route.
@@ -303,12 +339,9 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
         onOpenSettings={(event) => toggleOverlay(event, 'settings')}
         onOpenAbout={(event) => toggleOverlay(event, 'about')}
     >
-        <MenuLink to="/w" icon={WiringIconUrl} label="Wiring" active={at('/w', '/w/:slug')} />
-        <MenuLink to="/lochla" icon={OpenHouseIconUrl} label="Host Ports"
-            tooltip="Open & Forwarding Host Ports" active={at('/lochla')} />
-        <MenuLink to="/n" icon={DetailsIconUrl} label="Details"
-            tooltip="Network Namespace Details" active={at('/n', '/n/:slug')} />
-        <MenuLink to={helpLandingRoute} icon={iconQuestion} label="Help" active={at('/help/*')} />
+        {menuEntries.map(({ key, to, icon, label, tooltip, activeAt }) =>
+            <MenuLink key={key} to={to} icon={icon} label={label}
+                tooltip={tooltip} active={at(...activeAt)} />)}
 
         <IxMenuSettings
             slot="ix-menu-settings"
@@ -429,6 +462,8 @@ const GhostwireApp = () => {
     // What to capture, if any.
     const snapshotRef = useRef<HTMLDivElement | null>(null)
 
+    const views = useViews()
+
     // The route elements stay the same, so that the views re-render only upon
     // changes of what they use themselves, but not whenever this app component
     // re-renders, such as upon each change of the browser location: opening
@@ -444,8 +479,10 @@ const GhostwireApp = () => {
             <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
             <Route path="/help" element={<HelpLanding />} />
             <Route path="/help/*" element={<Help />} />
+            {views.map(({ key, component: View }) =>
+                <Route key={key} path={`/${key}/*`} element={<View />} />)}
             <Route path="*" element={<Navigate replace to="/w" />} />
-        </Route>, [])
+        </Route>, [views])
 
     // When to show the integrated snapshot functionality?
     const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
@@ -556,6 +593,15 @@ export interface AppProps {
     config?: GhostwireAppConfig
 }
 
+// Sets the discovery extensions in the app's state before the first discovery.
+const DiscoveryExtensions = ({ extensions, children }: {
+    extensions: readonly DiscoveryExtension<unknown>[]
+    children: React.ReactNode
+}) => {
+    useHydrateAtoms(new Map([[discoveryExtensionsAtom, extensions]]))
+    return children
+}
+
 // Finally, the exported App component wraps the themed app component into a
 // Jotai state provider, to keep state provision and app theme switching
 // separated. And we also place the router high up here, as well as the
@@ -563,14 +609,20 @@ export interface AppProps {
 export const App = ({ config = {} }: AppProps) => {
     const branding = useMemo(() => resolveBranding(config), [config])
     const helpChapters = useMemo(() => resolveHelpChapters(config.help?.chapters), [config])
+    const views = useMemo(() => resolveViews(config.views), [config])
+    const extensions = useMemo(() => resolveDiscoveryExtensions(config.discovery?.extensions), [config])
     return (
         <BrandingProvider value={branding}>
             <HelpChaptersProvider value={helpChapters}>
-                <StateProvider>
-                    <Router basename={basename}>
-                        <ThemedApp ixTheme={config.ixTheme} />
-                    </Router>
-                </StateProvider>
+                <ViewsProvider value={views}>
+                    <StateProvider>
+                        <DiscoveryExtensions extensions={extensions}>
+                            <Router basename={basename}>
+                                <ThemedApp ixTheme={config.ixTheme} />
+                            </Router>
+                        </DiscoveryExtensions>
+                    </StateProvider>
+                </ViewsProvider>
             </HelpChaptersProvider>
         </BrandingProvider>
     )

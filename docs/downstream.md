@@ -4,7 +4,8 @@ Downstream builds (distributions) can compose their own Gostwire service
 binaries and container images from this repository **without forking it**: they
 keep their additions – such as further decorators, HTTP endpoints, and a
 differently themed and branded web UI – in their own Go module and web UI
-sources, and then build using the upstream `Dockerfile`.
+sources, and then build using the upstream `Dockerfile`, or using their [own
+`Dockerfile`](#own-dockerfile).
 
 The [example downstream module](https://github.com/siemens/ghostwire/tree/main/examples/downstream)
 in `examples/downstream/` gets built and smoke-tested by CI, so the extension
@@ -19,8 +20,9 @@ The Gostwire service is implemented by the reusable
 package; the upstream `cmd/gostwire` main package is just a thin wrapper around
 `app.Main(app.WithUI(webui.FS()))`. The `app` package doesn't serve any web UI
 on its own: `webui.FS()` from the `github.com/siemens/ghostwire/v2/webui`
-package returns the web UI that the upstream `Dockerfile` builds and embeds. A
-downstream main package looks like this:
+package returns the web UI that the upstream `Dockerfile` builds and embeds;
+builds using their own `Dockerfile` embed their own web UI build instead, see
+[Own Dockerfile](#own-dockerfile). A downstream main package looks like this:
 
 ```go
 package main
@@ -60,7 +62,7 @@ The available options are:
 | `WithDescription(text)` | short description in the help, logged at start. |
 | `WithVersion(version)` | version in the `--version` output and logged at start, defaults to the Ghostwire semantic version; when different, the Ghostwire version gets logged too. Discovery results always report the Ghostwire version as their creator version. |
 | `WithBrand(name)` | default of the `--brand` CLI flag, that is, the brand name passed to the web UI; see [Web UI](#web-ui-themes-and-branding). |
-| `WithUI(fsys)` | serves the web UI from the complete web UI build in `fsys`; `webui.FS()` returns the web UI that the upstream `Dockerfile` builds from `webappsrc` and embeds, see [Web UI](#web-ui-themes-and-branding). Without `WithUI`, the service serves only its HTTP endpoints. |
+| `WithUI(fsys)` | serves the web UI from the complete web UI build in `fsys`; `webui.FS()` returns the web UI that the upstream `Dockerfile` builds from `webappsrc` and embeds, see [Web UI](#web-ui-themes-and-branding), while builds using their own `Dockerfile` pass their own embedded web UI build, see [Own Dockerfile](#own-dockerfile). Without `WithUI`, the service serves only its HTTP endpoints. |
 | `WithRoutes(fn)` | `fn(router, cmd, containerizer)` registers additional HTTP handlers with the [gorilla/mux](https://github.com/gorilla/mux) router; can be passed multiple times. |
 | `WithRouteOverride(plugin, fn)` | `fn(upstream, cmd, containerizer)` returns the handler to use instead of the upstream handler of the route served by the named route plugin, see [HTTP Endpoints](#http-endpoints). |
 | `WithoutRoutes(plugins...)` | removes the upstream routes served by the named route plugins, see [HTTP Endpoints](#http-endpoints). |
@@ -164,6 +166,61 @@ Websocket endpoints should use
 which applies the same origin checks as the upstream endpoints, including the
 `--allowed-origin` CLI flag.
 
+### Extending the Discovery Results
+
+Downstream builds can add their own data to the discovery results of the
+`/json` endpoint by overriding it. As an override gets passed only the upstream
+handler, but not the discovery result, it reimplements the endpoint, embedding
+the API v1 discovery result together with the additional data in its own
+top-level member. Its name should be prefixed by a domain, such as
+`example.org/foo`, so that it can't clash with upstream members:
+
+```go
+func ExtendJSON(_ http.HandlerFunc, _ *cobra.Command, cizer containerizer.Containerizer) http.HandlerFunc {
+    return func(w http.ResponseWriter, req *http.Request) {
+        // same as upstream: optionally discover the app icons of IE apps.
+        labels := map[string]string{}
+        if ieappicons, ok := req.URL.Query()["ieappicons"]; ok {
+            labels[ieappicon.IEAppDiscoveryLabel] = ieappicons[0]
+        }
+        result := gostwire.Discover(req.Context(), cizer, labels)
+        extended := struct {
+            apiv1.DiscoveryResult
+            Foo Foo `json:"example.org/foo"`
+        }{
+            DiscoveryResult: apiv1.NewDiscoveryResult(result),
+            Foo:             newFoo(result),
+        }
+        w.Header().Set("Content-Type", "application/json")
+        if err := json.NewEncoder(w).Encode(&extended); err != nil { // by pointer!
+            slog.Error("cannot encode discovery result", xslog.Error(err))
+        }
+    }
+}
+
+// main package:
+app.WithRouteOverride(app.RoutePluginJSON, ExtendJSON)
+```
+
+The discovery result must be encoded by pointer, as the API v1 types marshal
+correctly only when addressable. The additional data should refer to the
+network namespaces using their IDs (inode numbers), as in the `netnsid` members
+of the discovery results, which the web UI's discovery model also uses; the
+`id` members, such as `netns-4026531840`, are identifiers local to a single
+discovery result.
+
+For string data attached to containers or network interfaces, decorators can
+alternatively set container or network interface labels, which the discovery
+results always contain. The web UI shows the labels of containers in their
+details, except for the labels of Ghostwire, turtlefinder, whalewatcher, and
+lxkns. Any other additional data needs [discovery
+extensions](#discovery-extensions) in the web UI, as the web UI otherwise
+ignores it.
+
+The example downstream module adds the number of processes attached to each
+network namespace in `examples/downstream/endpoint/extension.go`, and shows
+them in an additional view of its web app.
+
 ### Go Module
 
 The downstream `go.mod` requires the Ghostwire module at the upstream release
@@ -262,14 +319,122 @@ docker buildx build -f deployments/gostwire/Dockerfile \
   --load -t downstream .
 ```
 
-## Web UI: Themes and Branding
+### Own Dockerfile
+
+Downstream builds can also use their own `Dockerfile` instead of the upstream
+one. Such a build compiles the downstream module like any other Go module,
+fetching the Ghostwire module at the version required by the downstream
+`go.mod` from the Go module proxy.
+
+However, `webui.FS()` then can't embed any web UI: the upstream `Dockerfile`
+builds the web UI into the `webui/build` directory of the Ghostwire module
+sources, and only then embeds it using the `webui` build tag. As the Ghostwire
+module fetched from the Go module proxy contains no web UI build, building with
+the `webui` build tag fails with "pattern build: no matching files found", and
+building without it serves the `webui/build` directory relative to the current
+working directory of the service. Instead, the downstream module embeds its
+own web UI build in its own package, and passes it using `app.WithUI`:
+
+```go
+package webui
+
+import (
+    "embed"
+    "io/fs"
+)
+
+//go:embed all:build
+var build embed.FS
+
+// FS returns the web UI build that "yarn build" writes into build/.
+func FS() fs.FS {
+    uifs, _ := fs.Sub(build, "build")
+    return uifs
+}
+```
+
+```go
+app.Main(
+    app.WithBrand("Foo"),
+    app.WithUI(webui.FS()), // the downstream webui package
+    // ...
+)
+```
+
+The web UI is a downstream web app using the `ghostwire-ui` library, pinned to
+the same Ghostwire version as the Go module (see [Own Web App Using the
+Library](#own-web-app-using-the-library)), or the upstream web UI from a
+Ghostwire checkout of that version, optionally with a [configuration
+overlay](#configuration-overlay). As the service's `--brand` default takes
+precedence over the web UI's build-time branding, set the web UI's brand name
+using `app.WithBrand`.
+
+The `Dockerfile` then takes care of:
+
+- building the web UI using `yarn install --immutable` and `yarn build`, and
+  copying the web UI build into the `build/` directory of the embedding package
+  before building the service binary. Unless the web UI sets
+  `branding.version`, pass its version to `yarn build` in the
+  `VITE_REACT_APP_GIT_VERSION` environment variable.
+- building the service binary with cgo, as lxkns' mount namespace sandbox is a
+  C constructor, and statically linked. This needs a C compiler and the C
+  library, such as Debian's `gcc` and `libc6-dev`, which the `golang` images
+  already contain:
+
+  ```bash
+  CGO_ENABLED=1 go build -trimpath \
+    -tags osusergo,netgo \
+    -ldflags "-s -w -extldflags=-static -X main.Version=1.2.3" \
+    -o /gostwire ./cmd/foo
+  ```
+
+  The Ghostwire version, as logged at start and reported in the discovery
+  results, comes from the build information of the required Ghostwire module
+  version. Only when building against Ghostwire sources instead, such as using
+  a `go.work` or `replace` directive, it is "(devel)" unless stamped using `-X
+  github.com/siemens/ghostwire/v2.SemVersion=…`.
+- setting the file capabilities of the service binary, so that it can run as a
+  non-root user: `setcap
+  "cap_sys_admin,cap_sys_chroot,cap_sys_ptrace,cap_dac_read_search,cap_dac_override,cap_net_raw,cap_net_admin+ep"`
+  (from Debian's `libcap2-bin`). Copying the service binary into the final image
+  keeps its file capabilities only when building using Docker Buildx.
+- the final image: as the service binary is static, it needs only `/etc/passwd`
+  and `/etc/group` with the non-root user, such as `nobody` with ID 65534, and
+  thus can be built `FROM scratch`. The upstream image runs as user 65534 with
+  `ENTRYPOINT ["/gostwire"]` and `CMD ["--http", "[::]:5000"]`, and
+  additionally contains CA certificates and time zone data.
+
+Running the image needs the same capabilities, security options, and the host
+PID namespace as the upstream image, see
+`deployments/gostwire/docker-compose.yaml`.
+
+The example downstream module also comes with its own
+`examples/downstream/Dockerfile`, which CI builds and smoke-tests, too. The
+example's `webui` package embeds the example's own web app when built with the
+`ownwebui` build tag, and otherwise returns the upstream `webui.FS()`, so that
+the example builds using both `Dockerfile`s. As the example builds against the
+Ghostwire sources in this repository – its `go.mod` replaces the Ghostwire
+module with `../..`, and its web app links the `ghostwire-ui` library via
+`portal:` – its build context is the repository root, filtered by its
+`Dockerfile.dockerignore`, and it stamps the Ghostwire version, too:
+
+```bash
+docker buildx build -f examples/downstream/Dockerfile \
+  --build-arg VERSION=$(git describe --tags --always) \
+  --load -t gostwire:downstream-own .
+SMOKETEST_TITLE=gostwire-example SMOKETEST_BRAND="Example Netview" \
+  examples/downstream/smoketest.sh gostwire:downstream-own
+```
+
+## Web UI: Themes, Branding, and Extensions
 
 The web UI consists of an application shell built from [Siemens
 iX](https://ix.siemens.io) web components – application header and menu,
 containee navigator pane, as well as settings and about overlays – and of views
 built from Ghostwire's own React components. The whole web UI takes its colors
-and fonts from the design tokens of an iX theme. Both the iX theme and the
-branding can be configured at build time.
+and fonts from the design tokens of an iX theme. The iX theme and the branding,
+as well as discovery extensions and additional views, can be configured at
+build time.
 
 The web UI in `webui/` is a yarn workspace consisting of:
 
@@ -301,6 +466,10 @@ const config: GhostwireAppConfig = {
     },
     help: { chapters: fooHelp },   // help chapters replacing the upstream ones
     ixTheme: 'community',          // name of the iX theme, see below
+    discovery: {                   // discovery extensions parsing additional data
+        extensions: [fooExtension],
+    },
+    views: [fooView],              // additional views with their menu items
 }
 
 export default config
@@ -398,10 +567,10 @@ VITE_APP_CONFIG=overlay/config.tsx yarn build
 ```
 
 The e2e test overlay in `webui/e2e/branded/overlay/` is a complete example,
-including its own iX theme, page shell, About tabs, and help chapter with
-living examples; the `branded` Playwright project builds and tests it (`make
-e2e`), and the "Ghostwire/App Theming and Branding" Storybook story shows its
-theme and branding.
+including its own iX theme, page shell, About tabs, help chapter with living
+examples, as well as a discovery extension with its own view; the `branded`
+Playwright project builds and tests it (`make e2e`), and the "Ghostwire/App
+Theming and Branding" Storybook story shows its theme and branding.
 
 In container image builds, the `Dockerfile` copies an optional `webappoverlay`
 build context into `overlay/` inside the web UI sources, and passes the
@@ -681,6 +850,116 @@ importing from `ghostwire-ui` or `ghostwire-ui/help` brings in the library's
 ambient module declarations: MDX modules default-export their content
 component, and `?raw` modules their source text (from `vite/client`).
 
+### Discovery Extensions
+
+The web UI ignores any members of the discovery results it doesn't know.
+Discovery extensions parse the additional data of downstream builds, see
+[Extending the Discovery Results](#extending-the-discovery-results), into
+their own data model, which can refer to the network namespaces, containees,
+et cetera, of the same discovery:
+
+```tsx
+import { defineDiscoveryExtension, type GhostwireAppConfig, type NetworkNamespace } from 'ghostwire-ui'
+
+export interface FooData {
+    zones: Map<NetworkNamespace, string>
+}
+
+export const fooExtension = defineDiscoveryExtension('example.org/foo', (json, discovery): FooData => {
+    // check json, throwing errors for unusable data, and resolve references
+    // to the discovery, such as discovery.networkNamespaces[netnsid].
+})
+
+const config: GhostwireAppConfig = {
+    discovery: { extensions: [fooExtension] },
+}
+```
+
+`defineDiscoveryExtension(key, parse)` returns an extension parsing the
+top-level member `key` of the discovery results, if present. `parse` gets the
+member's JSON data as `unknown`, so it needs to check it, as well as the
+discovery result already parsed into the discovery model. The type of the
+extension's data is the return type of `parse`, also available as
+`DiscoveryExtensionData<typeof fooExtension>`. Define extensions only once,
+such as at module level, as the extension object identifies its data.
+
+Components get the extension data using `useDiscoveryExtension(fooExtension)`,
+typed as `FooData | undefined`:
+
+```tsx
+const FooZone = ({ netns }: { netns: NetworkNamespace }) => {
+    const foo = useDiscoveryExtension(fooExtension)
+    return <span>{foo?.zones.get(netns) ?? 'no zone'}</span>
+}
+```
+
+The extension data is undefined when the discovery results lack the
+extension's member, such as from an older service, when `parse` threw an
+error, when the extension isn't configured, or before the first discovery. It
+always belongs to the same discovery as the one returned by `useDiscovery()`.
+As each discovery creates new network namespace, containee, et cetera,
+objects, the extension data must not be kept across discoveries.
+
+Outside components, `discoveryExtension(discovery, fooExtension)` returns the
+extension data of a discovery result created using `fromjson(json,
+[fooExtension])`, such as for living examples in help chapters.
+
+A failing `parse` gets logged as a console error, but affects neither the
+discovery nor other extensions. Misconfigured extensions – duplicate keys,
+keys of the upstream members `metadata`, `network-namespaces`, and
+`pid-namespaces`, or extensions without `parse` function – get logged as a
+console error, and the web UI then uses no extensions.
+
+For writing extensions and views, `ghostwire-ui` exports the discovery model
+with its types and helpers, such as `Discovery`, `NetworkNamespace`, and
+`netnsName`, as well as `useDiscovery()`.
+
+### Views
+
+Downstream builds can add their own views, such as for showing their discovery
+extension data, with their items in the application menu:
+
+```tsx
+import { iconBarchart } from '@siemens/ix-icons/icons'
+
+const config: GhostwireAppConfig = {
+    views: [
+        { key: 'foo', label: 'Zones', tooltip: 'Foo Zones', icon: iconBarchart, component: FooZones },
+        { key: 'bar', label: 'Bars', icon: iconBarchart, component: Bars, placement: { after: 'w' } },
+    ],
+}
+```
+
+Each view has:
+
+- `key`: a unique, URL-safe key consisting of letters, digits, `-`, and `_`.
+  The view is shown at `/<key>`, as well as at the routes below it. The keys
+  `w`, `n`, `lochla`, `help`, `settings`, and `about` of the upstream views
+  and overlays are reserved.
+- `label` and optionally `tooltip`: the label and tooltip of the view's menu
+  item.
+- `icon`: the icon of the menu item, either an iX icon, such as from
+  `@siemens/ix-icons/icons`, or a data URL, such as `NetnsIconUrl` from
+  `ghostwire-ui/icons`.
+- `component`: the component rendering the view. A crashing view shows an
+  error notice instead, without taking down the app.
+- `placement` (optional): places the view's menu item directly before or after
+  the menu item of another view, such as `{ before: 'n' }` or `{ after: 'foo' }`,
+  either an upstream view – `w` (Wiring), `lochla` (Host Ports), `n`
+  (Details), and `help` (Help) – or another additional view. Without
+  placement, the menu item goes before the help.
+
+Views placed relative to the same view keep their configured order, so views
+without placement follow the upstream views in the order given. Views placed
+relative to another additional view move together with it, regardless of the
+configured order; for instance, a view placed `{ after: 'foo' }` follows
+`foo` wherever `foo` gets placed. The upstream views keep their order.
+
+Misconfigured views – duplicate, reserved, or not URL-safe keys, views without
+label, icon, or component, or with placements relative to unknown views,
+themselves, or in a circle – get logged as a console error, and the web UI
+then shows no additional views.
+
 ### Own Web App Using the Library
 
 A downstream web app with its own `package.json` depends on the `ghostwire-ui`
@@ -732,7 +1011,8 @@ Its `index.html` page shell must meet the [page shell
 requirements](#page-shell-requirements).
 
 The example web app in `examples/downstream/webui/`, including its own help
-chapter with a living example, is built by CI.
+chapter with a living example, as well as a view showing the discovery
+extension data of the example service, is built by CI.
 
 #### Git Dependency (Pinned Tag)
 
