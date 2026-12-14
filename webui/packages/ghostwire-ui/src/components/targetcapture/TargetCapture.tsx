@@ -14,6 +14,8 @@ import { useDynVars } from '../dynvars'
 import { rgba } from '../../utils/rgba'
 import { type Target } from '../../models/packetflix/target'
 
+import { type CaptureSize, captureBorderWidth, captureSizes } from './sizes'
+
 
 // During development The (Capturing) Monolith can be enabled using
 // VITE_APP_ENABLE_MONOLITH.
@@ -64,22 +66,14 @@ const SharkLink = styled('a')(({ theme }) => ({
     position: 'relative',
     boxSizing: 'border-box',
     verticalAlign: 'middle',
-    border: '1px solid transparent',
+    border: `${captureBorderWidth} solid transparent`,
     borderRadius: 'var(--si-sys-sizing-border-radius-full)',
     color: theme.palette.capture,
     textDecoration: 'none',
     cursor: 'pointer',
     userSelect: 'none',
-    // As the shark fin icon takes on the font size, the size of the capture
-    // link follows from its font size and its padding.
-    '&.smallsize': {
-        fontSize: '0.8125rem',
-        padding: '3px',
-    },
-    '&.mediumsize': {
-        fontSize: '0.875rem',
-        padding: '5px',
-    },
+    '&.smallsize': captureSizes.small,
+    '&.mediumsize': captureSizes.medium,
     '&:hover': {
         backgroundColor: 'var(--si-sys-color-background-hover)',
     },
@@ -141,7 +135,7 @@ export interface TargetCaptureProps {
     /** optionally list of network interfaces to restrict capture to in target */
     targetNifs?: string[]
     /** button size */
-    size?: 'small' | 'medium'
+    size?: CaptureSize
     /** CSS class name(s) */
     className?: string
     /** for use in help, always shows up, doesn't start capture. */

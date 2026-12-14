@@ -2,11 +2,28 @@
 //
 // SPDX-License-Identifier: MIT
 
+import styled from '@emotion/styled'
 import { IxIconToggleButton } from '@siemens/ix-react'
 
 import { CaptureCheckIconUrl } from '../../icons/CaptureCheck'
 import { CaptureCheckBlankIconUrl } from '../../icons/CaptureCheckBlank'
 import { type NetworkInterface, isOperational } from '../../models/gw'
+import { captureLinkExtent } from '../targetcapture'
+
+
+// The checkbox takes the place of a capture link when selecting multiple
+// network interfaces for capture, so it must be exactly as large as a capture
+// link in order to not change the layout. Styles from outside the shadow DOM
+// take precedence over the iX icon button's own host sizes.
+const CheckButton = styled(IxIconToggleButton)(() => {
+    const extent = captureLinkExtent('medium')
+    return {
+        width: extent,
+        height: extent,
+        minWidth: extent,
+        minHeight: extent,
+    }
+})
 
 
 export interface NifCheckboxProps {
@@ -35,7 +52,7 @@ export interface NifCheckboxProps {
  * interface.
  */
 export const NifCheckbox = ({ className, nif, checked, onChange }: NifCheckboxProps) => {
-    return <IxIconToggleButton
+    return <CheckButton
         className={className}
         variant="subtle-tertiary"
         oval
