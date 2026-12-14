@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -36,7 +36,7 @@ const DetailsOfProcess = styled('span')(() => ({
 }))
 
 
-export interface ProcessProps {
+export interface ProcessInfoProps {
     /** command line of the process using the port. */
     cmdline: string[]
     /** the containee this process belongs to, if known. */
@@ -49,7 +49,7 @@ export interface ProcessProps {
  * Renders a process, together with its group (pod, ...) and container
  * information, if any.
  */
-export const Process = ({ cmdline, containee, pid }: ProcessProps) => {
+export const ProcessInfo = ({ cmdline, containee, pid }: ProcessInfoProps) => {
     const info: (string | JSX.Element | (string | JSX.Element)[])[] = []
     const enclosingProject = useEnclosingProject()
 

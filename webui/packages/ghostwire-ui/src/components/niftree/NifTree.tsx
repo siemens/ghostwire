@@ -13,9 +13,9 @@ import { Collapse } from '../collapse'
 import { NifBadge } from '../nifbadge'
 import { RelatedNif } from '../relatednif'
 import { NifAddressList } from '../nifaddresslist'
-import { VxlanDetails } from '../vxlandetails'
+import { VxlanProperties } from '../vxlanproperties'
 import { NamespaceContainees } from '../namespacecontainees'
-import { TunTapDetails } from '../tuntapdetails'
+import { TunTapProperties } from '../tuntapproperties'
 import { useNifInfoModal } from '../nifinfomodal'
 import { useId } from '../../hooks/id'
 
@@ -67,12 +67,12 @@ const Addresses = styled(NifAddressList)(({ theme }) => ({
     marginLeft: nifPropsIndent,
 }))
 
-const TunTapInfo = styled(TunTapDetails)(({ theme }) => ({
+const TunTapInfo = styled(TunTapProperties)(({ theme }) => ({
     marginTop: theme.spacing(1),
     marginLeft: nifPropsIndent,
 }))
 
-const VxlanInfo = styled(VxlanDetails)(() => ({
+const VxlanInfo = styled(VxlanProperties)(() => ({
     marginLeft: nifPropsIndent,
 }))
 
@@ -270,6 +270,9 @@ export interface NifTreeProps {
  * with regard to network interfaces and their use as "(software) bridge
  * ports". This official terminology is also reflected in RTNETLINK API field
  * names, as well as network tools, such as the set "ip" (sub)commands.
+ *
+ * The info buttons of network interfaces open the app's network interface
+ * information modal, which the app provides to all views.
  */
 export const NifTree = ({ netns, filterLo, filterMAC, families: fam, onNavigation, onContaineeNavigation }: NifTreeProps) => {
     const infoClass = useId('nifinfo-')

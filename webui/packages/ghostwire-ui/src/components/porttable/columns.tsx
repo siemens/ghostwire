@@ -9,7 +9,7 @@ import {
     type NetworkNamespace, orderAddresses, type PortUser,
 } from '../../models/gw'
 import type { SortableColumn } from '../compacttable'
-import { Process } from '../process'
+import { ProcessInfo } from '../processinfo'
 import { command } from '../procdetails'
 
 import { ServingContainees } from './ServingContainees'
@@ -181,7 +181,7 @@ export const userColumn = <Port,>(
     label: 'Group · Container · Process',
     compare: (rowA, rowB) => userName(rowA.user).localeCompare(userName(rowB.user)),
     render: row => row.user
-        ? <Process cmdline={row.user.cmdline} containee={row.user.containee} pid={row.user.pid} />
+        ? <ProcessInfo cmdline={row.user.cmdline} containee={row.user.containee} pid={row.user.pid} />
         : <ServingContainees netns={servingNetns(row.port)} />,
 })
 

@@ -1,12 +1,12 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
 
-import { Process } from "../process"
+import { ProcessInfo } from "../processinfo"
 import { type NetworkInterface } from "../../models/gw"
 
-export interface TunTapDetailsProps {
+export interface TunTapPropertiesProps {
     /** (VXLAN) network interface object. */
     nif: NetworkInterface
     /** CSS class name(s) */
@@ -17,7 +17,7 @@ export interface TunTapDetailsProps {
  * Renders additional properties of a TAP or TUN network interface, such as the
  * processes handling the traffic.
  */
-export const TunTapDetails = ({ nif, className }: TunTapDetailsProps) => {
+export const TunTapProperties = ({ nif, className }: TunTapPropertiesProps) => {
     const tuntap = nif.tuntapDetails
 
     if (!tuntap || !tuntap.processors.length) {
@@ -28,7 +28,7 @@ export const TunTapDetails = ({ nif, className }: TunTapDetailsProps) => {
             .toSorted((proc1, proc2) => proc1.pid - proc2.pid)
             .map((proc) =>
                 <div key={`${nif.name}-${proc.pid}`} >
-                    <Process
+                    <ProcessInfo
                         cmdline={proc.cmdline}
                         containee={proc.containee}
                         pid={proc.pid} />

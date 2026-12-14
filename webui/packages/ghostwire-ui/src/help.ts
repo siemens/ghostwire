@@ -26,20 +26,10 @@ export {
     MenuBurgerIcon, NavigatorExample, type NavigatorExampleProps, WiringExample, type WiringExampleProps,
 } from './views/help/examples'
 
-// Components for living examples; IdContext scopes the DOM element
-// identifiers of custom example compositions outside an Example.
-export { Breadboard, type BreadboardProps } from './components/breadboard'
-export { Card, type CardProps } from './components/card'
-export { CardTray, type CardTrayProps } from './components/cardtray'
-export { ContaineeBadge, type ContaineeBadgeProps } from './components/containeebadge'
-export { IdContext, type IdContextProps } from './components/idcontext'
-export { NetnsDetailCard, type NetnsDetailCardProps } from './components/netnsdetailcard'
-export { NetnsPlainCard, type NetnsPlainCardProps } from './components/netnsplaincard'
-export { NifBadge, type NifBadgeProps } from './components/nifbadge/NifBadge'
-export { ForwardPortTable, OpenPortTable, type PortTableProps, TransportPortTable } from './components/porttable'
-export { ProjectCard, type ProjectCardProps } from './components/projectcard'
-export { Route, type RouteProps } from './components/route'
-export { TargetCapture, type TargetCaptureProps } from './components/targetcapture'
+// Components and hooks for living examples, the same as for views; IdContext
+// scopes the DOM element identifiers of custom example compositions outside
+// an Example.
+export * from './buildingblocks'
 
 // The discovery model, such as for turning discovery JSON data into living
 // examples using fromjson, as well as the mock data of the default help

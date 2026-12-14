@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -12,7 +12,7 @@ const Key = styled('span')(({ theme }) => ({
 }))
 
 
-export interface VxlanDetailsProps {
+export interface VxlanPropertiesProps {
     /** (VXLAN) network interface object. */
     nif: NetworkInterface
     /** CSS class name(s) */
@@ -29,7 +29,7 @@ const addressAndPort = (address: string, port: number) =>
  * assigned VXLAN ID, as well as the remote and local addresses and ports, as
  * far as they are known.
  */
-export const VxlanDetails = ({ nif, className }: VxlanDetailsProps) => {
+export const VxlanProperties = ({ nif, className }: VxlanPropertiesProps) => {
     const vxlan = nif.vxlanDetails
 
     if (!vxlan) {

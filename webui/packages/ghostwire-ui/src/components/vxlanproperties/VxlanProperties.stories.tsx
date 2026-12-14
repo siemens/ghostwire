@@ -6,15 +6,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { discovery } from '../../models/gw/mock'
 
-import { VxlanDetails } from './VxlanDetails'
+import { VxlanProperties } from './VxlanProperties'
 
 const vxlan = Object.values(discovery.networkNamespaces)
     .flatMap(netns => Object.values(netns.nifs))
     .find(nif => nif.kind === 'vxlan')!
 
-const meta: Meta<typeof VxlanDetails> = {
-    title: 'Ghostwire/VxlanDetails',
-    component: VxlanDetails,
+const meta: Meta<typeof VxlanProperties> = {
+    title: 'Ghostwire/VxlanProperties',
+    component: VxlanProperties,
     args: {
         nif: vxlan,
     },
@@ -26,7 +26,7 @@ const meta: Meta<typeof VxlanDetails> = {
 
 export default meta
 
-type Story = StoryObj<typeof VxlanDetails>
+type Story = StoryObj<typeof VxlanProperties>
 
 export const Standard: Story = {}
 

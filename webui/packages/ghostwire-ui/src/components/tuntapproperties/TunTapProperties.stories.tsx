@@ -8,11 +8,11 @@ import { TapTunMode } from '../../models/gw'
 import { nifHw } from '../../models/gw/mock'
 import { containerBox, standaloneBox } from '../../views/help/mockdata'
 
-import { TunTapDetails } from './TunTapDetails'
+import { TunTapProperties } from './TunTapProperties'
 
-const meta: Meta<typeof TunTapDetails> = {
-    title: 'Ghostwire/TunTapDetails',
-    component: TunTapDetails,
+const meta: Meta<typeof TunTapProperties> = {
+    title: 'Ghostwire/TunTapProperties',
+    component: TunTapProperties,
     argTypes: {
         nif: { control: false },
     },
@@ -21,7 +21,7 @@ const meta: Meta<typeof TunTapDetails> = {
 
 export default meta
 
-type Story = StoryObj<typeof TunTapDetails>
+type Story = StoryObj<typeof TunTapProperties>
 
 export const Tap: Story = {
     args: {

@@ -455,6 +455,11 @@ The web UI in `webui/` is a yarn workspace consisting of:
 - `packages/app`: the OSS web app, which builds into `webui/build` for embedding
   into the service binary.
 
+> [!NOTE] `ghostwire-ui` makes no semantic versioning promise: its components,
+> hooks, and types change, and get renamed, as needed. Downstream builds thus
+> pin the Ghostwire commit (or tag) they build with, and their type-checks show
+> any breaking changes when bumping it.
+
 The app is created using `createGhostwireApp(config)` from `ghostwire-ui`,
 where all configuration elements default to the Ghostwire defaults:
 
@@ -817,7 +822,7 @@ same components as the views. The help kit `ghostwire-ui/help` exports:
 | `WiringExample` | the wiring of the network namespaces passed in `netns`, grouped into composer projects and Industrial Edge apps like the wiring view, but without navigating; brings its own DOM element identifier context. |
 | `NavigatorExample` | the containee navigator with its filter, for the network namespaces passed in `netns`, defaulting to a selection of example containees; brings its own DOM element identifier context. |
 | `MenuBurgerIcon` | the icon of the button opening the application menu on small screens. |
-| `Breadboard`, `Card`, `CardTray`, `ContaineeBadge`, `ForwardPortTable`, `NetnsDetailCard`, `NetnsPlainCard`, `NifBadge`, `OpenPortTable`, `ProjectCard`, `Route`, `TargetCapture`, `TransportPortTable` | components for composing living examples; `TargetCapture` with `demo` shows its capture button without starting captures. `ghostwire-ui` exports them for [views](#building-views), too. |
+| `Breadboard`, `Card`, `CardTray`, `ContaineeBadge`, `ForwardPortTable`, `NetnsDetailCard`, `NetnsPlainCard`, `NifBadge`, `OpenPortTable`, `ProjectCard`, `Route`, `TargetCapture`, `TransportPortTable`, … | the [building blocks of views](#building-views) for composing living examples; `TargetCapture` with `demo` shows its capture button without starting captures. |
 | `IdContext` | a separate DOM element identifier context for its children. As `Example` already brings one, chapters need `IdContext` only for compositions placed outside an `Example`, such as a `Breadboard` with cards directly in a chapter, or for separating several compositions inside the same `Example` that show the same network namespaces. |
 | `fromjson`, `ContainerFlavors`, `ContainerState`, `OperationalState`, `GHOSTWIRE_LABEL_ROOT`, `routeKey`, `NetworkNamespace`, … | the discovery model with its types, enumerations, constants, and helpers. |
 | `initNetns`, `morbidNetns`, `containerBox`, `veth1Nif`, … | the mock data of the upstream chapters. |
@@ -981,16 +986,55 @@ then shows no additional views.
 #### Building Views
 
 `ghostwire-ui` exports the building blocks of views, which the upstream views
-are made of, too:
+are made of, too: every component and hook meant to be used inside a view. The
+help kit `ghostwire-ui/help` exports the same building blocks for [living
+examples](#help-kit-and-living-examples).
 
-- the components `ContaineeBadge`, `NifBadge`, `TargetCapture`,
-  `OpenPortTable`, `TransportPortTable`, `ForwardPortTable`, `ProjectCard`,
-  `NetnsPlainCard`, `NetnsDetailCard`, `Card`, `CardTray`, `Breadboard`, `Route`
-  (an IP route, not a router route), and `IdContext`,
-- `NothingDiscovered`, the notice that nothing has been discovered yet, with a
-  refresh button,
-- the discovery model with its types and helpers, as well as `useDiscovery()`
-  and `useDiscoveryExtension()`.
+The parts of the app shell stay internal instead, as a shell part rendered
+inside a view would break the whole app, not just the view. A part belongs to
+the app shell when:
+
+- the app must run only a single instance of it, as it owns timers, polling,
+  global notifications, or global styles; for instance, a second discovery
+  component would start a second refresh timer and notify about each discovery
+  error twice,
+- the app shell places it in the application header, menu, navigator pane, or
+  overlays, or around the app as a provider,
+- or views already get its function declaratively, such as through
+  `navigator: true`, `snapshot: true`, or `useShowContainee()`.
+
+The building blocks, together with the types of their properties, such as
+`SortableTableProps`, are:
+
+| Group | Exports |
+| --- | --- |
+| Tables and layout | `CompactTable`, `TableScroller`, `SortableTable` with its `SortableColumn`s, `SortLabel`, `Card`, `CardTray`, `CardSection`, `Collapse`, `PropertyGrid` with `Property`, `StripedNotice`, `Avatar`, `ViewScroller`, `NetnsOverview`, `NothingDiscovered`, `Ghost`, `ErrorNotice`, `LoadErrorFallback`, `ChapterSkeleton`, `Markdown`, `Breadboard`, `IdContext` |
+| Discovery data | `Metadata`, `ProcessInfo`, `ProcessDetails`, `ProcessGroupList`, `SchedulerInfo`, `Capability`, `CPUList`, `Address`, `IpAddressLifetime`, `ContaineeBadge`, `ContaineeDetails`, `DetailedContainees`, `NamespaceContainees`, `NetnsContaineeBadges`, `NetnsPlainCard`, `NetnsDetailCard`, `ProjectCard`, `NifBadge`, `NifAddressList`, `NifIcon` and `nifIcon`, `NifHWIcon` and `nifHWIcon`, `NifInfo`, `NifTree`, `NifNavigator`, `RelatedNif`, `NetnsBreadboard`, `Wiring`, `OpenPortTable`, `TransportPortTable`, `ForwardPortTable`, `ServingContainees`, `Route` (an IP route, not a router route), `Neighborhood` with `neighborhoodServices`, `TunTapProperties`, `VxlanProperties`, `TargetCapture` |
+| Links and controls | `ExtLink`, `IconLink`, `SmartA`, `Tooltip`, `FilterInput`, `NifCheckbox`, `RefreshButton` |
+| Hooks | `useDiscovery`, `useDiscoveryExtension`, `useContaineeFilter`, `useFilteredNetnses`, `useShowContainee`, `useContextualId`, `useInterval`, `useMediaQuery`, `useResizeObserver`, `useImageLuminance` |
+| Discovery model | the types, enumerations, constants, and helpers of the discovery model, such as `NetworkNamespace`, `Process`, and `netnsName` |
+
+The components `ProcessInfo`, `TunTapProperties`, and `VxlanProperties` were
+formerly named `Process`, `TunTapDetails`, and `VxlanDetails`, which are the
+names of the corresponding discovery model types.
+
+The following shell parts are deliberately kept internal, with what views use
+instead:
+
+| Shell parts | Views use instead |
+| --- | --- |
+| `Discovery`: fetching discoveries, the refresh timer, and error notifications | `useDiscovery()` and `useDiscoveryExtension()`, as well as `RefreshButton` for ad-hoc refreshes |
+| `Refresher`: the refresh interval control in the application header | `RefreshButton` |
+| `ScreenShooter`, `ScreenshotButton`: the screenshot button and dialog | `snapshot: true` |
+| `ContaineePane`, `ContaineeNavigator`: the containee navigator pane | `navigator: true` with `useContaineeFilter()`, or `NifNavigator` inside views |
+| `NetnsCountBadge`: the number of network namespaces in the application header | – |
+| `Settings`: the contents of the settings overlay | – |
+| `Baseline`, `UnhandledErrors`, `AppErrorFallback`: global styles, global error reporting, and the app's error boundary | `ErrorNotice` and `LoadErrorFallback`; the app catches crashing views by itself |
+| `TooltipProvider`, `NifInfoModalProvider`, `PrimaryRouteProvider`, `DetailsNavigationContext`, `usePrimaryRoute`: providers the app sets up once | `Tooltip`, `NifInfo` and `NifTree`, `useShowContainee()` and `containeeRoute()` |
+| `HelpViewer`, `HelpToc`, `HelpSearch…`, `NavList…`: the help view and its navigator | the help kit `ghostwire-ui/help` |
+| the hooks of the menu's theme toggle, the panes' expansion, scrolling to hashes, and iX breakpoints | – |
+| the jotai atoms of the settings | `useContaineeFilter()` and `useFilteredNetnses()` |
+| `useId`, generating unique DOM element identifiers | React's own `useId()` |
 
 In views, these components behave as in the upstream views:
 
@@ -1001,7 +1045,15 @@ In views, these components behave as in the upstream views:
 - `TargetCapture` (without `demo`) links to capturing using Edgeshark's
   `packetflix:` links, if the service enables capturing.
 - `NifBadge` shows its tooltip, including the other end of a veth, also
-  outside a `Breadboard`.
+  outside a `Breadboard`; `Tooltip` uses the app's tooltips, too.
+- `NifTree` opens the app's network interface information modal from the info
+  buttons of the network interfaces.
+- `Neighborhood` opens a websocket to the service's `/mobydig` endpoint when
+  users click its "Check" button, checking the DNS names and reachability of
+  the neighborhood services; `neighborhoodServices(container)` returns the
+  services in the neighborhood of a container.
+- `RefreshButton` and `NothingDiscovered` trigger an ad-hoc discovery, without
+  any refresh timer.
 
 For navigating to containees, `useShowContainee()` returns a handler
 `(containee, view?)` showing the detail view (`'n'`, the default) or the

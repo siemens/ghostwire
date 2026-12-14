@@ -8,7 +8,7 @@ import { ProjectCard } from '../projectcard'
 import { type Container, type Project, ProjectFlavors } from '../../models/gw'
 import { containerBox, podBox, standaloneBox } from '../../views/help/mockdata'
 
-import { Process } from './Process'
+import { ProcessInfo } from './ProcessInfo'
 
 const project: Project = {
     name: 'fooproject',
@@ -29,9 +29,9 @@ const projectContainer: Container = {
 
 project.containers.push(projectContainer)
 
-const meta: Meta<typeof Process> = {
-    title: 'Ghostwire/Process',
-    component: Process,
+const meta: Meta<typeof ProcessInfo> = {
+    title: 'Ghostwire/ProcessInfo',
+    component: ProcessInfo,
     args: {
         cmdline: ['/usr/bin/fool', '--world-domination'],
         pid: 12345,
@@ -45,7 +45,7 @@ const meta: Meta<typeof Process> = {
 
 export default meta
 
-type Story = StoryObj<typeof Process>
+type Story = StoryObj<typeof ProcessInfo>
 
 export const InContainer: Story = {}
 

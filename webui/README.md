@@ -311,7 +311,10 @@ This directory is a yarn workspace with two packages:
       raw colors), and the iX CSS in the `ix` cascade layer.
     - `utils/` – misc. non-component things.
     - `views/` – the individual views/routes of the Ghostwire UI.
-    - `index.ts` – the public API of the library.
+    - `index.ts` – the public API of the library; `help.ts` – the help kit
+      `ghostwire-ui/help`; `buildingblocks.ts` – the building blocks of views
+      and living examples, which both export, while the parts of the app shell
+      stay internal.
   - `vite.js` – the Vite plugin preset for apps using the library.
   - `.storybook/` – the Storybook configuration; the stories live next to their
     components.
