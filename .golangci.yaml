@@ -1,4 +1,11 @@
 version: "2"
+run:
+  # The Gomega matchers shared by the tests of several packages, as well as
+  # the KinD tests, need build tags; lint them the same as the workspace's
+  # editor settings and CI do.
+  build-tags:
+    - matchers
+    - kind
 linters:
   enable:
     # https://golangci-lint.run/usage/linters/#enabled-by-default

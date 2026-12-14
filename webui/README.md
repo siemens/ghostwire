@@ -196,8 +196,9 @@ The solution deployed by our Ghostwire UI is thus as follows:
   Distributions](../docs/downstream.md#web-ui-themes-branding-and-extensions).
 
 - to lint and type-check: `yarn lint` and `yarn typecheck`, which covers the
-  packages as well as the end-to-end tests; `yarn typecheck:e2e` checks only
-  the end-to-end tests.
+  packages, the end-to-end tests, as well as the app configuration overlay of
+  the `branded` end-to-end tests; `yarn typecheck:e2e` checks only the
+  end-to-end tests, and `yarn typecheck:overlay` only the overlay.
 
 - to run the end-to-end tests: `yarn e2e` against a mocked discovery service,
   and `yarn e2e:live` against a real Ghostwire service; please see [End-to-End

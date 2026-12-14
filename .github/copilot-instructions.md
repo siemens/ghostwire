@@ -94,16 +94,20 @@ Test suites must not be run in parallel.
 Use these forms unless there is a documented reason not to:
 
 ```bash
-go test -race -p 1 ./...
-go test -race -p 1 -exec 'sudo -n' ./...
+go test -race -p 1 -tags=matchers ./...
+go test -race -p 1 -tags=matchers -exec 'sudo -n' ./...
 ```
 
 For focused package runs, keep the same constraints:
 
 ```bash
-go test -v -race -p 1 ./path/to/package
-go test -v -race -p 1 -exec 'sudo -n' ./path/to/package
+go test -v -race -p 1 -tags=matchers ./path/to/package
+go test -v -race -p 1 -tags=matchers -exec 'sudo -n' ./path/to/package
 ```
+
+The `matchers` build tag enables the Gomega matchers shared by the tests of
+several packages, such as in `network` and `util`; without it, these tests
+don't compile. CI tests using the same build tag.
 
 ## Validation Expectation
 
