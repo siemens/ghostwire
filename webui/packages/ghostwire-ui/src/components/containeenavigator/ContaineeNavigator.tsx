@@ -4,7 +4,6 @@
 
 import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
-import { useAtom } from 'jotai'
 
 import styled from '@emotion/styled'
 import type { SvgIconProps } from '../svgicon'
@@ -30,7 +29,7 @@ import { DevContainerIcon } from '../../icons/containees/DevContainer'
 import { NetnsIcon } from '../../icons/containees/Netns'
 import { CommandLineIcon } from '../../icons/ix/CommandLine'
 import { ChevronRightIcon } from '../../icons/ix/ChevronRight'
-import { navigatorCollapsedSectionsAtom } from '../../views/settings'
+import { navigatorCollapsedSectionsSetting, useSetting } from '../../views/settings'
 import { type FilterPattern } from '../filterinput'
 
 import { containeeNavigatorSections, type ContaineeEntry, type ContaineeNavigatorEntry, type DevContainerEntry, type GroupEntry, type NavigatorSection, type NavigatorSectionKind, podNamespaceAndName } from './entries'
@@ -307,7 +306,7 @@ export const ContaineeNavigator = ({ allnetns, filterEmpty, filter, nolink, link
     // Collapsed sections temporarily expand while filtering, as well as when
     // containing the containee of the current view, unless the user collapses
     // them again for the same filter pattern and current containee.
-    const [collapsedKinds, setCollapsedKinds] = useAtom(navigatorCollapsedSectionsAtom)
+    const [collapsedKinds, setCollapsedKinds] = useSetting(navigatorCollapsedSectionsSetting)
     const filtering = !!filter?.pattern
     const currentKind = inDetails
         ? sections.find(section => hasContainee(section, current))?.kind

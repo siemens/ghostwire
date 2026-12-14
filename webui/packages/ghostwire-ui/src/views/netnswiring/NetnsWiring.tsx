@@ -9,7 +9,7 @@ import { useLocation } from 'react-router-dom'
 import { useAtom } from 'jotai'
 
 import { NetnsBreadboard } from '../../components/netnsbreadboard'
-import { showIpFamiliesAtom, showLoopbackAtom } from '../settings'
+import { showIpFamiliesAtom, showLoopbackSetting, useSettingValue } from '../settings'
 import { highlightedNetnsId, NetnsOverview, useFilteredNetnses } from '../common'
 
 /**
@@ -20,7 +20,7 @@ import { highlightedNetnsId, NetnsOverview, useFilteredNetnses } from '../common
  */
 export const NetnsWiring = React.forwardRef<HTMLDivElement, React.BaseHTMLAttributes<HTMLDivElement>>((_props, ref) => {
 
-    const [showLoopbacks] = useAtom(showLoopbackAtom)
+    const showLoopbacks = useSettingValue(showLoopbackSetting)
     const [showIpFamilies] = useAtom(showIpFamiliesAtom)
 
     // The network namespaces to show are exactly what the breadboard shows,

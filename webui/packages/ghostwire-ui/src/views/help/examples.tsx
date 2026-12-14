@@ -21,7 +21,10 @@ import {
     type AddressFamilySet, ContainerState, emptyNonContainerNetns, GHOSTWIRE_LABEL_ROOT, isProject, loFiNetns,
     type NetworkNamespace, type NetworkNamespaces, orderNetnsByContainees, sortedNetnsProjects,
 } from '../../models/gw'
-import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, showEmptyNetnsAtom, showIpFamiliesAtom, showLoopbackAtom } from '../settings'
+import {
+    filterCaseSensitiveSetting, filterPatternSetting, filterRegexpSetting, showEmptyNetnsSetting, showIpFamiliesAtom,
+    showLoopbackSetting, useSetting, useSettingValue,
+} from '../settings'
 import { containerBox, containerBoxProcess, initNetns, morbidNetns, pod, podBox, processNetns } from './mockdata'
 
 // Example network namespaces with a selection of containees.
@@ -74,9 +77,9 @@ export interface NavigatorExampleProps {
  * outside an `Example`.
  */
 export const NavigatorExample = ({ netns = exampleNetns }: NavigatorExampleProps) => {
-    const [pattern, setPattern] = useAtom(filterPatternAtom)
-    const [isCaseSensitive, setCaseSensitive] = useAtom(filterCaseSensitiveAtom)
-    const [isRegexp, setRegexp] = useAtom(filterRegexpAtom)
+    const [pattern, setPattern] = useSetting(filterPatternSetting)
+    const [isCaseSensitive, setCaseSensitive] = useSetting(filterCaseSensitiveSetting)
+    const [isRegexp, setRegexp] = useSetting(filterRegexpSetting)
     const filter: FilterPattern = { pattern, isCaseSensitive, isRegexp }
 
     const handleFilterChange = (fp: FilterPattern) => {
@@ -124,8 +127,8 @@ export interface WiringExampleProps {
  * same network namespaces.
  */
 export const WiringExample = ({ netns, families }: WiringExampleProps) => {
-    const [showLoopbacks] = useAtom(showLoopbackAtom)
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
+    const showLoopbacks = useSettingValue(showLoopbackSetting)
+    const showEmptyNetns = useSettingValue(showEmptyNetnsSetting)
     const [showIpFamilies] = useAtom(showIpFamiliesAtom)
 
     const { netnses, netnsesAndProjs } = useMemo(() => {

@@ -1,4 +1,4 @@
-// (c) Siemens AG 2023
+// (c) Siemens AG 2023, 2026
 //
 // SPDX-License-Identifier: MIT
 
@@ -17,8 +17,7 @@ import { HostRouteIcon } from '../../icons/routes/HostRoute'
 import { NoRouteIcon } from '../../icons/routes/NoRoute'
 import { rgba } from '../../utils/rgba'
 import { RadioWavesIcon } from '../../icons/ix/RadioWaves'
-import { useAtom } from 'jotai'
-import { showMultiBroadcastRoutesAtom } from '../../views/settings'
+import { showMultiBroadcastRoutesSetting, useSettingValue } from '../../views/settings'
 
 
 const RouteInfo = styled('div')(({ theme }) => ({
@@ -68,7 +67,7 @@ export interface RouteProps {
  */
 export const Route = ({ route, onNavigation, className }: RouteProps) => {
 
-    const [showMultiBroadcastRoutes] = useAtom(showMultiBroadcastRoutesAtom)
+    const showMultiBroadcastRoutes = useSettingValue(showMultiBroadcastRoutesSetting)
 
     // Determine the route type icon based on especially the prefix length of
     // the route, that is, how many destination(s) are covered. Also determine

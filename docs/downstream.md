@@ -443,7 +443,7 @@ iX](https://ix.siemens.io) web components – application header and menu,
 containee navigator pane, as well as settings and about overlays – and of views
 built from Ghostwire's own React components. The whole web UI takes its colors
 and fonts from the design tokens of an iX theme. The iX theme and the branding,
-as well as discovery extensions and additional views, can be configured at
+as well as discovery extensions, additional views, and settings, can be configured at
 build time.
 
 The web UI in `webui/` is a yarn workspace consisting of:
@@ -485,6 +485,7 @@ const config: GhostwireAppConfig = {
         extensions: [fooExtension],
     },
     views: [fooView],              // additional views with their menu items
+    settings: [fooSettings],       // additional settings tabs and fields
 }
 
 export default config
@@ -584,7 +585,8 @@ VITE_APP_CONFIG=overlay/config.tsx yarn build
 The e2e test overlay in `webui/e2e/branded/overlay/` is a complete example,
 including its own iX theme, page shell, About tabs, help chapter with living
 examples, as well as a discovery extension with its own views, one of them with
-the containee navigator, screenshots, and its own sub-routes; the `branded`
+the containee navigator, screenshots, its own sub-routes, and its own settings in
+an additional settings tab and an upstream tab; the `branded`
 Playwright project builds and tests it (`make e2e`), and the "Ghostwire/App
 Theming and Branding" Storybook story shows its theme and branding.
 
@@ -799,7 +801,8 @@ background, like in the views: card trays inside frames are transparent. Cards
 instead suit static illustrations, such as single badges. The help renders its chapters with its own
 well-defined settings, such as hiding loopback network interfaces and showing
 both IPv4 and IPv6, so that living examples look the same regardless of the
-user's settings.
+user's settings; downstream settings have their help values there, see
+[Settings in the Help](#settings-in-the-help).
 
 Each `<Example>` gets its own DOM element identifier context, and so do
 `WiringExample` and `NavigatorExample` also outside an `<Example>`. Several
@@ -823,6 +826,7 @@ same components as the views. The help kit `ghostwire-ui/help` exports:
 | `NavigatorExample` | the containee navigator with its filter, for the network namespaces passed in `netns`, defaulting to a selection of example containees; brings its own DOM element identifier context. |
 | `MenuBurgerIcon` | the icon of the button opening the application menu on small screens. |
 | `Breadboard`, `Card`, `CardTray`, `ContaineeBadge`, `ForwardPortTable`, `NetnsDetailCard`, `NetnsPlainCard`, `NifBadge`, `OpenPortTable`, `ProjectCard`, `Route`, `TargetCapture`, `TransportPortTable`, … | the [building blocks of views](#building-views) for composing living examples; `TargetCapture` with `demo` shows its capture button without starting captures. |
+| `useSettingValue`, `useSetting`, `ToggleField`, `RadioField`, `CutoffSelector`, … | settings in living examples, where settings have their help values, see [Settings in the Help](#settings-in-the-help). |
 | `IdContext` | a separate DOM element identifier context for its children. As `Example` already brings one, chapters need `IdContext` only for compositions placed outside an `Example`, such as a `Breadboard` with cards directly in a chapter, or for separating several compositions inside the same `Example` that show the same network namespaces. |
 | `fromjson`, `ContainerFlavors`, `ContainerState`, `OperationalState`, `GHOSTWIRE_LABEL_ROOT`, `routeKey`, `NetworkNamespace`, … | the discovery model with its types, enumerations, constants, and helpers. |
 | `initNetns`, `morbidNetns`, `containerBox`, `veth1Nif`, … | the mock data of the upstream chapters. |
@@ -1012,6 +1016,7 @@ The building blocks, together with the types of their properties, such as
 | Discovery data | `Metadata`, `ProcessInfo`, `ProcessDetails`, `ProcessGroupList`, `SchedulerInfo`, `Capability`, `CPUList`, `Address`, `IpAddressLifetime`, `ContaineeBadge`, `ContaineeDetails`, `DetailedContainees`, `NamespaceContainees`, `NetnsContaineeBadges`, `NetnsPlainCard`, `NetnsDetailCard`, `ProjectCard`, `NifBadge`, `NifAddressList`, `NifIcon` and `nifIcon`, `NifHWIcon` and `nifHWIcon`, `NifInfo`, `NifTree`, `NifNavigator`, `RelatedNif`, `NetnsBreadboard`, `Wiring`, `OpenPortTable`, `TransportPortTable`, `ForwardPortTable`, `ServingContainees`, `Route` (an IP route, not a router route), `Neighborhood` with `neighborhoodServices`, `TunTapProperties`, `VxlanProperties`, `TargetCapture` |
 | Links and controls | `ExtLink`, `IconLink`, `SmartA`, `Tooltip`, `FilterInput`, `NifCheckbox`, `RefreshButton` |
 | Hooks | `useDiscovery`, `useDiscoveryExtension`, `useContaineeFilter`, `useFilteredNetnses`, `useShowContainee`, `useContextualId`, `useInterval`, `useMediaQuery`, `useResizeObserver`, `useImageLuminance` |
+| Settings | `defineSetting`, `useSetting`, `useSettingValue`, `useDisplaySettings`, and the fields `ToggleField`, `RadioField`, and `CutoffSelector`, see [Settings](#settings) |
 | Discovery model | the types, enumerations, constants, and helpers of the discovery model, such as `NetworkNamespace`, `Process`, and `netnsName` |
 
 The components `ProcessInfo`, `TunTapProperties`, and `VxlanProperties` were
@@ -1028,12 +1033,12 @@ instead:
 | `ScreenShooter`, `ScreenshotButton`: the screenshot button and dialog | `snapshot: true` |
 | `ContaineePane`, `ContaineeNavigator`: the containee navigator pane | `navigator: true` with `useContaineeFilter()`, or `NifNavigator` inside views |
 | `NetnsCountBadge`: the number of network namespaces in the application header | – |
-| `Settings`: the contents of the settings overlay | – |
+| `Settings`: the contents of the settings overlay | additional settings sections, see [Settings](#settings) |
 | `Baseline`, `UnhandledErrors`, `AppErrorFallback`: global styles, global error reporting, and the app's error boundary | `ErrorNotice` and `LoadErrorFallback`; the app catches crashing views by itself |
 | `TooltipProvider`, `NifInfoModalProvider`, `PrimaryRouteProvider`, `DetailsNavigationContext`, `usePrimaryRoute`: providers the app sets up once | `Tooltip`, `NifInfo` and `NifTree`, `useShowContainee()` and `containeeRoute()` |
 | `HelpViewer`, `HelpToc`, `HelpSearch…`, `NavList…`: the help view and its navigator | the help kit `ghostwire-ui/help` |
 | the hooks of the menu's theme toggle, the panes' expansion, scrolling to hashes, and iX breakpoints | – |
-| the jotai atoms of the settings | `useContaineeFilter()` and `useFilteredNetnses()` |
+| the jotai atoms of the settings, and their persistence | `defineSetting()`, `useSettingValue()`, and `useDisplaySettings()`, as well as `useContaineeFilter()` and `useFilteredNetnses()` |
 | `useId`, generating unique DOM element identifiers | React's own `useId()` |
 
 In views, these components behave as in the upstream views:
@@ -1105,6 +1110,177 @@ location of the view, also while an overlay is open. Should a downstream web
 app nevertheless depend on `react-router-dom` or `jotai` itself, the
 `ghostwireUI()` Vite plugin preset makes sure that the app gets only a single
 copy of each.
+
+### Settings
+
+Downstream builds can define their own settings, which persist in the browser's
+local storage and behave inside the help in the same way as the upstream
+settings, and show them in the settings overlay: either in additional tabs, or
+as further fields of existing tabs.
+
+```tsx
+// settings.ts
+import { defineSetting, type RadioFieldOption } from 'ghostwire-ui'
+
+export type FooStyle = 'plain' | 'fancy'
+
+export const fooStyles: RadioFieldOption<FooStyle>[] = [
+    { value: 'plain', label: 'plain' },
+    { value: 'fancy', label: 'fancy' },
+]
+
+export const fooStyleSetting = defineSetting<FooStyle>('example.foo.style', 'plain', { helpValue: 'fancy' })
+export const showBarSetting = defineSetting('example.foo.bar', true)
+```
+
+```tsx
+// FooSettings.tsx
+import { RadioField, ToggleField } from 'ghostwire-ui'
+
+import { fooStyles, fooStyleSetting, showBarSetting } from './settings'
+
+export const FooSettings = () =>
+    <RadioField label="Foo style" setting={fooStyleSetting} options={fooStyles} row />
+
+export const FooEdgeSettings = () =>
+    <ToggleField setting={showBarSetting} label="Bars" helperText="shows the bars of the Foo view" />
+```
+
+```tsx
+// config.tsx
+const config: GhostwireAppConfig = {
+    settings: [
+        { key: 'foo', title: 'Foo Display', tab: 'Foo', component: FooSettings, placement: { after: 'datalink' } },
+        { extends: 'industrialedge', component: FooEdgeSettings },
+    ],
+}
+```
+
+Views and help chapters then read the settings using `useSettingValue()`:
+
+```tsx
+export const FooZones = () => {
+    const fooStyle = useSettingValue(fooStyleSetting)
+    const showBar = useSettingValue(showBarSetting)
+    // ...
+}
+```
+
+#### Defining Settings
+
+`defineSetting(key, initialValue, options?)` defines a setting with the value
+`initialValue` until users change it, and returns a typed, opaque
+`Setting<T>`, which identifies the setting; downstream builds thus don't
+depend on `jotai`, which keeps the settings' state. Define settings only once,
+such as at module level,
+in the same way as discovery extensions. Settings persist their values in the
+browser's local storage under their keys, so their values must be
+JSON-serializable. The optional `options.helpValue` is the value of the
+setting inside the help, defaulting to `initialValue`, see [Settings in the
+Help](#settings-in-the-help).
+
+Keys starting with `ghostwire.` or with the historic `gw.` are reserved for
+the upstream settings, so downstream settings use their own prefix, such as
+`example.` in `example.foo.style`. Defining a setting with an empty, reserved,
+or already defined key gets logged as a console error, and then returns a
+setting that isn't persisted, with its initial value, so that such a
+misconfiguration never breaks the web UI. Vite's hot module replacement
+re-evaluates updated modules in `yarn dev`, defining their settings once more;
+such definitions while Vite applies a hot update re-register their keys, so
+that their settings stay persisted.
+
+Components use the settings with:
+
+- `useSettingValue(setting)`, returning the setting's current value, such as
+  in views and help chapters,
+- `useSetting(setting)`, returning the setting's current value together with
+  a function changing it, like React's `useState`, such as in settings
+  sections.
+
+#### Settings Sections
+
+`settings` configures additional sections of the settings overlay, in either
+of two forms:
+
+1. an additional section with its own tab, `{ key, title, tab, component,
+   placement? }`:
+   - `key`: a unique, URL-safe key consisting of letters, digits, `-`, and
+     `_`; the tab is shown at `/settings/<key>`. The keys of the upstream
+     sections, `network` (Network Layer), `datalink` (Data Link Layer),
+     `containees` (Containees), `expansion` (Detail Sections), and
+     `industrialedge` (Industrial Edge), are reserved.
+   - `title`: the section's heading when the settings show all sections.
+   - `tab`: the short label of the section's tab.
+   - `component`: the component rendering the section's fields.
+   - `placement` (optional): places the tab directly before or after the tab
+     of another section, such as `{ after: 'datalink' }`, either an upstream
+     section or another additional section. Without placement, the tab goes
+     after the upstream tabs. As for [views](#views), sections placed
+     relative to the same section keep their configured order, and sections
+     placed relative to another additional section move together with it.
+2. further fields of an existing section, `{ extends, component }`: the
+   component renders its fields after the section's own fields, inside the
+   same layout. Sections to extend are the upstream sections, such as
+   `industrialedge`, as well as additional sections; several extensions of the
+   same section render in the order given.
+
+The components render their fields side by side, such as a fragment of
+several fields, as the settings overlay lays out the fields of a section in
+columns. A crashing component shows an error notice instead, without taking
+down the web UI. Misconfigured sections – duplicate, reserved, or not
+URL-safe keys, sections without title, tab, or component, extensions of
+unknown sections, or placements relative to unknown sections, themselves, or
+in a circle – get logged as a console error, and the web UI then shows no
+additional sections or fields.
+
+#### Fields
+
+The fields of the settings overlay, using Siemens iX form components:
+
+- `ToggleField`: a toggle showing or hiding something, with `setting` (a
+  `Setting<boolean>`), `label`, and optionally `helperText`.
+- `RadioField`: radio buttons choosing exactly one of a few `options`, each
+  with `value` and `label`, with `label`, optionally `helperText`, and `row`
+  for laying out the options in a row; either for a `setting` (a
+  `Setting<T>` of string values), or for a `value` together with an
+  `onChange` handler, such as for choices mapping onto several settings.
+- `CutoffSelector`: a select choosing up to how many elements to initially
+  expand a section, with `setting` (a `Setting<number>`), the `element` name,
+  such as "route", optionally its plural `elements`, `label`, and
+  `helperText`; 0 always collapses, and `NEVER` always expands.
+
+#### Settings in the Help
+
+Inside the help, all downstream settings have their help values, so that
+living examples look the same for everyone, regardless of the users' settings.
+Changing settings inside the help, such as using fields in living examples,
+only changes them inside the help, without changing the users' stored
+settings. This applies to the upstream settings affecting living examples, too.
+
+#### Display Settings
+
+`useDisplaySettings()` returns the display settings of the upstream views,
+read-only, so that additional views can show what the upstream views show:
+
+- `showIpFamilies`: the IP address families to show, IPv4, IPv6, or both, such
+  as for the `families` property of `NifAddressList` or `NifTree`,
+- `showLoopback`, `showMAC`, `showNamespaceIds`, `showSandboxes`,
+  `showEmptyNetns`, `showIEAppIcons`, and `showMultiBroadcastRoutes`: whether
+  to show "lo" network interfaces, MAC addresses, namespace identifiers,
+  sandbox containers, isolated network namespaces, Industrial Edge app icons
+  and titles, as well as multicast and broadcast routes,
+- `cutoffs`: up to how many containees, neighborhood services, ports,
+  forwarded ports, routes, and network interfaces (`nifs`) to initially expand
+  detail sections.
+
+```tsx
+const FooAddresses = ({ nif }: { nif: NetworkInterface }) => {
+    const { showIpFamilies, showMAC } = useDisplaySettings()
+    return <NifAddressList nif={nif} families={showIpFamilies} filterMAC={!showMAC} />
+}
+```
+
+Only the settings overlay changes these settings, views don't.
 
 ### Own Web App Using the Library
 

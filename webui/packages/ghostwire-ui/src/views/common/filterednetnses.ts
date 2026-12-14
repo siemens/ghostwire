@@ -4,12 +4,13 @@
 
 import { useMemo } from 'react'
 
-import { useAtom } from 'jotai'
 
 import { useDiscovery } from '../../components/discovery'
 import { getFilterFn } from '../../components/filterinput'
 import { emptyNonContainerNetns, type NetworkNamespace, netnsMatchesFilter, orderNetnsByContainees } from '../../models/gw'
-import { filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, showEmptyNetnsAtom } from '../settings'
+import {
+    filterCaseSensitiveSetting, filterPatternSetting, filterRegexpSetting, showEmptyNetnsSetting, useSettingValue,
+} from '../settings'
 
 export interface FilteredNetnses {
     /**
@@ -36,10 +37,10 @@ export interface FilteredNetnses {
  */
 export const useFilteredNetnses = (): FilteredNetnses => {
     const discovery = useDiscovery()
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
-    const [filterPattern] = useAtom(filterPatternAtom)
-    const [filterCase] = useAtom(filterCaseSensitiveAtom)
-    const [filterRegexp] = useAtom(filterRegexpAtom)
+    const showEmptyNetns = useSettingValue(showEmptyNetnsSetting)
+    const filterPattern = useSettingValue(filterPatternSetting)
+    const filterCase = useSettingValue(filterCaseSensitiveSetting)
+    const filterRegexp = useSettingValue(filterRegexpSetting)
 
     return useMemo(() => {
         const filterfn = getFilterFn({
@@ -76,9 +77,9 @@ export interface ContaineeFilter {
  * filter their contents in the same way as the wiring and details views do.
  */
 export const useContaineeFilter = (): ContaineeFilter => {
-    const [pattern] = useAtom(filterPatternAtom)
-    const [isCaseSensitive] = useAtom(filterCaseSensitiveAtom)
-    const [isRegexp] = useAtom(filterRegexpAtom)
+    const pattern = useSettingValue(filterPatternSetting)
+    const isCaseSensitive = useSettingValue(filterCaseSensitiveSetting)
+    const isRegexp = useSettingValue(filterRegexpSetting)
 
     return useMemo(() => {
         const filterfn = getFilterFn({ pattern, isCaseSensitive, isRegexp })

@@ -7,7 +7,7 @@ import { atom, useAtom, type Setter } from 'jotai'
 import {
     type Discovery as DiscoveryResult, type DiscoveryExtension, discoveryExtension, fromjson,
 } from '../../models/gw'
-import { showIEAppIconsAtom } from '../../views/settings'
+import { atomOf, showIEAppIconsSetting } from '../../views/settings'
 
 /** Internal discovery result state; can be used only via useDiscovery(). */
 const discoveryResultAtom = atom({
@@ -38,7 +38,7 @@ export const discoveryRefreshingAtom = atom(
     (get, set, arg) => {
         const refreshing = get(discoveryRefreshingAtom)
         if (arg as boolean && !refreshing) {
-            const discoverIEAppIcons = get(showIEAppIconsAtom)
+            const discoverIEAppIcons = get(atomOf(showIEAppIconsSetting))
             set(discoveryRefreshingAtom, true)
             fetchDiscoveryData(set, discoverIEAppIcons ? 'ieappicons' : '', get(discoveryExtensionsAtom))
         }

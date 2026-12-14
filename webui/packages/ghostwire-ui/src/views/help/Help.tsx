@@ -11,7 +11,7 @@ import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
 import { HelpViewer } from '../../components/helpviewer'
 
-import { containeesCutoffAtom, filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, navigatorCollapsedSectionsAtom, nifsCutoffAtom, persistSettingsAtom, portsCutoffAtom, routesCutoffAtom, showEmptyNetnsAtom, showIpv4Atom, showIpv6Atom, showLoopbackAtom, showMACAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../settings'
+import { persistSettingsAtom } from '../settings'
 import { helpBaseroute } from './chapters'
 import { useHelpChapters, useHelpLandingRoute } from './helpchapters'
 import { useHelpState } from './helpstate'
@@ -22,26 +22,14 @@ const shortcodes = { Brand, BrandIcon, Example, FakeAppBar }
 
 /**
  * Returns a new jotai store with the well-defined settings for rendering the
- * help examples, without persisting them.
+ * help examples, without persisting them: in this store, all downstream
+ * settings as well as the upstream settings affecting the examples start with
+ * their help values, including settings defined only later, such as by lazily
+ * loaded modules, and any changes stay inside the store.
  */
 const newHelpStore = () => {
     const store = createStore()
     store.set(persistSettingsAtom, false)
-    store.set(showLoopbackAtom, false)
-    store.set(showEmptyNetnsAtom, false)
-    store.set(showMACAtom, true)
-    store.set(showIpv4Atom, true)
-    store.set(showIpv6Atom, true)
-    store.set(containeesCutoffAtom, 100)
-    store.set(portsCutoffAtom, 100)
-    store.set(routesCutoffAtom, 100)
-    store.set(nifsCutoffAtom, 100)
-    store.set(showSandboxesAtom, false)
-    store.set(showNamespaceIdsAtom, true)
-    store.set(filterPatternAtom, "")
-    store.set(filterCaseSensitiveAtom, false)
-    store.set(filterRegexpAtom, false)
-    store.set(navigatorCollapsedSectionsAtom, [])
     return store
 }
 

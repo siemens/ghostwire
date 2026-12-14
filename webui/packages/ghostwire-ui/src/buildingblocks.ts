@@ -4,7 +4,8 @@
 
 // The building blocks of views and of the living examples in help chapters,
 // exported by both "ghostwire-ui" and "ghostwire-ui/help": all components and
-// hooks meant to be used inside views. The parts of the app shell stay
+// hooks meant to be used inside views, as well as the settings with their
+// fields. The parts of the app shell stay
 // internal, as the app runs only a single instance of them, places them
 // itself, or offers them to views declaratively, see GhostwireView. Only use
 // explicit named exports here, so that shell parts never become public by
@@ -79,6 +80,17 @@ export { NifCheckbox, type NifCheckboxProps } from './components/nifcheckbox'
 export { RefreshButton } from './components/refreshbutton'
 export { SmartA, type SmartAProps } from './components/smarta'
 export { Tooltip, type TooltipPlacement, type TooltipProps } from './components/tooltip'
+
+// Settings and their fields, see also GhostwireAppConfig.settings.
+export { CutoffSelector, type CutoffSelectorProps, NEVER } from './components/cutoffselector'
+export { type DisplaySettings, useDisplaySettings } from './views/settings/display'
+export {
+    RadioField, type RadioFieldOption, type RadioFieldProps, type RadioFieldSettingProps, type RadioFieldValueProps,
+    ToggleField, type ToggleFieldProps,
+} from './views/settings/fields'
+export {
+    defineSetting, type Setting, type SettingOptions, useSetting, useSettingValue,
+} from './views/settings/setting'
 
 // Generic hooks.
 export { useContextualId } from './components/idcontext'

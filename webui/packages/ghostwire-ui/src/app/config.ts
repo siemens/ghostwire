@@ -99,10 +99,74 @@ export interface GhostwireView {
 }
 
 /**
+ * Placement of an additional settings section's tab: directly before or after
+ * the tab of another section, either an upstream section – `network` (Network
+ * Layer), `datalink` (Data Link Layer), `containees` (Containees), `expansion`
+ * (Detail Sections), and `industrialedge` (Industrial Edge) – or another
+ * additional section.
+ */
+export type GhostwireSettingsPlacement =
+    | { before: string, after?: never }
+    | { after: string, before?: never }
+
+/**
+ * An additional section of the settings overlay with its own tab, shown at
+ * the route `/settings/<key>`.
+ */
+export interface GhostwireSettingsTab {
+    /**
+     * unique, URL-safe key consisting of letters, digits, "-", and "_"; the
+     * section's tab is shown at `/settings/<key>`. The keys of the upstream
+     * sections, `network`, `datalink`, `containees`, `expansion`, and
+     * `industrialedge`, are reserved.
+     */
+    key: string
+    /** heading of the section when the settings show all sections. */
+    title: string
+    /** short label of the section's tab. */
+    tab: string
+    /**
+     * component rendering the section's fields, such as `ToggleField`s of
+     * settings defined using `defineSetting`.
+     */
+    component: React.ComponentType
+    /**
+     * optional placement of the section's tab, such as `{ after: 'datalink' }`;
+     * defaults to after the upstream tabs. Sections placed relative to the
+     * same section keep their configured order, and sections placed relative
+     * to another additional section move together with it.
+     */
+    placement?: GhostwireSettingsPlacement
+    extends?: never
+}
+
+/** Additional fields of an upstream or additional settings section. */
+export interface GhostwireSettingsExtension {
+    /** key of the section to extend, such as `industrialedge`. */
+    extends: string
+    /**
+     * component rendering the additional fields after the section's own
+     * fields, inside the same layout; several extensions of the same section
+     * render in the order given.
+     */
+    component: React.ComponentType
+    key?: never
+    title?: never
+    tab?: never
+    placement?: never
+}
+
+/**
+ * An additional settings section of downstream builds: either a section with
+ * its own tab, or additional fields of an existing section.
+ */
+export type GhostwireSettingsSection = GhostwireSettingsTab | GhostwireSettingsExtension
+
+/**
  * Configuration of the Ghostwire app, allowing downstream builds to change
  * the iX theme, the branding, and the help, as well as to add discovery
- * extensions and views. Any configuration elements left out default to
- * Ghostwire's defaults.
+ * extensions, views, and settings. Any configuration elements left out
+ * default to Ghostwire's defaults.
  */
 export interface GhostwireAppConfig {
     /** branding of the app. */
@@ -124,6 +188,12 @@ export interface GhostwireAppConfig {
      * views and the help, in the order given.
      */
     views?: readonly GhostwireView[]
+    /**
+     * additional settings sections, either with their own tabs, placed
+     * according to their placements, by default after the upstream tabs in
+     * the order given, or extending existing sections with further fields.
+     */
+    settings?: readonly GhostwireSettingsSection[]
 }
 
 /**

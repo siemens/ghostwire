@@ -4,7 +4,7 @@
 
 // An example app configuration overlay with a non-default iX theme, branding,
 // About tabs, and help chapters, as well as a discovery extension with its own
-// view, built using
+// views and settings, built using
 // VITE_APP_CONFIG=e2e/branded/overlay/config.tsx, together with its own page
 // shell using VITE_APP_INDEX_HTML=e2e/branded/overlay/index.html.
 
@@ -21,6 +21,7 @@ import { exampleAccents, exampleBackgrounds, exampleTheme } from './exampletheme
 import { ExampleIcon } from './ExampleIcon'
 import favicon from './favicon.svg?url'
 import { Zones } from './Zones'
+import { ZoneIndustrialEdgeSettings, ZoneSettings } from './ZoneSettings'
 import { zonesExtension } from './zonesextension'
 import { ZoneSummary } from './ZoneSummary'
 
@@ -86,6 +87,15 @@ const config: GhostwireAppConfig = {
             key: 'zones', label: 'Zones', tooltip: 'Network Namespace Zones', icon: NetnsIconUrl, component: Zones,
             placement: { after: 'w' }, navigator: true, snapshot: true,
         },
+    ],
+    // an additional settings tab placed after the upstream "Containees" tab,
+    // and a further field of the upstream "Industrial Edge" tab.
+    settings: [
+        {
+            key: 'zones', title: 'Example Zones', tab: 'Zones', component: ZoneSettings,
+            placement: { after: 'containees' },
+        },
+        { extends: 'industrialedge', component: ZoneIndustrialEdgeSettings },
     ],
 }
 

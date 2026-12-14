@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 import { memo, useCallback, useMemo, useRef } from 'react'
-import { useAtom } from 'jotai'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useHotkeys } from 'react-hotkeys-hook'
 
@@ -15,8 +14,8 @@ import { type NetworkNamespaces } from '../../models/gw'
 import { usePaneExpanded } from '../../hooks/paneexpanded'
 import { focusWhenVisible } from '../../utils'
 import {
-    filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom,
-    navigatorExpandedAtom, showEmptyNetnsAtom,
+    filterCaseSensitiveSetting, filterPatternSetting, filterRegexpSetting,
+    navigatorExpandedSetting, showEmptyNetnsSetting, useSetting, useSettingValue,
 } from '../../views/settings'
 import { ContaineeNavigator, containeeNavigatorSections, countNavigatorContainees } from '../containeenavigator'
 import { ErrorNotice } from '../errorfallback'
@@ -90,12 +89,12 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname, link
         expanded: paneExpanded,
         setExpanded: setPaneExpanded,
         small,
-    } = usePaneExpanded(navigatorExpandedAtom)
+    } = usePaneExpanded(navigatorExpandedSetting)
 
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
-    const [filterPattern, setFilterPattern] = useAtom(filterPatternAtom)
-    const [filterCase, setFilterCase] = useAtom(filterCaseSensitiveAtom)
-    const [filterRegexp, setFilterRegexp] = useAtom(filterRegexpAtom)
+    const showEmptyNetns = useSettingValue(showEmptyNetnsSetting)
+    const [filterPattern, setFilterPattern] = useSetting(filterPatternSetting)
+    const [filterCase, setFilterCase] = useSetting(filterCaseSensitiveSetting)
+    const [filterRegexp, setFilterRegexp] = useSetting(filterRegexpSetting)
     const filter = useMemo<FilterPattern>(() => ({
         pattern: filterPattern,
         isCaseSensitive: filterCase,

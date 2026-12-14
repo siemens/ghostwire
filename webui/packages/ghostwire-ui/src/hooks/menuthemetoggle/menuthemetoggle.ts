@@ -3,11 +3,10 @@
 // SPDX-License-Identifier: MIT
 
 import { type RefObject, useEffect } from 'react'
-import { useAtom } from 'jotai'
 
 import { iconLightDark, iconMoon, iconSun } from '@siemens/ix-icons/icons'
 
-import { THEME_DARK, THEME_LIGHT, THEME_USERPREF, themeAtom } from '../../views/settings'
+import { THEME_DARK, THEME_LIGHT, THEME_USERPREF, themeSetting, useSetting } from '../../views/settings'
 
 // The themes the toggle cycles through, in order.
 const themes = [
@@ -34,7 +33,7 @@ const toggleThemeId = 'toggleTheme'
  * built-in toggle shows its label also as its tooltip and accessible name.
  */
 export const useMenuThemeToggle = (menuRef: RefObject<HTMLIxMenuElement | null>) => {
-    const [theme, setTheme] = useAtom(themeAtom)
+    const [theme, setTheme] = useSetting(themeSetting)
     const current = themes[themeIndex(theme)]
 
     // As ix-menu handles clicks on its built-in theme toggle inside its shadow

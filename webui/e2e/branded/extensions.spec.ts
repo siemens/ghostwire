@@ -1,17 +1,25 @@
 import type { Page } from '@playwright/test'
 
-import { containeeFilter, gotoAndDiscover, ixModal, main, menuItem, navigator } from '../fixtures'
+import {
+    containeeFilter, gotoAndDiscover, ixModal, main, menuItem, navigator, settingsOverlay,
+} from '../fixtures'
 import { discovery, expect, netnsCard, netnsIdOf, test } from '../mocked/discovery'
 
 // Tests the discovery extension and the views of the
-// e2e/branded/overlay/config.tsx app configuration, see overlay/Zones.tsx and
-// overlay/ZoneSummary.tsx.
+// e2e/branded/overlay/config.tsx app configuration, see overlay/Zones.tsx,
+// overlay/ZoneTable.tsx, and overlay/ZoneSummary.tsx.
 
 const zonesKey = 'example.org/zones'
 
 const zonesList = (page: Page) => main(page).getByRole('list', { name: 'zones' })
 
 const zonesMenuItem = (page: Page) => page.locator('ix-menu > ix-menu-item', { hasText: 'Zones' })
+
+const zoneTable = (page: Page) => main(page).getByRole('region', { name: 'zone table' })
+
+/** Returns the cells of the zone table's column with the specified (1-based) number. */
+const zoneTableColumn = (page: Page, column: number) =>
+    zoneTable(page).locator(`tbody > tr > td:nth-child(${column})`)
 
 test.describe('discovery extensions and views', () => {
 
@@ -144,6 +152,70 @@ test.describe('discovery extensions and views', () => {
                     .toHaveAttribute('href', /^packetflix:ws:/)
             })
 
+        })
+
+    })
+
+    // Uses the building blocks of views from a consumer's point of view, see
+    // overlay/ZoneTable.tsx.
+    test.describe('with building blocks', () => {
+
+        test.use({
+            discoveryData: {
+                ...discovery,
+                [zonesKey]: {
+                    [netnsIdOf('nostalgic_shannon')]: 'dmz',
+                    [netnsIdOf('ghostwire_ghostwire_1')]: 'core',
+                    [netnsIdOf('packetflix_packetflix_1')]: 'dmz',
+                    [netnsIdOf('kindlymock-worker')]: 'core',
+                },
+            },
+        })
+
+        test('shows the discovery metadata', async ({ page }) => {
+            await gotoAndDiscover(page, '/zones')
+            await expect(main(page).getByRole('button', { name: 'discovery details' })).toBeVisible()
+            await expect(main(page).getByText('Host name', { exact: true })).toBeVisible()
+            await expect(main(page).getByText('mockbox', { exact: true })).toBeVisible()
+        })
+
+        test('sorts the table by the clicked column', async ({ page }) => {
+            await gotoAndDiscover(page, '/zones')
+            const containees = [
+                /^ghostwire_ghostwire_1/, /^kindlymock-worker/, /^nostalgic_shannon/, /^packetflix_packetflix_1/,
+            ]
+            await expect(zoneTableColumn(page, 1)).toHaveText(containees)
+            const zone = zoneTable(page).getByRole('columnheader', { name: 'Zone' })
+            await zone.getByRole('button').click()
+            await expect(zone).toHaveAttribute('aria-sort', 'ascending')
+            await expect(zoneTableColumn(page, 2)).toHaveText(['core', 'core', 'dmz', 'dmz'])
+            await expect(zoneTableColumn(page, 1)).toHaveText(containees)
+            await zone.getByRole('button').click()
+            await expect(zone).toHaveAttribute('aria-sort', 'descending')
+            await expect(zoneTableColumn(page, 2)).toHaveText(['dmz', 'dmz', 'core', 'core'])
+            await expect(zoneTableColumn(page, 1))
+                .toHaveText([containees[2], containees[3], containees[0], containees[1]])
+        })
+
+        test('shows the processes of the containees', async ({ page }) => {
+            await gotoAndDiscover(page, '/zones')
+            await expect(zoneTable(page).getByRole('columnheader').nth(3)).toHaveText('Process')
+            await expect(zoneTableColumn(page, 4).nth(2)).toContainText('apicurito-ui')
+            await expect(zoneTableColumn(page, 4).nth(2)).toContainText('(67108)')
+        })
+
+        test('shows the IP address families of the display settings', async ({ page }) => {
+            await gotoAndDiscover(page, '/zones')
+            const addresses = zoneTableColumn(page, 3).nth(1)
+            await expect(addresses).toContainText('192.168.48.2')
+            await expect(addresses).not.toContainText('fc00:f853:ccd:e793::2')
+            await menuItem(page, 'Settings').click()
+            await settingsOverlay(page).getByRole('radio', { name: 'IPv4 and IPv6' }).click()
+            await expect(addresses).toContainText('192.168.48.2')
+            await expect(addresses).toContainText('fc00:f853:ccd:e793::2')
+            await settingsOverlay(page).getByRole('radio', { name: 'IPv6 only' }).click()
+            await expect(addresses).not.toContainText('192.168.48.2')
+            await expect(addresses).toContainText('fc00:f853:ccd:e793::2')
         })
 
     })

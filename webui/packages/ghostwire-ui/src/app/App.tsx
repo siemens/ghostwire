@@ -12,7 +12,7 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { basename } from '../utils/basename'
 
-import { Provider as StateProvider, useAtom } from 'jotai'
+import { Provider as StateProvider } from 'jotai'
 import { useHydrateAtoms } from 'jotai/utils'
 
 import { ThemeProvider } from '@emotion/react'
@@ -39,9 +39,8 @@ import {
     useHelpLandingRoute,
 } from '../views/help'
 import {
-    Settings, type SettingsSection, settingsSections,
-    showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF,
-    menuExpandedAtom,
+    menuExpandedSetting, Settings, SettingsSectionsProvider, showEmptyNetnsSetting, THEME_DARK, THEME_USERPREF,
+    themeSetting, useSetting, useSettingsSections, useSettingValue,
 } from '../views/settings'
 import { Everything } from '../views/everything'
 import { NetnsWiring } from '../views/netnswiring'
@@ -66,6 +65,7 @@ import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
 import { resolveBranding, type GhostwireAppConfig, type GhostwireView } from './config'
 import { menuOrder, type UpstreamMenuKey } from './menuorder'
 import { resolveViews, useViews, ViewsProvider } from './views'
+import { resolveSettingsSections } from './settingssections'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
 import { TooltipProvider } from '../components/tooltip'
@@ -193,7 +193,8 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
     const aboutTabs = useAboutTabs()
     const helpLandingRoute = useHelpLandingRoute()
     const views = useViews()
-    const [menuExpanded, setMenuExpanded] = useAtom(menuExpandedAtom)
+    const settingsSections = useSettingsSections()
+    const [menuExpanded, setMenuExpanded] = useSetting(menuExpandedSetting)
 
     // The items of the upstream and additional views in their menu order.
     const menuEntries = useMemo(() => {
@@ -355,7 +356,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 {settingsSections.map(({ key, tab }) =>
                     <IxTabItem key={key} tabKey={key} label={tab} />)}
             </IxTabs>
-            <Settings section={tabOf('settings') as SettingsSection} />
+            <Settings section={tabOf('settings')} />
         </IxMenuSettings>
 
         <IxMenuAbout
@@ -461,7 +462,7 @@ const AdditionalView = ({ view: { component: View, snapshot }, snapshotRef }: {
 const GhostwireApp = () => {
 
     const brandName = useBrandName()
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
+    const showEmptyNetns = useSettingValue(showEmptyNetnsSetting)
 
     // Determine the number of discovered network namespaces, as well as the
     // number of shown network namespaces: depending on filter settings and
@@ -558,7 +559,7 @@ const ThemedApp = ({ ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConfig, 'ixT
     }, [favicon])
 
     const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)')
-    const [theme] = useAtom(themeAtom)
+    const theme = useSettingValue(themeSetting)
     const themeMode = theme === THEME_USERPREF
         ? (prefersDarkMode ? 'dark' : 'light')
         : (theme === THEME_DARK ? 'dark' : 'light')
@@ -631,18 +632,21 @@ export const App = ({ config = {} }: AppProps) => {
     const branding = useMemo(() => resolveBranding(config), [config])
     const helpChapters = useMemo(() => resolveHelpChapters(config.help?.chapters), [config])
     const views = useMemo(() => resolveViews(config.views), [config])
+    const settingsSections = useMemo(() => resolveSettingsSections(config.settings), [config])
     const extensions = useMemo(() => resolveDiscoveryExtensions(config.discovery?.extensions), [config])
     return (
         <BrandingProvider value={branding}>
             <HelpChaptersProvider value={helpChapters}>
                 <ViewsProvider value={views}>
-                    <StateProvider>
-                        <DiscoveryExtensions extensions={extensions}>
-                            <Router basename={basename}>
-                                <ThemedApp ixTheme={config.ixTheme} />
-                            </Router>
-                        </DiscoveryExtensions>
-                    </StateProvider>
+                    <SettingsSectionsProvider value={settingsSections}>
+                        <StateProvider>
+                            <DiscoveryExtensions extensions={extensions}>
+                                <Router basename={basename}>
+                                    <ThemedApp ixTheme={config.ixTheme} />
+                                </Router>
+                            </DiscoveryExtensions>
+                        </StateProvider>
+                    </SettingsSectionsProvider>
                 </ViewsProvider>
             </HelpChaptersProvider>
         </BrandingProvider>

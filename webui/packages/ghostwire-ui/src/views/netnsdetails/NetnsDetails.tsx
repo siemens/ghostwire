@@ -16,7 +16,7 @@ import { useDiscovery } from '../../components/discovery'
 import { type Containee, isPod, type NetworkNamespace } from '../../models/gw'
 import { similarity } from '../../utils/similarity'
 import { NetnsDetailCard } from '../../components/netnsdetailcard'
-import { showIpFamiliesAtom, showLoopbackAtom, showMACAtom } from '../settings'
+import { showIpFamiliesAtom, showLoopbackSetting, showMACSetting, useSettingValue } from '../settings'
 import { Ghost } from '../../components/ghost'
 import { ContaineeBadge } from '../../components/containeebadge'
 import { RefreshButton } from '../../components/refreshbutton'
@@ -63,8 +63,8 @@ const CardMargin = styled('div')(({ theme }) => ({
 export const NetnsDetails = React.forwardRef<HTMLDivElement, React.BaseHTMLAttributes<HTMLDivElement>>((_props, ref) => {
     const discovery = useDiscovery()
 
-    const [showLoopbacks] = useAtom(showLoopbackAtom)
-    const [showMAC] = useAtom(showMACAtom)
+    const showLoopbacks = useSettingValue(showLoopbackSetting)
+    const showMAC = useSettingValue(showMACSetting)
     const [families] = useAtom(showIpFamiliesAtom)
 
     // If the "slug" looks like an ID, try to match it to a network namespace

@@ -17,8 +17,11 @@ import { useContextualId } from '../idcontext'
 import { DetailedContainees } from '../detailedcontainees'
 import { ForwardPortTable, TransportPortTable } from '../porttable'
 import { scrollIdIntoView } from '../../utils'
-import { useAtom } from 'jotai'
-import { containeesCutoffAtom, forwardedPortsCutoffAtom, neighborhoodCutoffAtom, nifsCutoffAtom, portsCutoffAtom, routesCutoffAtom, showMultiBroadcastRoutesAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../../views/settings'
+import {
+    containeesCutoffSetting, forwardedPortsCutoffSetting, neighborhoodCutoffSetting, nifsCutoffSetting,
+    portsCutoffSetting, routesCutoffSetting, showMultiBroadcastRoutesSetting, showNamespaceIdsSetting,
+    showSandboxesSetting, useSettingValue,
+} from '../../views/settings'
 import { Neighborhood } from '../neighborhood'
 import { neighborhoodServiceContainerCount, neighborhoodServices } from '../../utils/neighborhood'
 import { useContaineeNavigation, usePrimaryRoute } from '../primaryroute'
@@ -158,15 +161,15 @@ export const NetnsDetailCard = memo(({ netns, filterLo, filterMAC, families: fam
 
     const families = fam || dualStack
 
-    const [containeesCutoff] = useAtom(containeesCutoffAtom)
-    const [neighborhoodCutoff] = useAtom(neighborhoodCutoffAtom)
-    const [forwardedPortsCutoff] = useAtom(forwardedPortsCutoffAtom)
-    const [portsCutoff] = useAtom(portsCutoffAtom)
-    const [routesCutoff] = useAtom(routesCutoffAtom)
-    const [nifsCutoff] = useAtom(nifsCutoffAtom)
-    const [showSandboxes] = useAtom(showSandboxesAtom)
-    const [showNamespaceIds] = useAtom(showNamespaceIdsAtom)
-    const [showMultiBroadcastRoutes] = useAtom(showMultiBroadcastRoutesAtom)
+    const containeesCutoff = useSettingValue(containeesCutoffSetting)
+    const neighborhoodCutoff = useSettingValue(neighborhoodCutoffSetting)
+    const forwardedPortsCutoff = useSettingValue(forwardedPortsCutoffSetting)
+    const portsCutoff = useSettingValue(portsCutoffSetting)
+    const routesCutoff = useSettingValue(routesCutoffSetting)
+    const nifsCutoff = useSettingValue(nifsCutoffSetting)
+    const showSandboxes = useSettingValue(showSandboxesSetting)
+    const showNamespaceIds = useSettingValue(showNamespaceIdsSetting)
+    const showMultiBroadcastRoutes = useSettingValue(showMultiBroadcastRoutesSetting)
 
     // Get the containees to be shown in the details section; please note that
     // we don't use this result for displaying the containee badges, as these

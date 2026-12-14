@@ -1,6 +1,7 @@
 import { fromjson, NavigatorExample, NifBadge, WiringExample } from 'ghostwire-ui/help'
 import { WiringIcon } from 'ghostwire-ui/icons'
 import discoveryJSON from './discovery.json'
+import { ZoneName, ZoneSettings } from '../ZoneSettings'
 
 export const discovery = fromjson(discoveryJSON)
 
@@ -44,6 +45,18 @@ their names:
   <div style={{ maxWidth: '22em' }}>
     <NavigatorExample netns={discovery.networkNamespaces} />
   </div>
+</Example>
+
+## Zones
+
+The "Zones" view shows the zone of each app, with its zone name shown as chosen
+in the "Zones" tab of the settings. Inside this help, zone names start
+capitalized, regardless of the settings, and choosing differently here doesn't
+change the settings:
+
+<Example label="Living example – choose how to show zone names" p={2}>
+  <ZoneSettings />
+  <p>The app is in the <ZoneName zone="dmz" /> zone.</p>
 </Example>
 
 ## More Help
