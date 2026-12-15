@@ -451,7 +451,8 @@ The web UI in `webui/` is a yarn workspace consisting of:
 - `packages/ghostwire-ui`: the `ghostwire-ui` library with all components,
   views, models, hooks, icons, the themes, and `createGhostwireApp`, as well
   as the help kit `ghostwire-ui/help` and the icons `ghostwire-ui/icons` for
-  writing [help chapters](#help-chapters),
+  writing [help chapters](#help-chapters), and `ghostwire-ui/storybook` with
+  `ghostwire-ui/storybook-main` for writing [stories](#storybook),
 - `packages/app`: the OSS web app, which builds into `webui/build` for embedding
   into the service binary.
 
@@ -1111,6 +1112,130 @@ app nevertheless depend on `react-router-dom` or `jotai` itself, the
 `ghostwireUI()` Vite plugin preset makes sure that the app gets only a single
 copy of each.
 
+#### Storybook
+
+Downstream web apps can write [Storybook](https://storybook.js.org) stories
+for their own views and building blocks, which render as inside an additional
+view of the app: in the app's iX theme, in light and dark mode following
+Storybook's backgrounds, with discovery data, and with the app's providers,
+such as for `useShowContainee()`, `Tooltip`, and the network interface
+information modal of `NifTree`. Two subpath exports of `ghostwire-ui` set
+this up, and the upstream Storybook uses them, too:
+
+- `ghostwire-ui/storybook-main` for `.storybook/main.ts`:
+  `ghostwireStorybook(config)` completes the Storybook configuration with the
+  docs addon compiling MDX in the same way as the library, the `ghostwireUI()`
+  Vite preset, unless the project's Vite configuration already applies it, and
+  the upstream defaults for `docs`, `core`, `features`, and `typescript`,
+  which the configuration can override. The configuration provides its own
+  `framework` and `stories`.
+- `ghostwire-ui/storybook` for `.storybook/preview.tsx`:
+  `createGhostwirePreview(options?)` returns the Storybook preview with its
+  decorators, loaders, and parameters, which `preview.tsx` can use as-is or
+  extend. `options.ixTheme` is the name of the iX theme, defaulting to
+  `community`; as in the app, the preview loads the theme's CSS and fonts
+  itself.
+
+The library declares `storybook`, `@storybook/react-vite`, and
+`@storybook/addon-docs` of Storybook major version 11 as optional peer
+dependencies, which a web app with stories installs as dev dependencies.
+Storybook uses the app's `vite.config.ts`, which needs `react()` of
+`@vitejs/plugin-react` as for the app itself; apps never import either
+subpath export.
+
+```ts
+// .storybook/main.ts
+import { ghostwireStorybook } from 'ghostwire-ui/storybook-main'
+
+export default ghostwireStorybook({
+    framework: '@storybook/react-vite',
+    stories: ['../src/**/*.stories.@(ts|tsx)'],
+})
+```
+
+```tsx
+// .storybook/preview.tsx
+import '../src/theme.css' // the "foo" iX theme with its fonts, as in the app
+
+import { createGhostwirePreview } from 'ghostwire-ui/storybook'
+
+export default createGhostwirePreview({ ixTheme: 'foo' })
+```
+
+Stories get their discovery data and settings from their `ghostwire`
+parameter (`GhostwireStoryParameters`), which Storybook merges deeply from the
+parameters of the preview, of the component, and of the story, replacing
+arrays:
+
+- `discovery`: a discovery result in JSON, as returned by the service's `GET
+  /json` API, which `useDiscovery()` returns in the story without any
+  `fetch`; without it, the discovery is empty.
+- `extensions`: the [discovery extensions](#discovery-extensions) parsing
+  their data in `discovery`, for `useDiscoveryExtension()`.
+- `settings`: `[setting, value]` pairs of [settings](#settings) with their
+  values in the story.
+- `refreshing`: shows a discovery refresh going on, which never finishes.
+- `detailsNavigation`: whether navigating to containees, such as in
+  `NetnsDetailCard`, switches to their detail views, as in additional views
+  (default), or scrolls to their network namespaces, as in the upstream views
+  (`false`).
+
+```tsx
+// src/FooZones.stories.tsx
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import type { JSONObject } from 'ghostwire-ui'
+import type { GhostwireStoryParameters } from 'ghostwire-ui/storybook'
+
+import discovery from './discovery.json' // such as from the service's GET /json
+import { fooExtension } from './fooextension'
+import { FooZones } from './FooZones'
+import { fooStyleSetting } from './settings'
+
+const meta: Meta<typeof FooZones> = {
+    title: 'Foo/Zones',
+    component: FooZones,
+    parameters: {
+        ghostwire: {
+            discovery: {
+                ...discovery,
+                'example.org/foo': { zones: { 4026532300: 'dmz' } },
+            } as JSONObject,
+            extensions: [fooExtension],
+        } satisfies GhostwireStoryParameters,
+    },
+}
+
+export default meta
+
+type Story = StoryObj<typeof FooZones>
+
+export const Standard: Story = {}
+
+export const PlainStyle: Story = {
+    parameters: {
+        ghostwire: {
+            settings: [[fooStyleSetting, 'plain']],
+        } satisfies GhostwireStoryParameters,
+    },
+}
+```
+
+Each story gets its own state, so stories never affect each other: its
+settings start with their values inside the help, see [Settings in the
+Help](#settings-in-the-help), and changes stay inside the story, without being
+persisted. As Storybook replaces arrays, a story's `settings` replace those of
+its component; `createGhostwirePreview({ settings })` sets settings for all
+stories instead, which the stories' `settings` override. The `routerProps` story parameter sets the properties of the
+story's `MemoryRouter`, such as `{ initialEntries: ['/foo/dmz'] }` for
+`useParams()`. When viewing a story on its own, its description shows above
+it.
+
+The branded Storybook of the end-to-end tests in
+`webui/e2e/branded/storybook/` shows stories of an additional view with a
+non-default iX theme; `yarn storybook:branded` serves it, and `yarn
+build-storybook:branded` builds it.
+
 ### Settings
 
 Downstream builds can define their own settings, which persist in the browser's
@@ -1375,6 +1500,23 @@ app must resolve them from the symlinked library location: set
 `ghostwire-ui/vite` preset loads its own build-time dependencies from the app's
 directory (the current working directory) when they aren't installed next to
 the library, so the checkout doesn't need its own `yarn install`.
+
+With the library inside the app's `node_modules`, as also for git dependencies
+and package tarballs, the Vite dev server, including Storybook's, must not
+pre-bundle the library itself, as the library consists of sources, including
+MDX and `?raw` imports, but must pre-bundle all of the library's
+dependencies, as it otherwise serves CommonJS dependencies as they are. The
+`ghostwireUI()` preset takes care of this when serving: it excludes the
+library from pre-bundling and includes the library's runtime imports, which it
+determines from the library's sources when loaded, so apps need no
+`optimizeDeps` of their own for the library; `ghostwireStorybook()`
+additionally includes the imports of `ghostwire-ui/storybook`. As the dev
+server lets browsers cache the library's modules for good, based on a hash of
+the app's lockfile and Vite configuration, which don't change together with a
+checkout, the preset's plugin name includes the library's version and a hash
+of its sources. This changes the Vite configuration's hash whenever the
+library changes, so that browsers never mix old and new library modules after
+bumping the checkout.
 
 #### Package Tarball
 

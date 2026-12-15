@@ -3192,9 +3192,19 @@ __metadata:
     "@siemens/ix": ~6.0.0
     "@siemens/ix-icons": ^4.0.0
     "@siemens/ix-react": ~6.0.0
+    "@storybook/addon-docs": ^11.0.3
+    "@storybook/react-vite": ^11.0.3
     react: ^19.2.8
     react-dom: ^19.2.8
+    storybook: ^11.0.3
     vite: ^8.2.0
+  peerDependenciesMeta:
+    "@storybook/addon-docs":
+      optional: true
+    "@storybook/react-vite":
+      optional: true
+    storybook:
+      optional: true
   languageName: unknown
   linkType: soft
 

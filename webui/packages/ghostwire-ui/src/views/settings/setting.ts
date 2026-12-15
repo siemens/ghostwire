@@ -4,7 +4,7 @@
 
 import type { Dispatch, SetStateAction } from 'react'
 
-import { atom, type PrimitiveAtom, useAtom, useAtomValue, type WritableAtom } from 'jotai'
+import { atom, createStore, type PrimitiveAtom, useAtom, useAtomValue, type WritableAtom } from 'jotai'
 import { atomWithStorage } from 'jotai/utils'
 
 /**
@@ -13,6 +13,19 @@ import { atomWithStorage } from 'jotai/utils'
  * settings start with their help values, if any, instead of the stored values.
  */
 export const persistSettingsAtom = atom(true)
+
+/**
+ * Returns a new jotai store with well-defined settings that aren't persisted,
+ * as for rendering the help examples and stories: in this store, all
+ * downstream settings as well as the upstream settings affecting the examples
+ * start with their help values, including settings defined only later, such as
+ * by lazily loaded modules, and any changes stay inside the store.
+ */
+export const newDeterministicStore = () => {
+    const store = createStore()
+    store.set(persistSettingsAtom, false)
+    return store
+}
 
 // Brands settings, so that only defineSetting creates them, while keeping
 // their value types invariant.

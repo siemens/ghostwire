@@ -2,10 +2,12 @@ import { defineConfig, devices } from '@playwright/test'
 
 // End-to-end tests of the production build against a mocked discovery API; see
 // playwright.live.config.ts for the tests against a real Ghostwire service.
-// Additionally, tests a production build with non-default themes and branding.
+// Additionally, tests a production build with non-default themes and branding,
+// and the Storybook of the branded components.
 
 const port = 4173
 const brandedPort = 4174
+const brandedStorybookPort = 4175
 // relative to the app package directory.
 const brandedOutDir = '../../build-branded'
 
@@ -47,6 +49,13 @@ export default defineConfig({
                 VITE_APP_INDEX_HTML: 'e2e/branded/overlay/index.html',
             },
             url: `http://127.0.0.1:${brandedPort}`,
+            reuseExistingServer: false,
+            timeout: 180_000,
+        },
+        {
+            // the dev server of the branded Storybook, for e2e/branded/storybook.spec.ts.
+            command: `yarn workspace ghostwire-ui exec storybook dev -c ../../e2e/branded/storybook/.storybook --ci --host 127.0.0.1 --port ${brandedStorybookPort} --exact-port`,
+            url: `http://127.0.0.1:${brandedStorybookPort}/iframe.html`,
             reuseExistingServer: false,
             timeout: 180_000,
         },

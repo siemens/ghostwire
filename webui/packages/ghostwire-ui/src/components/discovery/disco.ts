@@ -9,8 +9,11 @@ import {
 } from '../../models/gw'
 import { atomOf, showIEAppIconsSetting } from '../../views/settings'
 
-/** Internal discovery result state; can be used only via useDiscovery(). */
-const discoveryResultAtom = atom({
+/**
+ * Internal discovery result state; components use it only via useDiscovery(),
+ * while the discovery sets it, as does the Storybook harness for stories.
+ */
+export const discoveryResultAtom = atom({
     networkNamespaces: {}
 } as DiscoveryResult)
 
@@ -28,18 +31,25 @@ export const discoveryExtensionsAtom = atom<readonly DiscoveryExtension<unknown>
  */
 export const discoveryErrorAtom = atom<{ message: string } | null>(null)
 
+/**
+ * Internal discovery refresh status, without triggering a refresh when set,
+ * unlike discoveryRefreshingAtom, such as for stories showing an ongoing
+ * refresh.
+ */
+export const discoveryRefreshingStatusAtom = atom(false)
+
 /** 
  * Discovery refresh status; setting the status to "true" triggers an ad-hoc
  * refresh, unless there is already a refresh ongoing. It is not possible to
  * reset an ongoing refresh.
  */
 export const discoveryRefreshingAtom = atom(
-    false,
+    (get) => get(discoveryRefreshingStatusAtom),
     (get, set, arg) => {
-        const refreshing = get(discoveryRefreshingAtom)
+        const refreshing = get(discoveryRefreshingStatusAtom)
         if (arg as boolean && !refreshing) {
             const discoverIEAppIcons = get(atomOf(showIEAppIconsSetting))
-            set(discoveryRefreshingAtom, true)
+            set(discoveryRefreshingStatusAtom, true)
             fetchDiscoveryData(set, discoverIEAppIcons ? 'ieappicons' : '', get(discoveryExtensionsAtom))
         }
     }
@@ -88,7 +98,7 @@ const fetchDiscoveryData = (set: Setter, query: string, extensions: readonly Dis
         })
         .then(jsondata => fromjson(jsondata, extensions))
         .then(discovery => {
-            set(discoveryRefreshingAtom, false)
+            set(discoveryRefreshingStatusAtom, false)
             set(discoveryResultAtom, discovery)
         })
         .catch((error) => {
@@ -96,7 +106,7 @@ const fetchDiscoveryData = (set: Setter, query: string, extensions: readonly Dis
             // error result, so someone else can pick it up and send a toast.
             // Before 10pm. And only less than six toasts. Just for testing
             // eyesight.
-            set(discoveryRefreshingAtom, false)
+            set(discoveryRefreshingStatusAtom, false)
             set(discoveryErrorAtom, {
                 message: 'refreshing failed: ' + error.toString().replace(/^[Ee]rror: /, ''),
             })

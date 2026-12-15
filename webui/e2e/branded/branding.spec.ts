@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import {
     aboutOverlay, expectChapterRendered, expectCurrentChapter, gotoAndDiscover, main, menuItem, navigator,
-    navigatorSection, tocTitles,
+    navigatorSection, rgb, tocTitles,
 } from '../fixtures'
 import { expect, test } from '../mocked/discovery'
 import { exampleAccents, exampleBackgrounds, exampleTheme } from './overlay/exampletheme'
@@ -11,9 +11,6 @@ import { exampleAccents, exampleBackgrounds, exampleTheme } from './overlay/exam
 // configuration, see playwright.config.ts.
 
 const brand = 'Example Netview'
-
-// Returns the rgb() CSS color of the specified "#rrggbb" color.
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
 
 test.describe('non-default theme and branding', () => {
 

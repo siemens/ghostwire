@@ -122,3 +122,6 @@ export const expectChapterRendered = async (page: Page) => {
 export const expectCurrentChapter = async (page: Page, title: string) => {
     await expect(tocChapters(page).and(page.locator('[aria-current="page"]'))).toHaveText(title)
 }
+
+/** Returns the rgb() CSS color of the specified "#rrggbb" color. */
+export const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`

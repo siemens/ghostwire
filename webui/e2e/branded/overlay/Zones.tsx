@@ -15,7 +15,7 @@ import { zonesExtension } from './zonesextension'
 /**
  * Shows the zones of the example discovery extension, filtered by the
  * containee filter of the navigator, both as a list and as a table, below the
- * discovery metadata; at /zones/<zone>, it shows only the network namespaces in
+ * discovery metadata; at `/zones/<zone>`, it shows only the network namespaces in
  * that zone, together with their detail cards. The example settings change
  * how it shows the zone names and whether it shows processes.
  */

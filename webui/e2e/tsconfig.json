@@ -13,5 +13,5 @@
     "noUnusedParameters": true
   },
   "include": ["**/*.ts", "../playwright*.config.ts"],
-  "exclude": ["branded/overlay"]
+  "exclude": ["branded/overlay", "branded/storybook"]
 }
