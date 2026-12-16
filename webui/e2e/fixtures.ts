@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test'
+import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
 export { expect }
 
@@ -51,6 +51,12 @@ export const settingsOverlay = (page: Page) => page.locator('ix-menu-settings')
 
 /** Returns the about overlay of the application menu. */
 export const aboutOverlay = (page: Page) => page.locator('ix-menu-about')
+
+/**
+ * Returns the tab panel of the specified settings or about overlay, which
+ * scrolls the content of the shown tab.
+ */
+export const overlayTabContent = (overlay: Locator) => overlay.getByRole('tabpanel')
 
 /**
  * Returns the iX modal with the specified header title; use `.getByRole('dialog')`

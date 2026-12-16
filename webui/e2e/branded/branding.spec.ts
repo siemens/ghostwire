@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import {
     aboutOverlay, expectChapterRendered, expectCurrentChapter, gotoAndDiscover, main, menuItem, navigator,
-    navigatorSection, rgb, tocTitles,
+    navigatorSection, overlayTabContent, rgb, tocTitles,
 } from '../fixtures'
 import { expect, test } from '../mocked/discovery'
 import { exampleAccents, exampleBackgrounds, exampleTheme } from './overlay/exampletheme'
@@ -182,6 +182,44 @@ test.describe('non-default theme and branding', () => {
             await menuItem(page, 'About & legal information').click()
             await expect(page).toHaveURL(/\/about\/license$/)
             await expect(tab(page, 'License', true)).toBeVisible()
+        })
+
+        // In a low window, the reused upstream about tab is taller than the
+        // overlay, so its content needs to scroll, keeping its distance to the
+        // scrollbar, which lines up with the end of the tabs; the content also
+        // keeps the gap of iX's own tab layout to the tabs.
+        test('scrolls a long tab, spacing its content from the tabs and scrollbar', async ({ page }) => {
+            await page.setViewportSize({ width: 1280, height: 320 })
+            await page.goto('/about/upstream-about')
+            const about = aboutOverlay(page)
+            const content = overlayTabContent(about)
+            await expect(content).toHaveAccessibleName('Ghostwire About')
+            await expect(about.getByRole('heading', { name: 'In a Nutshell' })).toBeVisible()
+            await expect.poll(() => content.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0)
+            await expect(about).toBeInViewport({ ratio: 1 })
+            await expect(content).toBeInViewport({ ratio: 1 })
+
+            const last = content.getByRole('listitem').last()
+            await expect(last).toContainText('packet capture streaming')
+            await last.scrollIntoViewIfNeeded()
+            await expect(last).toBeInViewport()
+
+            const { top, right, clientRight, contentRight } = await content.evaluate(el => {
+                const box = el.getBoundingClientRect()
+                return {
+                    top: box.top,
+                    right: box.right,
+                    clientRight: box.left + el.clientLeft + el.clientWidth,
+                    contentRight: Math.max(...[...el.children].map(child => child.getBoundingClientRect().right)),
+                }
+            })
+            expect(clientRight - contentRight).toBeGreaterThanOrEqual(16)
+            const tabs = await about.locator(':scope > ix-tabs').boundingBox()
+            expect(right).toBeCloseTo(tabs!.x + tabs!.width, 0)
+            expect(top - (tabs!.y + tabs!.height)).toBeCloseTo(24, 0)
+
+            await page.getByRole('button', { name: 'Close About' }).click()
+            await expect(about).toBeHidden()
         })
 
     })

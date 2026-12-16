@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test'
 
-import { discover, expectChapterRendered, gotoAndDiscover, main, menuItem, settingsOverlay } from '../fixtures'
+import {
+    discover, expectChapterRendered, gotoAndDiscover, main, menuItem, overlayTabContent, settingsOverlay,
+} from '../fixtures'
 import { discovery, expect, netnsIdOf, test } from '../mocked/discovery'
 
 // Tests the downstream settings of the e2e/branded/overlay/config.tsx app
@@ -55,6 +57,23 @@ test.describe('downstream settings', () => {
         await expect(toggles).toHaveCount(2)
         await expect(toggles.nth(0)).toHaveAccessibleName('IE app icons and titles')
         await expect(toggles.nth(1)).toHaveAccessibleName('Zone processes')
+    })
+
+    test('scrolls a tab taller than the overlay', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 320 })
+        await page.goto('/settings/expansion')
+        const settings = settingsOverlay(page)
+        const content = overlayTabContent(settings)
+        await expect(content).toHaveAccessibleName('Detail Sections')
+        const last = settings.getByRole('combobox', { name: 'Network interfaces' })
+        await expect(last).toBeVisible()
+        await expect.poll(() => content.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0)
+        await expect(content).toBeInViewport({ ratio: 1 })
+        await last.scrollIntoViewIfNeeded()
+        await expect(last).toBeInViewport()
+
+        await page.getByRole('button', { name: 'Close Settings' }).click()
+        await expect(settings).toBeHidden()
     })
 
     test('changes the view, persistently', async ({ page }) => {

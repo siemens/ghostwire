@@ -59,6 +59,7 @@ import { NetnsCountBadge } from '../components/netnscountbadge'
 import { ContaineePane } from '../components/containeepane'
 import { DetailsNavigationContext, PrimaryRouteProvider } from '../components/primaryroute'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
+import { OverlayTabContent } from '../components/overlaytabcontent'
 import { OpenHouse } from '../views/openhouse'
 import { createGhostwireTheme } from './themes'
 import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
@@ -106,6 +107,24 @@ const overlayOf = (pathname: string): Overlay | null =>
 // Returns the tab part of the route of the specified overlay, if any.
 const overlayTabOf = (overlay: Overlay, pathname: string) =>
     matchPath(`/${overlay}/*`, pathname)?.params['*'] || undefined
+
+// Lays out a shown overlay as a column of its header, tabs, and tab content,
+// so that its tab content can fill the rest of the overlay and scroll, see
+// OverlayTabContent; iX lays out neither the slotted tabs nor the tab content.
+// The layout applies only while an overlay is shown, so that it never
+// interferes with ix-menu hiding the closed overlays.
+const overlayLayout = {
+    '&.show': {
+        display: 'flex',
+        flexDirection: 'column',
+        // long tab contents must never squeeze the tabs.
+        '& > ix-tabs': { flexShrink: 0 },
+    },
+} as const
+
+const SettingsOverlay = styled(IxMenuSettings)(overlayLayout)
+
+const AboutOverlay = styled(IxMenuAbout)(overlayLayout)
 
 // Returns the current route according to the browser location. Event handlers
 // need to use this route instead of the rendered location, as the rendered
@@ -326,6 +345,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
     const at = (...patterns: string[]) => matchesAny(patterns, primary.pathname)
 
     const aboutTab = aboutTabs.find(tab => tab.key === tabOf('about')) ?? aboutTabs[0]
+    const settingsSection = settingsSections.find(({ key }) => key === tabOf('settings')) ?? settingsSections[0]
 
     return <IxMenu
         ref={menuRef}
@@ -344,7 +364,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
             <MenuLink key={key} to={to} icon={icon} label={label}
                 tooltip={tooltip} active={at(...activeAt)} />)}
 
-        <IxMenuSettings
+        <SettingsOverlay
             slot="ix-menu-settings"
             suppressLegacyTabs
             onClose={() => navigate(primary)}
@@ -356,10 +376,12 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 {settingsSections.map(({ key, tab }) =>
                     <IxTabItem key={key} tabKey={key} label={tab} />)}
             </IxTabs>
-            <Settings section={tabOf('settings')} />
-        </IxMenuSettings>
+            <OverlayTabContent key={tabOf('settings')} label={settingsSection.tab}>
+                <Settings section={tabOf('settings')} />
+            </OverlayTabContent>
+        </SettingsOverlay>
 
-        <IxMenuAbout
+        <AboutOverlay
             slot="ix-menu-about"
             label={`About ${brandName}`}
             suppressLegacyTabs
@@ -373,7 +395,7 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                     <IxTabItem key={key} tabKey={key} label={label} />)}
             </IxTabs>
             <About key={aboutTab.key} tab={aboutTab} />
-        </IxMenuAbout>
+        </AboutOverlay>
     </IxMenu>
 }
 

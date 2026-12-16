@@ -130,7 +130,7 @@ export const Settings = ({ section }: SettingsProps) => {
     }
 
     return (
-        <div style={{ paddingBlock: 'var(--si-sys-sizing-spacing-y-60, 16px)' }}>
+        <>
             {sections
                 .filter(({ key }) => !section || key === section)
                 .map(({ key, title, component, extensions }) =>
@@ -147,6 +147,6 @@ export const Settings = ({ section }: SettingsProps) => {
                                 <Contributed key={index} fields={extension} />)}
                         </IxLayoutAuto>
                     </section>)}
-        </div>
+        </>
     )
 }

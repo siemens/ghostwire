@@ -11,6 +11,7 @@ import { type AboutTab, useBranding } from '../../components/branding'
 import { Markdown } from '../../components/markdown'
 import { useDiscovery } from "../../components/discovery"
 import { useDynVars } from '../../components/dynvars'
+import { OverlayTabContent } from '../../components/overlaytabcontent'
 
 // MDX "shortcode" component rendering the discovery data creator identifier and
 // version, if available. 
@@ -31,10 +32,9 @@ const CaptureMode = () => {
 // MDX "shortcode" component rendering the web app version.
 const AppVersion = () => <span>{useBranding().version}</span>
 
-const AboutView = styled('div')(({ theme }) => ({
-    margin: theme.spacing(2),
-    flex: 1,
-    overflow: 'auto',
+// Indents the about content from the tabs.
+const AboutView = styled(OverlayTabContent)(({ theme }) => ({
+    paddingInlineStart: theme.spacing(2),
 }))
 
 const TabLinks = styled('ul')(({ theme }) => ({
@@ -55,7 +55,7 @@ export interface AboutProps {
  * information about this web application, followed by its links.
  */
 export const About = ({ tab: { label, content, links } }: AboutProps) => (
-    <AboutView>
+    <AboutView label={label}>
         {content && <Markdown mdx={content} shortcodes={shortcodes} />}
         {!!links?.length &&
             <TabLinks aria-label={label}>
