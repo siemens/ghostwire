@@ -865,6 +865,14 @@ device, while the upstream chapters in
 `packages/ghostwire-ui/src/views/help/chapters/` show many more living
 examples.
 
+The port tables `OpenPortTable`, `ForwardPortTable`, and `TransportPortTable`
+label their last column **App · Container · Process** when the current
+discovery is of an Industrial Edge device, and **Group · Container · Process**
+otherwise. As living examples show their own data instead of the current
+discovery, set their `industrialEdge` property to match their data, such as
+`<OpenPortTable netns={hostNetns} industrialEdge />` for a discovery of an
+Industrial Edge device, and `industrialEdge={false}` otherwise.
+
 As for typing, MDX chapters themselves don't get type-checked. TypeScript
 modules importing `.mdx` and `?raw` modules need no further typing, as
 importing from `ghostwire-ui` or `ghostwire-ui/help` brings in the library's

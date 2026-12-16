@@ -148,7 +148,7 @@ embedded DNS server, which is part of the Docker daemon `dockerd`, such as here
 for the container of a <Brand/> service:
 
 <Example label="Living example – click column headers to sort" p={2}>
-  <ForwardPortTable netns={ghostwireNetns} />
+  <ForwardPortTable netns={ghostwireNetns} industrialEdge={false} />
 </Example>
 
 The columns of the port forwarding table are as follows:
@@ -159,7 +159,8 @@ The columns of the port forwarding table are as follows:
   to instead.
 - **Group · Container · Process**: the process serving the forwarded traffic,
   together with its container and the composer project or pod of the container,
-  if any.
+  if any. On Industrial Edge devices, the column reads **App · Container ·
+  Process**, as the composer projects there are the apps.
 
 In the example, Docker forwards the DNS queries of the processes in the
 container from port 53 to the ports `dockerd` listens on, see also the
@@ -173,7 +174,7 @@ using this particular (virtual) IP stack, such as here for the container of a
 <Brand/> service:
 
 <Example label="Living example – click column headers to sort" p={2}>
-  <TransportPortTable netns={ghostwireNetns} />
+  <TransportPortTable netns={ghostwireNetns} industrialEdge={false} />
 </Example>
 
 The columns of the transport table are as follows:
@@ -189,7 +190,9 @@ The columns of the transport table are as follows:
 - **Remote**, **Port**, and **Service**: the address and port at the other end
   of a connection, as well as the name of the well-known service, if any.
 - **Group · Container · Process**: the process using the port, together with
-  its container and the composer project or pod of the container, if any.
+  its container and the composer project or pod of the container, if any. On
+  Industrial Edge devices, the column reads **App · Container · Process**, as
+  the composer projects there are the apps.
 
 Click on a column header to sort the ports by this column, and click again to
 reverse the order.

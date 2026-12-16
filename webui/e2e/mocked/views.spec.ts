@@ -35,6 +35,22 @@ const tableRows = async (table: Locator) =>
  */
 const icon = (name: string) => `svg[data-icon="${name}"]`
 
+/**
+ * Returns a copy of the specified discovery data without the Industrial Edge
+ * runtime, by renaming its "edge-iot-core" container, so that it isn't a
+ * discovery of an Industrial Edge device anymore.
+ */
+const withoutIERuntime = (data: typeof discovery) => {
+    const discoveryData = structuredClone(data)
+    discoveryData['network-namespaces']
+        .flatMap((netns: { containers: { name: string }[] }) => netns.containers)
+        .find((cntr: { name: string }) => cntr.name === 'edge-iot-core').name = 'iot-core'
+    return discoveryData
+}
+
+/** Locates the header of the last column of the specified port table. */
+const userColumnHeader = (table: Locator) => table.getByRole('columnheader').last()
+
 test.describe('views', () => {
 
     test('redirect the root to the wiring view', async ({ page }) => {
@@ -355,6 +371,7 @@ test.describe('views', () => {
             test.use({ discoveryData })
 
             const forwardedPorts = (page: Page) => page.locator(`[id$="netns-${hostNetnsId}-fwports"]`)
+            const transportPorts = (page: Page) => page.locator(`[id$="netns-${hostNetnsId}-ports"]`)
 
             test('orders forwarded ports by their original ports', async ({ page }) => {
                 await gotoAndDiscover(page, '/n')
@@ -366,6 +383,26 @@ test.describe('views', () => {
                 await gotoAndDiscover(page, '/n')
                 await expect(forwardedPorts(page).getByRole('row').filter({ hasText: ':9000' }).locator('td').last())
                     .toHaveText(/^ghostwire · ghostwire_ghostwire_1 · /)
+            })
+
+            test('labels the groups of port users as apps on Industrial Edge devices', async ({ page }) => {
+                await gotoAndDiscover(page, `/n/${hostNetnsId}`)
+                for (const table of [forwardedPorts(page), transportPorts(page)]) {
+                    await expect(userColumnHeader(table)).toHaveText('App · Container · Process')
+                }
+            })
+
+            test.describe('without an Industrial Edge runtime', () => {
+
+                test.use({ discoveryData: withoutIERuntime(discoveryData) })
+
+                test('labels the groups of port users as groups', async ({ page }) => {
+                    await gotoAndDiscover(page, `/n/${hostNetnsId}`)
+                    for (const table of [forwardedPorts(page), transportPorts(page)]) {
+                        await expect(userColumnHeader(table)).toHaveText('Group · Container · Process')
+                    }
+                })
+
             })
 
         })
@@ -445,10 +482,21 @@ test.describe('views', () => {
 
             test('sorts by users', async ({ page }) => {
                 await gotoAndDiscover(page, '/lochla')
-                const header = main(page).getByRole('columnheader', { name: 'Group · Container · Process' })
+                const header = main(page).getByRole('columnheader', { name: 'App · Container · Process' })
                 await header.getByRole('button').click()
                 await expect(header).toHaveAttribute('aria-sort', 'ascending')
                 await expect(main(page).locator('tbody tr').first()).toContainText('172.17.0.2')
+            })
+
+        })
+
+        test.describe('without an Industrial Edge runtime', () => {
+
+            test.use({ discoveryData: withoutIERuntime(discovery) })
+
+            test('labels the groups of port users as groups', async ({ page }) => {
+                await gotoAndDiscover(page, '/lochla')
+                await expect(userColumnHeader(main(page))).toHaveText('Group · Container · Process')
             })
 
         })
@@ -739,11 +787,7 @@ test.describe('views', () => {
 
         test.describe('without an Industrial Edge runtime', () => {
 
-            const discoveryData = structuredClone(discovery)
-            discoveryData['network-namespaces']
-                .flatMap((netns: { containers: { name: string }[] }) => netns.containers)
-                .find((cntr: { name: string }) => cntr.name === 'edge-iot-core').name = 'iot-core'
-            test.use({ discoveryData })
+            test.use({ discoveryData: withoutIERuntime(discovery) })
 
             test('names the projects section after compose projects and apps', async ({ page }) => {
                 await gotoAndDiscover(page, '/w')

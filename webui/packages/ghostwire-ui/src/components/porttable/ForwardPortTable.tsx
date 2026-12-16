@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 
 import { dualStack } from '../../models/gw'
 import { SortableTable } from '../compacttable'
+import { useIndustrialEdgeDevice } from '../discovery'
 
 import { openPortColumns, openPortKey, portRowKey, portRows, type PortTableProps } from './columns'
 
@@ -18,7 +19,8 @@ const defaultOrder = ['port', 'address', 'forwardedaddress', 'proto', 'forwarded
  * Component `ForwardPortTable` renders a table with details about the
  * forwarded ports used in a specific network namespace.
  */
-export const ForwardPortTable = ({ netns, families = dualStack, hideEmpty }: PortTableProps) => {
+export const ForwardPortTable = ({ netns, families = dualStack, hideEmpty, industrialEdge }: PortTableProps) => {
+    const onIED = useIndustrialEdgeDevice()
     const rows = useMemo(() => portRows(
         netns.forwardedPorts.filter(port => families.includes(port.address.family)),
         openPortKey,
@@ -27,6 +29,7 @@ export const ForwardPortTable = ({ netns, families = dualStack, hideEmpty }: Por
     ), [netns, families])
 
     return rows.length || !hideEmpty
-        ? <SortableTable columns={openPortColumns} rows={rows} rowKey={portRowKey} defaultOrder={defaultOrder} />
+        ? <SortableTable columns={openPortColumns(industrialEdge ?? onIED)} rows={rows} rowKey={portRowKey}
+            defaultOrder={defaultOrder} />
         : null
 }

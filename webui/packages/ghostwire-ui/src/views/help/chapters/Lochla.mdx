@@ -14,7 +14,7 @@ the host will accept. For instance, the host might accept SSH and DNS traffic
 served by host processes, as well as HTTP traffic forwarded to a container:
 
 <Example label="Living example – click column headers to sort" p={2}>
-  <OpenPortTable netns={hostPortsNetns} />
+  <OpenPortTable netns={hostPortsNetns} industrialEdge={false} />
 </Example>
 
 The first columns show the protocol, address, and port the host accepts traffic

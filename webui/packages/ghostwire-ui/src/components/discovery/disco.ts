@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: MIT
 
 import { atom, useAtom, type Setter } from 'jotai'
+import { useMemo } from 'react'
 
 import {
-    type Discovery as DiscoveryResult, type DiscoveryExtension, discoveryExtension, fromjson,
+    type Discovery as DiscoveryResult, type DiscoveryExtension, discoveryExtension, fromjson, isIndustrialEdgeDevice,
 } from '../../models/gw'
 import { atomOf, showIEAppIconsSetting } from '../../views/settings'
 
@@ -73,6 +74,15 @@ export const useDiscovery = () => {
  */
 export const useDiscoveryExtension = <T,>(extension: DiscoveryExtension<T>) =>
     discoveryExtension(useDiscovery(), extension)
+
+/**
+ * Returns true if the current discovery is of an Industrial Edge device, that
+ * is, if it has the Industrial Edge runtime container.
+ */
+export const useIndustrialEdgeDevice = () => {
+    const { networkNamespaces } = useDiscovery()
+    return useMemo(() => isIndustrialEdgeDevice(networkNamespaces), [networkNamespaces])
+}
 
 // Fetch the namespace+process discovery data from the server, postprocess
 // the JSON result, and finally update the discovery data state with the new
