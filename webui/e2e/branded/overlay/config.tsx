@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 // An example app configuration overlay with a non-default iX theme, branding,
-// About tabs, and help chapters, as well as a discovery extension with its own
-// views and settings, built using
+// About tabs, help chapters, and auto-refresh intervals, as well as a discovery
+// extension with its own views and settings, built using
 // VITE_APP_CONFIG=e2e/branded/overlay/config.tsx, together with its own page
 // shell using VITE_APP_INDEX_HTML=e2e/branded/overlay/index.html.
 
@@ -60,7 +60,11 @@ const config: GhostwireAppConfig = {
     },
     help: { chapters: helpChapters },
     ixTheme: exampleTheme,
-    discovery: { extensions: [zonesExtension] },
+    // the auto-refresh menu prepends "off", as the intervals lack it.
+    discovery: {
+        extensions: [zonesExtension],
+        refreshIntervals: [{ interval: 10_000 }, { interval: 2 * 60_000, label: 'every 2 minutes' }],
+    },
     // the zone summary comes first here, but gets placed after the zones view
     // it's placed relative to, which in turn gets placed after the wiring view.
     views: [

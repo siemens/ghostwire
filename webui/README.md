@@ -228,8 +228,8 @@ suites, which can also be run from the repository root using `make e2e` and
     of failing or hanging discoveries;
   - the example downstream build with the configuration overlay in
     `e2e/branded/overlay/` on port 4174, tested by the specs in `e2e/branded/`:
-    its iX theme, fonts, branding, favicon, page shell, About tabs, and help
-    chapters with living examples.
+    its iX theme, fonts, branding, favicon, page shell, About tabs, help
+    chapters with living examples, and auto-refresh intervals.
 
 - `yarn e2e:live` tests what only a real Ghostwire service shows (see
   `playwright.live.config.ts` and `e2e/live/`). It needs Docker: it builds the

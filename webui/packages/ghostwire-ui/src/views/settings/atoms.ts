@@ -6,6 +6,8 @@ import { atom } from 'jotai'
 
 import { AddressFamily } from '../../models/gw'
 import { NEVER } from '../../components/cutoffselector'
+// not via the refresher's index, as the Refresher component uses these atoms.
+import { isRefreshInterval, refreshIntervalsAtom } from '../../components/refresher/intervals'
 import { atomOf, defineUpstreamSetting } from './setting'
 
 
@@ -114,11 +116,14 @@ export const navigatorCollapsedSectionsSetting = defineUpstreamSetting<string[]>
 // The discovery refresh interval in milliseconds, or null when refreshing only
 // on request. Unless users opt into automatic refreshing, they stay in control
 // of when discoveries (and thus host load) happen, so the interval defaults to
-// null, also in place of invalid stored intervals.
+// null, also in place of invalid stored intervals and of stored intervals not
+// offered by the auto-refresh menu, such as stored by other builds; the stored
+// interval itself stays untouched.
 const storedRefreshIntervalSetting = defineUpstreamSetting<number | null>(refreshIntervalKey, null)
 export const discoveryRefreshIntervalAtom = atom(
     (get) => {
         const interval = get(atomOf(storedRefreshIntervalSetting))
-        return typeof interval === 'number' && Number.isInteger(interval) && interval > 500 ? interval : null
+        return isRefreshInterval(interval) && get(refreshIntervalsAtom).some(entry => entry.interval === interval)
+            ? interval : null
     },
     (_get, set, interval: number | null) => set(atomOf(storedRefreshIntervalSetting), interval))

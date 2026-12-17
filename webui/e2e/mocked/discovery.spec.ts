@@ -37,7 +37,8 @@ test.describe('discovery', () => {
         expect(discoveries).toHaveLength(1)
     })
 
-    for (const stored of ['"bogus"', 'garbage{', '250']) {
+    // 2000 is a valid interval, but not offered by the default intervals.
+    for (const stored of ['"bogus"', 'garbage{', '250', '2000']) {
         test(`does not discover automatically for the invalid stored refresh interval ${stored}`, async ({ page }) => {
             await page.addInitScript(value => localStorage.setItem('gw.refresh.interval', value), stored)
             await loadWithoutDiscovery(page)

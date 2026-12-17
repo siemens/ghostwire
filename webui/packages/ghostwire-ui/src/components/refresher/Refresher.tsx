@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react'
 
-import { useAtom } from 'jotai'
+import { useAtom, useAtomValue } from 'jotai'
 
 import { IxDropdownButton, IxDropdownItem, IxIconButton, IxTooltip } from '@siemens/ix-react'
 import { iconRefresh, iconRefreshCancelled, iconReload } from '@siemens/ix-icons/icons'
@@ -13,29 +13,10 @@ import { discoveryRefreshingAtom } from '../discovery'
 import { discoveryRefreshIntervalAtom } from '../../views/settings'
 import { useId } from '../../hooks/id'
 
+import { refreshIntervalsAtom } from './intervals'
+
 
 const defaultThrobberThreshold = 500/* ms */
-
-export interface RefresherInterval {
-    /** 
-     * interval label to show; if undefined then a suitable label will be
-     * derived from the interval number.
-     */
-    label?: string
-    /** interval in milliseconds, or null if off. */
-    interval: number | null
-}
-
-const defaultIntervals = [
-    { interval: null },
-    { interval: 500 },
-    { interval: 1000 },
-    { interval: 5 * 1000 },
-    { interval: 10 * 1000 },
-    { interval: 30 * 1000 },
-    { interval: 60 * 1000 },
-    { interval: 5 * 60 * 1000 },
-] as RefresherInterval[]
 
 /**
  * Converts an interval number in milliseconds into a suitable textual label,
@@ -89,11 +70,6 @@ export interface RefresherProps {
      * defaults to 500ms. 
      */
     throbberThreshold?: number
-    /**
-     * an array of refresh intervals; if left undefined, then a default array is
-     * applied.
-     */
-    intervals?: RefresherInterval[]
 }
 
 /**
@@ -106,24 +82,20 @@ export interface RefresherProps {
  * This component actually renders two Siemens iX buttons:
  * - on-demand refresh button,
  * - refresh interval dropdown button, which shows an interval selection menu
- *   when pressed (clicked, touched, ...).
+ *   when pressed (clicked, touched, ...); the menu offers the intervals of
+ *   `refreshIntervalsAtom`, which the app sets from its configuration.
  *
  * This component originates from the [lxkns](https://github.com/thediveo/lxkns)
  * project and has been licensed under the MIT License to this project.
  */
-export const Refresher = ({ throbberThreshold, intervals }: RefresherProps) => {
+export const Refresher = ({ throbberThreshold }: RefresherProps) => {
     const refreshId = useId('refresher')
     const intervalsId = useId('refresherintervals')
+    const intervals = useAtomValue(refreshIntervalsAtom)
     const [refreshInterval, setRefreshInterval] = useAtom(discoveryRefreshIntervalAtom)
     const [refreshing, setRefreshing] = useAtom(discoveryRefreshingAtom)
     const throbbing = useDelayed(refreshing, throbberThreshold ?? defaultThrobberThreshold)
     const [showIntervals, setShowIntervals] = useState(false)
-
-    intervals = [...(intervals || defaultIntervals)]
-        .map(i => ({
-            interval: i.interval,
-            label: i.label || intervalToLabel(i.interval)
-        } as RefresherInterval))
 
     const intervalTitle = refreshInterval !== null
         ? "auto-refresh interval " + intervalToLabel(refreshInterval)
@@ -152,7 +124,7 @@ export const Refresher = ({ throbberThreshold, intervals }: RefresherProps) => {
             {intervals.map(i =>
                 <IxDropdownItem
                     key={i.interval ?? -1}
-                    label={i.label}
+                    label={i.label || intervalToLabel(i.interval)}
                     checked={i.interval === refreshInterval}
                     onClick={() => setRefreshInterval(i.interval)}
                 />)}

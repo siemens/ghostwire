@@ -27,7 +27,9 @@ import { iconQuestion } from '@siemens/ix-icons/icons'
 import {
     Discovery, discoveryExtensionsAtom, resolveDiscoveryExtensions, useDiscovery,
 } from '../components/discovery'
-import { Refresher } from '../components/refresher'
+import {
+    Refresher, refreshIntervalsAtom, type RefresherInterval, resolveRefreshIntervals,
+} from '../components/refresher'
 
 import { WiringIconUrl } from '../icons/views/Wiring'
 import { DetailsIconUrl } from '../icons/views/Details'
@@ -75,15 +77,6 @@ import { Baseline } from '../components/baseline'
 // The iX foundation and themes, in the "ix" cascade layer.
 import '../styles/ix.css'
 
-
-const refresherIntervals = [
-    { interval: null },
-    { interval: 1000 },
-    { interval: 5 * 1000 },
-    { interval: 30 * 1000 },
-    { interval: 60 * 1000 },
-    { interval: 5 * 60 * 1000 },
-]
 
 // The views showing the containee navigator, and among them the overviews
 // where the containee filter applies.
@@ -543,7 +536,7 @@ const GhostwireApp = () => {
                             <NetnsCountBadge shown={visibleIpStackCount} total={IpStackCount} />}
                         {enableSnapshot && IpStackCount > 0 &&
                             <ScreenshotButton target={snapshotRef} />}
-                        <Refresher intervals={refresherIntervals} />
+                        <Refresher />
                     </HeaderItems>
                 </IxApplicationHeader>
 
@@ -646,6 +639,16 @@ const DiscoveryExtensions = ({ extensions, children }: {
     return children
 }
 
+// Sets the refresh intervals in the app's state before the first discovery,
+// for both the auto-refresh menu and the effective refresh interval.
+const RefreshIntervals = ({ intervals, children }: {
+    intervals: readonly RefresherInterval[]
+    children: React.ReactNode
+}) => {
+    useHydrateAtoms(new Map([[refreshIntervalsAtom, intervals]]))
+    return children
+}
+
 // Finally, the exported App component wraps the themed app component into a
 // Jotai state provider, to keep state provision and app theme switching
 // separated. And we also place the router high up here, as well as the
@@ -656,6 +659,8 @@ export const App = ({ config = {} }: AppProps) => {
     const views = useMemo(() => resolveViews(config.views), [config])
     const settingsSections = useMemo(() => resolveSettingsSections(config.settings), [config])
     const extensions = useMemo(() => resolveDiscoveryExtensions(config.discovery?.extensions), [config])
+    const refreshIntervals = useMemo(
+        () => resolveRefreshIntervals(config.discovery?.refreshIntervals), [config])
     return (
         <BrandingProvider value={branding}>
             <HelpChaptersProvider value={helpChapters}>
@@ -663,9 +668,11 @@ export const App = ({ config = {} }: AppProps) => {
                     <SettingsSectionsProvider value={settingsSections}>
                         <StateProvider>
                             <DiscoveryExtensions extensions={extensions}>
-                                <Router basename={basename}>
-                                    <ThemedApp ixTheme={config.ixTheme} />
-                                </Router>
+                                <RefreshIntervals intervals={refreshIntervals}>
+                                    <Router basename={basename}>
+                                        <ThemedApp ixTheme={config.ixTheme} />
+                                    </Router>
+                                </RefreshIntervals>
                             </DiscoveryExtensions>
                         </StateProvider>
                     </SettingsSectionsProvider>

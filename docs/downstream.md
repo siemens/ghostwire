@@ -484,6 +484,10 @@ const config: GhostwireAppConfig = {
     ixTheme: 'community',          // name of the iX theme, see below
     discovery: {                   // discovery extensions parsing additional data
         extensions: [fooExtension],
+        refreshIntervals: [        // intervals of the auto-refresh menu
+            { interval: 10_000 },
+            { interval: 2 * 60_000, label: 'every 2 minutes' },
+        ],
     },
     views: [fooView],              // additional views with their menu items
     settings: [fooSettings],       // additional settings tabs and fields
@@ -942,6 +946,40 @@ console error, and the web UI then uses no extensions.
 For writing extensions and views, `ghostwire-ui` exports the discovery model
 with its types and helpers, such as `Discovery`, `NetworkNamespace`, and
 `netnsName`, as well as `useDiscovery()`.
+
+### Refresh Intervals
+
+The auto-refresh menu in the application header offers the refresh intervals
+off, 1s, 5s, 30s, 1min, and 5min by default. Downstream builds can offer
+different intervals instead, such as for hosts where frequent discoveries are
+too costly:
+
+```tsx
+import type { GhostwireAppConfig } from 'ghostwire-ui'
+
+const config: GhostwireAppConfig = {
+    discovery: {
+        refreshIntervals: [
+            { interval: 10_000 },
+            { interval: 2 * 60_000, label: 'every 2 minutes' },
+        ],
+    },
+}
+```
+
+Each `RefresherInterval` has an `interval` in milliseconds, which must be a
+whole number above 500, or `null` for "off", as well as an optional `label`;
+without a label, the menu shows a label derived from the interval, such as
+"10s" or "1min 30s". The menu shows the intervals in the order given and always
+offers "off": if the list lacks an `{ interval: null }` entry, "off" comes
+first. Automatic refreshing stays off until users choose an interval, which the
+browser remembers in its local storage. Remembered intervals not in the list,
+such as from builds offering other intervals, read as "off", without being
+forgotten.
+
+Misconfigured intervals – empty lists, intervals that aren't whole numbers
+above 500, or duplicate intervals – get logged as a console error, and the web
+UI then offers the default intervals.
 
 ### Views
 

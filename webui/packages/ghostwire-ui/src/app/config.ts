@@ -6,6 +6,7 @@ import type React from 'react'
 
 import { defaultBranding, type Branding } from '../components/branding'
 import type { HelpChapter } from '../components/helpviewer'
+import type { RefresherInterval } from '../components/refresher'
 import type { DiscoveryExtension } from '../models/gw'
 
 /** Configuration of the integrated help. */
@@ -27,6 +28,21 @@ export interface GhostwireDiscoveryConfig {
      * `useDiscoveryExtension`.
      */
     extensions?: readonly DiscoveryExtension<unknown>[]
+    /**
+     * the intervals offered by the auto-refresh menu of the application
+     * header, in the order given, replacing the default intervals off, 1s, 5s,
+     * 30s, 1min, and 5min. Each entry has an `interval` in milliseconds, which
+     * must be a whole number above 500 (ms), or `null` for "off", and an
+     * optional `label`; entries without a label get a label derived from their
+     * interval, such as "30s" or "1min 30s". The menu always offers "off": if
+     * the list has no `{ interval: null }` entry, an "off" entry comes first.
+     * Automatic refreshing stays off until users choose an interval, and
+     * stored intervals not in the list read as "off". Misconfigured lists –
+     * empty lists, intervals that aren't whole numbers above the minimum, or
+     * duplicate intervals – get logged as a console error, falling back to the
+     * default intervals.
+     */
+    refreshIntervals?: readonly RefresherInterval[]
 }
 
 /**
