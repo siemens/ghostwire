@@ -193,11 +193,12 @@ The solution deployed by our Ghostwire UI is thus as follows:
 - to build with different themes and branding: `VITE_APP_CONFIG=<config
   module> yarn build`, optionally with `VITE_APP_INDEX_HTML=<page shell>`;
   please see [Downstream
-  Distributions](../docs/downstream.md#web-ui-themes-and-branding).
+  Distributions](../docs/downstream.md#web-ui-themes-branding-and-extensions).
 
 - to lint and type-check: `yarn lint` and `yarn typecheck`, which covers the
-  packages as well as the end-to-end tests; `yarn typecheck:e2e` checks only
-  the end-to-end tests.
+  packages, the end-to-end tests, as well as the app configuration overlay of
+  the `branded` end-to-end tests; `yarn typecheck:e2e` checks only the
+  end-to-end tests, and `yarn typecheck:overlay` only the overlay.
 
 - to run the end-to-end tests: `yarn e2e` against a mocked discovery service,
   and `yarn e2e:live` against a real Ghostwire service; please see [End-to-End
@@ -227,7 +228,8 @@ suites, which can also be run from the repository root using `make e2e` and
     of failing or hanging discoveries;
   - the example downstream build with the configuration overlay in
     `e2e/branded/overlay/` on port 4174, tested by the specs in `e2e/branded/`:
-    its iX theme, fonts, branding, favicon, page shell, and about content.
+    its iX theme, fonts, branding, favicon, page shell, About tabs, and help
+    chapters with living examples.
 
 - `yarn e2e:live` tests what only a real Ghostwire service shows (see
   `playwright.live.config.ts` and `e2e/live/`). It needs Docker: it builds the
@@ -297,7 +299,8 @@ This directory is a yarn workspace with two packages:
       note that we don't package the SVG icon source files directly, but instead
       use only their SVG paths and cleanly re-package them. See `yarn icons` as
       well as the top-level `icon/` directory for details. `icons/ix/` contains
-      the generated Siemens iX icons.
+      the generated Siemens iX icons, and the generated `icons/index.ts`
+      exports all icons as `ghostwire-ui/icons`.
     - `models/gw/` – Ghostwire's information model, ready for easy navigation
       because it has the JSON textual references resolved into JS object
       references. Also contains the conversion from JSON into the final and
@@ -308,7 +311,10 @@ This directory is a yarn workspace with two packages:
       raw colors), and the iX CSS in the `ix` cascade layer.
     - `utils/` – misc. non-component things.
     - `views/` – the individual views/routes of the Ghostwire UI.
-    - `index.ts` – the public API of the library.
+    - `index.ts` – the public API of the library; `help.ts` – the help kit
+      `ghostwire-ui/help`; `buildingblocks.ts` – the building blocks of views
+      and living examples, which both export, while the parts of the app shell
+      stay internal.
   - `vite.js` – the Vite plugin preset for apps using the library.
   - `.storybook/` – the Storybook configuration; the stories live next to their
     components.

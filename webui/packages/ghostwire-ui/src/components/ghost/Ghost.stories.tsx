@@ -2,23 +2,13 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { useEffect } from 'react'
-
 import type { Meta, StoryObj } from '@storybook/react-vite'
-
-import { Provider, useSetAtom } from 'jotai'
 
 import { IxTypography } from '@siemens/ix-react'
 
-import { discoveryRefreshingAtom } from '../discovery'
+import type { GhostwireStoryParameters } from '../../storybook'
 
 import { Ghost } from './Ghost'
-
-const StartRefresh = () => {
-    const setRefreshing = useSetAtom(discoveryRefreshingAtom)
-    useEffect(() => setRefreshing(true), [setRefreshing])
-    return null
-}
 
 const meta: Meta<typeof Ghost> = {
     title: 'Ghostwire/Ghost',
@@ -30,7 +20,7 @@ const meta: Meta<typeof Ghost> = {
         children: { control: false },
     },
     decorators: [
-        (Story) => <div style={{ height: '30ex' }}><Provider><Story /></Provider></div>,
+        (Story) => <div style={{ height: '30ex' }}><Story /></div>,
     ],
     tags: ['autodocs'],
 }
@@ -41,15 +31,11 @@ type Story = StoryObj<typeof Ghost>
 
 export const Idle: Story = {}
 
-/** Keeps the discovery refresh going forever by never answering the fetch. */
+/** Keeps the discovery refresh going forever. */
 export const Refreshing: Story = {
-    beforeEach: () => {
-        const origFetch = globalThis.fetch
-        globalThis.fetch = () => new Promise<Response>(() => { })
-        return () => { globalThis.fetch = origFetch }
+    parameters: {
+        ghostwire: {
+            refreshing: true,
+        } satisfies GhostwireStoryParameters,
     },
-    render: (args) => <>
-        <StartRefresh />
-        <Ghost {...args} />
-    </>,
 }

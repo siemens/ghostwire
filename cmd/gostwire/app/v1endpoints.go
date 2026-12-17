@@ -24,6 +24,7 @@ import (
 func init() {
 	plugger.Group[RouteHandler]().Register(
 		func(cmd *cobra.Command, cizer containerizer.Containerizer) (string, string, http.HandlerFunc) {
+			extensions := discoveryExtensionsOf(cmd)
 			return "GET",
 				"/json",
 				func(w http.ResponseWriter, req *http.Request) {
@@ -33,14 +34,16 @@ func init() {
 						discoveryLabels[ieappicon.IEAppDiscoveryLabel] = ieappicons[0]
 					}
 					allnetns := gostwire.Discover(req.Context(), cizer, discoveryLabels)
-					result := apiv1.NewDiscoveryResult(allnetns)
-					w.Header().Set("Content-Type", "application/json")
-					w.WriteHeader(http.StatusOK)
-					err := json.NewEncoder(w).Encode(&result)
+					result, err := marshalDiscoveryResult(req, cmd, allnetns, extensions)
 					if err != nil {
 						slog.Error("discovery result marshalling failure",
 							xslog.Error(err))
+						http.Error(w, "discovery result marshalling failure", http.StatusInternalServerError)
+						return
 					}
+					w.Header().Set("Content-Type", "application/json")
+					w.WriteHeader(http.StatusOK)
+					_, _ = w.Write(append(result, '\n'))
 				}
 		}, plugger.WithPlugin(RoutePluginJSON))
 	plugger.Group[RouteHandler]().Register(

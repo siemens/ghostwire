@@ -13,7 +13,7 @@ import type { SvgIconProps } from '../svgicon'
 import { DormantIcon, DownIcon, LowerLayerDownIcon, UpIcon } from '../../icons/operstates'
 import { PromiscuousIcon } from '../../icons/Promiscuous'
 
-import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, type NetworkInterface, nifDisplayAlias, nifId, nifKindDescription, orderAddresses, SRIOVRole, dualStack } from '../../models/gw'
+import { AddressFamily, type AddressFamilySet, GHOSTWIRE_LABEL_ROOT, isProxyRedirectNif, type NetworkInterface, nifDisplayAlias, nifId, nifKindDescription, nifPeerDescription, orderAddresses, SRIOVRole, dualStack } from '../../models/gw'
 import { OperationalState } from '../../models/gw'
 import { useContextualId } from '../idcontext'
 import { TooltipWrapper } from '../../utils/tooltipwrapper'
@@ -21,6 +21,8 @@ import { passiveRelationClassName, relationClassName } from '../../utils/relclas
 import { TargetCapture } from '../targetcapture'
 import { NifCheckbox } from '../nifcheckbox'
 import { NifIcon } from '../nificon'
+
+import { nifGlow } from './glow'
 
 
 // The outer span holding together an optional "hardware" NIC icon as well
@@ -147,8 +149,10 @@ const nifBadgeStyles = (theme: Theme): CSSObject => ({
     '& .svgicon.hwnif': {
     },
 
-    '& .nif-alias-proxy-redirect': {
-        // TODO: highlight
+    // network interfaces of the Industrial Edge "proxy-redirect" network glow
+    // like their wires, keeping their operational state outlines.
+    '&.glow': {
+        boxShadow: nifGlow(theme.palette.wire.glow),
     },
 })
 
@@ -302,12 +306,23 @@ export interface NifBadgeProps {
  * first in the generated class name. Relation class names are generated only
  * in these situations:
  * - "physical" network interface (which has a relation to the external
- *   "world").
+ *   "world"), and SR-IOV VF with its PF.
  * - veth or netkit pair.
  * - MACVLAN network interface and its MACVLAN master.
  * - IPVLAN network interface and its IPVLAN master.
- * - VXLAN.
- * - TODO: TAPTUN.
+ * - VXLAN overlay and its underlay.
+ * - VLAN and its master, where hovering the master doesn't light up its VLANs.
+ * - dummy network interface (with its wire leading nowhere).
+ *
+ * TAP/TUN network interfaces don't get relation class names, as the wiring
+ * doesn't show the processes serving them.
+ *
+ * The tooltip of a network interface badge describes the kind of network
+ * interface and lists its IP addresses, followed by the other end of a veth or
+ * netkit pair.
+ *
+ * The network interfaces of the Industrial Edge "proxy-redirect" network, that
+ * is, the network's bridge, its ports, and their peers, glow like their wires.
  */
 export const NifBadge = ({
     nif,
@@ -365,14 +380,17 @@ export const NifBadge = ({
         .filter(addr => families.includes(addr.family))
         .sort(orderAddresses)
         .map(addr => <span key={addr.address}>{addr.address}<br /></span>)
+    const peerDescription = nifPeerDescription(nif)
     const tooltip = <>
         {(tooltipBase ? tooltipInternalNetwork + tooltipBase + ' network interface' : '')}{vxlanDetails}{netkitDetails}{[withOverlays, withMacvlans, withIpvlans].filter(s => s).join(' and')}<br />
         {nifAddrs}
+        {peerDescription && <>⟷ {peerDescription}</>}
     </>
 
     const stretchBadgeClass = stretch ? 'stretch' : ''
     const alignRightClass = alignRight ? 'alignright' : ''
     const aliasClass = displayAlias ? `nif-alias-${displayAlias}` : ''
+    const glowClass = isProxyRedirectNif(nif) ? 'glow' : ''
 
     // In order to support the hover functionality in wiring views, where the
     // use can hover over any part of a wire and connected network interfaces
@@ -426,6 +444,9 @@ export const NifBadge = ({
                 break;
         }
     }
+    if (nif.kind === 'dummy') { // ...wire leading nowhere.
+        relationClasses.push(relationClassName(domIdBase, nif))
+    }
 
     const handleBadgeClick = (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
         if (onClick) {
@@ -466,12 +487,12 @@ export const NifBadge = ({
                 <NifButton
                     type="button"
                     {...buttonProps}
-                    className={clsx('reference', stretchBadgeClass, alignRightClass)}
+                    className={clsx('reference', stretchBadgeClass, alignRightClass, glowClass)}
                     onClick={handleBadgeClick}
                 >{content}{endIcon}</NifButton>
             ) ||
                 <Nif
-                    className={clsx(nif.operstate.toLowerCase(), stretchBadgeClass, alignRightClass)}
+                    className={clsx(nif.operstate.toLowerCase(), stretchBadgeClass, alignRightClass, glowClass)}
                 >{content}{endIcon}</Nif>
             }
             {(capture || nifCheck) && !alignRight &&

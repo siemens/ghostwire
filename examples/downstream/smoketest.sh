@@ -9,11 +9,19 @@
 # additional decorator applied.
 #
 # Usage: smoketest.sh IMAGE
+#
+# The expectations default to an image built using the upstream Dockerfile with
+# the upstream web UI; for other images, set:
+#   - SMOKETEST_TITLE: the image's title label, defaults to "gostwire".
+#   - SMOKETEST_BRAND: the brand name in the web UI's page title and passed by
+#     the service to the web UI, defaults to "Ghostwire".
 set -euo pipefail
 
 image="${1:?usage: smoketest.sh IMAGE}"
 name="gostwire-downstream-smoketest"
 port="${SMOKETEST_PORT:-5097}"
+title="${SMOKETEST_TITLE:-gostwire}"
+brand="${SMOKETEST_BRAND:-Ghostwire}"
 repo="$(realpath "$(dirname "$0")/../..")"
 
 fail() { echo "❌ $*" >&2; exit 1; }
@@ -28,7 +36,7 @@ expect_eq "entrypoint" "$(docker inspect -f '{{json .Config.Entrypoint}}' "${ima
 expect_eq "cmd" "$(docker inspect -f '{{json .Config.Cmd}}' "${image}")" '["--http","[::]:5000"]'
 expect_eq "user" "$(docker inspect -f '{{.Config.User}}' "${image}")" "65534"
 expect_eq "title label" \
-    "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.title"}}' "${image}")" "gostwire"
+    "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.title"}}' "${image}")" "${title}"
 
 # Restoring file capabilities requires root, so extract the service binary
 # with sudo, unless already running as root.
@@ -75,8 +83,16 @@ ok "additional decorator"
 curl -sf -D - -o /dev/null "${base}/json" | grep -qi '^X-Example-Override: hello' || fail "upstream endpoint not overridden"
 ok "overridden upstream endpoint"
 
+curl -sf "${base}/json" \
+    | grep -qE '"example.org/hello":\{"greeting":"hello","network-namespaces":\{"[0-9]+":\{"processes":[1-9]' \
+    || fail "no discovery extension data"
+ok "discovery extension data"
+
 curl -sf "${base}/mobyshark" | grep -q '"containers"' || fail "no /mobyshark"
 ok "Gostwire API"
 
-curl -sf "${base}/w" | grep -q 'window.dynvars = {"enableMonolith"' || fail "no default web UI"
-ok "default web UI"
+webui="$(curl -sf "${base}/w")" || fail "no web UI"
+[[ "${webui}" == *"<title>${brand}</title>"* ]] || fail "unexpected web UI, not titled ${brand}"
+[[ "${webui}" == *'window.dynvars = {"enableMonolith"'*'"brand":"'"${brand}"'"'* ]] \
+    || fail "web UI not passed the brand ${brand}"
+ok "web UI branded ${brand}"

@@ -39,3 +39,9 @@ export const InitialNamespace: Story = {
         netns: initialNetns,
     },
 }
+
+export const IndustrialEdge: Story = {
+    args: {
+        industrialEdge: true,
+    },
+}

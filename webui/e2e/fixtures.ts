@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test'
+import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
 export { expect }
 
@@ -51,6 +51,12 @@ export const settingsOverlay = (page: Page) => page.locator('ix-menu-settings')
 
 /** Returns the about overlay of the application menu. */
 export const aboutOverlay = (page: Page) => page.locator('ix-menu-about')
+
+/**
+ * Returns the tab panel of the specified settings or about overlay, which
+ * scrolls the content of the shown tab.
+ */
+export const overlayTabContent = (overlay: Locator) => overlay.getByRole('tabpanel')
 
 /**
  * Returns the iX modal with the specified header title; use `.getByRole('dialog')`
@@ -122,3 +128,6 @@ export const expectChapterRendered = async (page: Page) => {
 export const expectCurrentChapter = async (page: Page, title: string) => {
     await expect(tocChapters(page).and(page.locator('[aria-current="page"]'))).toHaveText(title)
 }
+
+/** Returns the rgb() CSS color of the specified "#rrggbb" color. */
+export const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`

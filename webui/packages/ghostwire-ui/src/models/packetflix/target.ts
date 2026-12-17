@@ -37,7 +37,10 @@ export interface NetnsTarget {
      */
     starttime?: number
 
-    // TODO: capture-service, captureport
+    // The cluster-related target fields "node-name", "cluster",
+    // "capture-service", and "captureport" are left out on purpose: the UI
+    // hands over captures to the packetflix service serving the UI, which
+    // ignores these fields.
 }
 
 /**

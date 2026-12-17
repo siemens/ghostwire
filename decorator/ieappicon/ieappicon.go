@@ -6,11 +6,10 @@ package ieappicon
 
 import (
 	"encoding/base64"
-	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -21,8 +20,9 @@ import (
 	"github.com/thediveo/lxkns/decorator/industrialedge"
 	"github.com/thediveo/lxkns/model"
 	"github.com/thediveo/nonstd/xslog"
-	"github.com/thediveo/procfsroot"
 	"github.com/thediveo/whalewatcher/v2/engineclient/moby"
+
+	"github.com/siemens/ghostwire/v2/edgecore"
 )
 
 // IconLabel is the name of a label storing a container's icon in form of a
@@ -119,10 +119,11 @@ func loadProjectIcons(engines []*model.ContainerEngine, projects []ieAppProject)
 	slog.Debug("discovering IE App icons")
 	// First, locate the Edge Core and fetch its platformbox database, as that
 	// tells us more details about the currently installed IE Apps.
-	edgeCorePID := edgeCoreContainerPID(engines)
-	if edgeCorePID == 0 {
+	core := edgecore.Container(engines)
+	if core == nil {
 		return
 	}
+	edgeCorePID := core.PID
 	db, err := ieddata.OpenInPID(platformboxdbName, edgeCorePID)
 	if err != nil {
 		slog.Error("cannot access IED IE App data base", xslog.Error(err))
@@ -185,19 +186,11 @@ func loadAppIcon(app *ieddata.App, edgeCorePID model.PIDType) string {
 	}
 	// Regenerate the icon path in a way that we can access it inside the
 	// Edge core runtime container.
-	iconPath := "/data/BoxCache/app/" + fields[len(fields)-2] + "/" + fields[len(fields)-1]
-	root := fmt.Sprintf("/proc/%d/root/", edgeCorePID)
-	path, err := procfsroot.EvalSymlinks(iconPath, root, procfsroot.EvalFullPath)
-	if err != nil {
-		slog.Error("IE App with core-relative icon path",
-			slog.String("path", iconPath),
-			xslog.Error(err))
-		return ""
-	}
-	iconBytes, err := os.ReadFile(root + path)
+	iconPath := "data/BoxCache/app/" + fields[len(fields)-2] + "/" + fields[len(fields)-1]
+	iconBytes, err := fs.ReadFile(edgecore.RootFS(edgeCorePID), iconPath)
 	if err != nil {
 		slog.Error("cannot read IE App icon file",
-			slog.String("path", root+path),
+			slog.String("path", "/"+iconPath),
 			xslog.Error(err))
 		return ""
 	}
@@ -208,27 +201,11 @@ func loadAppIcon(app *ieddata.App, edgeCorePID model.PIDType) string {
 	default:
 		slog.Error("invalid mime type for IE App icon ",
 			slog.String("mimetype", mimetype),
-			slog.String("path", root+path))
+			slog.String("path", "/"+iconPath))
 		return ""
 	}
 	slog.Debug("successfully loaded IE APP icon",
 		slog.String("mimetype", mimetype),
-		slog.String("path", root+path))
+		slog.String("path", "/"+iconPath))
 	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(iconBytes)
-}
-
-// edgeCoreContainerPID returns the PID of the IED core runtime container, if
-// present. Otherwise returns a zero PID.
-func edgeCoreContainerPID(engines []*model.ContainerEngine) model.PIDType {
-	for _, engine := range engines {
-		if engine.Type != moby.Type {
-			continue
-		}
-		for _, container := range engine.Containers {
-			if container.Name == ieddata.EdgeIotCoreContainerName {
-				return container.PID
-			}
-		}
-	}
-	return 0
 }

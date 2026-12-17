@@ -8,8 +8,7 @@ import { StoppedStateIcon } from '../../icons/containeestates/StoppedState'
 import { PausedStateIcon } from '../../icons/containeestates/PausedState'
 import { RunningStateIcon } from '../../icons/containeestates/RunningState'
 import { ContaineeTypeIcon } from '../../utils/containeetypeicon'
-import { useAtom } from 'jotai'
-import { showNamespaceIdsAtom } from '../../views/settings'
+import { showNamespaceIdsSetting, useSettingValue } from '../../views/settings'
 import { capsnames } from '../../utils/capabilities'
 import { Capability } from '../capability'
 import styled from '@emotion/styled'
@@ -148,7 +147,7 @@ export interface ContaineeDetailsProps {
  * names.
  */
 export const ContaineeDetails = ({ containee, families: fams, className }: ContaineeDetailsProps) => {
-    const [showNamespaceIds] = useAtom(showNamespaceIdsAtom)
+    const showNamespaceIds = useSettingValue(showNamespaceIdsSetting)
 
     const families = fams || dualStack
 

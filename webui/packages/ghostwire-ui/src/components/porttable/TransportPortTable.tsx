@@ -8,14 +8,15 @@ import { ListeningIcon } from '../../icons/Listening'
 import { ConnectedIcon } from '../../icons/portstates/Connected'
 import { dualStack, orderByState, type TransportPort } from '../../models/gw'
 import { SortableTable } from '../compacttable'
+import { useIndustrialEdgeDevice } from '../discovery'
 
 import {
-    addressColumn, type PortColumn, portColumn, portRowKey, portRows, type PortTableProps,
+    addressColumn, portColumn, portColumnVariants, portRowKey, portRows, type PortTableProps,
     protocolColumn, serviceColumn, userColumn,
 } from './columns'
 
 
-const columns: PortColumn<TransportPort>[] = [
+const columns = portColumnVariants<TransportPort>(industrialEdge => [
     {
         id: 'state',
         label: 'St',
@@ -38,8 +39,8 @@ const columns: PortColumn<TransportPort>[] = [
     addressColumn('remoteaddress', 'Remote', port => port.remoteAddress, port => !!port.remotePort),
     portColumn('remoteport', 'Port', port => port.remotePort || undefined),
     serviceColumn('remoteservice', 'Service', port => port.remoteServicename),
-    userColumn(),
-]
+    userColumn(undefined, industrialEdge),
+])
 
 // Orders by local port, protocol, and state, showing listening ports before
 // connected ports, then by local address, remote address, and remote port.
@@ -56,13 +57,15 @@ const transportPortKey = (port: TransportPort) =>
  * This component's name on purpose stutters to such an extreme extend that it
  * will end the Go-phers' world domination by making them cry endlessly.
  */
-export const TransportPortTable = ({ netns, families = dualStack, hideEmpty }: PortTableProps) => {
+export const TransportPortTable = ({ netns, families = dualStack, hideEmpty, industrialEdge }: PortTableProps) => {
+    const onIED = useIndustrialEdgeDevice()
     const rows = useMemo(() => portRows(
         netns.transportPorts.filter(port => families.includes(port.localAddress.family)),
         transportPortKey,
     ), [netns, families])
 
     return rows.length || !hideEmpty
-        ? <SortableTable columns={columns} rows={rows} rowKey={portRowKey} defaultOrder={defaultOrder} />
+        ? <SortableTable columns={columns(industrialEdge ?? onIED)} rows={rows} rowKey={portRowKey}
+            defaultOrder={defaultOrder} />
         : null
 }

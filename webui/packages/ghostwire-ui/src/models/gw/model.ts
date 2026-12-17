@@ -11,6 +11,8 @@ import type { NetworkNamespace, NetworkNamespaces } from './netns'
 import type { PortUser, TransportPort } from './ports'
 import { isBusybox } from '.'
 import type { ForwardedPort } from './forwardedports'
+import type { DiscoveryExtension } from './extensions'
+import { parseDiscoveryExtensions } from './extensiondata'
 
 /* Ghostwire's engine v2 own label namespace for passing additional information. */
 export const GHOSTWIRE_LABEL_ROOT = 'gostwire/'
@@ -40,7 +42,19 @@ export interface Discovery {
 // Returns the command line of a process as a list of arguments.
 const commandLine = (cmdline: JSONValue) => (cmdline as string).split(' ')
 
-export const fromjson = (jsondata: JSONObject) => {
+// Returns the IPv4 or IPv6 address of a VXLAN remote or source address object,
+// such as {"remote_ipv4": "192.0.2.1"}, if any.
+const vxlanAddress = (jaddr: JSONValue | undefined, kind: 'remote' | 'source') => {
+    const addrs = jaddr as JSONObject | undefined
+    return (addrs?.[`${kind}_ipv4`] || addrs?.[`${kind}_ipv6`] || undefined) as string | undefined
+}
+
+/**
+ * Returns the discovery result model of the specified discovery API results,
+ * optionally parsing the data of the specified discovery extensions, see
+ * {@link discoveryExtension}.
+ */
+export const fromjson = (jsondata: JSONObject, extensions: readonly DiscoveryExtension<unknown>[] = []) => {
     const disco = {
         networkNamespaces: {},
         metadata: jsondata['metadata'],
@@ -223,7 +237,9 @@ export const fromjson = (jsondata: JSONObject) => {
                     nif.vxlanDetails = {
                         vid: vxlan.vid as number,
                         arpProxy: vxlan['arp-proxy'] as boolean,
+                        remote: vxlanAddress(vxlan.remote, 'remote'),
                         remotePort: vxlan['remote-port'] as number,
+                        source: vxlanAddress(vxlan.source, 'source'),
                         sourcePortLow: portrange.low as number,
                         sourcePortHigh: portrange.high as number,
                     }
@@ -456,6 +472,8 @@ export const fromjson = (jsondata: JSONObject) => {
     // Fix composer project flavors; projects can only exist from our point of
     // view when there is at least a single, lone container in a project.
     Object.values(projectmap).forEach(project => { project.flavor = project.containers[0].flavor })
+
+    parseDiscoveryExtensions(disco, jsondata, extensions)
 
     return disco
 }

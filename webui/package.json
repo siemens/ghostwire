@@ -10,15 +10,19 @@
   "scripts": {
     "dev": "yarn workspace ghostwire-app dev",
     "build": "yarn workspace ghostwire-app build",
-    "typecheck": "yarn workspaces foreach --all --topological run typecheck && yarn typecheck:e2e",
+    "typecheck": "yarn workspaces foreach --all --topological run typecheck && yarn typecheck:e2e && yarn typecheck:overlay && yarn typecheck:storybook-branded",
     "typecheck:e2e": "tsc -p e2e/tsconfig.json",
+    "typecheck:overlay": "tsc -p e2e/branded/overlay/tsconfig.json",
+    "typecheck:storybook-branded": "tsc -p e2e/branded/storybook/tsconfig.json",
     "lint": "eslint .",
     "preview": "yarn workspace ghostwire-app preview",
     "e2e": "playwright test",
     "e2e:live": "playwright test -c playwright.live.config.ts",
     "icons": "node genicons",
     "storybook": "yarn workspace ghostwire-ui storybook",
-    "build-storybook": "yarn workspace ghostwire-ui build-storybook"
+    "build-storybook": "yarn workspace ghostwire-ui build-storybook",
+    "storybook:branded": "yarn workspace ghostwire-ui exec storybook dev -c ../../e2e/branded/storybook/.storybook --port 6007",
+    "build-storybook:branded": "yarn workspace ghostwire-ui exec storybook build -c ../../e2e/branded/storybook/.storybook -o ../../e2e/branded/storybook/storybook-static"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",

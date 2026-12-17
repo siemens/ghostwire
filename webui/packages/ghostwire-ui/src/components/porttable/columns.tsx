@@ -9,7 +9,7 @@ import {
     type NetworkNamespace, orderAddresses, type PortUser,
 } from '../../models/gw'
 import type { SortableColumn } from '../compacttable'
-import { Process } from '../process'
+import { ProcessInfo } from '../processinfo'
 import { command } from '../procdetails'
 
 import { ServingContainees } from './ServingContainees'
@@ -26,6 +26,11 @@ export interface PortTableProps {
     families?: AddressFamilySet
     /** hide table completely if empty (after filtering) */
     hideEmpty?: boolean
+    /**
+     * labels the groups as apps, as on Industrial Edge devices; defaults to
+     * whether the current discovery is of an Industrial Edge device.
+     */
+    industrialEdge?: boolean
 }
 
 /**
@@ -172,21 +177,38 @@ const userName = (user?: PortUser) => {
  * Returns the column with the users of the ports, that is, their processes
  * with their groups and containers. For ports without any known users, the
  * column shows the containees of the network namespace serving the port
- * instead, if known.
+ * instead, if known. With `industrialEdge` set, the column labels the groups
+ * as apps, as on Industrial Edge devices the composer projects are the apps.
  */
 export const userColumn = <Port,>(
     servingNetns: (port: Port) => NetworkNamespace | undefined = () => undefined,
+    industrialEdge = false,
 ): PortColumn<Port> => ({
     id: 'user',
-    label: 'Group · Container · Process',
+    label: `${industrialEdge ? 'App' : 'Group'} · Container · Process`,
     compare: (rowA, rowB) => userName(rowA.user).localeCompare(userName(rowB.user)),
     render: row => row.user
-        ? <Process cmdline={row.user.cmdline} containee={row.user.containee} pid={row.user.pid} />
+        ? <ProcessInfo cmdline={row.user.cmdline} containee={row.user.containee} pid={row.user.pid} />
         : <ServingContainees netns={servingNetns(row.port)} />,
 })
 
-/** The columns of tables with open ports that might get forwarded. */
-export const openPortColumns: PortColumn<OpenPort>[] = [
+/**
+ * Returns a function returning the port table columns built by the specified
+ * function, either labelling the groups as apps, as on Industrial Edge
+ * devices, or not. It builds both variants only once, so that tables don't
+ * get new column objects upon each render.
+ */
+export const portColumnVariants = <Port,>(columns: (industrialEdge: boolean) => PortColumn<Port>[]) => {
+    const groupColumns = columns(false)
+    const appColumns = columns(true)
+    return (industrialEdge: boolean) => industrialEdge ? appColumns : groupColumns
+}
+
+/**
+ * Returns the columns of tables with open ports that might get forwarded,
+ * labelling the groups as apps if `industrialEdge` is set.
+ */
+export const openPortColumns = portColumnVariants<OpenPort>(industrialEdge => [
     protocolColumn(),
     addressColumn('address', 'Address', port => port.address),
     portColumn('port', 'Port', port => port.port),
@@ -194,5 +216,5 @@ export const openPortColumns: PortColumn<OpenPort>[] = [
     addressColumn('forwardedaddress', 'Forwarded to', port => port.forwardedAddress),
     portColumn('forwardedport', 'Port', port => port.forwardedPort),
     serviceColumn('forwardedservice', 'Service', port => port.forwardedServicename),
-    userColumn(port => port.netns),
-]
+    userColumn(port => port.netns, industrialEdge),
+])

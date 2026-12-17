@@ -2,21 +2,22 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { type PrimitiveAtom, useAtom } from 'jotai'
-
 import { IxSelect, IxSelectItem } from '@siemens/ix-react'
 
-// Arbitrary high cutoff value
+import { type Setting, useSetting } from '../../views/settings/setting'
+
+/** Cutoff always expanding, regardless of the number of elements. */
 export const NEVER = 1e6
 
 const cutoffs = [1, 2, 3, 4, 5, 10, 15, 20, 30]
 
 
 export interface CutoffSelectorProps {
-    /** atom for storing the selected cutoff number. */
-    atom: PrimitiveAtom<number>
-    /** element name */
+    /** setting storing the selected cutoff number. */
+    setting: Setting<number>
+    /** element name, such as "route". */
     element: string
+    /** plural of the element name, defaulting to the element name with an "s". */
     elements?: string
     /** minimal width in ems */
     em?: number
@@ -28,11 +29,11 @@ export interface CutoffSelectorProps {
 
 /**
  * Renders a Siemens iX select for choosing up to how many elements to expand
- * a section, or to always collapse or expand it.
+ * a section, or to always collapse (0) or expand (`NEVER`) it.
  */
-export const CutoffSelector = ({ atom, element, elements: elems, em: ems, label, helperText }: CutoffSelectorProps) => {
+export const CutoffSelector = ({ setting, element, elements: elems, em: ems, label, helperText }: CutoffSelectorProps) => {
 
-    const [cutoff, setCutoff] = useAtom(atom)
+    const [cutoff, setCutoff] = useSetting(setting)
 
     // Yeah, very poor I18N.
     const elements = elems || `${element}s`

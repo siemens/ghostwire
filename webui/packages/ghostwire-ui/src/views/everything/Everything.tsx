@@ -16,7 +16,7 @@ import { CardTray } from '../../components/cardtray'
 import { NetnsDetailCard } from '../../components/netnsdetailcard'
 
 import { isProject, orderNetnsByContainees, sortedNetnsProjects } from '../../models/gw'
-import { showIpFamiliesAtom, showLoopbackAtom, showMACAtom } from '../settings'
+import { showIpFamiliesAtom, showLoopbackSetting, showMACSetting, useSettingValue } from '../settings'
 
 import { ProjectCard } from '../../components/projectcard'
 import { ErrorNotice } from '../../components/errorfallback'
@@ -64,8 +64,8 @@ GuardedNetnsDetailCard.displayName = 'GuardedNetnsDetailCard'
  */
 export const Everything = React.forwardRef<HTMLDivElement, React.BaseHTMLAttributes<HTMLDivElement>>((_props, ref) => {
 
-    const [showLoopbacks] = useAtom(showLoopbackAtom)
-    const [showMAC] = useAtom(showMACAtom)
+    const showLoopbacks = useSettingValue(showLoopbackSetting)
+    const showMAC = useSettingValue(showMACSetting)
     const [families] = useAtom(showIpFamiliesAtom)
 
     // Did the user navigate to a specific network namespace...?

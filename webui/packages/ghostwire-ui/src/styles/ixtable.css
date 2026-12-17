@@ -6,7 +6,7 @@
 
 /*
  * The Siemens iX HTML table styles (classes "ix-table" and "ix-table-striped"),
- * verbatim from the compiled utilities stylesheet of @siemens/ix 6.0.0, which
+ * verbatim from the compiled utilities stylesheet of @siemens/ix 6.1.0, which
  * in turn derives them from scss/utilities/_table.scss (MIT-licensed). They
  * are copied instead of importing the whole utilities stylesheet, as that also
  * brings iX's global link and heading styles. Keep in sync when updating iX.

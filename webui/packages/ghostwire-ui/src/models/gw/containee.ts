@@ -355,7 +355,9 @@ export const containeeDescription = (containee: Containee) => {
         || (containee.flavor.charAt(0) + containee.flavor.slice(1))
     const privileged = isPrivilegedContainer(containee) ? 'privileged ' : ''
     const elevated = !privileged && isElevatedContainer(containee) ? ' with additional non-default capabilities' : ''
-    return `${containerStateString(containee.state)} ${privileged}${flavor} container${elevated}`
+    const kind = isCodespace(containee) ? 'GitHub codespace'
+        : devContainerName(containee) ? 'devcontainer' : 'container'
+    return `${containerStateString(containee.state)} ${privileged}${flavor} ${kind}${elevated}`
 }
 
 /**
@@ -393,6 +395,38 @@ export const containeeDisplayName = (containee: Containee) => {
     }
     return containee.labels['io.kubernetes.container.name'] || containee.name
 }
+
+/**
+ * label of devcontainers with the name of their local workspace folder, as set
+ * by the lxkns devcontainer decorator.
+ */
+export const DEVCONTAINER_NAME_LABEL = 'lxkns.devcontainer.name'
+
+/**
+ * label of GitHub codespaces with their codespace name, as set by the lxkns
+ * devcontainer decorator.
+ */
+export const CODESPACE_NAME_LABEL = 'lxkns.codespace.name'
+
+/**
+ * Returns the name of a devcontainer or GitHub codespace; otherwise, returns
+ * undefined. The name of a devcontainer is the name of its local workspace
+ * folder.
+ *
+ * @param containee containee object
+ */
+export const devContainerName = (containee: Containee): string | undefined =>
+    (isContainer(containee)
+        && (containee.labels[CODESPACE_NAME_LABEL] || containee.labels[DEVCONTAINER_NAME_LABEL]))
+    || undefined
+
+/**
+ * Returns true if the containee is a GitHub codespace.
+ *
+ * @param containee containee object
+ */
+export const isCodespace = (containee: Containee) =>
+    isContainer(containee) && !!containee.labels[CODESPACE_NAME_LABEL]
 
 /**
  * Returns the command name ("comm") of the leader process of a stand-alone
@@ -627,7 +661,9 @@ export const containeesOfNetns = (netns: NetworkNamespace) => (
  *   brackets in case of containers managed by a container engine inside
  *   another container, such as the pod
  *   "[kindlymock-control-plane]:kube-system/coredns-f9fd979d6-bz2tc" inside a
- *   KinD node container, otherwise just the name.
+ *   KinD node container, otherwise just the name. Devcontainers and GitHub
+ *   codespaces are additionally prefixed by their devcontainer name in
+ *   guillemets, such as "«ghostwire» nostalgic_shannon".
  * - bind mounts: the bind-mount path(s).
  *
  * @param containee containee object
@@ -641,5 +677,7 @@ export const containeeFullName = (containee: Containee) => {
     const turtleNamespace =
         (isPod(containee) && containee.containers[0].turtleNamespace)
         || (isContainer(containee) && containee.turtleNamespace)
-    return turtleNamespace ? `[${turtleNamespace}]:${containee.name}` : containee.name
+    const name = turtleNamespace ? `[${turtleNamespace}]:${containee.name}` : containee.name
+    const devName = devContainerName(containee)
+    return devName ? `«${devName}» ${name}` : name
 }

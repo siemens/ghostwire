@@ -3,18 +3,13 @@
 // SPDX-License-Identifier: MIT
 
 import { type ReactNode } from 'react'
-import { atomWithStorage } from 'jotai/utils'
 import styled from '@emotion/styled'
 import { IxIconButton } from '@siemens/ix-react'
 import { iconChevronDown, iconChevronUp } from '@siemens/ix-icons/icons'
 import { Collapse } from '../collapse'
 import { useDiscovery } from '../discovery'
-import { useAtom } from 'jotai'
+import { expandMetadataSetting, useSetting } from '../../views/settings'
 import { CPUList } from '../cpulist'
-
-const expandMetadata = 'ghostwire.expandmd'
-
-const expandMetadataAtom = atomWithStorage(expandMetadata, true)
 
 const Section = styled('div')(({ theme }) => ({
     display: 'grid',
@@ -64,11 +59,11 @@ const MetaRow = ({ name, value }: MetaRowProps) => {
 /**
  * Component `Metadata` renders an expandable/collapsible division showing
  * discovery meta data. The expand/collapse state is made persistent in local
- * storage (and thus per "site").
+ * storage (and thus per "site"), like the settings.
  */
 export const Metadata = () => {
     const discovery = useDiscovery()
-    const [expanded, setExpanded] = useAtom(expandMetadataAtom)
+    const [expanded, setExpanded] = useSetting(expandMetadataSetting)
 
     if (!discovery.metadata) {
         return null

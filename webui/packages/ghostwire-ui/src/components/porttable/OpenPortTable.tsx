@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 
 import { type AddressFamilySet, dualStack, type NetworkNamespace } from '../../models/gw'
 import { SortableTable } from '../compacttable'
+import { useIndustrialEdgeDevice } from '../discovery'
 
 import {
     type OpenPort, openPortColumns, openPortId, openPortKey, portRowKey, portRows, type PortTableProps,
@@ -51,7 +52,8 @@ const openPorts = (netns: NetworkNamespace, families: AddressFamilySet) => {
  * and "open" (listening TCP respectively open UDP) ports used in a specific
  * network namespace.
  */
-export const OpenPortTable = ({ netns, families = dualStack, hideEmpty }: PortTableProps) => {
+export const OpenPortTable = ({ netns, families = dualStack, hideEmpty, industrialEdge }: PortTableProps) => {
+    const onIED = useIndustrialEdgeDevice()
     const rows = useMemo(() => portRows(
         openPorts(netns, families),
         openPortKey,
@@ -60,6 +62,7 @@ export const OpenPortTable = ({ netns, families = dualStack, hideEmpty }: PortTa
     ), [netns, families])
 
     return rows.length || !hideEmpty
-        ? <SortableTable columns={openPortColumns} rows={rows} rowKey={portRowKey} defaultOrder={defaultOrder} />
+        ? <SortableTable columns={openPortColumns(industrialEdge ?? onIED)} rows={rows} rowKey={portRowKey}
+            defaultOrder={defaultOrder} />
         : null
 }

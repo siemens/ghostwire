@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 import type { IpAddress } from './address'
+import { isContainer, ProjectFlavors } from './containee'
 import { GHOSTWIRE_LABEL_ROOT } from './model'
-import { firstContainee, type NetworkNamespace } from './netns'
+import { firstContainee, type NetworkNamespace, netnsName } from './netns'
 import type { PortUser } from './ports'
 
 /**
@@ -106,9 +107,13 @@ export interface TunTapDetails {
 export interface VxlanDetails {
     vid: number
     arpProxy: boolean
-    //remote: TODO:
+    /** remote unicast or multicast group IP address, if any. */
+    remote?: string
+    /** destination UDP port. */
     remotePort: number
-    //source: TODO:
+    /** local source IP address, if any. */
+    source?: string
+    /** source UDP port range; 0 when using the kernel's default range. */
     sourcePortLow: number
     sourcePortHigh: number
 }
@@ -241,6 +246,66 @@ export const nifContainerNetworkName = (nif: NetworkInterface): string | undefin
  */
 export const nifDisplayAlias = (nif: NetworkInterface): string | undefined =>
     nifContainerNetworkName(nif) || nif.ifalias || undefined
+
+/**
+ * name of the Industrial Edge container network connecting the apps with the
+ * reverse proxy of the Industrial Edge runtime.
+ */
+export const PROXY_REDIRECT_NETWORK = 'proxy-redirect'
+
+/**
+ * Returns true if the network interface belongs to the Industrial Edge
+ * "proxy-redirect" network: either it is the network's bridge, a port of this
+ * bridge, or the peer of such a port, such as the network interface of an app
+ * container connected to the "proxy-redirect" network.
+ *
+ * @param nif network interface object.
+ */
+export const isProxyRedirectNif = (nif: NetworkInterface) =>
+    [nif, nif.master, nif.peer?.master].some(
+        n => !!n && nifContainerNetworkName(n) === PROXY_REDIRECT_NETWORK)
+
+const aliasSuffix = (nif: NetworkInterface) => {
+    const alias = nifDisplayAlias(nif)
+    return alias ? ` (~${alias})` : ''
+}
+
+/**
+ * Returns a description of the other end of a veth or netkit network
+ * interface, that is, its peer network interface: the peer's name and alias,
+ * the bridge it is a port of, the network namespace it is in, and the composer
+ * project or Industrial Edge app of the container in this network namespace,
+ * such as "eth0 in mock_bar_1 of compose project mock". Returns undefined if
+ * the network interface has no peer.
+ *
+ * @param nif network interface object.
+ */
+export const nifPeerDescription = (nif: NetworkInterface) => {
+    const peer = nif.peer
+    if (!peer) {
+        return undefined
+    }
+    let description = peer.name + aliasSuffix(peer)
+    if (peer.operstate === OperationalState.Down) {
+        description += ' (down)'
+    }
+    if (peer.master?.kind === 'bridge') {
+        description += ` on bridge ${peer.master.name}${aliasSuffix(peer.master)}`
+    }
+    if (peer.netns === nif.netns) {
+        return description + ' in the same network namespace'
+    }
+    description += ` in ${netnsName(peer.netns)}`
+    const containee = firstContainee(peer.netns)
+    const project = isContainer(containee) ? containee.project : undefined
+    if (project) {
+        const title = project.containers[0]?.labels[GHOSTWIRE_LABEL_ROOT + 'ieapp/title']
+        description += project.flavor === ProjectFlavors.IEAPP
+            ? ` of app ${project.name}${title ? ` (${title})` : ''}`
+            : ` of compose project ${project.name}`
+    }
+    return description
+}
 
 const nifKindDescriptions: { [key: string]: string } = {
     'hw': '(virtual) hardware',

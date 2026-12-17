@@ -10,9 +10,10 @@ import { keyframes } from '@emotion/react'
 import { useResizeObserver } from '../../hooks/resizeobserver'
 import { useContextualId } from '../idcontext'
 import { type Wire, Wiring } from '../wiring'
-import { containeeFullName, firstContainee, type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, nifId, nifKindDescription, OperationalState } from '../../models/gw'
+import { isProxyRedirectNif, type NetworkInterface, type NetworkNamespace, type NetworkNamespaces, netnsName, nifId, nifKindDescription, OperationalState, PROXY_REDIRECT_NETWORK } from '../../models/gw'
 import { isRelationClassName, passiveRelationClassName } from '../../utils/relclassname'
 import { rgba } from '../../utils/rgba'
+import { nifGlow } from '../nifbadge'
 
 
 // The dash array to use for drawing "hot wire" paths.
@@ -106,6 +107,17 @@ const KitchenTable = styled('div')(({ theme }) => ({
     '& g.hot > path:not(.hot)': {
         stroke: theme.palette.divider,
     },
+    // glowing wires and network interfaces glow in the hot color when hot, but
+    // not at all when dimmed.
+    '& path.glow.hot': {
+        color: theme.palette.wire.hot,
+    },
+    '& g.hot > path.glow:not(.hot)': {
+        filter: 'none',
+    },
+    '& .hot > .glow': {
+        boxShadow: nifGlow(theme.palette.wire.hot),
+    },
 }))
 
 // Allow the content pane to grow as necessary, as to snatch up any free
@@ -148,10 +160,7 @@ export interface BreadboardProps {
 const wireEnd = (nif: NetworkInterface, other?: NetworkInterface) => {
     let name = nif.name
     if (other && other.netns !== nif.netns) {
-        const containee = firstContainee(nif.netns)
-        name += nif.netns.isInitial ? ' in the initial network namespace'
-            : containee ? ` in ${containeeFullName(containee)}`
-                : ` in network namespace ${nif.netns.netnsid}`
+        name += ` in ${netnsName(nif.netns)}`
     }
     return nif.operstate === OperationalState.Down ? `${name} (down)` : name
 }
@@ -236,12 +245,16 @@ const extractWiring = (
                 case 'veth':
                 case 'netkit':
                     if (nif.peer && !wires.has(nif.peer) && !wires.has(nif)) {
+                        const proxyRedirect = isProxyRedirectNif(nif)
                         wires.set(nif, {
                             kind: nif.kind,
                             operStateDown: (nif.operstate === OperationalState.Down) || (nif.peer.operstate === OperationalState.Down),
                             nif1Id: domIdBase + nifId(nif),
                             nif2Id: domIdBase + nifId(nif.peer),
-                            tooltip: wireTooltip(nifKindDescription(nif), nif, '⟷', nif.peer),
+                            tooltip: wireTooltip(
+                                nifKindDescription(nif) + (proxyRedirect ? ` of the ${PROXY_REDIRECT_NETWORK} network` : ''),
+                                nif, '⟷', nif.peer),
+                            glow: proxyRedirect,
                         } as Wire)
                     }
                     break;
@@ -488,7 +501,8 @@ export const Breadboard = ({ children, netns }: BreadboardProps) => {
             <WiringPane
                 wires={wires}
                 hotWires={hotWireClasses}
-                layoutToken={layoutToken} />
+                layoutToken={layoutToken}
+                container={contentref} />
         </KitchenTable>
     )
 }

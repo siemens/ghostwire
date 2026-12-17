@@ -55,4 +55,13 @@ test.describe('capture', () => {
         await expect(nifToggles).toHaveCount(0)
     })
 
+    test('sizes network interface checkboxes like the capture links they replace', async ({ page }) => {
+        await gotoAndDiscover(page, '/w')
+        const card = netnsCard(page, netnsIdOf('mock_bar_1'))
+        const capture = await card.getByRole('link', { name: 'start capture from eth0' }).boundingBox()
+        await card.getByRole('button', { name: 'select network interfaces for capture' }).click()
+        const checkbox = await card.getByRole('button', { name: 'capture from eth0' }).boundingBox()
+        expect(checkbox).toMatchObject({ width: capture!.width, height: capture!.height })
+    })
+
 })

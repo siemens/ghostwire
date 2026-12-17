@@ -13,8 +13,9 @@ import { HelpSearchInput, HelpSearchResults, HelpToc, searchWords, useHelpSearch
 import { useBrandName } from '../../components/branding'
 import { usePaneExpanded } from '../../hooks/paneexpanded'
 import { focusWhenVisible } from '../../utils'
-import { helpTocExpandedAtom } from '../settings'
-import { helpBaseroute, useHelpChapters } from './chapters'
+import { helpTocExpandedSetting } from '../settings'
+import { helpBaseroute } from './chapters'
+import { useHelpChapters } from './helpchapters'
 import { useHelpState } from './helpstate'
 
 // Fills the content area of the pane: the search input keeps its natural
@@ -52,7 +53,7 @@ export const HelpPane = () => {
     const chapters = useHelpChapters()
     const helpState = useHelpState()
     const search = helpState?.search ?? ''
-    const { expanded, setExpanded, small } = usePaneExpanded(helpTocExpandedAtom)
+    const { expanded, setExpanded, small } = usePaneExpanded(helpTocExpandedSetting)
 
     const brand = useBrandName()
     const shortcodeText = useMemo(() => ({ Brand: brand }), [brand])

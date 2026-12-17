@@ -617,26 +617,26 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@siemens/ix-react@npm:~6.0.0":
-  version: 6.0.0
-  resolution: "@siemens/ix-react@npm:6.0.0"
+"@siemens/ix-react@npm:~6.1.0":
+  version: 6.1.0
+  resolution: "@siemens/ix-react@npm:6.1.0"
   dependencies:
-    "@siemens/ix": "npm:~6.0.0"
+    "@siemens/ix": "npm:~6.1.0"
     "@stencil/react-output-target": "npm:^1.6.5"
     tslib: "npm:*"
   peerDependencies:
     "@siemens/ix-icons": ^4.0.0
     react: ^18 || ^19
     react-dom: ^18 || ^19
-  checksum: 10c0/8a58df22984554966dadc69577e4ae4070f15e86785e9623e99b5c021e4c4d6d9b08bce45c43ebe0038a7ab60f66998fe96c467f21e1c42400b96eddd3696c5a
+  checksum: 10c0/2576f252db5d49b509ceb619535601c90dc34f428f0ffe74990b2d618d7b396b0fecae5bc48f0b43e807f320a98b392dc5867d509305b027c73116178bf8d52b
   languageName: node
   linkType: hard
 
-"@siemens/ix@npm:~6.0.0":
-  version: 6.0.0
-  resolution: "@siemens/ix@npm:6.0.0"
+"@siemens/ix@npm:~6.1.0":
+  version: 6.1.0
+  resolution: "@siemens/ix@npm:6.1.0"
   peerDependencies:
-    "@floating-ui/dom": ^1.6.13
+    "@floating-ui/dom": ^1.7.6
     "@siemens/ix-icons": ^4.0.0
     "@stencil/core": ^4.43.5
     luxon: ^3.4.4
@@ -647,7 +647,7 @@ __metadata:
       optional: true
     luxon:
       optional: true
-  checksum: 10c0/a429db0eeb27f45e55299d0802b187745b59bf6d251608074ef93897a34fef6bfdc051c0b828b657147ae18937c18952f42a6d64a9e708fe3dea9871003d62aa
+  checksum: 10c0/855f27317d13f02cf727423478c237f116ba1deb3776f6a01b2b08b046eed255c37fb1e21aa89cd3fa18ed844c149683d36b9e03f722d1719a238287f6105f7d
   languageName: node
   linkType: hard
 
@@ -1591,9 +1591,9 @@ __metadata:
     "@emotion/styled": "npm:^11.14.1"
     "@fontsource/roboto": "npm:^5.3.0"
     "@fontsource/roboto-mono": "npm:^5.3.0"
-    "@siemens/ix": "npm:~6.0.0"
+    "@siemens/ix": "npm:~6.1.0"
     "@siemens/ix-icons": "npm:^4.0.0"
-    "@siemens/ix-react": "npm:~6.0.0"
+    "@siemens/ix-react": "npm:~6.1.0"
     "@types/node": "npm:^26.1.2"
     "@types/react": "npm:^19.2.18"
     "@types/react-dom": "npm:^19.2.4"
@@ -1642,12 +1642,22 @@ __metadata:
   peerDependencies:
     "@emotion/react": ^11.14.0
     "@emotion/styled": ^11.14.1
-    "@siemens/ix": ~6.0.0
+    "@siemens/ix": ~6.1.0
     "@siemens/ix-icons": ^4.0.0
-    "@siemens/ix-react": ~6.0.0
+    "@siemens/ix-react": ~6.1.0
+    "@storybook/addon-docs": ^11.0.3
+    "@storybook/react-vite": ^11.0.3
     react: ^19.2.8
     react-dom: ^19.2.8
+    storybook: ^11.0.3
     vite: ^8.2.0
+  peerDependenciesMeta:
+    "@storybook/addon-docs":
+      optional: true
+    "@storybook/react-vite":
+      optional: true
+    storybook:
+      optional: true
   languageName: node
   linkType: soft
 

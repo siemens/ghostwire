@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import clsx from 'clsx'
-import React, { type JSX, type ReactElement, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import React, { type JSX, type ReactElement, type RefObject, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import styled from '@emotion/styled'
 
@@ -34,6 +34,11 @@ export interface Wire {
     nif2Id?: string
     /** optional tooltip describing this wire, shown at the mouse pointer. */
     tooltip?: string
+    /**
+     * if true, the wire glows in order to stand out from the other wires, such
+     * as the wires of the Industrial Edge "proxy-redirect" network.
+     */
+    glow?: boolean
 }
 
 /**
@@ -86,6 +91,8 @@ interface SwimlaneWire {
      * be down, too.
      */
     operStateDown: boolean
+    /** glowing wire? */
+    glow?: boolean
 }
 
 /** Simple rectangle description. */
@@ -115,25 +122,37 @@ const nifBoundingRect = (domEl: HTMLElement, refRect: DOMRect): Rect => {
 }
 
 /**
+ * Returns the DOM element with the specified identifier inside the specified
+ * container, if any. Network interfaces of the same network namespaces might
+ * also show elsewhere on the same page, such as in another breadboard, so
+ * wires must only connect network interfaces inside their own container.
+ *
+ * @param container DOM element containing the network interface badges.
+ * @param id DOM element identifier of a network interface badge.
+ */
+const nifElement = (container: HTMLElement, id: string) =>
+    container.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
+
+/**
  * Layout all (two-ended) wires into swim lanes.
  *
  * @param wires high-level wire information.
- * @param nifContainerDomId DOM element identifier of container with network
- * interface badges.
+ * @param nifContainer DOM element containing the network interface badges.
  * 
  * @returns [layouted wires, number of swin-laned required]
  */
-const layoutWires = (wires: Wire[], nifContainerDomId: string): [SwimlaneWire[], number] => {
-    const refPosition = document.getElementById(nifContainerDomId)!.getBoundingClientRect()
+const layoutWires = (wires: Wire[], nifContainer: HTMLElement): [SwimlaneWire[], number] => {
+    const refPosition = nifContainer.getBoundingClientRect()
     const refWidth = refPosition.right - refPosition.left
     // Determine the layout information for each individual wire.
     const wiresInLanes = wires.map(w => {
         const swr = {
-            nif1Element: document.getElementById(w.nif1Id),
-            nif2Element: document.getElementById(w.nif2Id!),
+            nif1Element: nifElement(nifContainer, w.nif1Id),
+            nif2Element: nifElement(nifContainer, w.nif2Id!),
             kind: w.kind,
             operStateDown: w.operStateDown,
             tooltip: w.tooltip,
+            glow: w.glow,
         } as SwimlaneWire
         if (!swr.nif1Element || !swr.nif2Element) {
             return null
@@ -220,26 +239,28 @@ interface ExternalWire {
     tooltip?: string
     /** outgoing network interface is down. */
     operStateDown: boolean
+    /** glowing wire? */
+    glow?: boolean
 }
 
 /**
  * Layout the external facing wires.
  * 
  * @param wires external wires high-level description.
- * @param nifContainerDomId DOM element identifier of container with network
- * interface badges.
+ * @param nifContainer DOM element containing the network interface badges.
  *
  * @returns layouted external facing wires.
  */
-const layoutExternals = (wires: Wire[], nifContainerDomId: string): ExternalWire[] => {
-    const refPosition = document.getElementById(nifContainerDomId)!.getBoundingClientRect()
+const layoutExternals = (wires: Wire[], nifContainer: HTMLElement): ExternalWire[] => {
+    const refPosition = nifContainer.getBoundingClientRect()
     const refWidth = refPosition.right - refPosition.left
     return wires.map(w => {
         const wr = {
-            nifElement: document.getElementById(w.nif1Id),
+            nifElement: nifElement(nifContainer, w.nif1Id),
             kind: w.kind,
             operStateDown: w.operStateDown,
             tooltip: w.tooltip,
+            glow: w.glow,
         } as ExternalWire
         if (!wr.nifElement) {
             return null
@@ -357,7 +378,7 @@ l ${-(slw.toInset + width - radius)} 0`
         />,
         <path
             key={`${slw.nif1Element.id}-${slw.nif2Element.id}`}
-            className={clsx(wireClass, slw.kind, relation, down)}
+            className={clsx(wireClass, slw.kind, relation, down, slw.glow && 'glow')}
             style={slw.kind === 'netkit'
                 ? { '--netkit-stripes': `url(#${domIdBase}${netkitStripes}${down})` } as React.CSSProperties
                 : undefined}
@@ -404,7 +425,7 @@ const ExternallyFacingWire = (
         />,
         <path
             key={`${ew.nifElement.id}-ext`}
-            className={clsx(wireClass, 'external', relation, down)}
+            className={clsx(wireClass, 'external', relation, down, ew.glow && 'glow')}
             markerEnd={`url(#${domIdBase}${markerSpace}${kind}${down})`}
             d={path}
         />
@@ -456,6 +477,19 @@ const WireArea = styled('svg')(({ theme }) => ({
     },
     '& .wire.veth': {
         stroke: theme.palette.wire.veth,
+    },
+    // Glowing wires take on the glow color, unless down, and get a halo in
+    // their color. CSS filter functions, unlike SVG filter elements, size their
+    // filter region automatically to fit the halo, even of long and narrow
+    // wires. Netkit wires keep their stripes, as well as the kinds of wires
+    // following here keep their own colors.
+    '& .wire.glow': {
+        color: theme.palette.wire.glow,
+        stroke: 'currentColor',
+        filter: 'drop-shadow(0 0 1.5px currentColor) drop-shadow(0 0 3px currentColor)',
+    },
+    '& .wire.glow.down': {
+        filter: 'none',
     },
     '& .wire.netkit, & .wire.netkit.down': {
         // the pattern id is per wiring instance, so it's passed in per wire.
@@ -586,6 +620,12 @@ export interface WiringProps {
      * suffices, as long as it changes whenever a re-layout is needed.
      */
     layoutToken: unknown
+    /**
+     * the (content) element containing the network interface badges to wire;
+     * the wires get laid out relative to this element, and connect only
+     * network interfaces inside it.
+     */
+    container: RefObject<HTMLElement | null>
 }
 
 // The wire lanes are as wide as the iX spacing x-60, so they follow the iX
@@ -614,6 +654,11 @@ interface WiringLayout {
  * The wire pane will automatically resize its width in order to accommodate
  * the wires, this is determined when the component layouts the wires.
  *
+ * The wires connect only network interface DOM elements inside the `container`
+ * element, which is the "content" component rendering the breadboard content,
+ * and get laid out relative to it. This keeps the wires of several breadboards
+ * on the same page apart, even if they show the same network interfaces.
+ *
  * The `Wiring` needs to be triggered for re-layouting the wires by changing
  * its `layoutToken` property whenever the (separate) "content" component
  * rendering the breadboard content including the network interfaces changes
@@ -624,9 +669,8 @@ interface WiringLayout {
  * the pane in order to properly connect with the outlines of the network
  * interface DOM elements.
  */
-export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps) => {
+export const Wiring = ({ wires, hotWires, className, layoutToken, container }: WiringProps) => {
 
-    const nifContainerDomId = useContextualId('breadboard-content')
     const domIdBase = useContextualId('')
 
     const [layout, setLayout] = useState<WiringLayout>()
@@ -640,18 +684,20 @@ export const Wiring = ({ wires, hotWires, className, layoutToken }: WiringProps)
     // rendered, whenever the wires change or the network interfaces might have
     // moved, as signalled by a changed layout token.
     useLayoutEffect(() => {
-        const nifContainer = document.getElementById(nifContainerDomId)
-        const laneWidth = (nifContainer
-            && parseFloat(getComputedStyle(nifContainer).getPropertyValue(laneSpacing)))
+        const nifContainer = container.current
+        if (!nifContainer) {
+            return
+        }
+        const laneWidth = parseFloat(getComputedStyle(nifContainer).getPropertyValue(laneSpacing))
             || defaultLaneWidth
         // Point-to-point wires need swim-lane layouting, while outgoing wires
         // are just going off the grid...
-        const [p2pWires, lanes] = layoutWires(wires.filter(w => w.nif2Id), nifContainerDomId)
-        const externalWires = layoutExternals(wires.filter(w => !w.nif2Id), nifContainerDomId)
+        const [p2pWires, lanes] = layoutWires(wires.filter(w => w.nif2Id), nifContainer)
+        const externalWires = layoutExternals(wires.filter(w => !w.nif2Id), nifContainer)
         // Layout depends on measuring the rendered DOM, so state must be set here.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setLayout({ p2pWires, externalWires, lanes, laneWidth })
-    }, [wires, layoutToken, nifContainerDomId])
+    }, [wires, layoutToken, container])
 
     // Renders the laid out wires, with the hot wires last, so that they get
     // drawn on top of all other wires; this doesn't need any new layout.

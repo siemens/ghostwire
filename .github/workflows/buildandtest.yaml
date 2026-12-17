@@ -77,6 +77,23 @@ jobs:
       - name: Smoke test example downstream image
         run: examples/downstream/smoketest.sh gostwire:downstream
 
+      # Exercises a downstream build using its own Dockerfile instead of the
+      # upstream one, embedding its own web app. As the example builds against
+      # the Ghostwire sources in this repository, the build context is the
+      # repository root.
+      - name: Build example downstream image using its own Dockerfile
+        run: |
+          docker buildx build -f examples/downstream/Dockerfile \
+            --load -t gostwire:downstream-own \
+            --build-arg VERSION=$(git describe --tags --always) \
+            .
+
+      - name: Smoke test example downstream image using its own Dockerfile
+        env:
+          SMOKETEST_TITLE: gostwire-example
+          SMOKETEST_BRAND: Example Netview
+        run: examples/downstream/smoketest.sh gostwire:downstream-own
+
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

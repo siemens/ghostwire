@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 import { memo, useCallback, useMemo, useRef } from 'react'
-import { useAtom } from 'jotai'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useHotkeys } from 'react-hotkeys-hook'
 
@@ -15,8 +14,8 @@ import { type NetworkNamespaces } from '../../models/gw'
 import { usePaneExpanded } from '../../hooks/paneexpanded'
 import { focusWhenVisible } from '../../utils'
 import {
-    filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom,
-    navigatorExpandedAtom, showEmptyNetnsAtom,
+    filterCaseSensitiveSetting, filterPatternSetting, filterRegexpSetting,
+    navigatorExpandedSetting, showEmptyNetnsSetting, useSetting, useSettingValue,
 } from '../../views/settings'
 import { ContaineeNavigator, containeeNavigatorSections, countNavigatorContainees } from '../containeenavigator'
 import { ErrorNotice } from '../errorfallback'
@@ -65,6 +64,12 @@ export interface ContaineePaneProps {
      * order to not re-render upon every location change, see `PrimaryRoute`.
      */
     pathname?: string
+    /**
+     * links the containees to their detail views, instead of to the
+     * containees within the current view, such as in the additional views of
+     * downstream builds.
+     */
+    linkToDetails?: boolean
 }
 
 /**
@@ -79,17 +84,17 @@ export interface ContaineePaneProps {
  * change, but not whenever the view layout re-renders, such as when opening an
  * overlay.
  */
-export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: ContaineePaneProps) => {
+export const ContaineePane = memo(({ allnetns, canFilter = false, pathname, linkToDetails }: ContaineePaneProps) => {
     const {
         expanded: paneExpanded,
         setExpanded: setPaneExpanded,
         small,
-    } = usePaneExpanded(navigatorExpandedAtom)
+    } = usePaneExpanded(navigatorExpandedSetting)
 
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
-    const [filterPattern, setFilterPattern] = useAtom(filterPatternAtom)
-    const [filterCase, setFilterCase] = useAtom(filterCaseSensitiveAtom)
-    const [filterRegexp, setFilterRegexp] = useAtom(filterRegexpAtom)
+    const showEmptyNetns = useSettingValue(showEmptyNetnsSetting)
+    const [filterPattern, setFilterPattern] = useSetting(filterPatternSetting)
+    const [filterCase, setFilterCase] = useSetting(filterCaseSensitiveSetting)
+    const [filterRegexp, setFilterRegexp] = useSetting(filterRegexpSetting)
     const filter = useMemo<FilterPattern>(() => ({
         pattern: filterPattern,
         isCaseSensitive: filterCase,
@@ -155,6 +160,7 @@ export const ContaineePane = memo(({ allnetns, canFilter = false, pathname }: Co
                         filter={canFilter ? filter : undefined}
                         onNavigate={() => small && setPaneExpanded(false)}
                         pathname={pathname}
+                        linkToDetails={linkToDetails}
                     />
                     {canFilter && filter.pattern && shown === 0 &&
                         <IxTypography format="body-paragraph" textColor="secondary" style={{ padding: 'var(--si-sys-sizing-spacing-y-40, 8px) var(--si-sys-sizing-spacing-x-60, 16px)' }}>

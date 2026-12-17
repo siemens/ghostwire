@@ -93,3 +93,9 @@ export const HideEmpty: Story = {
         hideEmpty: true,
     },
 }
+
+export const IndustrialEdge: Story = {
+    args: {
+        industrialEdge: true,
+    },
+}

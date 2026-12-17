@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { isBusybox, isContainer, type Pod, type PrimitiveContainee, processContaineeName, type Project, sortContaineesByName } from './containee'
+import { containeeFullName, ContainerFlavors, devContainerName, isBusybox, isContainer, type Pod, type PrimitiveContainee, processContaineeName, type Project, sortContaineesByName } from './containee'
 import type { ForwardedPort } from './forwardedports'
 import type { NetworkInterfaces } from './nif'
 import type { TransportPort } from './ports'
@@ -66,6 +66,22 @@ export const firstContainee = (netns: NetworkNamespace) => {
 }
 
 /**
+ * Returns a name for a network namespace, as used in tooltips: "the initial
+ * network namespace", otherwise the full name of its (lexicographically) first
+ * containee, as in navigation menus, or "network namespace" with its ID in
+ * case it has no containees.
+ *
+ * @param netns network namespace object.
+ */
+export const netnsName = (netns: NetworkNamespace) => {
+    if (netns.isInitial) {
+        return 'the initial network namespace'
+    }
+    const containee = firstContainee(netns)
+    return containee ? containeeFullName(containee) : `network namespace ${netns.netnsid}`
+}
+
+/**
  * Returns a stable (DOM element) identifier for a given network namespace. This
  * function is forgiving in view of incomplete or null network interface objects
  * in that it still returns an identifier under such conditions, albeit that
@@ -104,6 +120,8 @@ export const emptyNonContainerNetns = (netns: NetworkNamespace) =>
  * - the name of an attached stand-alone container or process,
  * - the process name of an attached stand-alone process, such as
  *   "node: MainThread" (see `processContaineeName`),
+ * - the name of an attached devcontainer or GitHub codespace (see
+ *   `devContainerName`),
  * - the name of an attached pod'ed container,
  * - the name of an attached pod,
  * - the name of the composer project this network namespace belongs to; this
@@ -120,9 +138,24 @@ export const emptyNonContainerNetns = (netns: NetworkNamespace) =>
  */
 export const netnsMatchesFilter = (netns: NetworkNamespace, matchfn: (name: string) => boolean) =>
     netns.containers.some(cntee => matchfn(cntee.name)
-        || (isBusybox(cntee) && matchfn(processContaineeName(cntee))))
+        || (isBusybox(cntee) && matchfn(processContaineeName(cntee)))
+        || devContainerMatches(cntee, matchfn))
     || netns.pods.some(pod => matchfn(pod.name))
     || (!!netns.project && matchfn(netns.project.name))
+
+const devContainerMatches = (containee: PrimitiveContainee, matchfn: (name: string) => boolean) => {
+    const name = devContainerName(containee)
+    return !!name && matchfn(name)
+}
+
+/**
+ * Returns true if the given network namespaces have the Industrial Edge
+ * runtime container attached, that is, if the discovery is of an Industrial
+ * Edge device.
+ */
+export const isIndustrialEdgeDevice = (netnses: NetworkNamespaces) =>
+    Object.values(netnses).some(netns => netns.containers.some(containee =>
+        isContainer(containee) && containee.flavor === ContainerFlavors.IERUNTIME))
 
 /**
  * Returns true, if the given network namespace only has a single and lonely

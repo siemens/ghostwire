@@ -8,8 +8,8 @@ import { infiniteLifetime } from '../address/IpAddressAndPrefix'
 import { CardTray } from '../cardtray'
 import { NetnsPlainCard } from '../netnsplaincard'
 import {
-    AddressFamily, loFiNetns, type NetworkInterface, type NetworkNamespace, OperationalState,
-    orderNetnsByContainees, type PrimitiveContainee, SRIOVRole,
+    AddressFamily, GHOSTWIRE_LABEL_ROOT, loFiNetns, type NetworkInterface, type NetworkNamespace, OperationalState,
+    orderNetnsByContainees, type PrimitiveContainee, PROXY_REDIRECT_NETWORK, SRIOVRole,
 } from '../../models/gw'
 import { discovery } from '../../models/gw/mock'
 import { containerBox, standaloneBox } from '../../views/help/mockdata'
@@ -90,6 +90,36 @@ const bridgeNetnses = (bridgeDown = false) => {
     newNif(container, 1, 'lo', '', '127.0.0.1')
     veth.peer = newNif(container, 4, 'eth0', 'veth', '172.17.0.2', { peer: veth })
     return [host, container]
+}
+
+// A host with the Industrial Edge "proxy-redirect" network's bridge, with veth
+// ports to the Industrial Edge runtime and an app container, as well as
+// another bridge with a veth port to the app container.
+const proxyRedirectNetnses = () => {
+    const host = newNetns(4026531840, standaloneBox, true)
+    newNif(host, 1, 'lo', '', '127.0.0.1')
+    const proxy = newNif(host, 3, 'br-1e2d3c4b5a69', 'bridge', '172.20.0.1', {
+        slaves: [], labels: { [GHOSTWIRE_LABEL_ROOT + 'network/name']: PROXY_REDIRECT_NETWORK },
+    })
+    const other = newNif(host, 4, 'br-9a8b7c6d5e4f', 'bridge', '172.21.0.1', {
+        slaves: [], labels: { [GHOSTWIRE_LABEL_ROOT + 'network/name']: 'app_default' },
+    })
+    const runtime = newNetns(4026532501, { ...containerBox, name: 'edge-iot-core' })
+    const app = newNetns(4026532502, { ...containerBox, name: 'app_service_1' })
+    const ports: [NetworkNamespace, NetworkInterface, string, string][] = [
+        [runtime, proxy, 'eth0', '172.20.0.2'],
+        [app, proxy, 'eth0', '172.20.0.3'],
+        [app, other, 'eth1', '172.21.0.2'],
+    ]
+    ports.forEach(([netns, br, name, ipv4], idx) => {
+        if (!netns.nifs[1]) {
+            newNif(netns, 1, 'lo', '', '127.0.0.1')
+        }
+        const veth = newNif(host, 10 + idx, `veth${idx}a1b2c3`, 'veth', undefined, { master: br })
+        br.slaves!.push(veth)
+        veth.peer = newNif(netns, 20 + idx, name, 'veth', ipv4, { peer: veth })
+    })
+    return [host, runtime, app]
 }
 
 // A host with a hardware NIC serving as the master of IPVLANs in two
@@ -268,6 +298,19 @@ export const BridgeWithPorts: Story = {
  */
 export const BridgeDown: Story = {
     render: () => wired(bridgeNetnses(true)),
+}
+
+/**
+ * The wires of the Industrial Edge "proxy-redirect" network glow in the accent
+ * color: from the network's bridge ports to the `edge-iot-core` runtime and to
+ * `eth0` of the `app_service_1` app container. The app container's `eth1` on
+ * another network gets an ordinary veth wire. The badges of the
+ * "proxy-redirect" bridge, its ports, and their peers glow as well. Hover over
+ * a glowing wire to see it glow in the hot color, while the other wires get
+ * dimmed without glowing.
+ */
+export const ProxyRedirect: Story = {
+    render: () => wired(proxyRedirectNetnses()),
 }
 
 /**

@@ -50,8 +50,8 @@ hash re-renders only the cards whose highlighting changes.
 
 `createGhostwireApp(config)` returns the App component configured with
 different theme options for light and dark mode, the iX theme, as well as a
-different branding (name, icon, favicon, about content, legal links, and
-version). All
+different branding (name, icon, favicon, about content, legal links, About
+tabs, and version), and different help chapters. All
 configuration elements default to Ghostwire's defaults; please see
 `config.ts`, `themes.ts`, and `components/branding/` for details. The default
 theme options derive their colors, shadows, and type scale from the design

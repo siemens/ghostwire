@@ -28,6 +28,29 @@ const wirePoint = (ghostwire: Locator, from = 0) => ghostwire.evaluate((path: SV
 const tableRows = async (table: Locator) =>
     Promise.all((await table.locator('tbody tr').all()).map(row => row.locator('td').allTextContents()))
 
+/**
+ * Returns a selector for the icon with the specified name, which is the path of
+ * the icon component module relative to the icons directory, such as
+ * "groups/AppProject".
+ */
+const icon = (name: string) => `svg[data-icon="${name}"]`
+
+/**
+ * Returns a copy of the specified discovery data without the Industrial Edge
+ * runtime, by renaming its "edge-iot-core" container, so that it isn't a
+ * discovery of an Industrial Edge device anymore.
+ */
+const withoutIERuntime = (data: typeof discovery) => {
+    const discoveryData = structuredClone(data)
+    discoveryData['network-namespaces']
+        .flatMap((netns: { containers: { name: string }[] }) => netns.containers)
+        .find((cntr: { name: string }) => cntr.name === 'edge-iot-core').name = 'iot-core'
+    return discoveryData
+}
+
+/** Locates the header of the last column of the specified port table. */
+const userColumnHeader = (table: Locator) => table.getByRole('columnheader').last()
+
 test.describe('views', () => {
 
     test('redirect the root to the wiring view', async ({ page }) => {
@@ -143,6 +166,19 @@ test.describe('views', () => {
             await expect(tip).toBeHidden()
         })
 
+        test('describes the other end of a veth in the tooltip of its network interface', async ({ page }) => {
+            await gotoAndDiscover(page, '/w')
+            const tooltip = page.getByRole('tooltip').filter({ hasText: 'peer-to-peer Ethernet network interface' })
+
+            await page.locator(`[id$="nif-${netnsIdOf('init (1)')}-veth331ca5e"]`).hover()
+            await expect(tooltip).toContainText('⟷ eth0 in mock_bar_1 of compose project mock')
+
+            await page.locator(`[id$="nif-${netnsIdOf('mock_bar_1')}-eth0"]`).hover()
+            // the peer information follows the IP addresses.
+            await expect(tooltip).toHaveText(new RegExp(
+                '\\d⟷ veth331ca5e on bridge br-0e0c550e79bb \\(~mock_othernetwork\\) in the initial network namespace$'))
+        })
+
         test('re-lays out the wires when resizing', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
             const nifs = [
@@ -169,6 +205,75 @@ test.describe('views', () => {
             await page.setViewportSize({ width: 1920, height: 720 })
             await expect.poll(centers).not.toEqual(before)
             await expect.poll(offsets).toEqual(wired)
+        })
+
+        test.describe('with a dummy network interface', () => {
+
+            const discoveryData = structuredClone(discovery)
+            const netns = discoveryData['network-namespaces']
+                .find((netns: { netnsid: number }) => netns.netnsid === netnsIdOf('mock_bar_1'))
+            const lo = netns['network-interfaces'].find((nif: { name: string }) => nif.name === 'lo')
+            netns['network-interfaces'].push({
+                ...structuredClone(lo),
+                id: 'nif-dummy0', index: 99, name: 'dummy0', kind: 'dummy', loopback: false,
+                addresses: { ipv4: [], ipv6: [], mac: '02:00:00:00:00:01' },
+            })
+            test.use({ discoveryData })
+
+            test('highlights the wire of a hovered dummy network interface and vice versa', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                const badge = page.locator(`[id$="nif-${netnsIdOf('mock_bar_1')}-dummy0"]`)
+                const wire = page.locator('path.wire[class*="dummy0"]')
+                await expect(wire).toBeAttached()
+
+                await badge.hover()
+                await expect(wire).toHaveClass(/\bhot\b/)
+                await page.getByRole('banner').hover()
+                await expect(wire).not.toHaveClass(/\bhot\b/)
+
+                const point = await wirePoint(page.locator('path.ghostwire[class*="dummy0"]'))
+                await page.mouse.move(point.x, point.y)
+                await expect(badge).toHaveClass(/\bhot\b/)
+            })
+
+        })
+
+        test.describe('with a proxy-redirect network', () => {
+
+            const discoveryData = structuredClone(discovery)
+            discoveryData['network-namespaces']
+                .flatMap((netns: { 'network-interfaces': unknown[] }) => netns['network-interfaces'])
+                .find((nif: { labels?: Record<string, string> }) =>
+                    nif.labels?.['gostwire/network/name'] === 'mock_othernetwork')
+                .labels['gostwire/network/name'] = 'proxy-redirect'
+            test.use({ discoveryData })
+
+            test('lets the wires and network interfaces of the network glow', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                const wire = (nif: string) => page.locator(`path.wire[class*="${nif}"]`)
+                await expect(page.locator('path.wire.glow')).toHaveCount(2)
+                await expect(wire('veth331ca5e')).toHaveClass(/\bglow\b/)
+                await expect(wire('vetha2c8d7c')).toHaveClass(/\bglow\b/)
+                await expect(wire('veth911ea5d')).not.toHaveClass(/\bglow\b/)
+
+                const glowingBadge = (containee: string, nif: string) =>
+                    page.locator(`[id$="nif-${netnsIdOf(containee)}-${nif}"] > .glow`)
+                for (const [containee, nif] of [
+                    ['init (1)', 'br-0e0c550e79bb'], ['init (1)', 'veth331ca5e'],
+                    ['mock_bar_1', 'eth0'], ['mock_foo_1', 'eth1'],
+                ]) {
+                    await expect(glowingBadge(containee, nif)).toHaveCount(1)
+                }
+                await expect(glowingBadge('init (1)', 'br-da7d52599c0d')).toHaveCount(0)
+                await expect(glowingBadge('mock_foo_1', 'eth0')).toHaveCount(0)
+
+                const point = await wirePoint(page.locator('path.ghostwire[class*="veth331ca5e"]'))
+                await page.mouse.move(point.x, point.y)
+                await expect(page.getByRole('tooltip').filter({ hasText: '⟷' })).toHaveText(
+                    'virtual peer-to-peer Ethernet of the proxy-redirect network: '
+                    + 'veth331ca5e in the initial network namespace ⟷ eth0 in mock_bar_1')
+            })
+
         })
 
     })
@@ -266,6 +371,7 @@ test.describe('views', () => {
             test.use({ discoveryData })
 
             const forwardedPorts = (page: Page) => page.locator(`[id$="netns-${hostNetnsId}-fwports"]`)
+            const transportPorts = (page: Page) => page.locator(`[id$="netns-${hostNetnsId}-ports"]`)
 
             test('orders forwarded ports by their original ports', async ({ page }) => {
                 await gotoAndDiscover(page, '/n')
@@ -277,6 +383,54 @@ test.describe('views', () => {
                 await gotoAndDiscover(page, '/n')
                 await expect(forwardedPorts(page).getByRole('row').filter({ hasText: ':9000' }).locator('td').last())
                     .toHaveText(/^ghostwire · ghostwire_ghostwire_1 · /)
+            })
+
+            test('labels the groups of port users as apps on Industrial Edge devices', async ({ page }) => {
+                await gotoAndDiscover(page, `/n/${hostNetnsId}`)
+                for (const table of [forwardedPorts(page), transportPorts(page)]) {
+                    await expect(userColumnHeader(table)).toHaveText('App · Container · Process')
+                }
+            })
+
+            test.describe('without an Industrial Edge runtime', () => {
+
+                test.use({ discoveryData: withoutIERuntime(discoveryData) })
+
+                test('labels the groups of port users as groups', async ({ page }) => {
+                    await gotoAndDiscover(page, `/n/${hostNetnsId}`)
+                    for (const table of [forwardedPorts(page), transportPorts(page)]) {
+                        await expect(userColumnHeader(table)).toHaveText('Group · Container · Process')
+                    }
+                })
+
+            })
+
+        })
+
+        test.describe('with VXLAN addresses', () => {
+
+            const discoveryData = structuredClone(discovery)
+            const vxlaner = discoveryData['network-namespaces']
+                .find((netns: { netnsid: number }) => netns.netnsid === netnsIdOf('mock_vxlaner_1'))
+            const vxlan = vxlaner['network-interfaces']
+                .find((nif: { name: string }) => nif.name === 'vxtestlan').vxlan
+            vxlan.remote = { remote_ipv6: '2001:db8::1' }
+            vxlan.source = { source_ipv6: '2001:db8::2' }
+            vxlan['source-portrange'] = { low: 32768, high: 61000 }
+            test.use({ discoveryData })
+
+            test('shows the remote and local addresses and ports', async ({ page }) => {
+                await gotoAndDiscover(page, '/n')
+                const details = netnsCard(page, netnsIdOf('mock_vxlaner_1'))
+                await expect(details).toContainText('VXLAN remote: [2001:db8::1]:4789')
+                await expect(details).toContainText('VXLAN local: 2001:db8::2')
+                await expect(details).toContainText('VXLAN source ports: 32768–61000')
+
+                // without remote and local addresses, and the default source ports.
+                const unknown = netnsCard(page, netnsIdOf('init (1)'))
+                await expect(unknown).toContainText('VXLAN ID: 12346')
+                await expect(unknown).toContainText('VXLAN remote port: 4789')
+                await expect(unknown).not.toContainText(/VXLAN (local|source ports):/)
             })
 
         })
@@ -328,10 +482,21 @@ test.describe('views', () => {
 
             test('sorts by users', async ({ page }) => {
                 await gotoAndDiscover(page, '/lochla')
-                const header = main(page).getByRole('columnheader', { name: 'Group · Container · Process' })
+                const header = main(page).getByRole('columnheader', { name: 'App · Container · Process' })
                 await header.getByRole('button').click()
                 await expect(header).toHaveAttribute('aria-sort', 'ascending')
                 await expect(main(page).locator('tbody tr').first()).toContainText('172.17.0.2')
+            })
+
+        })
+
+        test.describe('without an Industrial Edge runtime', () => {
+
+            test.use({ discoveryData: withoutIERuntime(discovery) })
+
+            test('labels the groups of port users as groups', async ({ page }) => {
+                await gotoAndDiscover(page, '/lochla')
+                await expect(userColumnHeader(main(page))).toHaveText('Group · Container · Process')
             })
 
         })
@@ -606,17 +771,104 @@ test.describe('views', () => {
             await expect(navigator(page)).toBeHidden()
         })
 
-        test('sections containees by their kinds', async ({ page }) => {
+        test('sections containees by their kinds, with apps on Industrial Edge devices', async ({ page }) => {
             await gotoAndDiscover(page, '/w')
             await expect(navigator(page).getByRole('button')).toHaveText([
                 /^Host\s*1$/,
-                /^Compose Projects & Apps\s*14$/,
+                /^Apps\s*14$/,
                 /^Kubernetes Pods\s*12$/,
                 /^Standalone Containers\s*3$/,
             ])
-            const projects = navigator(page).getByRole('list', { name: 'Compose Projects & Apps' })
+            await expect(navigatorSection(page, 'Apps').locator(icon('groups/AppProject'))).toHaveCount(1)
+            const projects = navigator(page).getByRole('list', { name: 'Apps' })
             await expect(projects.getByRole('list', { name: 'mock' }).getByRole('link')
                 .filter({ hasText: 'mock_bar_1' })).toBeVisible()
+        })
+
+        test.describe('without an Industrial Edge runtime', () => {
+
+            test.use({ discoveryData: withoutIERuntime(discovery) })
+
+            test('names the projects section after compose projects and apps', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                await expect(navigator(page).getByRole('button')).toHaveText([
+                    /^Host\s*1$/,
+                    /^Compose Projects & Apps\s*14$/,
+                    /^Kubernetes Pods\s*12$/,
+                    /^Standalone Containers\s*3$/,
+                ])
+                const projects = navigatorSection(page, 'Compose Projects & Apps')
+                await expect(projects.locator(icon('groups/ComposerProject'))).toHaveCount(1)
+                await expect(projects.locator(icon('groups/AppProject'))).toHaveCount(0)
+            })
+
+        })
+
+        test.describe('with devcontainers', () => {
+
+            // a stand-alone devcontainer, as well as a codespace in the
+            // "packetflix" compose project, together with the
+            // ghostwire_ghostwire_1 container moved into this project as a
+            // sidecar service.
+            const devLabels: Record<string, Record<string, string>> = {
+                'nostalgic_shannon': { 'lxkns.devcontainer.name': 'ghostwire' },
+                'packetflix_packetflix_1': { 'lxkns.codespace.name': 'fluffy-giggle-4711' },
+                'ghostwire_ghostwire_1': { 'com.docker.compose.project': 'packetflix' },
+            }
+            const discoveryData = structuredClone(discovery)
+            discoveryData['network-namespaces']
+                .flatMap((netns: { containers: unknown[] }) => netns.containers)
+                .forEach((cntr: { name: string, labels: Record<string, string> }) => {
+                    cntr.labels = { ...cntr.labels, ...devLabels[cntr.name] }
+                })
+            test.use({ discoveryData })
+
+            const devcontainers = (page: Page) => navigator(page).getByRole('list', { name: 'Devcontainers' })
+
+            test('sections devcontainers after standalone containers, with their sidecars nested', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                await expect(navigator(page).getByRole('button')).toHaveText([
+                    /^Host\s*1$/,
+                    /^Apps\s*12$/,
+                    /^Kubernetes Pods\s*12$/,
+                    /^Standalone Containers\s*2$/,
+                    /^Devcontainers\s*3$/,
+                ])
+                await expect(devcontainers(page).getByRole('link')).toHaveText([
+                    /«fluffy-giggle-4711» packetflix_packetflix_1/,
+                    /^ghostwire_ghostwire_1$/,
+                    /«ghostwire» nostalgic_shannon/,
+                ])
+                // the sidecar is nested below its devcontainer, without any
+                // compose project header.
+                await expect(devcontainers(page).getByRole('list', { name: 'packetflix' }).getByRole('link'))
+                    .toHaveText([/ghostwire_ghostwire_1/])
+                await expect(devcontainers(page).locator(icon('groups/ComposerProject'))).toHaveCount(0)
+                await expect(devcontainers(page).locator(icon('containees/DevContainer'))).toHaveCount(2)
+
+                await devcontainers(page).getByRole('link', { name: /fluffy-giggle-4711/ }).hover()
+                await expect(page.getByRole('tooltip').filter({ hasText: 'fluffy-giggle-4711' }))
+                    .toContainText('in compose project packetflix')
+
+                await expect(netnsCard(page, netnsIdOf('nostalgic_shannon')))
+                    .toContainText('«ghostwire» nostalgic_shannon')
+            })
+
+            test('filters by devcontainer name', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                await containeeFilter(page).fill('fluffy')
+                await expect(navigator(page).getByRole('link')).toHaveText([/packetflix_packetflix_1/])
+                await expect(netnsCard(page, netnsIdOf('packetflix_packetflix_1'))).toBeVisible()
+            })
+
+            test('groups sidecars by their compose project when their devcontainer is filtered out', async ({ page }) => {
+                await gotoAndDiscover(page, '/w')
+                await containeeFilter(page).fill('ghostwire_ghostwire')
+                await expect(devcontainers(page).getByRole('list', { name: 'packetflix' }).getByRole('link'))
+                    .toHaveText([/ghostwire_ghostwire_1/])
+                await expect(devcontainers(page).locator(icon('groups/ComposerProject'))).toHaveCount(1)
+            })
+
         })
 
         test('remembers collapsed sections, expanding them for filter matches', async ({ page }) => {
@@ -646,7 +898,7 @@ test.describe('views', () => {
         })
 
         test('expands the collapsed section of the current containee', async ({ page }) => {
-            const projects = navigatorSection(page, 'Compose Projects & Apps')
+            const projects = navigatorSection(page, 'Apps')
             await gotoAndDiscover(page, '/w')
             await projects.click()
             await expect(projects).toHaveAttribute('aria-expanded', 'false')

@@ -19,7 +19,7 @@ export interface IdContextProps {
  *
  * Components working directly with DOM element identifiers (instead of React
  * refs) need to construct their DOM element identifiers using the prefix
- * returned by the `useIdContext()` hook.
+ * returned by the `useContextualId()` hook.
  */
 export const IdContext = ({ children }: IdContextProps) => {
     const [id] = useState(() =>createId())

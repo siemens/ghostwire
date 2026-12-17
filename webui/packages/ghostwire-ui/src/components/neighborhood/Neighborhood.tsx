@@ -162,7 +162,7 @@ const DnsNames = ({ name, tlds, fqdnAddrs }: DnsNamesProps) => tlds.map(tld => {
     </div>
 })
 
-export interface NeighboorhoodProps {
+export interface NeighborhoodProps {
     services: Service[]
     seenby?: Containee[]
 }
@@ -174,8 +174,11 @@ export interface NeighboorhoodProps {
  * connected to. Services do not only include those services fulfilled by
  * potentially multiple horizontally scaled containers, but also the
  * individually addressable containers as a non-scaling service.
+ *
+ * The "Check" button opens a websocket to the service's `/mobydig` endpoint,
+ * which then checks the DNS names and reachability of the services.
  */
-export const Neighborhood = ({ services, seenby: rawseenby }: NeighboorhoodProps) => {
+export const Neighborhood = ({ services, seenby: rawseenby }: NeighborhoodProps) => {
     const seenby = (rawseenby || []).filter(cntr => isContainer(cntr))
 
     const handleContaineeNavigation = useContaineeNavigation()

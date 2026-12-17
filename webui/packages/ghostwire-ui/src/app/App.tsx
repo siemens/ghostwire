@@ -12,7 +12,8 @@ import { ErrorBoundary } from 'react-error-boundary'
 
 import { basename } from '../utils/basename'
 
-import { Provider as StateProvider, useAtom } from 'jotai'
+import { Provider as StateProvider } from 'jotai'
+import { useHydrateAtoms } from 'jotai/utils'
 
 import { ThemeProvider } from '@emotion/react'
 import styled from '@emotion/styled'
@@ -23,19 +24,23 @@ import {
 } from '@siemens/ix-react'
 import { iconQuestion } from '@siemens/ix-icons/icons'
 
-import { Discovery, useDiscovery } from '../components/discovery'
+import {
+    Discovery, discoveryExtensionsAtom, resolveDiscoveryExtensions, useDiscovery,
+} from '../components/discovery'
 import { Refresher } from '../components/refresher'
 
 import { WiringIconUrl } from '../icons/views/Wiring'
 import { DetailsIconUrl } from '../icons/views/Details'
 import { OpenHouseIconUrl } from '../icons/views/OpenHouse'
 
-import { About } from '../views/about'
-import { Help, HelpPane, HelpStateProvider } from '../views/help'
+import { About, useAboutTabs } from '../views/about'
 import {
-    Settings, type SettingsSection, settingsSections,
-    showEmptyNetnsAtom, themeAtom, THEME_DARK, THEME_USERPREF,
-    menuExpandedAtom,
+    Help, HelpChaptersProvider, HelpLanding, HelpPane, HelpStateProvider, resolveHelpChapters,
+    useHelpLandingRoute,
+} from '../views/help'
+import {
+    menuExpandedSetting, Settings, SettingsSectionsProvider, showEmptyNetnsSetting, THEME_DARK, THEME_USERPREF,
+    themeSetting, useSetting, useSettingsSections, useSettingValue,
 } from '../views/settings'
 import { Everything } from '../views/everything'
 import { NetnsWiring } from '../views/netnswiring'
@@ -45,19 +50,23 @@ import { ixBreakpoint } from '../hooks/ixbreakpoint'
 import { useMenuThemeToggle } from '../hooks/menuthemetoggle'
 import { useMediaQuery } from '../hooks/mediaquery'
 import { scrollIdIntoView } from '../utils'
-import { emptyNonContainerNetns, type NetworkNamespace } from '../models/gw'
+import { emptyNonContainerNetns, type DiscoveryExtension, type NetworkNamespace } from '../models/gw'
 import { BrandIcon } from '../components/brandicon'
 
 import { BrandingProvider, useBranding, useBrandName } from '../components/branding'
 import { ScreenShooter, ScreenshotButton } from '../components/screenshooter'
 import { NetnsCountBadge } from '../components/netnscountbadge'
 import { ContaineePane } from '../components/containeepane'
-import { PrimaryRouteProvider } from '../components/primaryroute'
+import { DetailsNavigationContext, PrimaryRouteProvider } from '../components/primaryroute'
 import { NifInfoModalProvider } from '../components/nifinfomodal'
+import { OverlayTabContent } from '../components/overlaytabcontent'
 import { OpenHouse } from '../views/openhouse'
 import { createGhostwireTheme } from './themes'
 import { IX_DEFAULT_THEME, loadedIxTheme } from '../styles/themes'
-import { resolveBranding, type GhostwireAppConfig } from './config'
+import { resolveBranding, type GhostwireAppConfig, type GhostwireView } from './config'
+import { menuOrder, type UpstreamMenuKey } from './menuorder'
+import { resolveViews, useViews, ViewsProvider } from './views'
+import { resolveSettingsSections } from './settingssections'
 import { AppErrorFallback, ErrorNotice } from '../components/errorfallback'
 import { UnhandledErrors } from '../components/unhandlederrors'
 import { TooltipProvider } from '../components/tooltip'
@@ -99,6 +108,24 @@ const overlayOf = (pathname: string): Overlay | null =>
 const overlayTabOf = (overlay: Overlay, pathname: string) =>
     matchPath(`/${overlay}/*`, pathname)?.params['*'] || undefined
 
+// Lays out a shown overlay as a column of its header, tabs, and tab content,
+// so that its tab content can fill the rest of the overlay and scroll, see
+// OverlayTabContent; iX lays out neither the slotted tabs nor the tab content.
+// The layout applies only while an overlay is shown, so that it never
+// interferes with ix-menu hiding the closed overlays.
+const overlayLayout = {
+    '&.show': {
+        display: 'flex',
+        flexDirection: 'column',
+        // long tab contents must never squeeze the tabs.
+        '& > ix-tabs': { flexShrink: 0 },
+    },
+} as const
+
+const SettingsOverlay = styled(IxMenuSettings)(overlayLayout)
+
+const AboutOverlay = styled(IxMenuAbout)(overlayLayout)
+
 // Returns the current route according to the browser location. Event handlers
 // need to use this route instead of the rendered location, as the rendered
 // location might be stale: React Router renders navigations as transitions and
@@ -133,6 +160,23 @@ interface MenuLinkProps {
     active: boolean
 }
 
+// A view's item in the application menu, active at the specified routes.
+type MenuEntry = Omit<MenuLinkProps, 'active'> & { activeAt: string[] }
+
+// The items of the upstream views in the application menu.
+const upstreamMenuEntries = (helpLandingRoute: string): Record<UpstreamMenuKey, MenuEntry> => ({
+    w: { to: '/w', icon: WiringIconUrl, label: 'Wiring', activeAt: ['/w', '/w/:slug'] },
+    lochla: {
+        to: '/lochla', icon: OpenHouseIconUrl, label: 'Host Ports',
+        tooltip: 'Open & Forwarding Host Ports', activeAt: ['/lochla'],
+    },
+    n: {
+        to: '/n', icon: DetailsIconUrl, label: 'Details',
+        tooltip: 'Network Namespace Details', activeAt: ['/n', '/n/:slug'],
+    },
+    help: { to: helpLandingRoute, icon: iconQuestion, label: 'Help', activeAt: ['/help/*'] },
+})
+
 // An application menu item navigating to the specified route, which also can
 // be opened in a new tab, et cetera.
 const MenuLink = ({ to, icon, label, tooltip, active }: MenuLinkProps) => {
@@ -165,14 +209,30 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
     const navigate = useNavigate()
     const { pathname } = useLocation()
     const brandName = useBrandName()
-    const { links } = useBranding()
-    const [menuExpanded, setMenuExpanded] = useAtom(menuExpandedAtom)
+    const aboutTabs = useAboutTabs()
+    const helpLandingRoute = useHelpLandingRoute()
+    const views = useViews()
+    const settingsSections = useSettingsSections()
+    const [menuExpanded, setMenuExpanded] = useSetting(menuExpandedSetting)
+
+    // The items of the upstream and additional views in their menu order.
+    const menuEntries = useMemo(() => {
+        const entries = new Map<string, MenuEntry>([
+            ...Object.entries(upstreamMenuEntries(helpLandingRoute)),
+            ...views.map(({ key, label, tooltip, icon }): [string, MenuEntry] =>
+                [key, { to: `/${key}`, icon, label, tooltip, activeAt: [`/${key}/*`] }]),
+        ])
+        return menuOrder(views).flatMap(key => {
+            const entry = entries.get(key)
+            return entry ? [{ key, ...entry }] : []
+        })
+    }, [views, helpLandingRoute])
 
     // The tabs of the overlays, where the first tab is shown by an overlay's
     // plain route.
     const overlayTabs: Record<Overlay, string[]> = {
         settings: settingsSections.map(section => section.key),
-        about: links.length > 0 ? ['about', 'legal'] : ['about'],
+        about: aboutTabs.map(tab => tab.key),
     }
     const overlayRoute = (which: Overlay, tab: string) =>
         tab === overlayTabs[which][0] ? `/${which}` : `/${which}/${tab}`
@@ -284,6 +344,9 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
 
     const at = (...patterns: string[]) => matchesAny(patterns, primary.pathname)
 
+    const aboutTab = aboutTabs.find(tab => tab.key === tabOf('about')) ?? aboutTabs[0]
+    const settingsSection = settingsSections.find(({ key }) => key === tabOf('settings')) ?? settingsSections[0]
+
     return <IxMenu
         ref={menuRef}
         enableToggleTheme
@@ -297,14 +360,11 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
         onOpenSettings={(event) => toggleOverlay(event, 'settings')}
         onOpenAbout={(event) => toggleOverlay(event, 'about')}
     >
-        <MenuLink to="/w" icon={WiringIconUrl} label="Wiring" active={at('/w', '/w/:slug')} />
-        <MenuLink to="/lochla" icon={OpenHouseIconUrl} label="Host Ports"
-            tooltip="Open & Forwarding Host Ports" active={at('/lochla')} />
-        <MenuLink to="/n" icon={DetailsIconUrl} label="Details"
-            tooltip="Network Namespace Details" active={at('/n', '/n/:slug')} />
-        <MenuLink to="/help/gw" icon={iconQuestion} label="Help" active={at('/help/*')} />
+        {menuEntries.map(({ key, to, icon, label, tooltip, activeAt }) =>
+            <MenuLink key={key} to={to} icon={icon} label={label}
+                tooltip={tooltip} active={at(...activeAt)} />)}
 
-        <IxMenuSettings
+        <SettingsOverlay
             slot="ix-menu-settings"
             suppressLegacyTabs
             onClose={() => navigate(primary)}
@@ -316,10 +376,12 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 {settingsSections.map(({ key, tab }) =>
                     <IxTabItem key={key} tabKey={key} label={tab} />)}
             </IxTabs>
-            <Settings section={tabOf('settings') as SettingsSection} />
-        </IxMenuSettings>
+            <OverlayTabContent key={tabOf('settings')} label={settingsSection.tab}>
+                <Settings section={tabOf('settings')} />
+            </OverlayTabContent>
+        </SettingsOverlay>
 
-        <IxMenuAbout
+        <AboutOverlay
             slot="ix-menu-about"
             label={`About ${brandName}`}
             suppressLegacyTabs
@@ -329,11 +391,11 @@ const GwMenu = ({ primary, overlay }: { primary: Location, overlay: Overlay | nu
                 activeTabKey={tabOf('about')}
                 onTabChange={(event) => selectTab('about', event.detail)}
             >
-                <IxTabItem tabKey="about" label="About" />
-                {links.length > 0 && <IxTabItem tabKey="legal" label="Legal Information" />}
+                {aboutTabs.map(({ key, label }) =>
+                    <IxTabItem key={key} tabKey={key} label={label} />)}
             </IxTabs>
-            <About section={tabOf('about') === 'legal' ? 'legal' : 'about'} />
-        </IxMenuAbout>
+            <About key={aboutTab.key} tab={aboutTab} />
+        </AboutOverlay>
     </IxMenu>
 }
 
@@ -357,20 +419,24 @@ const HeaderItems = styled('div')(() => ({
 
 /**
  * Lays out the primary views next to the containee navigator pane, which is
- * shown only in the wiring and details views, and next to the help pane with
- * the table of contents in the help view.
+ * shown only in the wiring and details views, as well as in additional views
+ * asking for it, and next to the help pane with the table of contents in the
+ * help view.
  */
 const ContentLayout = () => {
     const { pathname } = useLocation()
     const discovery = useDiscovery()
-    const showNavigator = matchesAny(navigatorViews, pathname)
+    const views = useViews()
+    const inNavigatorView = views.some(({ key, navigator }) => navigator && matchPath(`/${key}/*`, pathname))
+    const showNavigator = inNavigatorView || matchesAny(navigatorViews, pathname)
     const showHelpToc = matchesAny(helpViews, pathname)
     return <HelpStateProvider>
         <IxPaneLayout style={{ height: '100%' }}>
             {showNavigator && <ContaineePane
                 allnetns={discovery.networkNamespaces}
-                canFilter={matchesAny(overviews, pathname)}
+                canFilter={inNavigatorView || matchesAny(overviews, pathname)}
                 pathname={pathname}
+                linkToDetails={inNavigatorView}
             />}
             {showHelpToc && <HelpPane />}
             <ContentArea slot="content">
@@ -394,6 +460,19 @@ const ContentLayout = () => {
 }
 
 /**
+ * Renders an additional view, where containee navigation switches to the
+ * detail views of containees; views offering screenshots get passed the
+ * reference to attach to the element to take screenshots of.
+ */
+const AdditionalView = ({ view: { component: View, snapshot }, snapshotRef }: {
+    view: GhostwireView
+    snapshotRef: React.Ref<HTMLDivElement>
+}) =>
+    <DetailsNavigationContext.Provider value={true}>
+        {snapshot ? <View ref={snapshotRef} /> : <View />}
+    </DetailsNavigationContext.Provider>
+
+/**
  * The `GhostwireApp` component renders the general app layout without thinking
  * about providers for routing, themes, discovery, et cetera. So this component
  * deals with:
@@ -405,7 +484,7 @@ const ContentLayout = () => {
 const GhostwireApp = () => {
 
     const brandName = useBrandName()
-    const [showEmptyNetns] = useAtom(showEmptyNetnsAtom)
+    const showEmptyNetns = useSettingValue(showEmptyNetnsSetting)
 
     // Determine the number of discovered network namespaces, as well as the
     // number of shown network namespaces: depending on filter settings and
@@ -423,6 +502,8 @@ const GhostwireApp = () => {
     // What to capture, if any.
     const snapshotRef = useRef<HTMLDivElement | null>(null)
 
+    const views = useViews()
+
     // The route elements stay the same, so that the views re-render only upon
     // changes of what they use themselves, but not whenever this app component
     // re-renders, such as upon each change of the browser location: opening
@@ -436,12 +517,19 @@ const GhostwireApp = () => {
             <Route path="/n/:slug" element={<NetnsDetails ref={snapshotRef} />} />
             <Route path="/n" element={<Everything ref={snapshotRef} />} />
             <Route path="/lochla" element={<OpenHouse ref={snapshotRef} />} />
+            <Route path="/help" element={<HelpLanding />} />
             <Route path="/help/*" element={<Help />} />
+            {views.map(view =>
+                <Route key={view.key} path={`/${view.key}/*`}
+                    element={<AdditionalView view={view} snapshotRef={snapshotRef} />} />)}
             <Route path="*" element={<Navigate replace to="/w" />} />
-        </Route>, [])
+        </Route>, [views])
 
     // When to show the integrated snapshot functionality?
-    const enableSnapshot = matchesAny([...navigatorViews, '/lochla'], primary.pathname)
+    const snapshotViews = useMemo(
+        () => views.filter(view => view.snapshot).map(view => `/${view.key}/*`),
+        [views])
+    const enableSnapshot = matchesAny([...navigatorViews, '/lochla', ...snapshotViews], primary.pathname)
 
     useScrollToHash(scrollIdIntoView)
 
@@ -493,7 +581,7 @@ const ThemedApp = ({ ixTheme = IX_DEFAULT_THEME }: Pick<GhostwireAppConfig, 'ixT
     }, [favicon])
 
     const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)')
-    const [theme] = useAtom(themeAtom)
+    const theme = useSettingValue(themeSetting)
     const themeMode = theme === THEME_USERPREF
         ? (prefersDarkMode ? 'dark' : 'light')
         : (theme === THEME_DARK ? 'dark' : 'light')
@@ -549,19 +637,40 @@ export interface AppProps {
     config?: GhostwireAppConfig
 }
 
+// Sets the discovery extensions in the app's state before the first discovery.
+const DiscoveryExtensions = ({ extensions, children }: {
+    extensions: readonly DiscoveryExtension<unknown>[]
+    children: React.ReactNode
+}) => {
+    useHydrateAtoms(new Map([[discoveryExtensionsAtom, extensions]]))
+    return children
+}
+
 // Finally, the exported App component wraps the themed app component into a
 // Jotai state provider, to keep state provision and app theme switching
 // separated. And we also place the router high up here, as well as the
 // branding.
 export const App = ({ config = {} }: AppProps) => {
     const branding = useMemo(() => resolveBranding(config), [config])
+    const helpChapters = useMemo(() => resolveHelpChapters(config.help?.chapters), [config])
+    const views = useMemo(() => resolveViews(config.views), [config])
+    const settingsSections = useMemo(() => resolveSettingsSections(config.settings), [config])
+    const extensions = useMemo(() => resolveDiscoveryExtensions(config.discovery?.extensions), [config])
     return (
         <BrandingProvider value={branding}>
-            <StateProvider>
-                <Router basename={basename}>
-                    <ThemedApp ixTheme={config.ixTheme} />
-                </Router>
-            </StateProvider>
+            <HelpChaptersProvider value={helpChapters}>
+                <ViewsProvider value={views}>
+                    <SettingsSectionsProvider value={settingsSections}>
+                        <StateProvider>
+                            <DiscoveryExtensions extensions={extensions}>
+                                <Router basename={basename}>
+                                    <ThemedApp ixTheme={config.ixTheme} />
+                                </Router>
+                            </DiscoveryExtensions>
+                        </StateProvider>
+                    </SettingsSectionsProvider>
+                </ViewsProvider>
+            </HelpChaptersProvider>
         </BrandingProvider>
     )
 }

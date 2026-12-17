@@ -11,9 +11,16 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./help": "./src/help.ts",
+    "./icons": "./src/icons/index.ts",
     "./vite": {
       "types": "./vite.d.ts",
       "default": "./vite.js"
+    },
+    "./storybook": "./src/storybook/index.ts",
+    "./storybook-main": {
+      "types": "./storybook-main.d.ts",
+      "default": "./storybook-main.js"
     },
     "./package.json": "./package.json"
   },
@@ -26,6 +33,8 @@
     "!src/stories",
     "vite.js",
     "vite.d.ts",
+    "storybook-main.js",
+    "storybook-main.d.ts",
     "README.md"
   ],
   "scripts": {
@@ -67,21 +76,35 @@
   "peerDependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@siemens/ix": "~6.0.0",
+    "@siemens/ix": "~6.1.0",
     "@siemens/ix-icons": "^4.0.0",
-    "@siemens/ix-react": "~6.0.0",
+    "@siemens/ix-react": "~6.1.0",
+    "@storybook/addon-docs": "^11.0.3",
+    "@storybook/react-vite": "^11.0.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "storybook": "^11.0.3",
     "vite": "^8.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@storybook/addon-docs": {
+      "optional": true
+    },
+    "@storybook/react-vite": {
+      "optional": true
+    },
+    "storybook": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/roboto": "^5.3.0",
     "@fontsource/roboto-mono": "^5.3.0",
-    "@siemens/ix": "~6.0.0",
+    "@siemens/ix": "~6.1.0",
     "@siemens/ix-icons": "^4.0.0",
-    "@siemens/ix-react": "~6.0.0",
+    "@siemens/ix-react": "~6.1.0",
     "@storybook/addon-docs": "^11.0.3",
     "@storybook/addon-links": "^11.0.3",
     "@storybook/react-vite": "^11.0.3",

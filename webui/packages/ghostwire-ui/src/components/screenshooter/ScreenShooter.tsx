@@ -4,7 +4,6 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 
-import { useAtom } from 'jotai'
 import { useTheme } from '@emotion/react'
 import styled from '@emotion/styled'
 import {
@@ -17,7 +16,7 @@ import {
     IxSelect,
     IxSelectItem,
 } from '@siemens/ix-react'
-import { snapshotDensityAtom } from '../../views/settings'
+import { snapshotDensitySetting, useSetting } from '../../views/settings'
 import { ScreenshotIconUrl } from '../../icons/Screenshot'
 import { DensityIconUrl } from '../../icons/Density'
 import { domToPng } from 'modern-screenshot'
@@ -108,7 +107,7 @@ export const ScreenShooter = ({ basename = 'screenshot', children }: ScreenShoot
     const modalRef = useRef<HTMLIxModalElement>(null)
     const downloadRef = useRef<HTMLIxButtonElement>(null)
     const [htmlElement, setHtmlElement] = useState<HTMLElement|null>(null)
-    const [density, setDensity] = useAtom(snapshotDensityAtom)
+    const [density, setDensity] = useSetting(snapshotDensitySetting)
     const [capturing, setCapturing] = useState(false)
     // identifies the current capture, so that closing the modal discards the
     // result of an ongoing capture, as captures cannot be aborted.

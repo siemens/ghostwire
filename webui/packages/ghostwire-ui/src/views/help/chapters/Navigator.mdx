@@ -4,9 +4,11 @@ import { ChevronRightIcon } from '../../../icons/ix/ChevronRight'
 import { CommandLineIcon } from '../../../icons/ix/CommandLine'
 import { NetnsIcon } from '../../../icons/containees/Netns'
 import { ContainerIcon } from '../../../icons/containees/Container'
+import { DevContainerIcon } from '../../../icons/containees/DevContainer'
 import { InitialIcon } from '../../../icons/containees/Initial'
 import { K8sPodIcon } from '../../../icons/containees/K8sPod'
 import { ComposerProjectIcon } from '../../../icons/groups/ComposerProject'
+import { AppProjectIcon } from '../../../icons/groups/AppProject'
 import { PrivilegedIcon } from '../../../icons/containeestates/Privileged'
 import { ElevatedIcon } from '../../../icons/containeestates/Elevated'
 import { CaseIcon } from '../../../icons/Case'
@@ -30,8 +32,10 @@ and expanding the navigator sections and filtering the containees.
 
 <p/>
 
-<Example style={{ maxWidth: '22em'}}>
-  <NavigatorExample/>
+<Example label="Living example – filter and collapse">
+  <div style={{ maxWidth: '22em' }}>
+    <NavigatorExample/>
+  </div>
 </Example>
 
 <p/>
@@ -51,13 +55,22 @@ are such containees:
 
 - &#32;<ComposerProjectIcon className="icon"/> **Compose Projects & Apps**: the
   containers of (Docker) composer projects and Industrial Edge apps, grouped by
-  their projects,
+  their projects; on Industrial Edge devices, this section is named
+  &#32;<AppProjectIcon className="icon"/> **Apps** instead,
 
 - &#32;<K8sPodIcon className="icon"/> **Kubernetes Pods**, grouped by their
   Kubernetes namespaces (and KinD clusters),
 
 - &#32;<ContainerIcon className="icon"/> **Standalone Containers**, which
   belong neither to a project nor to a pod,
+
+- &#32;<DevContainerIcon className="icon"/> **Devcontainers**:
+  [devcontainers](https://containers.dev/), including GitHub codespaces,
+  sorted by their devcontainer names, which precede their dimmed container
+  names. The other containers of a devcontainer's (Docker) composer project,
+  such as database or cache services, are nested below their devcontainer,
+  instead of being listed among the composer projects; hover over a
+  devcontainer to see its project,
 
 - &#32;<CommandLineIcon className="icon"/> **Processes**: stand-alone processes
   outside any container,
@@ -96,6 +109,9 @@ the pattern matches at least one of the following names:
 - the name of a container or stand-alone process attached to the IP stack,
   including the names of containers grouped into pods, as well as the program
   names of stand-alone processes, such as "node" for "node: MainThread",
+
+- the devcontainer name of a devcontainer or GitHub codespace attached to the
+  IP stack, such as "ghostwire" for "«ghostwire» nostalgic_shannon",
 
 - the name of a pod attached to the IP stack,
 

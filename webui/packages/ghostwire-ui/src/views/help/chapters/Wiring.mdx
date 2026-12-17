@@ -28,13 +28,15 @@ stack (network namespace), <Brand/> also shows the ["containees"](/help/containe
 (pods, containers, stand-alone processes, et cetera) using that particular IP
 stack. For example:
 
-<div style={{ margin: 'var(--si-sys-sizing-spacing-y-60) var(--si-sys-sizing-spacing-x-60)', width: '25em' }}>
-  <Breadboard netns={[initNetns, morbidNetns]}>
-    <NetnsPlainCard netns={initNetns} />
-    <div style={{ margin: 'var(--si-sys-sizing-spacing-y-40) var(--si-sys-sizing-spacing-x-40)' }}/>
-    <NetnsPlainCard netns={morbidNetns} />
-  </Breadboard>
-</div>
+<Example label="Living example – hover and click to explore" p={2}>
+  <div style={{ maxWidth: '25em' }}>
+    <Breadboard netns={[initNetns, morbidNetns]}>
+      <NetnsPlainCard netns={initNetns} />
+      <div style={{ margin: 'var(--si-sys-sizing-spacing-y-40) var(--si-sys-sizing-spacing-x-40)' }}/>
+      <NetnsPlainCard netns={morbidNetns} />
+    </Breadboard>
+  </div>
+</Example>
 
 The wiring view honors the filter of the containee navigator: only the IP stacks
 with matching containees or composer projects are shown. See the [containee
@@ -52,8 +54,11 @@ process. This zoom-in functionality is also indicated by the
 
 **Hover your mouse over a network interface** <NifBadge nif={veth2Nif}/> to see
 a tool tip showing a short description as well as the IP addresses assigned to
-this network interface. Additionally, all related network interfaces and their
-connecting "wires" will light up.
+this network interface. For "VETH" and "netkit" type network interfaces, the
+tool tip then additionally tells the other end: the peer network interface with its
+bridge, if any, as well as the container (or process) using the peer, together
+with the composer project or app of this container. Additionally, all related
+network interfaces and their connecting "wires" will light up.
 
 ## Navigate to Connected Network Interfaces
 
@@ -72,3 +77,11 @@ wire leads into another network namespace. Click or tap on a wire to select it:
 this wire now will stay highlighted when moving the mouse away. This wire can be
 deselected by either clicking or tapping it again, or clicking or tapping
 somewhere else.
+
+## Industrial Edge Proxy-Redirect Network
+
+On Industrial Edge devices, the virtual wires of the "proxy-redirect" network
+glow, so that they stand out from all other wires. This network connects the
+apps with the reverse proxy of the Industrial Edge runtime. The network
+interfaces of this network glow as well: the network's bridge, the bridge's
+ports, and their peers, such as the network interfaces of the app containers.

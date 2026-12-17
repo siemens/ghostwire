@@ -2,114 +2,23 @@
 //
 // SPDX-License-Identifier: MIT
 
-import React, { type ReactNode, useState } from 'react'
+import React, { useState } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
 
-import { createStore, Provider } from 'jotai'
-
-import styled from '@emotion/styled'
+import { Provider } from 'jotai'
 
 import { Brand } from '../../components/brand'
 import { BrandIcon } from '../../components/brandicon'
-import { Card, type CardProps } from '../../components/card'
-import { useBrandName } from '../../components/branding'
 import { HelpViewer } from '../../components/helpviewer'
 
-import { containeesCutoffAtom, filterCaseSensitiveAtom, filterPatternAtom, filterRegexpAtom, navigatorCollapsedSectionsAtom, nifsCutoffAtom, persistSettingsAtom, portsCutoffAtom, routesCutoffAtom, showEmptyNetnsAtom, showIpv4Atom, showIpv6Atom, showLoopbackAtom, showMACAtom, showNamespaceIdsAtom, showSandboxesAtom } from '../settings'
-import { helpBaseroute, useHelpChapters } from './chapters'
+import { newDeterministicStore } from '../settings'
+import { helpBaseroute } from './chapters'
+import { useHelpChapters, useHelpLandingRoute } from './helpchapters'
 import { useHelpState } from './helpstate'
+import { Example, FakeAppBar } from './shortcodes'
 
-
-interface ExampleProps {
-    children: ReactNode
-    p: string | number
-    card: CardProps
-}
-
-const ExampleMargin = styled('div')(({ theme }) => ({
-    margin: theme.spacing(2),
-}))
-
-const ExampleCard = styled(Card)({
-    overflow: 'hidden',
-})
-
-const ExampleContent = styled('div', {
-    shouldForwardProp: (prop) => prop !== 'p',
-})<{ p?: string | number }>(({ theme, p }) => ({
-    padding: typeof p === 'string' ? p : theme.spacing(p || 0),
-}))
-
-/**
- * Shortcode component rendering a card with the specified children inside it.
- * The card has a theme-based margin as well as internal padding.
- */
-const Example = ({ children, p, card, ...otherprops }: ExampleProps) => {
-    return (
-        <ExampleMargin {...otherprops}>
-            <ExampleCard {...card}>
-                <ExampleContent p={p}>
-                    {children}
-                </ExampleContent>
-            </ExampleCard>
-        </ExampleMargin>
-    )
-}
-
-const FakeAppBarContent = styled('div')(({ theme }) => ({
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing(1),
-    padding: theme.spacing(1, 2),
-}))
-
-const FakeBrandName = styled('span')(({ theme }) => ({
-    ...theme.typography.subtitle2,
-    flexGrow: 1,
-}))
-
-/**
- * Renders a "fake" application header for use in help examples, with the
- * brand icon and name, followed by the children as the header items.
- */
-const FakeAppBar = ({ children }: { children: ReactNode }) => {
-    const brand = useBrandName()
-    return (
-        <Example p={0} card={{ square: true, style: { maxWidth: '22em' } }}>
-            <FakeAppBarContent>
-                <BrandIcon fontSize="large" />
-                <FakeBrandName>{brand}</FakeBrandName>
-                {children}
-            </FakeAppBarContent>
-        </Example>
-    )
-}
 
 const shortcodes = { Brand, BrandIcon, Example, FakeAppBar }
-
-/**
- * Returns a new jotai store with the well-defined settings for rendering the
- * help examples, without persisting them.
- */
-const newHelpStore = () => {
-    const store = createStore()
-    store.set(persistSettingsAtom, false)
-    store.set(showLoopbackAtom, false)
-    store.set(showEmptyNetnsAtom, false)
-    store.set(showMACAtom, true)
-    store.set(showIpv4Atom, true)
-    store.set(showIpv6Atom, true)
-    store.set(containeesCutoffAtom, 100)
-    store.set(portsCutoffAtom, 100)
-    store.set(routesCutoffAtom, 100)
-    store.set(nifsCutoffAtom, 100)
-    store.set(showSandboxesAtom, false)
-    store.set(showNamespaceIdsAtom, true)
-    store.set(filterPatternAtom, "")
-    store.set(filterCaseSensitiveAtom, false)
-    store.set(filterRegexpAtom, false)
-    store.set(navigatorCollapsedSectionsAtom, [])
-    return store
-}
 
 /**
  * Render the detailed help (chapters). The table of contents and the search
@@ -127,7 +36,7 @@ const newHelpStore = () => {
 export const Help = () => {
     const chapters = useHelpChapters()
     const helpState = useHelpState()
-    const [store] = useState(newHelpStore)
+    const [store] = useState(newDeterministicStore)
 
     return <Provider store={store}>
         <HelpViewer
@@ -139,4 +48,13 @@ export const Help = () => {
             style={{ overflow: 'visible' }}
         />
     </Provider>
+}
+
+/**
+ * Redirects to the help's landing page, that is, its first chapter, keeping
+ * any section to navigate to.
+ */
+export const HelpLanding = () => {
+    const { hash } = useLocation()
+    return <Navigate replace to={{ pathname: useHelpLandingRoute(), hash }} />
 }

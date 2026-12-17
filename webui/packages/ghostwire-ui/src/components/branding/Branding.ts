@@ -21,6 +21,27 @@ export interface BrandingLink {
 }
 
 /**
+ * A tab of the About dialog, rendering its content followed by its links.
+ */
+export interface AboutTab {
+    /**
+     * unique, URL-safe key, such as "license"; the first tab is shown at
+     * "/about", the others at "/about/<key>".
+     */
+    key: string
+    /** tab label. */
+    label: string
+    /**
+     * MDX content, with the same shortcodes as the about content:
+     * `<Brand/>`, `<BrandIcon/>`, `<AppVersion/>`, `<DiscoveryMetadata/>`, and
+     * `<CaptureMode/>`.
+     */
+    content?: MDXContent
+    /** links listed after the content, opening in new tabs. */
+    links?: BrandingLink[]
+}
+
+/**
  * Branding of the app, as configured at build time. The brand name and icon
  * passed in by the Ghostwire service via the dynamic variables take precedence
  * over the build-time branding.
@@ -36,13 +57,25 @@ export interface Branding {
     /** URL of the favicon to use instead of the favicon from index.html. */
     favicon?: string
     /**
-     * MDX content to render in the about view instead of the default about
-     * content. It can use the `<Brand/>`, `<BrandIcon/>`, `<AppVersion/>`,
-     * `<DiscoveryMetadata/>`, and `<CaptureMode/>` shortcodes.
+     * MDX content to render in the "About" tab of the About dialog instead of
+     * the default about content. It can use the `<Brand/>`, `<BrandIcon/>`,
+     * `<AppVersion/>`, `<DiscoveryMetadata/>`, and `<CaptureMode/>`
+     * shortcodes.
      */
     about?: MDXContent
-    /** legal links to show at the end of the about view. */
+    /**
+     * legal links, shown in a "Legal Information" tab of the About dialog
+     * after its "About" tab.
+     */
     links: BrandingLink[]
+    /**
+     * the complete, ordered list of the About dialog's tabs, taking precedence
+     * over `about` and `links`. Without it, the About dialog shows an "About"
+     * tab with the `about` content, or otherwise the default about content,
+     * followed by a "Legal Information" tab with the `links`, if any. The
+     * upstream tabs are available as `defaultAboutTabs` for reuse.
+     */
+    aboutTabs?: readonly AboutTab[]
     /** web app version. */
     version: string
 }

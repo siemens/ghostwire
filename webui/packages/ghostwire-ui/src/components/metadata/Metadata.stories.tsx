@@ -2,14 +2,11 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { useEffect } from 'react'
-
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Provider, useSetAtom } from 'jotai'
-
-import { discoveryRefreshingAtom } from '../discovery'
+import type { JSONObject } from '../../models/gw'
 import mockdata from '../../models/gw/mock/mockdata.json'
+import type { GhostwireStoryParameters } from '../../storybook'
 
 import { Metadata } from './Metadata'
 
@@ -31,29 +28,17 @@ const discoveryWithMetadata = {
             'developer-mode': 'true',
         },
     },
-}
-
-const StartRefresh = () => {
-    const setRefreshing = useSetAtom(discoveryRefreshingAtom)
-    useEffect(() => setRefreshing(true), [setRefreshing])
-    return null
-}
+} as unknown as JSONObject
 
 const meta: Meta<typeof Metadata> = {
     title: 'Ghostwire/Metadata',
     component: Metadata,
-    // Metadata only gets its data from a discovery, so feed it a mock one.
-    beforeEach: () => {
-        const origFetch = globalThis.fetch
-        globalThis.fetch = async () => Response.json(discoveryWithMetadata)
-        return () => { globalThis.fetch = origFetch }
+    parameters: {
+        // Metadata only gets its data from a discovery, so feed it a mock one.
+        ghostwire: {
+            discovery: discoveryWithMetadata,
+        } satisfies GhostwireStoryParameters,
     },
-    decorators: [
-        (Story) => <Provider>
-            <StartRefresh />
-            <Story />
-        </Provider>,
-    ],
     tags: ['autodocs'],
 }
 

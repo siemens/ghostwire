@@ -7,6 +7,7 @@ package app
 import (
 	"context"
 	"io/fs"
+	"net/http"
 	"os"
 	"os/signal"
 	"runtime"
@@ -54,6 +55,19 @@ const (
 // containerizer, so it can run discoveries using [gostwire.Discover].
 type RoutesFunc func(r *mux.Router, cmd *cobra.Command, cizer containerizer.Containerizer)
 
+// DiscoveryExtender returns the data to add to the “/json” discovery results,
+// given the request, such as for its query parameters, the root command, such
+// as for its CLI flags, and the discovery result. Returning nil data or an
+// error omits the data from the discovery results.
+type DiscoveryExtender func(req *http.Request, cmd *cobra.Command, result gostwire.DiscoveryResult) (any, error)
+
+// discoveryExtension is a top-level member added to the “/json” discovery
+// results.
+type discoveryExtension struct {
+	key      string
+	extender DiscoveryExtender
+}
+
 // Option configures the Gostwire service created by [NewRootCmd], [Run], and
 // [Main].
 type Option func(*config)
@@ -68,6 +82,7 @@ type config struct {
 	routes         []RoutesFunc
 	routeOverrides map[string][]RouteOverride // by route plugin name
 	removedRoutes  sets.Set[string]           // route plugin names
+	extensions     []discoveryExtension
 }
 
 func newConfig(opts ...Option) *config {
@@ -178,6 +193,24 @@ func WithoutRoutes(plugins ...string) Option {
 		}
 		for _, plugin := range plugins {
 			c.removedRoutes.Add(plugin)
+		}
+	}
+}
+
+// WithDiscoveryExtension adds the data returned by the specified extender as
+// the top-level member key to the discovery results of the “/json” endpoint.
+// The key should be prefixed by a domain, such as “example.org/foo”, so that
+// it doesn't clash with upstream members. It can be passed multiple times,
+// running the extenders in the order given after the discovery. An extender
+// returning an error gets logged and its member omitted. The service fails to
+// start for empty or duplicate keys, as well as for keys of upstream members.
+//
+// Extensions are added by the upstream “/json” handler, so overrides of
+// [RoutePluginJSON] keep them only when calling the upstream handler.
+func WithDiscoveryExtension(key string, extender DiscoveryExtender) Option {
+	return func(c *config) {
+		if extender != nil {
+			c.extensions = append(c.extensions, discoveryExtension{key: key, extender: extender})
 		}
 	}
 }
